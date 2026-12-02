@@ -183,7 +183,39 @@ function talentAnswer(input) {
 	return `${best}\n`;
 }
 
+function checklistAnswer(input) {
+	const [h, g, ...values] = input.trim().split(/\s+/).map(Number);
+	assert.equal(values.length, 2 * (h + g));
+	const points = Array.from({ length: h + g }, (_, i) => values.slice(2 * i, 2 * i + 2));
+	const routes = [];
+	const visit = (holstein, guernsey, prefix) => {
+		if (holstein === h - 1 && guernsey === g) {
+			routes.push([...prefix, points[h - 1]]);
+			return;
+		}
+		if (holstein < h - 1) visit(holstein + 1, guernsey, [...prefix, points[holstein]]);
+		if (guernsey < g) visit(holstein, guernsey + 1, [...prefix, points[h + guernsey]]);
+	};
+	visit(1, 0, [points[0]]);
+	const minimum = Math.min(...routes.map(route =>
+		route.slice(1).reduce((energy, [x, y], i) =>
+			energy + (x - route[i][0]) ** 2 + (y - route[i][1]) ** 2, 0)
+	));
+	return `${minimum}
+`;
+}
+
 const contracts = {
+	"cow-checklist": {
+		oracle: checklistAnswer,
+		cases: [
+			"2 1\n0 0\n4 0\n2 1\n",
+			"3 2\n0 0\n0 0\n0 0\n0 0\n0 0\n",
+			"4 2\n0 0\n2 0\n4 0\n8 0\n1 0\n5 0\n",
+			"3 2\n0 0\n1000 1000\n7 7\n500 0\n10 12\n"
+		],
+		refusedCases: ["1 1\n0 0\n1 1\n", "2 1\n0 0\n1 1001\n0 1\n"]
+	},
 	"hoof-paper-scissors": {
 		oracle: hpsAnswer,
 		cases: [

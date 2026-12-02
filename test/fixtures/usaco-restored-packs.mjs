@@ -2,6 +2,56 @@ import { silverPracticeFixtures } from "./usaco-silver-practice-packs.mjs";
 
 // Verified source revisions and Git blob digests, not checkout line endings.
 export const usacoFixtures = [
+	{
+		"repository": "instruction-material/USACO-Gold",
+		"revision": "30e3fc241601c83a1c5c6af7f388d4c737c69dde",
+		"catalogRevision": "30e3fc241601c83a1c5c6af7f388d4c737c69dde",
+		"courseId": "usaco-gold",
+		"folder": "UG4-Cow-Checklist/starter",
+		"anchor": "usaco-gold-optional-historical-and-applied-gold-studios",
+		"itemId": "usaco-gold-optional-historical-and-applied-gold-studios-supplemental-cow-checklist",
+		"mode": "java",
+		"input": "checklist.in",
+		"output": "checklist.out",
+		"expected": "10\n",
+		"hashes": {
+			"Main.java": "b83349c86d1e1f62be4a7d82e9a279460357fa6912698295baa77dc4829fec69",
+			"README.md": "c7934e08055c8a63c8d0f081fe7c198d4634e6f8987af438941a9f0df192cfae",
+			"checklist.in": "afcf68ebd912f7e5a92d04c8813dfaf4ae5f8f9ce77582344ed3ad26671bc8ce",
+			"sample.expected": "917df3320d778ddbaa5c5c7742bc4046bf803c36ed2b050f30844ed206783469"
+		},
+		"reference": false,
+		"historicalPack": "cow-checklist",
+		"projectKeySuffix": "native-java",
+		"lessonView": 2,
+		"previousMode": "java",
+		"previousSourceUrl": "https://github.com/instruction-material/USACO-Gold/tree/main/UG4-Cow-Checklist/starter"
+	},
+	{
+		"repository": "instruction-material/USACO-Gold",
+		"revision": "30e3fc241601c83a1c5c6af7f388d4c737c69dde",
+		"catalogRevision": "30e3fc241601c83a1c5c6af7f388d4c737c69dde",
+		"courseId": "usaco-gold",
+		"folder": "UG4-Cow-Checklist/solution",
+		"anchor": "usaco-gold-optional-historical-and-applied-gold-studios",
+		"itemId": "usaco-gold-optional-historical-and-applied-gold-studios-supplemental-cow-checklist",
+		"mode": "java",
+		"input": "checklist.in",
+		"output": "checklist.out",
+		"expected": "10\n",
+		"hashes": {
+			"Main.java": "1f3809924af60c7ff6d356aa2b3bc355761c9f41142338874b81d6dfde5d03fe",
+			"README.md": "f6dac6a0095014775740ea88ae05e7fad8e80cc36ca9778501c5769873f1bb40",
+			"checklist.in": "afcf68ebd912f7e5a92d04c8813dfaf4ae5f8f9ce77582344ed3ad26671bc8ce",
+			"sample.expected": "917df3320d778ddbaa5c5c7742bc4046bf803c36ed2b050f30844ed206783469"
+		},
+		"reference": true,
+		"historicalPack": "cow-checklist",
+		"projectKeySuffix": "native-java",
+		"lessonView": 2,
+		"previousMode": "java",
+		"previousSourceUrl": "https://github.com/instruction-material/USACO-Gold/tree/main/UG4-Cow-Checklist/solution"
+	},
 	...silverPracticeFixtures,
 	{
 		repository: "instruction-material/USACO-Bronze",

@@ -12,12 +12,12 @@ import { useCoursesStore } from "@/stores/courses";
 describe("historical Gold assignment migration", () => {
 	beforeEach(() => setActivePinia(createPinia()));
 
-	it("keeps twenty lesson identities and distinct optional learning purposes", async () => {
+	it("keeps existing lesson identities and distinct optional learning purposes", async () => {
 		const course = (await useCoursesStore().loadCourseById("usaco-gold"))!;
 		const appendix = course.modules.find(module =>
 			module.title.includes("Historical and Applied Gold Studios")
 		)!;
-		expect(goldHistoricalAssignments).toHaveLength(20);
+		expect(goldHistoricalAssignments).toHaveLength(21);
 		const items = course.modules.flatMap(module => [
 			...module.curriculum,
 			...module.supplementalProjects
@@ -43,7 +43,7 @@ describe("historical Gold assignment migration", () => {
 				assignment.pack.output,
 				"JDK 17",
 				"does not execute this native Java exercise",
-				"older C++ attempts",
+				"earlier saved attempts",
 				"Protected mocks and active contests"
 			])
 				expect(item.content).toContain(detail);

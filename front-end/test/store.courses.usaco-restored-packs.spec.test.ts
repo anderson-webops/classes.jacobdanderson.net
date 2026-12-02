@@ -573,7 +573,7 @@ describe("restored USACO project workflows", () => {
 		for (const [id, repo, folder] of [
 			["usaco-bronze", "USACO-Bronze", "UB1-Square-Pasture-Java"],
 			["usaco-silver", "USACO-Silver", "US8-Arithmetic-Progressions"],
-			["usaco-gold", "USACO-Gold", "UG4-Cow-Checklist"]
+			["usaco-gold", "USACO-Gold", "UG29-Cowpatibility"]
 		]) {
 			expect(
 				pythonIdeModeForCourseResource(
@@ -680,6 +680,7 @@ describe("restored USACO project workflows", () => {
 							? "-std=c++20"
 							: pack.mode === "java"
 								? [
+										"UG4-Cow-Checklist",
 										"UG1-Hoof-Paper-Scissors",
 										"UG13-Cow-Routing",
 										"UG16-Watering-the-Fields",

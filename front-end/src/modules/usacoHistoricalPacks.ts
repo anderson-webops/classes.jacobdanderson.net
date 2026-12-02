@@ -5,8 +5,25 @@ import {
 import { goldRequiredCoreAssignment } from "./usacoRequiredCorePacks";
 import { goldSpanningIntervalPack } from "./usacoSpanningIntervalPacks";
 
-// Immutable native source accepted independently on JDK 17 and 21.
+// Immutable native source qualified against each pack’s input and output contract.
 export const goldHistoricalPacks = [
+	{
+		slug: "cow-checklist",
+		title: "Cow Checklist",
+		folder: "UG4-Cow-Checklist",
+		revision: "30e3fc241601c83a1c5c6af7f388d4c737c69dde",
+		purpose:
+			"Optional practice after prefix dynamic programming. Combine two ordered lists and track which list supplied the most recent visit. [December 2016 USACO Gold problem](https://usaco.org/index.php?page=viewproblem2&cpid=670).",
+		contract:
+			"Read `checklist.in`: H G, then H Holstein coordinates followed by G Guernsey coordinates. Each coordinate is an integer from 0 through 1000. This practice uses H from 2 through 1000 and G from 1 through 1000, so the required starting and finishing Holsteins are distinct visits. Different cows may share coordinates. The route begins at the first Holstein and ends at the last. Visit each cow once, preserving each breed's order. Moving from (x, y) to (a, b) costs (x−a)² + (y−b)². Write the minimum total as a single integer followed by a newline to `checklist.out`.",
+		prediction:
+			"The included case has Holsteins at (0, 0), (2, 0), (4, 0) and one Guernsey at (2, 1). Visiting the Guernsey before the middle Holstein costs 5 + 1 + 4. Visiting it after the middle Holstein costs 4 + 1 + 5. Both routes cost 10, the value in `sample.expected`.",
+		tasks: "Complete minimumEnergy in Main.java. Trace both sample routes, then fill a small table by hand. Mark unreachable states, initialize the first Holstein visit, compare the legal predecessor breeds for each endpoint and choose the state that finishes at the last Holstein. Keep the supplied file driver.",
+		model: "For i Holsteins and j Guernseys visited, store the minimum energy for each possible last breed. A state ending at Holstein i comes from (i−1, j); one ending at Guernsey j comes from (i, j−1). Compute each predecessor's cost plus the squared distance to the next cow. The initial Holstein state (1, 0) costs zero. The answer is the Holstein state (H, G). Use long for totals and an unreachable sentinel with room for addition. The two tables take O(H × G) time and space.",
+		checks: "For small herds, enumerate interleavings of the interior Holsteins and all Guernseys, keep both endpoint visits fixed, then add the squared distances along every legal route. Compare the minimum with the table's answer. Try two Holsteins, coincident coordinates and a case where the cheapest route alternates breeds. With 1000 cows of each breed at the same coordinate, the answer is zero.",
+		input: "checklist.in",
+		output: "checklist.out"
+	},
 	{
 		slug: "hoof-paper-scissors",
 		title: "Hoof Paper Scissors",
@@ -105,6 +122,13 @@ export const goldHistoricalTopics = [
 	}
 ];
 export const goldHistoricalAssignments = [
+	{
+		id: "usaco-gold-optional-historical-and-applied-gold-studios-supplemental-cow-checklist",
+		slug: "cow-checklist",
+		variant: "first",
+		title: "Cow Checklist",
+		previousFolder: "UG4-Cow-Checklist"
+	},
 	{
 		id: "usaco-gold-optional-historical-and-applied-gold-studios-supplemental-core-project-hoof-paper-scissors",
 		slug: "hoof-paper-scissors",
@@ -307,7 +331,7 @@ export function goldHistoricalAssignment(itemId: string) {
 	return { ...assignment, pack };
 }
 
-// A previous C++ attempt keeps its three-part identity. Never overwrite it on migration.
+// Keep the three-part identity of previously saved attempts.
 export function goldHistoricalProjectKey(
 	courseId: string,
 	itemId: string,
@@ -351,7 +375,7 @@ export function historicalNativeInstructions(
 		pack.checks,
 		historicalVariantTask(assignment),
 		...historicalVerifierInstructions(assignment),
-		"New Java assignments have separate saved identities from older C++ attempts. Select a previous attempt from saved projects to resume it. Existing saved attempts reopen with their edits. Learner and reference imports remain separate; confirm the import before any source is fetched. Protected mocks and active contests start from empty files."
+		"New Java imports have separate identities from earlier saved attempts. Select a previous attempt from saved projects to resume it. Existing saved attempts reopen with their edits. Learner and reference imports remain separate; confirm the import before any source is fetched. Protected mocks and active contests start from empty files."
 	];
 }
 
@@ -359,7 +383,7 @@ function historicalVariantTask(
 	assignment: NonNullable<ReturnType<typeof goldHistoricalAssignment>>
 ) {
 	if (assignment.variant === "first")
-		return "This optional practice is a first implementation after the matching unit. Predict the sample and one transition, implement the four marked tasks, save the attempt, and compare two changed cases with an independent model before consulting the reference.";
+		return "This optional practice is a first implementation after the matching unit. Predict the sample and one transition, complete the marked tasks, save the attempt, and compare two changed cases with an independent model before consulting the reference.";
 	if (assignment.variant === "retry")
 		return "This optional practice is a changed-case retry. Preserve the first implementation, wait at least two days, close the reference and reconstruct the four tasks using different data. Include a boundary case and an independently checked mismatch. Repeating the identical sample does not complete this retry.";
 	const tasks = variantTasks[assignment.slug];
@@ -386,7 +410,7 @@ export function historicalCourseBrief(
 		pack.tasks,
 		"## Check and explain",
 		pack.checks,
-		"For an independent read or an instructor walkthrough, interpret the contract, record a prediction, trace the state, implement, compare independent results and explain a discrepancy. Keep the prediction, source attempt, two changed inputs and a later reflection. The supplied driver checks basic result shape; it does not grade algorithm optimality.",
+		"For an independent read or an instructor walkthrough, interpret the contract, record a prediction, trace the state, implement, compare independent results and explain a discrepancy. Keep the prediction, source attempt, two changed inputs and a later reflection. Use the independent comparison to check whether the result is optimal.",
 		"## Open, save and run",
 		directions[0],
 		"```sh\njavac --release 17 -encoding UTF-8 -Xlint:all -Werror Main.java\njava -ea -Xmx256m Main\n```",
