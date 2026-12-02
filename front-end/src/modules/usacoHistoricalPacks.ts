@@ -8,6 +8,40 @@ import { goldSpanningIntervalPack } from "./usacoSpanningIntervalPacks";
 // Immutable native source qualified against each pack’s input and output contract.
 export const goldHistoricalPacks = [
 	{
+		slug: "circular-barn",
+		title: "Circular Barn",
+		folder: "UG37-Circular-Barn",
+		revision: "bcb84cfb0edf3c060f38af3e4467432ebe9ea474",
+		purpose:
+			"Optional ordering practice after prefix sums and queues. Identify where a ring can be cut into a linear traversal, then use queue order to minimize squared walking costs. [February 2016 USACO Gold problem](https://usaco.org/index.php?page=viewproblem2&cpid=621).",
+		contract:
+			"Read cbarn.in. N is 3 through 100000, followed by N nonnegative counts in clockwise order. The counts sum to N. Assign each cow a distinct room by moving clockwise. A cow crossing d doors consumes d² energy. Write the minimum total as one integer followed by a newline to cbarn.out.",
+		prediction:
+			"The practice input has three rooms containing 0, 3 and 0 cows. Begin at the second room, where one cow stays. The remaining cows walk one and two doors, so the total is 0 + 1 + 4 = 5. The expected value is stored in sample.expected.",
+		tasks: "Complete minimumEnergy in Main.java. Trace the running surplus and identify a valid first room. In the second pass, enqueue each cow's arrival offset, assign the earliest waiting cow, and add the squared distance. Trace one wrap back to the first physical room. Use long arithmetic before multiplying the distance.",
+		model: "From a minimum prefix of arrivals minus assignments, every rotated prefix has nonnegative surplus. The queue therefore has a cow whenever a room needs one and is empty after the final assignment. For arrival offsets a ≤ b and destination offsets c ≤ d where both assignments are feasible, swapping a→d and b→c to a→c and b→d reduces squared cost by 2(b−a)(d−c). Serving the earliest waiting cow follows that ordering. The two passes take O(N) time and O(N) space.",
+		checks: "For a small count vector, enumerate all assignments of cows to distinct rooms and compute each clockwise distance directly. Check a rotation of the practice input, one cow already in each room, and all cows starting at one door. At 100000 rooms with all cows at one door, the total is 333328333350000.",
+		input: "cbarn.in",
+		output: "cbarn.out"
+	},
+	{
+		slug: "bovine-genomics",
+		title: "Bovine Genomics",
+		folder: "UG38-Bovine-Genomics",
+		revision: "bcb84cfb0edf3c060f38af3e4467432ebe9ea474",
+		purpose:
+			"Optional untimed window-design practice for the capstone unit. Compare one common contiguous window across two labeled groups and use exact longest-match lengths to avoid repeated substring comparisons. [2017 US Open Gold problem](https://usaco.org/index.php?page=viewproblem2&cpid=741).",
+		contract:
+			"Read cownomics.in. N is 1 through 500 and M is 3 through 500. Read N spotted rows and then N plain rows, each with M letters from A, C, G and T. Rows may repeat within a group. The groups share no complete row. Choose the shortest contiguous window at the same columns in every row whose spotted substrings and plain substrings are disjoint. Write its length and a newline to cownomics.out.",
+		prediction:
+			"The spotted rows are AAAT and CCCT, and the plain rows are AAAG and CCCG. The groups share substrings in every earlier single column. Column 4 has T for both spotted rows and G for both plain rows. The answer is 1, as shown in sample.expected.",
+		tasks: "Complete shortestWindow in Main.java. Trace each cross-group pair from right to left and record the longest run that matches at each start. Predict how a mismatch resets a run. For each start, compute one plus the longest run and retain it only if the window fits. Test the last possible starting column.",
+		model: "A pair that matches for k consecutive positions beginning at column s cannot be distinguished by any window of length k or less at s. For each s, take the longest matching run across all cross-group pairs, then add one. At least one answer fits because complete rows never match across groups. The pair scan uses O(N²M) time and O(M) auxiliary space beyond the input rows.",
+		checks: "For tiny inputs, enumerate every length and start and compare the literal substrings for the two groups. Include an input where only the last column separates the groups, and one where the entire row is required. With two spotted AAA rows and plain CAA and AAC rows, every shorter window has a collision, so the answer is 3.",
+		input: "cownomics.in",
+		output: "cownomics.out"
+	},
+	{
 		slug: "cow-checklist",
 		title: "Cow Checklist",
 		folder: "UG4-Cow-Checklist",
@@ -122,6 +156,20 @@ export const goldHistoricalTopics = [
 	}
 ];
 export const goldHistoricalAssignments = [
+	{
+		id: "usaco-gold-unit-4-fenwick-and-segment-trees-ordering-and-range-structure-supplemental-circular-barn",
+		slug: "circular-barn",
+		variant: "first",
+		title: "Circular Barn",
+		previousFolder: "UG37-Circular-Barn"
+	},
+	{
+		id: "usaco-gold-unit-7-protected-gold-sets-postmortems-and-platinum-readiness-supplemental-bovine-genomics",
+		slug: "bovine-genomics",
+		variant: "first",
+		title: "Bovine Genomics",
+		previousFolder: "UG38-Bovine-Genomics"
+	},
 	{
 		id: "usaco-gold-optional-historical-and-applied-gold-studios-supplemental-cow-checklist",
 		slug: "cow-checklist",

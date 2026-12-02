@@ -205,7 +205,45 @@ function checklistAnswer(input) {
 `;
 }
 
+function circularBarnAnswer(input) {
+	const [rooms, ...arrivals] = input.trim().split(/\s+/).map(Number);
+	const starts = arrivals.flatMap((count, room) => Array(count).fill(room));
+	assert.equal(starts.length, rooms);
+	const assign = (index, available, cost) => {
+		if (!available.length) return cost;
+		return Math.min(...available.map((room, position) => {
+			const distance = (room - starts[index] + rooms) % rooms;
+			return assign(index + 1, available.filter((_, i) => i !== position), cost + distance ** 2);
+		}));
+	};
+	return `${assign(0, Array.from({ length: rooms }, (_, room) => room), 0)}\n`;
+}
+
+function bovineWindowAnswer(input) {
+	const [count, width, ...rows] = input.trim().split(/\s+/);
+	for (let size = 1; size <= Number(width); size++) {
+		for (let start = 0; start + size <= Number(width); start++) {
+			const end = start + size;
+			const spotted = new Set(rows.slice(0, Number(count)).map(row => row.slice(start, end)));
+			if (rows.slice(Number(count)).every(row => !spotted.has(row.slice(start, end)))) {
+				return `${size}\n`;
+			}
+		}
+	}
+	throw new Error("Groups must have distinct full rows");
+}
+
 const contracts = {
+	"circular-barn": {
+		oracle: circularBarnAnswer,
+		cases: ["3\n0\n0\n3\n", "3\n1\n1\n1\n", "5\n0\n1\n0\n3\n1\n"],
+		refusedCases: ["3\n1\n1\n0\n", "3\n-1\n4\n0\n"]
+	},
+	"bovine-genomics": {
+		oracle: bovineWindowAnswer,
+		cases: ["1 3\nAAA\nAAC\n", "2 3\nAAA\nAAA\nCAA\nAAC\n", "2 4\nACGT\nCCGT\nAAAA\nCAAA\n"],
+		refusedCases: ["1 3\nAAA\nAAA\n", "1 3\nAXA\nAGT\n"]
+	},
 	"cow-checklist": {
 		oracle: checklistAnswer,
 		cases: [

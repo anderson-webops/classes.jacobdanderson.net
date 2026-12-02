@@ -17,7 +17,7 @@ describe("historical Gold assignment migration", () => {
 		const appendix = course.modules.find(module =>
 			module.title.includes("Historical and Applied Gold Studios")
 		)!;
-		expect(goldHistoricalAssignments).toHaveLength(21);
+		expect(goldHistoricalAssignments).toHaveLength(23);
 		const items = course.modules.flatMap(module => [
 			...module.curriculum,
 			...module.supplementalProjects
@@ -27,7 +27,13 @@ describe("historical Gold assignment migration", () => {
 			const matches = items.filter(item => item.id === definition.id);
 			expect(matches).toHaveLength(1);
 			const item = matches[0]!;
-			expect(appendix.supplementalProjects).toContain(item);
+			const destination =
+				definition.slug === "circular-barn"
+					? course.modules.find(module => module.id === "usaco-gold-unit-4-fenwick-and-segment-trees-ordering-and-range-structure")
+					: definition.slug === "bovine-genomics"
+						? course.modules.find(module => module.id === "usaco-gold-unit-7-protected-gold-sets-postmortems-and-platinum-readiness")
+						: appendix;
+			expect(destination?.supplementalProjects).toContain(item);
 			expect(item.title).toBe(definition.title);
 			expect(item.ideImport).toBe(true);
 			expect(item.learningPath).toBe(
