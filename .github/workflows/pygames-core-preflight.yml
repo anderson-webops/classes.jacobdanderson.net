@@ -1808,6 +1808,8 @@ jobs:
         run: |
           npm audit --include=optional --json > output/security-dependency-repair/root-full.json
           npm audit --include=optional --omit=dev --json > output/security-dependency-repair/root-production.json
+      - name: Verify dependency security regressions
+        run: node --test --test-timeout=10000 test/dependency-advisory-regressions.test.mjs
       - name: Verify lint, types, build and application tests
         run: |
           node scripts/classes-family-heavy-task.mjs -- npm run lint
@@ -1816,7 +1818,6 @@ jobs:
           node scripts/classes-family-heavy-task.mjs -- npm run -w back-end test
           node scripts/classes-family-heavy-task.mjs -- npm run -w front-end test:unit
           npm run test:braces-security
-          node --test --test-timeout=10000 test/dependency-advisory-regressions.test.mjs
       - name: Verify the standalone backend locked install and audits
         working-directory: back-end
         run: |
