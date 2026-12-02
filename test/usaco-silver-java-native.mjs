@@ -86,6 +86,21 @@ const practiceCases = {
 	}
 };
 
+const trainingCases = {
+	sprime: {
+		changed: ["1\n", "2\n3\n5\n7\n"],
+		invalid: "9\n"
+	},
+	sort3: {
+		changed: ["3\n2\n3\n1\n", "2\n"],
+		invalid: "2\n1\n4\n"
+	},
+	holstein: {
+		changed: ["2\n2 2\n4\n2 0\n0 2\n2 1\n1 2\n", "2 1 2\n"],
+		invalid: "1\n3\n2\n0\n1\n"
+	}
+};
+
 export async function verifySilverJavaExport(
 	fixture,
 	files,
@@ -95,10 +110,15 @@ export async function verifySilverJavaExport(
 ) {
 	const slug = fixture.silverJavaPack;
 	const practice = practiceCases[slug];
-	assert.ok(practice || ["maxcross", "cowdance", "gifts"].includes(slug));
+	const training = trainingCases[slug];
+	assert.ok(practice || training || ["maxcross", "cowdance", "gifts"].includes(slug));
 	assert.doesNotMatch(files["README.md"], /\.\.\/README\.md/);
 	if (practice) {
 		assert.match(files["README.md"], /sample.in/);
+		assert.equal(files["sample.expected"], fixture.expected);
+	} else if (training) {
+		assert.ok(files["README.md"].includes(fixture.input));
+		assert.ok(files["README.md"].includes(fixture.output));
 		assert.equal(files["sample.expected"], fixture.expected);
 	} else {
 		assert.match(files["README.md"], /Contract/);
@@ -109,7 +129,7 @@ export async function verifySilverJavaExport(
 		assert.ok(
 			Object.hasOwn(
 				files,
-				practice || slug === "gifts" ? "sample.expected" : `${slug}.expected`
+				practice || training || slug === "gifts" ? "sample.expected" : `${slug}.expected`
 			)
 		);
 	if (slug === "gifts" && fixture.reference)
@@ -159,6 +179,53 @@ export async function verifySilverJavaExport(
 			nativeStdio: true,
 			sourceFilesUnchanged: true,
 			legalCases: exactCases.length,
+			malformedRejected: true
+		});
+		return;
+	}
+	if (training) {
+		const input = join(directory, fixture.input);
+		const output = join(directory, fixture.output);
+		await rm(output, { force: true });
+		const first = await runNative(java, args, directory);
+		assert.equal(first.code, fixture.reference ? 0 : 2, first.stderr);
+		assert.equal(first.stdout, "");
+		if (fixture.reference) {
+			assert.equal(await readFile(output, "utf8"), fixture.expected);
+		}
+		else {
+			assert.match(first.stderr, /^TASK:/);
+			assert.equal(existsSync(output), false);
+		}
+
+		const saved = "Earlier saved answer\n";
+		await writeFile(output, saved);
+		await writeFile(input, training.changed[0]);
+		const changed = await runNative(java, args, directory);
+		assert.equal(changed.code, fixture.reference ? 0 : 2, changed.stderr);
+		assert.equal(changed.stdout, "");
+		const previous = fixture.reference ? training.changed[1] : saved;
+		assert.equal(await readFile(output, "utf8"), previous);
+
+		await writeFile(input, training.invalid);
+		const refused = await runNative(java, args, directory);
+		assert.equal(refused.code, 2);
+		assert.equal(refused.stdout, "");
+		assert.doesNotMatch(refused.stderr, /^TASK:/);
+		assert.equal(await readFile(output, "utf8"), previous);
+
+		await writeFile(input, files[fixture.input]);
+		await rm(output);
+		for (const [name, content] of Object.entries(files)) {
+			assert.equal(await readFile(join(directory, name), "utf8"), content);
+		}
+		record("verified-silver-java-native-role", {
+			pack: slug,
+			variant: fixture.coreVariant,
+			role: fixture.reference ? "reference" : "learner",
+			nativeFileIo: true,
+			sourceFilesUnchanged: true,
+			legalCases: 2,
 			malformedRejected: true
 		});
 		return;

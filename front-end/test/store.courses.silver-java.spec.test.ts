@@ -70,7 +70,13 @@ describe("Silver native Java lessons", () => {
 							"Required implementation checkpoint"
 						);
 					else {
-						expect(item.content).toContain(pack.retry);
+						if (assignment.variant === "practice" && "expectedFile" in pack) {
+							expect(item.content).toContain("Save the first attempt");
+							expect(item.content).toContain("sample.expected");
+						}
+						else {
+							expect(item.content).toContain(pack.retry);
+						}
 						expect(item.content).not.toContain(
 							"Required implementation checkpoint"
 						);
@@ -142,9 +148,16 @@ describe("Silver native Java lessons", () => {
 							"Direct > answer.txt truncates"
 						);
 					}
-					if (assignment.variant === "practice") {
+					if (pack.input === "sample.in") {
 						expect(instructions).toContain("Main < sample.in");
 						expect(instructions).toContain("sample.expected");
+						expect(javaNativeBuildInstructions(base)).toBeNull();
+					}
+					if ("expectedFile" in pack) {
+						expect(instructions).toContain(pack.input);
+						expect(instructions).toContain(pack.output);
+						expect(instructions).toContain("sample.expected");
+						expect(instructions).not.toContain("Main <");
 						expect(javaNativeBuildInstructions(base)).toBeNull();
 					}
 				}

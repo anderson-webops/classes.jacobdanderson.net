@@ -1,4 +1,4 @@
-import { silverPracticeFixtures } from "./usaco-silver-practice-packs.mjs";
+import { silverPracticeFixtures, silverTrainingFixtures } from "./usaco-silver-practice-packs.mjs";
 
 // Verified source revisions and Git blob digests, not checkout line endings.
 export const usacoFixtures = [
@@ -303,6 +303,7 @@ export const usacoFixtures = [
 		"previousSourceUrl": "https://github.com/instruction-material/USACO-Gold/tree/main/UG4-Cow-Checklist/solution"
 	},
 	...silverPracticeFixtures,
+	...silverTrainingFixtures,
 	{
 		repository: "instruction-material/USACO-Bronze",
 		revision: "9def4c6337b899af9367f6ade93e570a007303be",

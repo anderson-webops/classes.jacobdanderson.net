@@ -605,10 +605,11 @@ describe("restored USACO project workflows", () => {
 				);
 			expect(matches.length, pack.folder).toBeGreaterThan(0);
 			for (const item of matches) {
-				const silverPractice =
-					pack.course === "usaco-silver" &&
-					silverJavaAssignment(item.id)?.assignment.variant ===
-						"practice";
+				const silverJava =
+					pack.course === "usaco-silver"
+						? silverJavaAssignment(item.id)
+						: undefined;
+				const silverPractice = silverJava?.pack.input === "sample.in";
 				expect(item.ideImport).toBe(true);
 				expect(item.solutionLink).toBeUndefined();
 				expect(item.content).not.toContain("/solution");

@@ -1874,8 +1874,11 @@ for (const pack of silverJavaPacks) {
 	for (const assignment of pack.assignments) {
 		const matches = usacoSilverCourse.modules.flatMap(module =>
 			module[assignment.section]
-				.filter(item =>
-					item.projectLink?.endsWith(`/${pack.folder}/starter`)
+				.filter(
+					item =>
+						item.projectLink?.endsWith(`/${pack.folder}/starter`) &&
+						(!("previousTitle" in assignment) ||
+							item.title === assignment.previousTitle)
 				)
 				.map(item => ({ module, item }))
 		);

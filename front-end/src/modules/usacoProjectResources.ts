@@ -78,6 +78,24 @@ export const usacoRestoredResources = [
 	{
 		course: "usaco-silver",
 		repository: "USACO-Silver",
+		folder: "US11-Superprime-Rib",
+		mode: "java"
+	},
+	{
+		course: "usaco-silver",
+		repository: "USACO-Silver",
+		folder: "US15-Sorting-a-Three-Valued-Sequence",
+		mode: "java"
+	},
+	{
+		course: "usaco-silver",
+		repository: "USACO-Silver",
+		folder: "US16-Healthy-Holsteins",
+		mode: "java"
+	},
+	{
+		course: "usaco-silver",
+		repository: "USACO-Silver",
 		folder: "US10-Prime-Palindromes",
 		mode: "java"
 	},

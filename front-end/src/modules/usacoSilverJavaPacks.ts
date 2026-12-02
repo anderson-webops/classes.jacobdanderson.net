@@ -65,6 +65,61 @@ const silverJavaPractice = [
 	}
 ] as const;
 
+const trainingRevision = "9a92565bf93b16c1294a001767bd7a89cd3f63ea";
+const silverJavaTraining = [
+	{
+		slug: "sprime",
+		folder: "US11-Superprime-Rib",
+		save: "superprime-rib",
+		oldTitle: "Superprime Rib",
+		title: "Superprime Rib: Pruning Prime Prefixes",
+		retryTitle: "Superprime Rib: Prefix-Pruning Retry",
+		purpose:
+			"Optional depth-first search practice. Prune a branch when its left prefix is composite.",
+		contract:
+			"Read N from sprime.in, with 1 ≤ N ≤ 8. Find every N-digit positive integer whose nonempty left prefixes are prime. Write the qualifying numbers in increasing order, one per line, to sprime.out.",
+		prediction:
+			"At N=2, 23 and 29 survive prefix 2. The candidates 21 and 27 fail the final primality check. The full practice result is in sample.expected. At N=1 the result is 2, 3, 5 and 7.",
+		tasks: "Complete superprimes in Main.java. Start with the one-digit primes. Try 1, 3, 7 and 9 as the next digit, and visit a branch only if its new prefix is prime. At length N, emit the number. Trace why visiting digits in order gives sorted output.",
+		checks: "For small N, enumerate every value and use a sieve to check each prefix. Include N=1 and a value such as 41 whose final number is prime but whose first prefix is composite. The stack has depth O(N). Each attempted extension pays its own primality-test cost.",
+		retry: "Use N=3 and predict which children survive for two distinct two-digit prefixes. Compare the result with a sieve and explain which composite prefix rules out a rejected branch."
+	},
+	{
+		slug: "sort3",
+		folder: "US15-Sorting-a-Three-Valued-Sequence",
+		save: "sorting-a-three-valued-sequence",
+		oldTitle: "Sorting a Three Valued Sequence",
+		title: "Three-Valued Sorting: Exchanges and Cycles",
+		retryTitle: "Three-Valued Sorting: Cycle Retry",
+		purpose:
+			"Optional greedy exchange practice. Count entries in target blocks and resolve placement cycles.",
+		contract:
+			"Read N and then N values from sort3.in. N is from 1 to 1000 and every value is 1, 2 or 3. One operation exchanges any two positions. Write the fewest swaps to reach nondecreasing order as one integer and a newline to sort3.out.",
+		prediction:
+			"The practice sequence is 2,3,1,2,1,3. Swap positions 1 and 3, then 2 and 5. Four positions begin misplaced, so at least two swaps are needed. The answer is 2, as shown in sample.expected.",
+		tasks: "Complete minimumSwaps in Main.java. Count values, map each position to its sorted block, and record the current values in each target block. Pair opposite misplacements, then count the remaining three-cycles at two swaps per cycle.",
+		checks: "Check a sorted sequence and the three-cycle 2,3,1. Independently search all exchanges for a short array. Direct exchanges fix two positions each, and the remaining balanced misplacements form three-cycles. Time is O(N) with constant auxiliary space beyond the input.",
+		retry: "Construct a case with a direct exchange and a three-cycle. Draw the misplacement table, predict the swaps for each part and verify the answer through a tiny breadth-first search."
+	},
+	{
+		slug: "holstein",
+		folder: "US16-Healthy-Holsteins",
+		save: "healthy-holsteins",
+		oldTitle: "Healthy Holsteins",
+		title: "Healthy Holsteins: Minimum Feed Sets",
+		retryTitle: "Healthy Holsteins: Tie-Break Retry",
+		purpose:
+			"Optional combination search practice. Minimize subset size and resolve ties by comparing index lists.",
+		contract:
+			"Read V and V positive requirements from holstein.in, then G and a G-by-V table of feed amounts. V is from 1 to 25 and G is from 1 to 15. Requirements are at most 1000 and feed amounts are from 0 to 1000. Use each feed at most once. The selected feeds must meet or exceed every requirement. Input guarantees an adequate selection. Write the minimum count followed by the lexicographically smallest increasing list of one-based feed numbers among ties in holstein.out.",
+		prediction:
+			"The practice requirements are [3,3]. The four feeds are [3,0], [0,3], [2,2] and [1,1]. Both [1,2] and [3,4] meet the requirements and every single feed falls short. The result is 2 1 2 because [1,2] comes first.",
+		tasks: "Complete minimumFeedSet in Main.java. Search in increasing set size. Within each size, choose higher indices at every new depth and try indices in ascending order. Track vitamin totals, undo each failed choice and return the first adequate set.",
+		checks: "For tiny inputs, enumerate all subsets and sort adequate lists by count and indices. Check ties, zero contributions and a case in which every feed is required. The search takes O(V × 2^G) time and O(V + G) auxiliary space.",
+		retry: "Change the requirement so the previously chosen pair is inadequate. Construct two valid minimum solutions, predict which index list wins, and check with an independent bit-mask enumeration."
+	}
+];
+
 // Exact source roles and existing lesson identities, including the transition log.
 export const silverJavaPacks = [
 	{
@@ -189,6 +244,38 @@ export const silverJavaPacks = [
 			}
 		]
 	},
+	...silverJavaTraining.map(
+		({ save, oldTitle, retryTitle, ...training }) => ({
+			...training,
+			revision: trainingRevision,
+			input: `${training.slug}.in`,
+			output: `${training.slug}.out`,
+			mainFile: "Main.java",
+			expectedFile: "sample.expected",
+			assignments: [
+				{
+					itemId: `${studioId}-supplemental-core-project-${save}`,
+					moduleId: studioId,
+					moduleTitle: studioTitle,
+					section: "supplementalProjects" as const,
+					variant: "practice" as const,
+					learningPath: "choice" as const,
+					previousTitle: `${oldTitle}: Core Project`,
+					title: training.title
+				},
+				{
+					itemId: `${studioId}-supplemental-extension-challenge-${save}`,
+					moduleId: studioId,
+					moduleTitle: studioTitle,
+					section: "supplementalProjects" as const,
+					variant: "retry" as const,
+					learningPath: "challenge" as const,
+					previousTitle: `${oldTitle}: Extension Challenge`,
+					title: retryTitle
+				}
+			]
+		})
+	),
 	...silverJavaPractice.map(({ legacySlug, ...practice }) => ({
 		...practice,
 		revision: practiceRevision,
@@ -271,7 +358,7 @@ export function silverJavaNativeInstructions(
 	return [
 		...commands,
 		`Keep ${pack.input} in the extracted working directory. Check exit status before reading ${pack.output}; the browser Input panel does not replace ${pack.input}. The untouched learner exits 2, creates no answer file and preserves an earlier answer. Input and result guards do not grade the algorithm.`,
-		`PowerShell: New-Item -ItemType Directory -Force target/classes; run the same javac and java commands, stopping on a nonzero $LASTEXITCODE. Read the successful answer with Get-Content ${pack.output}. The reference includes ${pack.slug}.expected for sample comparison.`
+		`PowerShell: New-Item -ItemType Directory -Force target/classes; run the same javac and java commands, stopping on a nonzero $LASTEXITCODE. Read the successful answer with Get-Content ${pack.output}. Compare with ${"expectedFile" in pack ? pack.expectedFile : `${pack.slug}.expected`}.`
 	];
 }
 
@@ -297,7 +384,9 @@ export function silverJavaCourseBrief(
 				? "**Learning sequence:** This optional practice is a transition log. Preserve the structural idea, failed approach and transfer from Bronze; use a changed case to explain the decision, not only another copy of the sample."
 				: assignment.variant === "practice"
 					? "**Learning sequence:** Optional practice. Predict the result, trace the state, and compare an independent check with the completed learner attempt."
-					: "**Learning sequence:** This is optional practice after the required checkpoint. Close the reference and reconstruct a changed-case attempt with fresh predictions and a mismatch explanation. Repeating the original sample does not complete this retry.";
+					: "expectedFile" in pack
+						? "**Learning sequence:** Optional changed-case reconstruction. Keep the first attempt, close the reference and solve a different case from a fresh starter."
+						: "**Learning sequence:** This is optional practice after the required checkpoint. Close the reference and reconstruct a changed-case attempt with fresh predictions and a mismatch explanation. Repeating the original sample does not complete this retry.";
 	return [
 		`## ${assignment.title}`,
 		sequence,
@@ -305,7 +394,7 @@ export function silverJavaCourseBrief(
 		...(assignment.variant === "practice"
 			? []
 			: [
-					"Existing saved attempts keep their code, inputs, notes and timestamps. The confirmed Java import saves separately from older C++ attempts. The existing required and optional progress entries remain separate; learner and reference have separate saved roles."
+					"Existing saved attempts keep their code, inputs, notes and timestamps. The confirmed Java import saves separately from earlier attempts. The existing required and optional progress entries remain separate; learner and reference have separate saved roles."
 				]),
 		"## Contract and reasoning",
 		pack.contract,
@@ -316,7 +405,9 @@ export function silverJavaCourseBrief(
 		pack.checks,
 		assignment.variant === "core"
 			? "Record two changed-case predictions, an independent check and a mismatch explanation. An instructor walkthrough pauses at the same invariant, trace and testing checkpoints."
-			: pack.retry,
+			: assignment.variant === "practice" && "expectedFile" in pack
+				? "Save the first attempt with a prediction, a trace and an independent comparison."
+				: pack.retry,
 		"## Open, save and run",
 		workflow,
 		`\`\`\`sh\n${[mkdir, compile, run].join("\n")}\n\`\`\``,

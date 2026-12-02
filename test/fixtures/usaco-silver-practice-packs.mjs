@@ -112,3 +112,94 @@ export const silverPracticeFixtures = packs.flatMap(pack =>
 		previousSourceUrl: `https://github.com/${repository}/tree/main/${pack.folder}/${role}`
 	}))
 );
+
+const trainingPacks = [
+	{
+		"slug": "sprime",
+		"folder": "US11-Superprime-Rib",
+		"save": "superprime-rib",
+		"expected": "23\n29\n31\n37\n53\n59\n71\n73\n79\n",
+		"hashes": {
+			"starter": {
+				"Main.java": "c0c4ac9204fc7d18cdf01cb7234c9bbc7e2fa1168a31a00c604eeedee9f79a2d",
+				"README.md": "1a481b8c77989c51c18ddf8734243c7aee2e035fa40ea53ad64b3c9f2ba2767d",
+				"sprime.in": "53c234e5e8472b6ac51c1ae1cab3fe06fad053beb8ebfd8977b010655bfdd3c3",
+				"sample.expected": "0db4480019524ede3665f5b8ee93a77b2f7320e2e3871080bd436c6ab4e0da9f"
+			},
+			"solution": {
+				"Main.java": "6bfa113ab81557688ff4dd925cb27575a9b307a763ae928b4d42b21264fd0987",
+				"README.md": "f39b20add1694aca1e8b67a13e716976ac496bbbf563bc35f3519feb421f0ee7",
+				"sprime.in": "53c234e5e8472b6ac51c1ae1cab3fe06fad053beb8ebfd8977b010655bfdd3c3",
+				"sample.expected": "0db4480019524ede3665f5b8ee93a77b2f7320e2e3871080bd436c6ab4e0da9f"
+			}
+		}
+	},
+	{
+		"slug": "sort3",
+		"folder": "US15-Sorting-a-Three-Valued-Sequence",
+		"save": "sorting-a-three-valued-sequence",
+		"expected": "2\n",
+		"hashes": {
+			"starter": {
+				"Main.java": "9b0a750db45ede0116e57bad0ac3d12afc2f5d1732d5cb5b107b06c6cb7303da",
+				"README.md": "e76861d3d588843958352d7b40a8a2d7db6a6eb38c8484e95ccb549cf8839011",
+				"sort3.in": "deafcd6cde75595bfdfb254f940b30d412468072fc1aa702125319446647b80d",
+				"sample.expected": "53c234e5e8472b6ac51c1ae1cab3fe06fad053beb8ebfd8977b010655bfdd3c3"
+			},
+			"solution": {
+				"Main.java": "40449c19bd9210c35f34e4c8dea325e9c4a287e44925a5ad827fb653800074ba",
+				"README.md": "f276ca178a660622ad7b9e6fce307a08bb4237ae1213acf7514b720b6b7d7bee",
+				"sort3.in": "deafcd6cde75595bfdfb254f940b30d412468072fc1aa702125319446647b80d",
+				"sample.expected": "53c234e5e8472b6ac51c1ae1cab3fe06fad053beb8ebfd8977b010655bfdd3c3"
+			}
+		}
+	},
+	{
+		"slug": "holstein",
+		"folder": "US16-Healthy-Holsteins",
+		"save": "healthy-holsteins",
+		"expected": "2 1 2\n",
+		"hashes": {
+			"starter": {
+				"Main.java": "a93abed175523f391721ac9ed5121547a40399fef7c42fe30fc15caa92b023d6",
+				"README.md": "2ab02c246af06460e63360aaf1f41e3c68d2e8365cb29c2af0151895940bd87c",
+				"holstein.in": "d9aa45f9df3b219ba347a80a91b249cb522768eba951c96080e1f9654368beba",
+				"sample.expected": "5eb6d903bb68d63aeabbc0dadca8c807b25fee3343298d8f22d634c375701391"
+			},
+			"solution": {
+				"Main.java": "6f247d42866f1875f51300d9ce1b4d7d683ca47575c5d635771af1e20070d19a",
+				"README.md": "ce0d4eb70f1d3612bbcb3d0c67c1bffc3f82d2d83ecefbc9c500e8739b9d8bc6",
+				"holstein.in": "d9aa45f9df3b219ba347a80a91b249cb522768eba951c96080e1f9654368beba",
+				"sample.expected": "5eb6d903bb68d63aeabbc0dadca8c807b25fee3343298d8f22d634c375701391"
+			}
+		}
+	}
+];
+
+export const silverTrainingFixtures = trainingPacks.flatMap(pack =>
+	["core-project", "extension-challenge"].flatMap((type, index) =>
+		["starter", "solution"].map(role => ({
+			repository,
+			revision: "9a92565bf93b16c1294a001767bd7a89cd3f63ea",
+			catalogRevision: "9a92565bf93b16c1294a001767bd7a89cd3f63ea",
+			courseId: "usaco-silver",
+			folder: `${pack.folder}/${role}`,
+			anchor,
+			itemId: `${anchor}-supplemental-${type}-${pack.save}`,
+			mode: "java",
+			input: `${pack.slug}.in`,
+			output: `${pack.slug}.out`,
+			expected: pack.expected,
+			hashes: pack.hashes[role],
+			reference: role === "solution",
+			silverJavaPack: pack.slug,
+			coreVariant: index === 0 ? "practice" : "retry",
+			mainFile: "Main.java",
+			directoryRequests: 1,
+			projectKeySuffix: "native-java",
+			lessonView: 2,
+			previousMode: "java",
+			previousSourceUrl: `https://github.com/${repository}/tree/main/${pack.folder}/${role}`
+		}))
+	)
+);
