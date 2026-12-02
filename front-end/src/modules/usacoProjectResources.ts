@@ -364,6 +364,18 @@ export const usacoRestoredResources = [
 	{
 		course: "usaco-gold",
 		repository: "USACO-Gold",
+		folder: "UG12-Why-Did-the-Cow-Cross-the-Road",
+		mode: "java"
+	},
+	{
+		course: "usaco-gold",
+		repository: "USACO-Gold",
+		folder: "UG31-Why-Did-the-Cow-Cross-the-Road-II",
+		mode: "java"
+	},
+	{
+		course: "usaco-gold",
+		repository: "USACO-Gold",
 		folder: "UG4-Cow-Checklist",
 		mode: "java"
 	},

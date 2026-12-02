@@ -42,6 +42,40 @@ export const goldHistoricalPacks = [
 		output: "cownomics.out"
 	},
 	{
+		slug: "visit-fj",
+		title: "Why Did the Cow Cross the Road",
+		folder: "UG12-Why-Did-the-Cow-Cross-the-Road",
+		revision: "4710da2efef7f27193c0122f8d86bb620d46be58",
+		purpose:
+			"Optional shortest-path practice that adds a move counter to a weighted grid. [February 2017 USACO Gold problem 1](https://usaco.org/index.php?page=viewproblem2&cpid=717).",
+		contract:
+			"Read visitfj.in. N is 3 through 100 and T is 0 through 1000000. Read N rows of N meal costs from 1 through 100000. Travel from the northwest to the southeast corner by moving to cardinal neighbors. Pay T for every move and the destination field's meal cost after every third move. A meal may be due on the final move. Write the least total time and a newline to visitfj.out.",
+		prediction:
+			"The practice grid is 3 × 3, with T=2 and all meal costs equal to 1. A shortest route makes four moves and pays one meal. Its cost is 9, as shown in sample.expected. Trace a four-move route and mark the field where it pays.",
+		tasks: "Complete minimumTime in Main.java. Start with phase zero at the northwest corner. For each legal neighboring field, advance the phase, calculate the edge cost and relax the matching state. Skip stale queue entries. Accept any phase when the goal state is settled.",
+		model: "A field alone cannot determine what the next move costs. Use the field and the number of completed moves modulo three as a state. A move always pays T, and a move whose new phase is zero pays the destination meal too. All edge weights are nonnegative, so Dijkstra can settle each state once. There are O(N²) states and edges. Use O(N² log N) time and O(N²) space.",
+		checks: "For tiny grids, independently repeat complete sweeps over all state edges and check the best goal cost. Include T=0 and a 4 × 4 unit-cost grid whose sixth move pays at the goal. Compare a short route through costly meal cells with a longer route through cheaper cells.",
+		input: "visitfj.in",
+		output: "visitfj.out"
+	},
+	{
+		slug: "no-cross",
+		title: "Why Did the Cow Cross the Road II",
+		folder: "UG31-Why-Did-the-Cow-Cross-the-Road-II",
+		revision: "4710da2efef7f27193c0122f8d86bb620d46be58",
+		purpose:
+			"Optional prefix dynamic-programming practice for order-preserving matching. [February 2017 USACO Gold problem 2](https://usaco.org/index.php?page=viewproblem2&cpid=718).",
+		contract:
+			"Read nocross.in. N is 1 through 1000, followed by two permutations of breed IDs 1 through N. Connect pairs of opposite entries with breed IDs differing by at most four. Each entry can belong to one pair. The paired entries must occur in the same relative order on both sides so their crosswalks do not intersect. Write the maximum pair count followed by a newline to nocross.out.",
+		prediction:
+			"The practice orders are 1,2,3,4,5,6 and 6,1,2,3,4,5. Pair the identical IDs 1 through 5. Matching all six entries would require pairing each with the entry in its opposite position, so the first pair would differ by five. The maximum is 5, as shown in sample.expected.",
+		tasks: "Complete maximumCrosswalks in Main.java. Fill a small table with an empty prefix row and column. Compare skipping either final entry with pairing the final entries when allowed. Then roll the table down to one row and explicitly preserve the previous diagonal.",
+		model: "If the last two entries are paired, the rest of the pairs must come from both shorter prefixes. If they are not paired to one another, one of the last entries is unused. Taking the best of these choices accounts for every matching. In a rolling array, best[j] before updating is the row above, best[j−1] is the new left value, and the saved diagonal comes from the old row. Time is O(N²) and auxiliary space is O(N).",
+		checks: "For tiny inputs, enumerate increasing choices of positions on both sides and compare the IDs at paired positions. Include N=1, a boundary difference of four, a rejected difference of five and a choice where matching greedily loses. Identical orders of 1000 breeds permit 1000 pairs.",
+		input: "nocross.in",
+		output: "nocross.out"
+	},
+	{
 		slug: "cow-checklist",
 		title: "Cow Checklist",
 		folder: "UG4-Cow-Checklist",
@@ -169,6 +203,29 @@ export const goldHistoricalAssignments = [
 		variant: "first",
 		title: "Bovine Genomics",
 		previousFolder: "UG38-Bovine-Genomics"
+	},
+	{
+		id: "usaco-gold-optional-historical-and-applied-gold-studios-supplemental-core-project-why-did-the-cow-cross-the-road",
+		slug: "visit-fj",
+		variant: "first",
+		title: "Visit FJ: Shortest Paths with a Move Phase",
+		previousFolder: "UG12-Why-Did-the-Cow-Cross-the-Road",
+		previousTitle: "Core Project"
+	},
+	{
+		id: "usaco-gold-optional-historical-and-applied-gold-studios-supplemental-extension-challenge-why-did-the-cow-cross-the-road",
+		slug: "visit-fj",
+		variant: "retry",
+		title: "Visit FJ: Changed-Cost Retry",
+		previousFolder: "UG12-Why-Did-the-Cow-Cross-the-Road",
+		previousTitle: "Extension Challenge"
+	},
+	{
+		id: "usaco-gold-unit-2-shortest-paths-dags-and-weighted-graphs-supplemental-why-did-the-cow-cross-the-road-ii",
+		slug: "no-cross",
+		variant: "first",
+		title: "No Cross: Order-Preserving Matching",
+		previousFolder: "UG31-Why-Did-the-Cow-Cross-the-Road-II"
 	},
 	{
 		id: "usaco-gold-optional-historical-and-applied-gold-studios-supplemental-cow-checklist",
@@ -432,6 +489,8 @@ function historicalVariantTask(
 ) {
 	if (assignment.variant === "first")
 		return "This optional practice is a first implementation after the matching unit. Predict the sample and one transition, complete the marked tasks, save the attempt, and compare two changed cases with an independent model before consulting the reference.";
+	if (assignment.variant === "retry" && assignment.slug === "visit-fj")
+		return "This optional retry follows a saved first implementation. After at least two days, close the reference and reconstruct the move-phase states with different data. Use a zero crossing cost and a grid where a longer route can avoid an expensive meal. Compare against full edge-relaxation sweeps on a tiny grid before revisiting the reference.";
 	if (assignment.variant === "retry")
 		return "This optional practice is a changed-case retry. Preserve the first implementation, wait at least two days, close the reference and reconstruct the four tasks using different data. Include a boundary case and an independently checked mismatch. Repeating the identical sample does not complete this retry.";
 	const tasks = variantTasks[assignment.slug];

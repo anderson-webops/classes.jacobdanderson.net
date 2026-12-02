@@ -17,7 +17,7 @@ describe("historical Gold assignment migration", () => {
 		const appendix = course.modules.find(module =>
 			module.title.includes("Historical and Applied Gold Studios")
 		)!;
-		expect(goldHistoricalAssignments).toHaveLength(23);
+		expect(goldHistoricalAssignments).toHaveLength(26);
 		const items = course.modules.flatMap(module => [
 			...module.curriculum,
 			...module.supplementalProjects
@@ -27,13 +27,24 @@ describe("historical Gold assignment migration", () => {
 			const matches = items.filter(item => item.id === definition.id);
 			expect(matches).toHaveLength(1);
 			const item = matches[0]!;
-			const destination =
-				definition.slug === "circular-barn"
-					? course.modules.find(module => module.id === "usaco-gold-unit-4-fenwick-and-segment-trees-ordering-and-range-structure")
-					: definition.slug === "bovine-genomics"
-						? course.modules.find(module => module.id === "usaco-gold-unit-7-protected-gold-sets-postmortems-and-platinum-readiness")
-						: appendix;
+			const destinationIds: Partial<Record<string, string>> = {
+				"circular-barn":
+					"usaco-gold-unit-4-fenwick-and-segment-trees-ordering-and-range-structure",
+				"bovine-genomics":
+					"usaco-gold-unit-7-protected-gold-sets-postmortems-and-platinum-readiness",
+				"no-cross": "usaco-gold-unit-1-dynamic-programming-knapsack-and-state-design",
+				"visit-fj": "usaco-gold-unit-2-shortest-paths-dags-and-weighted-graphs"
+			};
+			const destinationId = definition.variant === "first"
+				? destinationIds[definition.slug]
+				: undefined;
+			const destination = destinationId
+				? course.modules.find(module => module.id === destinationId)
+				: appendix;
 			expect(destination?.supplementalProjects).toContain(item);
+			if (definition.slug === "no-cross") {
+				expect(item.aliases).toContain("usaco-gold-unit-1-dynamic-programming-knapsack-and-state-design-supplemental-no-cross-order-preserving-matching");
+			}
 			expect(item.title).toBe(definition.title);
 			expect(item.ideImport).toBe(true);
 			expect(item.learningPath).toBe(

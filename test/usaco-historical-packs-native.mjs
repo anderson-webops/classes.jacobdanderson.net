@@ -233,7 +233,60 @@ function bovineWindowAnswer(input) {
 	throw new Error("Groups must have distinct full rows");
 }
 
+function visitFjAnswer(input) {
+	const [size, crossing, ...meals] = input.trim().split(/\s+/).map(Number);
+	const stateCount = size ** 2 * 3;
+	let distance = Array(stateCount).fill(Infinity);
+	distance[0] = 0;
+	for (let pass = 1; pass < stateCount; pass++) {
+		const next = distance.slice();
+		for (let cell = 0; cell < size ** 2; cell++) {
+			const r = Math.floor(cell / size);
+			const c = cell % size;
+			for (const [row, col] of [[r + 1, c], [r - 1, c], [r, c - 1], [r, c + 1]]) {
+				if (row < 0 || col < 0 || row >= size || col >= size) continue;
+				const target = row * size + col;
+				for (let phase = 0; phase < 3; phase++) {
+					const after = (phase + 1) % 3;
+					const index = target * 3 + after;
+					next[index] = Math.min(next[index], distance[cell * 3 + phase] + crossing + (after === 0 ? meals[target] : 0));
+				}
+			}
+		}
+		distance = next;
+	}
+	return `${Math.min(...distance.slice(-3))}\n`;
+}
+
+function noCrossAnswer(input) {
+	const [size, ...rows] = input.trim().split(/\s+/).map(Number);
+	assert.ok(size <= 8);
+	const subsequences = values => Array.from({ length: 2 ** size }, (_, mask) =>
+		values.filter((_, i) => (mask & (1 << i)) !== 0));
+	const left = subsequences(rows.slice(0, size));
+	const right = subsequences(rows.slice(size));
+	let answer = 0;
+	for (const a of left) {
+		for (const b of right) {
+			if (a.length > answer && a.length === b.length && a.every((value, i) => Math.abs(value - b[i]) <= 4)) {
+				answer = a.length;
+			}
+		}
+	}
+	return `${answer}\n`;
+}
+
 const contracts = {
+	"visit-fj": {
+		oracle: visitFjAnswer,
+		cases: ["3 0\n1 2 3 4 5 6 7 8 9\n", "4 2\n1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1\n", "3 1\n1 4 1 4 1 100 1 100 1\n"],
+		refusedCases: ["2 0\n1 1 1 1\n", "3 0\n0 1 1 1 1 1 1 1 1\n"]
+	},
+	"no-cross": {
+		oracle: noCrossAnswer,
+		cases: ["1\n1\n1\n", "6\n1 2 3 4 5 6\n6 5 4 3 2 1\n", "8\n1 2 3 4 5 6 7 8\n8 1 6 3 4 5 2 7\n"],
+		refusedCases: ["2\n1 1\n1 2\n", "2\n1 3\n1 2\n"]
+	},
 	"circular-barn": {
 		oracle: circularBarnAnswer,
 		cases: ["3\n0\n0\n3\n", "3\n1\n1\n1\n", "5\n0\n1\n0\n3\n1\n"],

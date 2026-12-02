@@ -681,6 +681,8 @@ describe("restored USACO project workflows", () => {
 							: pack.mode === "java"
 								? [
 										"UG4-Cow-Checklist",
+										"UG12-Why-Did-the-Cow-Cross-the-Road",
+										"UG31-Why-Did-the-Cow-Cross-the-Road-II",
 										"UG37-Circular-Barn",
 										"UG38-Bovine-Genomics",
 										"UG1-Hoof-Paper-Scissors",
