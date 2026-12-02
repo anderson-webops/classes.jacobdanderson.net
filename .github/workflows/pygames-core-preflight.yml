@@ -8,7 +8,7 @@ on:
       course:
         description: Course verification to run
         type: choice
-        options: [data-science-foundations, data-science-dashboard, data-science-chart, data-science-report, data-science-grouped, data-science-cleaning, data-science-csv, machine-learning-library, javascript-superstar-readings, machine-learning-neurons, machine-learning, network-practice, network-archive-six, javascript-circle-march, network-capstone-optional, network-diagnostics-five, network-kernel-optional, network-firewall-optional, network-dns-optional, java-refactoring-followup, java-refactoring-final, release-checks, ai-studios, swift-map, javascript-business-directory, java-testability, java-pattern-journeys, java-generalization, java-method-calls, javascript-hundred-squares, javascript-businesses, javascript-small-talk, java-conditional-flow, javascript-lyrics, javascript-weather, vendored-d3, java-value-data, course-choices, javascript-checkpoints, javascript-snowflake, dependency-repair, java-ownership-move, java-composing, java-refactoring, java-studios, java-capstone, java-judgment, java-architecture, java-collaboration, java-behavioral, java-structural, java-boundary, java-creational, java-foundations, java-patterns, java-recursion, pygames, networking, ai-setup, self-study, physics-models, bootcamp, scratch-originals, scratch-readings, course-audit, scratch-tasks, tracker-evidence, native-release-evidence]
+        options: [usaco-workflows, data-science-foundations, data-science-dashboard, data-science-chart, data-science-report, data-science-grouped, data-science-cleaning, data-science-csv, machine-learning-library, javascript-superstar-readings, machine-learning-neurons, machine-learning, network-practice, network-archive-six, javascript-circle-march, network-capstone-optional, network-diagnostics-five, network-kernel-optional, network-firewall-optional, network-dns-optional, java-refactoring-followup, java-refactoring-final, release-checks, ai-studios, swift-map, javascript-business-directory, java-testability, java-pattern-journeys, java-generalization, java-method-calls, javascript-hundred-squares, javascript-businesses, javascript-small-talk, java-conditional-flow, javascript-lyrics, javascript-weather, vendored-d3, java-value-data, course-choices, javascript-checkpoints, javascript-snowflake, dependency-repair, java-ownership-move, java-composing, java-refactoring, java-studios, java-capstone, java-judgment, java-architecture, java-collaboration, java-behavioral, java-structural, java-boundary, java-creational, java-foundations, java-patterns, java-recursion, pygames, networking, ai-setup, self-study, physics-models, bootcamp, scratch-originals, scratch-readings, course-audit, scratch-tasks, tracker-evidence, native-release-evidence]
         default: pygames
       full_source_runtime:
         description: Also verify every pinned original PyGames runtime profile
@@ -3560,3 +3560,53 @@ jobs:
           path: output/${{ inputs.course }}/
           if-no-files-found: error
           retention-days: 14
+
+  usaco-workflows:
+    if: inputs.course == 'usaco-workflows'
+    env:
+      CLASSES_FAMILY_TASK_ID: usaco-workflow-validation
+      CLASSES_FAMILY_HEAVY_TIMEOUT_MS: 2700000
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+        - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+          with:
+              persist-credentials: false
+        - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+          with:
+              node-version: 26.13.1
+              cache: npm
+        - name: Pin npm version
+          run: |
+              npm i -g npm@12.2.3
+              npm -v
+              test "$(npm --version)" = "12.2.3"
+        - name: Install deps
+          run: node scripts/classes-family-heavy-task.mjs -- npm ci
+        - name: Build front-end
+          run: node scripts/classes-family-heavy-task.mjs -- npm run -w front-end build
+        - name: Verify restored USACO imports and native file I/O
+          env:
+              COURSE_IMPORT_SCREENSHOT_DIR: output/playwright
+          run: |
+              set -o pipefail
+              mkdir -p output/usaco-workflow
+              git rev-parse HEAD HEAD^ > output/usaco-workflow/source-identities.txt
+              JAVAC="$JAVA_HOME_21_X64/bin/javac" JAVA="$JAVA_HOME_21_X64/bin/java" COURSE_IMPORT_JAVAC="$JAVA_HOME_21_X64/bin/javac" COURSE_IMPORT_JAVA="$JAVA_HOME_21_X64/bin/java" node scripts/classes-family-heavy-task.mjs -- node --test test/usaco-course-import-browser.test.mjs | tee output/usaco-workflow/full.log
+
+        - name: Retain USACO project workflow screenshots
+          uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+          with:
+              name: usaco-workspace-screenshots
+              path: output/playwright/course-import-usaco-*.png
+              if-no-files-found: error
+              retention-days: 7
+
+        - name: Retain complete USACO workflow evidence
+          if: always()
+          uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+          with:
+              name: usaco-workflow-logs
+              path: output/usaco-workflow/
+              if-no-files-found: ignore
+              retention-days: 7
