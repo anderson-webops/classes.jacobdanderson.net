@@ -19,6 +19,7 @@ import {
 	timeMooneySavedItemId,
 	usacoRestoredResources
 } from "@/modules/usacoProjectResources";
+import { silverJavaAssignment } from "@/modules/usacoSilverJavaPacks";
 import { useAppStore } from "@/stores/app";
 import { useCoursesStore } from "@/stores/courses";
 import { marathonSavedItemId } from "@/stores/courses/usacoRestoredProjectBriefs";
@@ -604,6 +605,10 @@ describe("restored USACO project workflows", () => {
 				);
 			expect(matches.length, pack.folder).toBeGreaterThan(0);
 			for (const item of matches) {
+				const silverPractice =
+					pack.course === "usaco-silver" &&
+					silverJavaAssignment(item.id)?.assignment.variant ===
+						"practice";
 				expect(item.ideImport).toBe(true);
 				expect(item.solutionLink).toBeUndefined();
 				expect(item.content).not.toContain("/solution");
@@ -617,7 +622,13 @@ describe("restored USACO project workflows", () => {
 					"Protected mocks"
 				])
 					expect(item.content, pack.folder).toContain(contract);
-				expect(item.content.length).toBeGreaterThan(2200);
+				if (silverPractice) {
+					expect(item.content).toContain("Main < sample.in");
+					expect(item.content).toContain("sample.expected");
+					expect(item.content).toContain("no standard output");
+				} else {
+					expect(item.content.length).toBeGreaterThan(2200);
+				}
 				expect(item.content).not.toContain("**Studio focus:**");
 				expect(item.content).not.toContain("**Build steps:**");
 				const visibleProjectContent = lessonContentSections(
@@ -641,9 +652,11 @@ describe("restored USACO project workflows", () => {
 					pack.folder === "UB63-Feeding-the-Cows" ||
 					pack.folder === "UG0-Contest-Contract" ||
 					pack.folder === "UG22-Binary-Indexed-Tree-Fenwick-Tree";
-				expect(item.content).toContain(
-					stdio ? "prints no answer" : "no answer file"
-				);
+				if (!silverPractice) {
+					expect(item.content).toContain(
+						stdio ? "prints no answer" : "no answer file"
+					);
+				}
 				if (stdio) {
 					expect(item.content).toContain("Input panel");
 					expect(item.content).toContain(

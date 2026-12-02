@@ -322,7 +322,7 @@ export function silverJavaCourseBrief(
 		`\`\`\`sh\n${[mkdir, compile, run].join("\n")}\n\`\`\``,
 		...nativeNotes,
 		assignment.variant === "practice"
-			? "Start in IDE and confirm the import. Save the learner attempt and explain one changed case before opening the separate reference. Use the printed result and an independent check to evaluate the completed algorithm."
+			? "Start in IDE and confirm the import. Existing saved attempts reopen with their edits. Explain one changed case before opening the separate reference. Protected mocks and active contests start from empty files."
 			: "Open the learner resource and confirm the import before fetching files. Save the learner attempt and explanation before opening the separately saved reference. The driver validates input and answer structure, not optimality. Protected mocks and active contests start from empty files and keep solution browsing closed."
 	].join("\n\n");
 }
