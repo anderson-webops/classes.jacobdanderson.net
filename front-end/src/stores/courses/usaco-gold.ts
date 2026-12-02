@@ -1965,7 +1965,7 @@ for (const module of usacoGoldCourse.modules) {
 		const assignment = goldHistoricalAssignments.find(
 			entry =>
 				item.projectLink?.includes(`/${entry.previousFolder}`) &&
-				(!entry.previousTitle ||
+				(!("previousTitle" in entry) ||
 					item.title.includes(entry.previousTitle))
 		);
 		if (assignment) {
