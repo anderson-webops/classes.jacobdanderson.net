@@ -409,18 +409,27 @@ const cSystemsEngineeringSourceCourse: RawCourse = {
 			curriculum: [
 				{
 					title: "C Strings vs Raw Byte Arrays",
-					content:
-						"C strings are one special convention built on top of bytes: a sequence terminated by `\\0`. A byte buffer is not automatically a string, and treating arbitrary bytes like text is a fast path to truncated reads or misleading output."
+					preserveInstructions: true,
+					content: [
+						"Consider the four bytes `41 00 42 43` in hexadecimal. As a C string, scanning stops at the first zero, so its length is one and its visible text is `A`. As a binary span with length four, the zero and the two following bytes are part of the data.",
+						"Use string functions only when the input contains a terminator within readable memory. Use an explicit length for a byte span. Compare the printed string and the hex dump of the same four bytes in the workbench."
+					].join("\n\n")
 				},
 				{
 					title: "Length vs Capacity and Null Termination",
-					content:
-						"Separate the number of meaningful characters from the size of the allocated buffer. Explain why a destination buffer needs capacity-aware copying and where the terminator ends up after a safe copy."
+					preserveInstructions: true,
+					content: [
+						'`char label[4] = "cat"` has capacity four and string length three. The fourth byte holds the zero terminator. Overwriting that byte with a printable character removes the terminator unless another zero fits within the array.',
+						"For a copy into a positive capacity C, reserve one slot for the terminator and store it immediately after the copied characters. A capacity of zero permits no writes. Predict the result for a four-character source and a four-byte destination before running the workbench."
+					].join("\n\n")
 				},
 				{
 					title: "Safe Copy Patterns and Byte Dumps",
-					content:
-						"Model fixed-buffer copy rules that preserve space for the terminator and then inspect the actual bytes after the copy. This makes the difference between 'I think it copied safely' and 'I can prove what is in memory' much more concrete."
+					preserveInstructions: true,
+					content: [
+						"In a bounded copy of `cats` into four bytes, the destination bytes are `63 61 74 00` in the course fixtures. Record three copied bytes and one terminator. Include a zero-capacity case and an exactly fitting source in the tests.",
+						"For a binary span, copy the agreed length and report whether it fits. Use `memmove` if the source and destination can overlap. Dump the number of bytes you intend to inspect so an embedded zero does not hide a later byte."
+					].join("\n\n")
 				},
 				{
 					title: "Project: Byte Buffer Workbench",
@@ -437,8 +446,9 @@ const cSystemsEngineeringSourceCourse: RawCourse = {
 			supplementalProjects: [
 				{
 					title: "Engineering Notebook: Strings and Byte Buffers",
+					preserveInstructions: true,
 					content:
-						"Keep a short engineering notebook for strings and byte buffers that records the byte view, memory view, compiler or runtime evidence, and one plain-language explanation of why the code worked or failed. Focus especially on terminators, capacity checks, and why byte dumps tell a truer story than text output alone to build the habit of explaining systems behavior instead of only trusting output.",
+						"Use the Byte Buffer Workbench to record the source length, destination capacity, the bytes actually copied, and the position of the terminator for a clipped label. Then use a binary span with an embedded zero and compare its counted length with the string prefix. Keep the two output contracts separate.",
 					projectLink:
 						"https://github.com/instruction-material/C-Systems-Engineering/blob/7e301cb656d73e56182bc5d9bba279c9adf78372/CSE5-Byte-Buffer-Workbench/README.md"
 				},
@@ -475,18 +485,27 @@ const cSystemsEngineeringSourceCourse: RawCourse = {
 			curriculum: [
 				{
 					title: "FILE Pointers, Buffered I O, and Binary vs Text Modes",
-					content:
-						"`FILE *` is the basic stream handle for structured reading and writing. The important decisions are when text parsing is appropriate, when binary formats are more stable, and why checking return values matters more than assuming the file behaved as expected."
+					preserveInstructions: true,
+					content: [
+						'Open a text stream with `fopen(path, "r")` or a binary input with `fopen(path, "rb")`. Check the returned `FILE *` before reading. For six raw bytes, `fread(bytes, 1, 6, stream)` returns the number of bytes actually read.',
+						"If the count is short, check `ferror(stream)` for a read error. For a fixed-size record, zero bytes at an ordinary end of file can finish the loop, while one through five bytes form a partial record. Check the result before decoding. Close the stream on every path that successfully opened it."
+					].join("\n\n")
 				},
 				{
 					title: "Reading Structured Data One Field at a Time",
-					content:
-						"Use small record formats to show why systems code often reads fields explicitly instead of trusting compiler-dependent struct layout on disk. This connects file parsing directly to endianness, checksums, and later protocol work."
+					preserveInstructions: true,
+					content: [
+						"If a toy format writes the bytes `12 34` for a 16-bit big-endian field, the value is `0x1234`. Decode the higher byte first. The two bytes belong to the serialized format, independently of the host’s struct padding or byte order.",
+						"Write down each field’s width and byte order and check the remaining record length before reading it. In the packet and log projects, use their stated layouts and confirm expected bytes against a small fixture."
+					].join("\n\n")
 				},
 				{
 					title: "Checksums, Validation, and Parse Boundaries",
-					content:
-						"Validation is part of parsing, not an optional afterthought. Reject bad magic values, mismatched checksums, or truncated records before treating bytes as trustworthy data."
+					preserveInstructions: true,
+					content: [
+						"Check that enough bytes remain before reading a header or field. Validate the format marker and version, then verify the declared length fits the buffer. Compute a checksum over the documented byte range only after those bounds are established.",
+						"A packet with a matching checksum can still have an unsupported version. Compare a complete packet, a truncated packet, and a complete packet with the wrong version. For each, identify the first check that should decide the outcome."
+					].join("\n\n")
 				},
 				{
 					title: "Project: Packet Serializer Deserializer",
@@ -518,8 +537,9 @@ const cSystemsEngineeringSourceCourse: RawCourse = {
 			supplementalProjects: [
 				{
 					title: "Engineering Notebook: Files, Streams, and Parsing",
+					preserveInstructions: true,
 					content:
-						"Keep a short engineering notebook for files, streams, and parsing that records the byte view, memory view, compiler or runtime evidence, and one plain-language explanation of why the code worked or failed. Focus especially on record boundaries, validation order, and why bad input must be rejected before decoding proceeds to build the habit of explaining systems behavior instead of only trusting output.",
+						"Use the fixed-size log reader to compare a complete final record with a partial final record. Record the bytes returned by the read, the expected record length, and the parser decision. For the packet project, record a separate example where the checksum matches but the format version is unsupported.",
 					projectLink:
 						"https://github.com/instruction-material/C-Systems-Engineering/blob/7e301cb656d73e56182bc5d9bba279c9adf78372/CSE6-Packet-Serializer-Deserializer/README.md"
 				},
@@ -556,18 +576,27 @@ const cSystemsEngineeringSourceCourse: RawCourse = {
 			curriculum: [
 				{
 					title: "malloc, calloc, realloc, and free",
-					content:
-						"Heap allocation calls are explicit ownership decisions instead of generic ways to 'make more memory.' Track which call zeroes memory, which one resizes an existing region, and why every successful allocation needs a clear path to cleanup."
+					preserveInstructions: true,
+					content: [
+						"`malloc` reserves bytes whose initial values are unspecified. `calloc` initializes the allocated bytes to zero. Check size calculations and the returned pointer before storing elements. Pair each successful allocation with one owner that releases it when the work is done.",
+						"For a checked, nonzero resize, store the result of `realloc` in a temporary pointer. On failure the original allocation remains owned. On success update the owner to the result and use that new pointer for all subsequent accesses."
+					].join("\n\n")
 				},
 				{
 					title: "Ownership and Lifetime Invariants",
-					content:
-						"Frame lifetime as an invariant story: who owns the allocation, who may borrow it temporarily, and when the program considers it invalid. This prepares for reasoning about leaks, invalid frees, and stale pointers before those bugs become difficult to debug."
+					preserveInstructions: true,
+					content: [
+						"The ring buffer owns its backing allocation. An index or pointer used while reading one element is temporary. If a grow operation succeeds, use the new backing storage and preserve the order of the queued elements. If it fails, leave the original queue usable.",
+						"Trace two state transitions in the notebook. On success record the new head, capacity, and FIFO order. On failure record the old pointer, count, and values. Explain who still owns the storage after each transition."
+					].join("\n\n")
 				},
 				{
 					title: "Leaks, Double Frees, and Invalid Access",
-					content:
-						"Use small examples to show how heap bugs usually come from broken lifetime rules rather than from the allocator itself being mysterious. Describe each failure in terms of ownership and cleanup instead of only saying the program crashed."
+					preserveInstructions: true,
+					content: [
+						"An allocation leaks when its owner loses the pointer before release. A double free tries to release an allocation whose lifetime has already ended. A stale reference still points to an ended lifetime and cannot be used for access.",
+						"Trace these cases from allocation, through the last permitted use, to cleanup. In the ring-buffer tests, use the provided allocation-failure hook to exercise the error path while preserving the queued values. Use the sanitizer results to explain the paths that were actually exercised."
+					].join("\n\n")
 				},
 				{
 					title: "Project: Dynamic Ring Buffer",
@@ -584,8 +613,9 @@ const cSystemsEngineeringSourceCourse: RawCourse = {
 			supplementalProjects: [
 				{
 					title: "Engineering Notebook: Dynamic Memory and Lifetime",
+					preserveInstructions: true,
 					content:
-						"Keep a short engineering notebook for dynamic memory and lifetime that records the byte view, memory view, compiler or runtime evidence, and one plain-language explanation of why the code worked or failed. Focus especially on allocation ownership, resize rules, and what cleanup path makes the data structure safe to destroy to build the habit of explaining systems behavior instead of only trusting output.",
+						"Start with a wrapped queue and write its logical FIFO order separately from its physical indices. Record the relocation after a successful grow. Then use the supplied failing allocation fixture and record that the original capacity, count, and queued values are still available.",
 					projectLink:
 						"https://github.com/instruction-material/C-Systems-Engineering/blob/7e301cb656d73e56182bc5d9bba279c9adf78372/CSE7-Dynamic-Ring-Buffer/README.md"
 				},
@@ -622,23 +652,35 @@ const cSystemsEngineeringSourceCourse: RawCourse = {
 			curriculum: [
 				{
 					title: "Callbacks and Function Pointer Basics",
-					content:
-						"Function pointers are stored behavior: one part of the program can call another indirectly. The practical model is callbacks, handlers, and code selected by data rather than exotic syntax games."
+					preserveInstructions: true,
+					content: [
+						"A callback is a function supplied to another routine. For example, an operation with type `int (*)(int)` accepts an integer and returns an integer. A table can hold pointers to several functions with that same signature.",
+						"Trace a handler that returns its input unchanged and a handler that returns zero. For input seven, the selected callback determines whether the result is seven or zero. Compare the declared function signatures before storing the pointers."
+					].join("\n\n")
 				},
 				{
 					title: "Dispatch Tables and State Machines",
-					content:
-						"A table of handlers or a small state machine can replace long chains of conditionals once a program starts reacting to modes, commands, or parsed tokens. This keeps the lesson engineering-focused and ties directly to protocol parsing or event-driven systems."
+					preserveInstructions: true,
+					content: [
+						"Use a table to map a known command name to a handler. Validate the name and required arguments before calling it. A state machine adds another question: given the current state and new event, what state should follow?",
+						"For a toy reader, start in `idle`. A valid `open` command moves it to `ready`; a valid `close` moves it back. An unknown command leaves the state as it was. Trace the handler selection and the state update separately."
+					].join("\n\n")
 				},
 				{
 					title: "Event-Driven Patterns at a Beginner-Friendly Scale",
-					content:
-						"Use tiny examples such as a command decoder or mode-driven output formatter to make dispatch observable. The point is to show how systems code often maps values to actions explicitly instead of hiding all behavior in one large control block."
+					preserveInstructions: true,
+					content: [
+						"Read one line as an event, split it into a command and arguments, and look up the command in the table. Invoke the matched handler once when validation succeeds. Record the handler’s result before reading the next line.",
+						"For input `status`, predict the handler and output. For an unknown name, predict the rejected-input result and verify that no handler ran. Use a callback counter in the test to make that distinction observable."
+					].join("\n\n")
 				},
 				{
 					title: "Design Exercise: Command Handler Table",
-					content:
-						"Sketch a command table for a toy parser and explain which inputs map to which handlers. The exercise makes indirect control flow understandable before larger programs introduce more complicated dispatch."
+					preserveInstructions: true,
+					content: [
+						"Sketch three rows with command name, expected argument count, and handler. Include a command with no arguments and one with an argument. For each row, record a valid input and the result expected from its handler.",
+						"Test an unknown name, a missing argument, and a duplicate table name before running the corresponding dispatch project. Decide which conditions must be rejected before any handler is invoked."
+					].join("\n\n")
 				},
 				{
 					title: "Unit 8: Function Pointers and Dispatch: Core Project",
@@ -656,8 +698,9 @@ const cSystemsEngineeringSourceCourse: RawCourse = {
 			supplementalProjects: [
 				{
 					title: "Engineering Notebook: Function Pointers and Dispatch",
+					preserveInstructions: true,
 					content:
-						"Keep a short engineering notebook for function pointers and dispatch that records the byte view, memory view, compiler or runtime evidence, and one plain-language explanation of why the code worked or failed. Focus especially on which values select which handlers and why a dispatch table can be clearer than a giant if-else chain to build the habit of explaining systems behavior instead of only trusting output.",
+						"Record one successful command and one rejected command from the dispatch pack. For each, show the parsed name, the matching row or reason for rejection, the argument check, and the handler count. Compare the supplied command table with the changed table in the transfer activity.",
 					projectLink:
 						"https://github.com/instruction-material/C-Systems-Engineering/blob/390d99a65ce272dbd690537870811756a06bd9bf/CSE-07-unit-8-function-pointers-and-dispatch/README.md"
 				},
@@ -694,18 +737,21 @@ const cSystemsEngineeringSourceCourse: RawCourse = {
 			curriculum: [
 				{
 					title: "Dynamic Arrays, Linked Lists, and Ring Buffers",
+					preserveInstructions: true,
 					content:
-						"Compare the main beginner-friendly C data structures by the questions they answer well: contiguous storage, cheap appends, cheap front removal, or stable node insertion. Justify the structure choice instead of treating every container as a generic list."
+						"Choose a structure by tracing the operations the program repeats. A contiguous dynamic array supports direct indexing. Removing its first value usually shifts the remaining values. A singly linked list can insert after a known node by changing links, but reaching a distant node requires traversal. A ring buffer uses contiguous storage and moves its head on removal, which suits a first-in, first-out queue.\n\nWith capacity 4, head 3 and count 2, the logical first two elements occupy physical slots 3 and 0. Appending writes slot 1. Predict the next head after a removal, then draw the physical slots and write the new logical order."
 				},
 				{
 					title: "Hash Tables at a Beginner-Friendly Level",
+					preserveInstructions: true,
 					content:
-						"Hash tables can be viewed conceptually as key-to-slot mapping with collision handling, without turning the lesson into a full algorithm course. Systems tools often need fast lookup, and C makes the storage, collision, and ownership tradeoffs visible."
+						"A hash table uses a hash to choose where to look, then compares actual keys to determine a match. In a four-slot teaching table, `key % 4` maps integer keys 5 and 9 to slot 1. With linear probing, 5 can occupy slot 1 and 9 can occupy slot 2. Looking up 9 must compare the key in slot 1 before moving to slot 2.\n\nTrace lookup of absent key 13 in that same table. With no deletions and an empty slot 3, the lookup stops there. Bound the probe count by capacity so lookup also terminates in a full table. A C implementation that stores string keys must document who keeps those bytes alive."
 				},
 				{
 					title: "Data Structure Invariants Are Part of the Design",
+					preserveInstructions: true,
 					content:
-						"Name invariants such as valid count ranges, non-null storage after initialization, or head and tail relationships. This helps debug the structure by reasoning about what must stay true, not only by staring at code."
+						"An invariant is a condition that must hold after each public operation. For an initialized ring with positive capacity, `count <= capacity`, `head < capacity`, and logical item `i` is at `(head + i) % capacity` when the addition fits. The count distinguishes an empty ring from a full one, even when the next write position coincides with the head.\n\nTrace a full ring of capacity 4 with head 3 and logical values `[8, 9, 10, 11]`. If it grows to capacity 8 and resets head to zero, the copy must read slots 3, 0, 1 and 2 in that order. Check the count and all four reads after growing."
 				},
 				{
 					title: "Project Pass: Extend the Dynamic Ring Buffer",
@@ -721,8 +767,9 @@ const cSystemsEngineeringSourceCourse: RawCourse = {
 			supplementalProjects: [
 				{
 					title: "Engineering Notebook: Data Structures in C",
+					preserveInstructions: true,
 					content:
-						"Keep a short engineering notebook for data structures in C that records the byte view, memory view, compiler or runtime evidence, and one plain-language explanation of why the code worked or failed. Focus especially on container choice, invariants, and what evidence shows the structure is preserving logical order to build the habit of explaining systems behavior instead of only trusting output.",
+						"Draw physical slots and write the logical queue beside them after each append, removal and growth. Predict a sequence that wraps, then grows while wrapped. Record the expected sequence first and compare the complete observed sequence. If values are wrong, identify the first operation that breaks an invariant.",
 					projectLink:
 						"https://github.com/instruction-material/C-Systems-Engineering/blob/7e301cb656d73e56182bc5d9bba279c9adf78372/CSE7-Dynamic-Ring-Buffer/README.md"
 				},
@@ -759,23 +806,27 @@ const cSystemsEngineeringSourceCourse: RawCourse = {
 			curriculum: [
 				{
 					title: "Fixed Point Thinking Instead of Immediate Floats",
+					preserveInstructions: true,
 					content:
-						"Represent some physical quantities in scaled integers when exact decimal storage is not available or when deterministic transforms matter. This keeps the math connected to systems constraints instead of assuming floating-point is always the default answer."
+						"Fixed-point storage assigns a scale to an integer. In the conversion project, `2500` centi-degrees Celsius represents 25.00°C. Compute `2500 * 9 / 5 + 3200` to obtain `7700` centi-degrees Fahrenheit. The Fahrenheit offset is `3200` because it uses the same factor of 100 as the result.\n\nTry `-1` centi-degree Celsius. C integer division truncates `-9 / 5` toward zero to `-1`; adding `3200` gives `3199`. Write the scale beside each intermediate and identify the step where the fractional centi-degree disappears."
 				},
 				{
 					title: "Overflow-Aware Arithmetic and Range Checks",
+					preserveInstructions: true,
 					content:
-						"Think about maximum values before multiplying, shifting, or converting units. Systems code often fails not because the formula is wrong, but because the input range was never checked before the formula ran."
+						"Choose the intermediate type before the first arithmetic operation that could exceed the input type. In the temperature conversion, `(int64_t)centi_c * 9` widens before multiplication. Casting the product after `centi_c * 9` cannot repair an overflow that occurred during multiplication.\n\nCompare the final widened result to `INT32_MIN` and `INT32_MAX` before storing it. For `INT32_MAX` centi-degrees Celsius, multiplying by 9 and dividing by 5 gives a value beyond the destination range even before adding the offset. Start the output at a known sentinel and check that the rejected conversion leaves it unchanged."
 				},
 				{
 					title: "Unit Conversion Reliability",
+					preserveInstructions: true,
 					content:
-						"Use temperature, voltage, or timing conversions to show why a conversion routine is an engineering artifact, not just a math exercise. Validate ranges, choose units deliberately, and explain the scaling used in the code."
+						"Label the input and output units and specify the rounding rule for each calculation. The ADC conversion rounds the scaled voltage to the nearest millivolt, with an exact half rounding upward. The duration conversion rounds upward whenever the duration requires any fraction of another tick.\n\nAt 1500 Hz, 1000 microseconds corresponds to 1.5 ticks and needs 2 whole ticks. At the same frequency, 2000 microseconds needs exactly 3 ticks. Compute the quotient and remainder of `duration_us * frequency_hz` divided by 1000000. Increase the quotient only when the remainder is nonzero."
 				},
 				{
 					title: "Numeric Error and Approximation",
+					preserveInstructions: true,
 					content:
-						"Some transforms are exact and some are approximations, especially when integer division or fixed-point rounding is involved. The important skill is to state the approximation clearly and bound the expected error."
+						"Three operations can use the same integer division and still promise different results. Truncation discards a fractional part toward zero and changes the result by less than one output unit. Nearest rounding changes it by at most half a unit. Rounding up never yields less than the exact result and can add almost one unit.\n\nDesign tests at a whole-result boundary, at a half result and just beyond a whole result. For example, the nearest policy gives 2 for 1.5, whereas upward rounding already gives 2 for 1.1. A negative temperature case checks that truncation moves toward zero before the Fahrenheit offset is added."
 				},
 				{
 					title: "Unit 10: Engineering Math in Code: Core Project",
@@ -793,8 +844,9 @@ const cSystemsEngineeringSourceCourse: RawCourse = {
 			supplementalProjects: [
 				{
 					title: "Engineering Notebook: Engineering Math in Code",
+					preserveInstructions: true,
 					content:
-						"Keep a short engineering notebook for engineering math in code that records the byte view, memory view, compiler or runtime evidence, and one plain-language explanation of why the code worked or failed. Focus especially on scaling choices, overflow checks, and why the chosen units make the transform safer to reason about.",
+						"Record one worked input, its exact result with units, its rounded integer result and the program output for each conversion. Include an exact boundary and a rejected value with a sentinel left in the destination. If a test fails, identify whether scaling, the intermediate type, the rounding rule or the destination range produced the first mismatch.",
 					projectLink:
 						"https://github.com/instruction-material/C-Systems-Engineering/blob/008e3e6c7f9a5f469820ec43824ef75d51e01dfd/CSE-08-unit-10-engineering-math-in-code/README.md"
 				},
@@ -831,23 +883,27 @@ const cSystemsEngineeringSourceCourse: RawCourse = {
 			curriculum: [
 				{
 					title: "Compiler Flags and Warning Discipline",
+					preserveInstructions: true,
 					content:
-						"Treat compiler flags as engineering policy rather than optional noise. Use `-Wall`, `-Wextra`, and `-Wpedantic`, then treat warnings as evidence of assumptions that need to be checked before the code deserves trust."
+						'Compile the Unit 11 exercise with C17 and `-Wall -Wextra -Wpedantic`. Read the first diagnostic with its source location. A format for a signed `int` expects a different argument type from the `uint64_t` value printed in this project. Include `<inttypes.h>` and use `"%" PRIu64` for that value, then rebuild to see whether compilation reaches linking.\n\nRecord the diagnostic and the type contract it exposes. Fix the argument or format according to that contract and rerun the same command.'
 				},
 				{
 					title: "Debuggers, Sanitizers, and Evidence-Driven Diagnosis",
+					preserveInstructions: true,
 					content:
-						"`lldb` or `gdb` plus sanitizers make low-level bugs easier to understand by pointing at the exact failing access or bad lifetime event. Observation and reproduction replace guess-and-retry debugging with evidence."
+						"Use the same smallest failing input each time. In a debug build, LLDB or GDB can stop before the conversion so the operand values and the destination type are visible. The undefined-behavior sanitizer can report the signed multiplication that overflows before a later cast takes effect.\n\nChange the multiplication so it occurs in the intended wide type and run the same input again. Then compare the output to a hand-calculated value. A clean sanitizer run verifies the exercised code for the enabled checks, while the comparison verifies the conversion rule."
 				},
 				{
 					title: "Binary Inspection with objdump and nm",
+					preserveInstructions: true,
 					content:
-						"`objdump` or `llvm-objdump` and `nm` inspect the built artifact itself. Systems engineering includes observing the binary, not only the source, especially when symbols, sections, or compiled layout choices need confirmation."
+						"After the compiler accepts each source file, the linker must combine the object files into a program. In a build that reports an undefined `duration_to_ticks`, inspect the relevant objects with `nm`. A `U` entry identifies a reference; look for the matching definition in the objects passed to the link command. Some platforms prefix C symbol names with an underscore.\n\nUse `objdump` or `llvm-objdump` to inspect the resulting code or sections once the program links. Select the tool based on the question: symbol references and definitions explain a link failure, and disassembly helps inspect what the compiler emitted."
 				},
 				{
 					title: "Tooling Pass on a Real Utility",
+					preserveInstructions: true,
 					content:
-						"Use one of the earlier projects to inspect warnings, run under the debugger, and compare the file bytes or symbols against the source expectations. This keeps the tooling lesson grounded in familiar course code rather than in synthetic debugging puzzles."
+						"Keep the Unit 11 tool on the same input throughout three stages. First, correct the format diagnostic until source compilation succeeds. Second, include the object that defines the called conversion so linking succeeds. Third, reproduce and correct the signed-arithmetic problem under the sanitizer. Run the value fixtures after each correction that changes an executable.\n\nBefore each rebuild, predict the next observable result: a diagnostic disappears, a symbol resolves, or an output matches the expected value. Record the first observation that confirms the prediction."
 				},
 				{
 					title: "Unit 11: Systems Tooling: Core Project",
@@ -863,8 +919,9 @@ const cSystemsEngineeringSourceCourse: RawCourse = {
 			supplementalProjects: [
 				{
 					title: "Engineering Notebook: Systems Tooling",
+					preserveInstructions: true,
 					content:
-						"Keep a short engineering notebook for systems tooling that records the byte view, memory view, compiler or runtime evidence, and one plain-language explanation of why the code worked or failed. Focus especially on which tool produced the most useful evidence for a given bug or observation and why to build the habit of explaining systems behavior instead of only trusting output.",
+						"For one compile diagnostic, one unresolved symbol and one runtime failure, record the input or command, first useful output line and next measurement. End with an independently calculated rounding case after the sanitizer run. The notebook should show which tool answered each question.",
 					projectLink:
 						"https://github.com/instruction-material/C-Systems-Engineering/blob/aa4ccdf9398472351985c8cce3d20a719addca5a/CSE-09-unit-11-systems-tooling/README.md"
 				},
@@ -901,18 +958,21 @@ const cSystemsEngineeringSourceCourse: RawCourse = {
 			curriculum: [
 				{
 					title: "Scope a Robust CLI Utility",
+					preserveInstructions: true,
 					content:
-						"Frame the capstone as a careful utility that reads structured input, validates it, transforms it, and writes trustworthy output. The challenge is not adding every possible feature; it is building a small tool whose invariants and failure-mode scenarios are clearly understood."
+						"The telemetry utility consumes the four named decimal fields `sample_id,temp_milli_c,voltage_mv,flags` under a defined CSV grammar. It emits normalized records with a derived Fahrenheit temperature and a status. The input is read-only and a normal run writes to a new path.\n\nTrace the row `7,21500,3300,10` through the promised behavior. It represents sample 7, 21.500°C, 3300 mV and flags 10. The Fahrenheit value is 70700 milli-degrees, the status is normal and the flag text uses two hex digits. These are separate observations for a contract test."
 				},
 				{
 					title: "Read Input, Validate Early, Transform Deliberately",
+					preserveInstructions: true,
 					content:
-						"Validate each row or record before it enters the main transform path. This is the capstone version of the whole course philosophy: bytes and fields become trusted data only after the code has checked the boundaries and assumptions explicitly."
+						"Check the header and consume each entire row according to the project grammar. `7,21500,3300,10` has four fields in range. `7,21500,3300,10x` fails because the last decimal field has trailing text. `7,21500,5001,10` fails the voltage range check. Build a temporary parsed row and store it in the destination only after all four checks pass.\n\nThen use the validated fields to calculate Fahrenheit and classify the Celsius input. Status is normal at both 0 and 60000 milli-degrees Celsius, cold below 0 and hot above 60000. Test each boundary and its adjacent value before running the file workflow."
 				},
 				{
 					title: "Write Output That Another Tool Could Trust",
+					preserveInstructions: true,
 					content:
-						"Produce normalized output with stable formatting, explicit derived fields, and clear handling of invalid input. The capstone feels like a utility another engineer could actually use or extend rather than like a classroom printout."
+						"Keep the supplied driver’s validation and file-writing stages distinct. A file with two valid rows and a malformed final row fails before the requested output file is created. Reports use a stable header and field order so callers can consume them consistently; diagnostics belong on standard error.\n\nMake a valid fixture, a header-only fixture and a malformed-final-row fixture. Check status, file existence and report contents independently. The header-only input is valid and should produce a report with zero records."
 				},
 				{
 					title: "Project: Capstone Telemetry Transform CLI",
@@ -931,8 +991,9 @@ const cSystemsEngineeringSourceCourse: RawCourse = {
 			supplementalProjects: [
 				{
 					title: "Engineering Notebook: Capstone Engineering Utility",
+					preserveInstructions: true,
 					content:
-						"Keep a short engineering notebook for the capstone engineering utility that records the byte view, memory view, compiler or runtime evidence, and one plain-language explanation of why the code worked or failed. Focus especially on input validation order, derived-field logic, and why the final output format is trustworthy.",
+						"Record what the parser accepts, expected transformed values for one valid row and what the CLI does when the last row is invalid. Compare the two boundary statuses and the actual report bytes against the project contract. Save both valid and invalid test inputs so another reader can reproduce the conclusions.",
 					projectLink:
 						"https://github.com/instruction-material/C-Systems-Engineering/blob/7e301cb656d73e56182bc5d9bba279c9adf78372/CSE9-Capstone-Telemetry-Transform-CLI/README.md"
 				},
