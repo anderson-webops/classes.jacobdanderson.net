@@ -68,6 +68,58 @@ const silverJavaPractice = [
 const trainingRevision = "9a92565bf93b16c1294a001767bd7a89cd3f63ea";
 const silverJavaTraining = [
 	{
+		slug: "berries",
+		folder: "US-Berry-Picking",
+		save: "us-berry-picking",
+		oldTitle: "US Berry Picking",
+		title: "Berry Picking: Whole Baskets and Remainders",
+		retryTitle: "Berry Picking: Empty-Basket Retry",
+		purpose: "Optional greedy practice. Use a feasible basket size and allocate whole baskets before remainders.",
+		contract: "[Official USACO Silver problem](https://usaco.org/index.php?page=viewproblem2&cpid=990). Read N, even K, and N positive tree yields from berries.in. N, K and each yield are at most 1000. Each basket uses at most one tree, empty baskets are allowed, and the largest K/2 baskets go to Elsie. Write the maximum total kept in the other K/2 baskets to berries.out.",
+		prediction: "For the practice yields 6 and 4 with four baskets, try basket size 3. There are three full baskets and one remainder of 1. Elsie takes two full baskets, so Bessie keeps 3 + 1 = 4. Check whether size 2 gives the same total.",
+		tasks: "Complete maximumBerries in Main.java. Try positive sizes through the largest yield. Use integer division to count full baskets and use a frequency table for the remainders. Reserve half the baskets for Elsie, then take as many full baskets as possible and fill the remaining slots with the largest remainders.",
+		checks: "A larger size cannot increase the count of full baskets. Explain when that fact lets you stop the scan. Check excess basket slots. On tiny inputs, independently enumerate ways to split each tree into baskets and compare the lower-half total.",
+		retry: "Give a single tree one berry and allow eight baskets. Predict what Bessie keeps. Then create a case in which a tree contributes a whole basket and a nonzero remainder, and compare with exhaustive allocations.",
+		revision: "45c3bcc1150b145811365ca124065bca9f6be5cf"
+	},
+	{
+		slug: "castle",
+		folder: "US13-The-Castle",
+		save: "the-castle",
+		oldTitle: "The Castle",
+		title: "The Castle: Label Rooms Before Removing Walls",
+		retryTitle: "The Castle: Wall Tie-Break Retry",
+		purpose: "Optional flood-fill practice. Label each room once and use its size to evaluate every wall.",
+		contract: "[USACO Training Gateway](https://usaco.training/usacogate). Read M columns and N rows (each from 1 through 50) and a mask per cell from castle.in. Walls use flags west 1, north 2, east 4 and south 8. The outside is closed, neighbors agree on interior walls, and there are at least two rooms. Write room count, largest room, largest area after removing a wall and the wall's one-based row, column and N or E direction to castle.out, one result per line.",
+		prediction: "The 2-by-2 practice grid has mask 15 everywhere. There are four rooms of size one, and any interior opening makes area two. The winning wall is 2 1 N because ties prefer the westernmost column, then the southernmost row, then N before E.",
+		tasks: "Complete summarize in Main.java. Flood-fill through open sides and label each cell as soon as it is discovered. Record the area of each room. Visit interior north and east walls in tie order and sum the areas on the two sides when the labels differ.",
+		checks: "Trace a hallway cycle to explain why a labeled cell never needs a second queue entry. For a tiny grid, independently remove each wall on both sides and flood-fill again. Compare the best area and exact wall address. Both passes take O(MN) time and space.",
+		retry: "Open one horizontal wall in the practice grid. Predict the new label sizes and the first best wall in tie order, then compare with an independent remove-and-fill trace.",
+		revision: "45c3bcc1150b145811365ca124065bca9f6be5cf"
+	},
+	{
+		slug: "subsets",
+		folder: "US37-Subset-Equality",
+		save: "subset-equality",
+		oldTitle: "Subset Equality",
+		title: "Subset Equality: Compare Letter Projections",
+		purpose: "Optional preprocessing practice. Use singleton and letter-pair comparisons to answer larger queries.",
+		contract: "[Official USACO Silver problem](https://usaco.org/index.php?page=viewproblem2&cpid=1231). Read two strings of up to 100000 characters from a through r, then Q (1 through 100000) distinct nonempty subsets from standard input. Each subset is a strictly increasing string. Delete unselected letters without changing the order of the retained characters. Print one Y or N per query on the same line.",
+		prediction: "For abac and baad, the query a gives aa on both sides. Keeping ab gives aba and baa. Keeping cd yields c and d, while e yields two empty strings. The four answers are YNNY.",
+		tasks: "Complete compareSubsets in src/main/java/Main.java. Compare both strings for each singleton and pair of letters. Store those results in a table. Check all singletons and pairs in each query, keeping the answers in query order.",
+		checks: "If a restricted string ends early, some selected letter counts differ. If the first difference is between two letters, keeping only that pair preserves the disagreement. Check missing letters and swapped order, then independently construct the full query projections on tiny inputs.",
+		retry: "Swap two neighboring distinct letters and predict exactly which queries can detect the swap. Check that prediction by constructing the full projected strings.",
+		input: "sample.in",
+		output: "stdout",
+		mainFile: "src/main/java/Main.java",
+		revision: "45c3bcc1150b145811365ca124065bca9f6be5cf",
+		placement: {
+			moduleId: studioId,
+			moduleTitle: studioTitle,
+			itemId: studioId + "-supplemental-subset-equality"
+		}
+	},
+	{
 		slug: "ariprog",
 		folder: "US8-Arithmetic-Progressions",
 		revision: "5bec834cfce7c7be1cfd4ec9e2bde5e521debcc7",
@@ -408,9 +460,9 @@ export const silverJavaPacks = [
 				(silverJavaContest.some(pack => pack.folder === training.folder)
 					? contestRevision
 					: trainingRevision),
-			input: `${training.slug}.in`,
-			output: `${training.slug}.out`,
-			mainFile: "Main.java",
+			input: "input" in training ? training.input : `${training.slug}.in`,
+			output: "output" in training ? training.output : `${training.slug}.out`,
+			mainFile: "mainFile" in training ? training.mainFile : "Main.java",
 			expectedFile: "sample.expected",
 			assignments: [
 				firstAssignment,

@@ -56,6 +56,13 @@ function gifts(rows) {
 }
 
 const practiceCases = {
+	subsets: {
+		valid: [
+			["ab\nba\n2\na\nab\n", "YN\n"],
+			["a\n\n2\na\nr\n", "NY\n"]
+		],
+		invalid: "ab\nba\n1\nba\n"
+	},
 	dfs: {
 		valid: [
 			["1 0 0\n", "0\n"],
@@ -87,6 +94,14 @@ const practiceCases = {
 };
 
 const trainingCases = {
+	berries: {
+		changed: ["1 8\n1\n", "0\n"],
+		invalid: "1 3\n4\n"
+	},
+	castle: {
+		changed: ["2 1\n15 15\n", "2\n1\n2\n1 1 E\n"],
+		invalid: "2 1\n15 14\n"
+	},
 	hps: {
 		changed: ["3\nH\nP\nS\n", "2\n"],
 		invalid: "2\nH\nX\n"

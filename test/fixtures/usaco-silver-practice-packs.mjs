@@ -115,6 +115,77 @@ export const silverPracticeFixtures = packs.flatMap(pack =>
 
 const trainingPacks = [
 	{
+		"slug": "berries",
+		"folder": "US-Berry-Picking",
+		"save": "us-berry-picking",
+		"revision": "45c3bcc1150b145811365ca124065bca9f6be5cf",
+		"expected": "4\n",
+		"hashes": {
+			"starter": {
+				"Main.java": "c4e36481741c6616b63d4a7e4fc3e5a576c95eb184669cebcaf94ab053c70a79",
+				"README.md": "9c0d50021ebbc80b17d0b78ca50e3ae37f95577e231af4b6394955df5f344232",
+				"berries.in": "1659a549094dd4cf7fcec4fc884580eafbfa2f24719d75c07ca12104675d1f97",
+				"sample.expected": "7de1555df0c2700329e815b93b32c571c3ea54dc967b89e81ab73b9972b72d1d"
+			},
+			"solution": {
+				"Main.java": "e6854cfee697e8484ca31e7a113558c7ef21d830ccc0c26a914de47487243e60",
+				"README.md": "4d366e2789a9c21268bb693c0a62a671afe156a093df28c65b6bc41b8ea73722",
+				"berries.in": "1659a549094dd4cf7fcec4fc884580eafbfa2f24719d75c07ca12104675d1f97",
+				"sample.expected": "7de1555df0c2700329e815b93b32c571c3ea54dc967b89e81ab73b9972b72d1d"
+			}
+		}
+	},
+	{
+		"slug": "castle",
+		"folder": "US13-The-Castle",
+		"save": "the-castle",
+		"revision": "45c3bcc1150b145811365ca124065bca9f6be5cf",
+		"expected": "4\n1\n2\n2 1 N\n",
+		"hashes": {
+			"starter": {
+				"Main.java": "e4b90ca5f33c644bd020db1a2f6ca8fc4611beb4cb0738a81796b3be6a38a60f",
+				"README.md": "48fed379abf414babd82d22d8694d7c029435c612172e6b7b8795aad564a92f5",
+				"castle.in": "9d113ae5fb87f7d8806fcd6f81f39eee258b12d59c3b27e730b8ff9d481dd5cf",
+				"sample.expected": "eb29ee9def60bb6186d0d4361c335faace63efb234f34a806462f1ad1be8f8ac"
+			},
+			"solution": {
+				"Main.java": "d251daa37cbeba739bbfcd26e4ba56471202a05867eb36b167f18aa49e87af00",
+				"README.md": "f1b3c0c60a1d374ca7c5cba2eeef193212a4de2821b7b9e45a9c3500dbda9052",
+				"castle.in": "9d113ae5fb87f7d8806fcd6f81f39eee258b12d59c3b27e730b8ff9d481dd5cf",
+				"sample.expected": "eb29ee9def60bb6186d0d4361c335faace63efb234f34a806462f1ad1be8f8ac"
+			}
+		}
+	},
+	{
+		"slug": "subsets",
+		"folder": "US37-Subset-Equality",
+		"save": "subset-equality",
+		"revision": "45c3bcc1150b145811365ca124065bca9f6be5cf",
+		"input": "sample.in",
+		"output": "stdout",
+		"mainFile": "src/main/java/Main.java",
+		"placement": {
+			"moduleId": "usaco-silver-optional-historical-and-applied-silver-studios",
+			"itemId": "usaco-silver-optional-historical-and-applied-silver-studios-supplemental-subset-equality"
+		},
+		"expected": "YNNY\n",
+		"hashes": {
+			"starter": {
+				"src/main/java/Main.java": "2fcc0f639847be68a06b0c3d4de44c3469e56c6f0ea323c4f195a1dd4a46c164",
+				"README.md": "5b81911490a4c4d0600485ca3ac7a74e12d0b612aa0abf2f8b8a6434989e0715",
+				"sample.in": "d79587c8d634a596266bd379d96bcc0236bf2348aa32815c585129f7162f3cdc",
+				"sample.expected": "b952214ffa60479835cb856abea878ce38a8c57b2be1d0f8a62558892280e9c5"
+			},
+			"solution": {
+				"src/main/java/Main.java": "e870cc2560095adc36a05a34d0eef15b54dc0125a1dcff5664cf263b3d6cc188",
+				"README.md": "594a0c7f94d899c0e9adf7e1cc9945e94131c85c24f162b81671e4c261e1d7df",
+				"sample.in": "d79587c8d634a596266bd379d96bcc0236bf2348aa32815c585129f7162f3cdc",
+				"sample.expected": "b952214ffa60479835cb856abea878ce38a8c57b2be1d0f8a62558892280e9c5",
+				"pom.xml": "151ec1245109a1377f957695f2177a18c6c7f1e68ea1aa57c0486c31c9272600"
+			}
+		}
+	},
+	{
 		"slug": "ariprog",
 		"folder": "US8-Arithmetic-Progressions",
 		"save": "arithmetic-progressions",
@@ -331,16 +402,16 @@ export const silverTrainingFixtures = [...trainingPacks, ...contestPacks].flatMa
 			legacyAnchor: pack.placement?.legacyAnchor,
 			itemId: pack.placement?.itemId ?? `${anchor}-supplemental-${type}-${pack.save}`,
 			mode: "java",
-			input: `${pack.slug}.in`,
-			output: `${pack.slug}.out`,
+			input: pack.input ?? `${pack.slug}.in`,
+			output: pack.output ?? `${pack.slug}.out`,
 			expected: pack.expected,
 			hashes: pack.hashes[role],
 			reference: role === "solution",
 			silverJavaPack: pack.slug,
 			coreVariant: index === 0 ? "practice" : "retry",
 			identityLabel: index === 0 ? "first" : "retry",
-			mainFile: "Main.java",
-			directoryRequests: 1,
+			mainFile: pack.mainFile ?? "Main.java",
+			directoryRequests: pack.mainFile?.split("/").length ?? 1,
 			projectKeySuffix: "native-java",
 			lessonView: 2,
 			previousMode: "java",
