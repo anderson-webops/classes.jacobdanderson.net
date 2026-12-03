@@ -113,6 +113,7 @@ const cSystemsEngineeringSourceCourse: RawCourse = {
 				},
 				{
 					title: "Headers, Source Files, and Observable Build Boundaries",
+					contentKind: "reading",
 					preserveInstructions: true,
 					content: [
 						"In the Unit 1 project, `reading.h` gives callers the prototype for `reading_label`. `labels.c` defines it, and `main.c` includes the header before calling it. Include the same header in the defining file so the compiler can check that the signature agrees.",
@@ -448,7 +449,7 @@ const cSystemsEngineeringSourceCourse: RawCourse = {
 					title: "Engineering Notebook: Strings and Byte Buffers",
 					preserveInstructions: true,
 					content:
-						"Use the Byte Buffer Workbench to record the source length, destination capacity, the bytes actually copied, and the position of the terminator for a clipped label. Then use a binary span with an embedded zero and compare its counted length with the string prefix. Keep the two output contracts separate.",
+						"Use the Byte Buffer Workbench to record the source length, destination capacity, the bytes actually copied, and the position of the terminator for a clipped label. Then use a binary span with an embedded zero and compare its counted length with the string prefix. Keep the two output contracts separate.\n\n**Completion evidence:** For an ASCII label `catfish` and capacity four, predict three stored characters followed by `00`. Record the output bytes and the operation's truncation result. For a counted span `63 00 74`, compare the three-byte length with the one-byte string prefix. Explain why neither output determines the other without its contract.",
 					projectLink:
 						"https://github.com/instruction-material/C-Systems-Engineering/blob/7e301cb656d73e56182bc5d9bba279c9adf78372/CSE5-Byte-Buffer-Workbench/README.md"
 				},
@@ -504,7 +505,7 @@ const cSystemsEngineeringSourceCourse: RawCourse = {
 					preserveInstructions: true,
 					content: [
 						"Check that enough bytes remain before reading a header or field. Validate the format marker and version, then verify the declared length fits the buffer. Compute a checksum over the documented byte range only after those bounds are established.",
-						"A packet with a matching checksum can still have an unsupported version. Compare a complete packet, a truncated packet, and a complete packet with the wrong version. For each, identify the first check that should decide the outcome."
+						"A packet with a matching checksum can still have an unsupported version. Compare a complete packet, a truncated packet, and a complete packet with the wrong version. For each, identify the first check that decides the outcome."
 					].join("\n\n")
 				},
 				{
@@ -539,7 +540,7 @@ const cSystemsEngineeringSourceCourse: RawCourse = {
 					title: "Engineering Notebook: Files, Streams, and Parsing",
 					preserveInstructions: true,
 					content:
-						"Use the fixed-size log reader to compare a complete final record with a partial final record. Record the bytes returned by the read, the expected record length, and the parser decision. For the packet project, record a separate example where the checksum matches but the format version is unsupported.",
+						"Use the fixed-size log reader to compare a complete final record with a partial final record. Record the bytes returned by the read, the expected record length, and the parser decision. For the packet project, record a separate example where the checksum matches but the format version is unsupported.\n\n**Completion evidence:** Keep three cases together: clean end of file after a complete record, a trailing record shorter than the format requires, and an input error if the lab can produce one. Pair each returned byte count with its stream indicators and program status. Save a separate packet fixture with valid checksum and invalid version.",
 					projectLink:
 						"https://github.com/instruction-material/C-Systems-Engineering/blob/7e301cb656d73e56182bc5d9bba279c9adf78372/CSE6-Packet-Serializer-Deserializer/README.md"
 				},
@@ -615,7 +616,7 @@ const cSystemsEngineeringSourceCourse: RawCourse = {
 					title: "Engineering Notebook: Dynamic Memory and Lifetime",
 					preserveInstructions: true,
 					content:
-						"Start with a wrapped queue and write its logical FIFO order separately from its physical indices. Record the relocation after a successful grow. Then use the supplied failing allocation fixture and record that the original capacity, count, and queued values are still available.",
+						"Start with a wrapped queue and write its logical FIFO order separately from its physical indices. Record the relocation after a successful grow. Then use the supplied failing allocation fixture and record that the original capacity, count, and queued values are still available.\n\n**Completion evidence:** Trace four slots with the head at index three and two queued values in indices three and zero. Compare the new logical sequence and capacity after the grow. In the failing run, record whether the buffer remains usable by performing another dequeue, then release the owned allocation once.",
 					projectLink:
 						"https://github.com/instruction-material/C-Systems-Engineering/blob/7e301cb656d73e56182bc5d9bba279c9adf78372/CSE7-Dynamic-Ring-Buffer/README.md"
 				},
@@ -662,7 +663,7 @@ const cSystemsEngineeringSourceCourse: RawCourse = {
 					title: "Dispatch Tables and State Machines",
 					preserveInstructions: true,
 					content: [
-						"Use a table to map a known command name to a handler. Validate the name and required arguments before calling it. A state machine adds another question: given the current state and new event, what state should follow?",
+						"Use a table to map a known command name to a handler. Validate the name and required arguments before calling it. A state machine adds another question: given the current state and new event, what state follows?",
 						"For a toy reader, start in `idle`. A valid `open` command moves it to `ready`; a valid `close` moves it back. An unknown command leaves the state as it was. Trace the handler selection and the state update separately."
 					].join("\n\n")
 				},
@@ -679,7 +680,8 @@ const cSystemsEngineeringSourceCourse: RawCourse = {
 					preserveInstructions: true,
 					content: [
 						"Sketch three rows with command name, expected argument count, and handler. Include a command with no arguments and one with an argument. For each row, record a valid input and the result expected from its handler.",
-						"Test an unknown name, a missing argument, and a duplicate table name before running the corresponding dispatch project. Decide which conditions must be rejected before any handler is invoked."
+						"Test an unknown name, a missing argument, and a duplicate table name before running the corresponding dispatch project. Decide which conditions must be rejected before any handler is invoked.",
+						"**Completion evidence:** Compare a table with distinct names and a second table containing a duplicate. Predict the status and invocation count for the same valid command in each. The duplicate changes the entire table’s validity, even when the request names a different row."
 					].join("\n\n")
 				},
 				{
@@ -700,7 +702,7 @@ const cSystemsEngineeringSourceCourse: RawCourse = {
 					title: "Engineering Notebook: Function Pointers and Dispatch",
 					preserveInstructions: true,
 					content:
-						"Record one successful command and one rejected command from the dispatch pack. For each, show the parsed name, the matching row or reason for rejection, the argument check, and the handler count. Compare the supplied command table with the changed table in the transfer activity.",
+						"Record one successful command and one rejected command from the dispatch pack. For each, show the parsed name, the matching row or reason for rejection, the argument check, and the handler count. Compare the supplied command table with the changed table in the transfer activity.\n\n**Completion evidence:** For a valid command, count one invocation and record the returned status and output. Reset the counter before an unknown command and verify that it remains zero. Add a duplicate table entry and record whether validation rejects the complete table before dispatch begins. Compare the output destination before and after rejection.",
 					projectLink:
 						"https://github.com/instruction-material/C-Systems-Engineering/blob/390d99a65ce272dbd690537870811756a06bd9bf/CSE-07-unit-8-function-pointers-and-dispatch/README.md"
 				},
@@ -769,7 +771,7 @@ const cSystemsEngineeringSourceCourse: RawCourse = {
 					title: "Engineering Notebook: Data Structures in C",
 					preserveInstructions: true,
 					content:
-						"Draw physical slots and write the logical queue beside them after each append, removal and growth. Predict a sequence that wraps, then grows while wrapped. Record the expected sequence first and compare the complete observed sequence. If values are wrong, identify the first operation that breaks an invariant.",
+						"Draw physical slots and write the logical queue beside them after each append, removal and growth. Predict a sequence that wraps, then grows while wrapped. Record the expected sequence first and compare the complete observed sequence. If values are wrong, identify the first operation that breaks an invariant.\n\n**Completion evidence:** Use a simple ordered sequence on paper as a FIFO model. At each step, compare the expected front, count and order with the ring observation. On a wrapped grow, show the old physical indices in the order they were copied, then verify that subsequent removals return every value once.",
 					projectLink:
 						"https://github.com/instruction-material/C-Systems-Engineering/blob/7e301cb656d73e56182bc5d9bba279c9adf78372/CSE7-Dynamic-Ring-Buffer/README.md"
 				},
@@ -846,7 +848,7 @@ const cSystemsEngineeringSourceCourse: RawCourse = {
 					title: "Engineering Notebook: Engineering Math in Code",
 					preserveInstructions: true,
 					content:
-						"Record one worked input, its exact result with units, its rounded integer result and the program output for each conversion. Include an exact boundary and a rejected value with a sentinel left in the destination. If a test fails, identify whether scaling, the intermediate type, the rounding rule or the destination range produced the first mismatch.",
+						"Record one worked input, its exact result with units, its rounded integer result and the program output for each conversion. Include an exact boundary and a rejected value with a sentinel left in the destination. If a test fails, identify whether scaling, the intermediate type, the rounding rule or the destination range produced the first mismatch.\n\n**Completion evidence:** At 1500 Hz, 1000 microseconds is exactly 1.5 ticks and the project rounds up to 2. At the same rate, 2000 microseconds yields exactly 3. Compare these with an out-of-range conversion whose output sentinel stays fixed. Label the expected and actual values with their units.",
 					projectLink:
 						"https://github.com/instruction-material/C-Systems-Engineering/blob/008e3e6c7f9a5f469820ec43824ef75d51e01dfd/CSE-08-unit-10-engineering-math-in-code/README.md"
 				},
@@ -921,7 +923,7 @@ const cSystemsEngineeringSourceCourse: RawCourse = {
 					title: "Engineering Notebook: Systems Tooling",
 					preserveInstructions: true,
 					content:
-						"For one compile diagnostic, one unresolved symbol and one runtime failure, record the input or command, first useful output line and next measurement. End with an independently calculated rounding case after the sanitizer run. The notebook should show which tool answered each question.",
+						"For one compile diagnostic, one unresolved symbol and one runtime failure, record the input or command, first useful output line and next measurement. End with an independently calculated rounding case after the sanitizer run. Label the tool that answered each question.\n\n**Completion evidence:** Start each entry with the unchanged fixture and the command from the current stage. A format diagnostic identifies a mismatch during compilation. An undefined symbol identifies an unresolved definition during linking. A sanitizer identifies a failing operation during a run. For the last retest, include the hand-calculated result and the actual program output.",
 					projectLink:
 						"https://github.com/instruction-material/C-Systems-Engineering/blob/aa4ccdf9398472351985c8cce3d20a719addca5a/CSE-09-unit-11-systems-tooling/README.md"
 				},
@@ -972,7 +974,7 @@ const cSystemsEngineeringSourceCourse: RawCourse = {
 					title: "Write Output That Another Tool Could Trust",
 					preserveInstructions: true,
 					content:
-						"Keep the supplied driver’s validation and file-writing stages distinct. A file with two valid rows and a malformed final row fails before the requested output file is created. Reports use a stable header and field order so callers can consume them consistently; diagnostics belong on standard error.\n\nMake a valid fixture, a header-only fixture and a malformed-final-row fixture. Check status, file existence and report contents independently. The header-only input is valid and should produce a report with zero records."
+						"Keep the supplied driver’s validation and file-writing stages distinct. A file with two valid rows and a malformed final row fails before the requested output file is created. Reports use a stable header and field order so callers can consume them consistently; diagnostics belong on standard error.\n\nMake a valid fixture, a header-only fixture and a malformed-final-row fixture. Check status, file existence and report contents independently. The header-only input is valid and produces a report with zero records."
 				},
 				{
 					title: "Project: Capstone Telemetry Transform CLI",
@@ -993,7 +995,7 @@ const cSystemsEngineeringSourceCourse: RawCourse = {
 					title: "Engineering Notebook: Capstone Engineering Utility",
 					preserveInstructions: true,
 					content:
-						"Record what the parser accepts, expected transformed values for one valid row and what the CLI does when the last row is invalid. Compare the two boundary statuses and the actual report bytes against the project contract. Save both valid and invalid test inputs so another reader can reproduce the conclusions.",
+						"Record what the parser accepts, expected transformed values for one valid row and what the CLI does when the last row is invalid. Compare the two boundary statuses and the actual report bytes against the project contract. Save both valid and invalid test inputs so another reader can reproduce the conclusions.\n\n**Completion evidence:** Test a row at 0 milli-Celsius and a row at 60000, and record their normal status. Keep one adjacent out-of-band row to verify the boundary. For the malformed final row, capture the nonzero exit and verify the requested output path was never created.",
 					projectLink:
 						"https://github.com/instruction-material/C-Systems-Engineering/blob/7e301cb656d73e56182bc5d9bba279c9adf78372/CSE9-Capstone-Telemetry-Transform-CLI/README.md"
 				},

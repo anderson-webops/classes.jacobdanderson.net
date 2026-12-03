@@ -705,7 +705,7 @@ const assemblySourceCourse: RawCourse = {
 					preserveInstructions: true,
 					content: [
 						"Use the Tiny Command-Line Parser attempt for this worksheet. Trace `+00042` and `42x` in `asm_parse_i64`. At entry, identify the text pointer in RDI and the output pointer in RSI. Follow the character index and magnitude through the digit loop.",
-						"Before each return, record the success flag in EAX and whether the output slot changed. The first input stores 42 and returns 1. The trailing `x` makes the second input return 0 and preserve the caller’s earlier output. Identify the instruction where the two paths diverge."
+						"Before each return, record the success flag in EAX and whether the output slot changed. The first input stores 42 and returns 1. The trailing `x` makes the second input return 0 and preserve the caller’s earlier output. Identify the instruction where the two paths diverge. For each selected step, record the instruction address, the value before the instruction, and the value after the instruction. Mark whether a branch, call, or return changed control flow."
 					].join("\n\n"),
 					projectLink:
 						"https://github.com/instruction-material/Assembly/blob/b87661c22a4bc08245cac18a0d6b8d672723eec8/ASM5-Tiny-Command-Line-Parser/README.md"
@@ -747,7 +747,7 @@ const assemblySourceCourse: RawCourse = {
 					title: "Optimization Changes the Shape, Not the Goal",
 					preserveInstructions: true,
 					content: [
-						"`-O0` usually keeps a closer correspondence with source operations. An optimized build may keep a local in a register, combine operations, or remove a branch. Both builds should preserve the C program’s defined observable behavior.",
+						"`-O0` usually keeps a closer correspondence with source operations. An optimized build may keep a local in a register, combine operations, or remove a branch. Both builds preserve the same observable behavior for operations defined by C.",
 						"For the unsigned `bump` example, input `0xffffffffu` produces zero on the course target because unsigned addition wraps. Compare the returned value across builds. The listing can explain the implementation, while the test establishes the result for that input."
 					].join("\n\n")
 				},
@@ -836,7 +836,7 @@ const assemblySourceCourse: RawCourse = {
 					preserveInstructions: true,
 					content: [
 						"Reopen the completed Unit 4 lab and use a case with `[4, -2, 7]` and threshold 5. At the search entry, record base address, count, and threshold. Predict the first comparison that succeeds before stepping.",
-						"Capture the two fall-through decisions, the successful comparison, and the return index 2. Repeat with threshold 8 and explain how the loop exits with −1 before a fourth load. Use the instruction trace to explain both results."
+						"Capture the two fall-through decisions, the successful comparison, and the return index 2. Repeat with threshold 8 and explain how the loop exits with −1 before a fourth load. Use the instruction trace to explain both results.\n\n**Completion evidence:** Pair each instruction address with the comparison input, the branch result, and the updated index. Save one corrected prediction and explain what the bounds check proves before the load."
 					].join("\n\n")
 				},
 				{
@@ -1073,9 +1073,15 @@ const assemblySourceCourse: RawCourse = {
 			supplementalProjects: [
 				{
 					title: "Register-Trace Worksheet: Expansion Ideas and Next Steps",
+					id: "assembly-optional-assembly-pathways-and-studio-archive-supplemental-register-trace-worksheet-expansion-ideas-and-next-steps",
+					ideImport: true,
 					preserveInstructions: true,
 					content:
-						"Use the completed relocation project in this archive. Record the helper symbol in the assembly object, its relocation entry and the resolved call in the linked executable. Trace the incoming EDI, the stack remainder immediately before the call, the helper's EAX and the final returned value for input 4. Explain which evidence came from the object file and which required a linked program. Continue the same saved relocation attempt."
+						"Use the completed relocation project in this archive. Record the helper symbol in the assembly object, its relocation entry and the resolved call in the linked executable. Trace the incoming EDI, the stack remainder immediately before the call, the helper's EAX and the final returned value for input 4. Explain which evidence came from the object file and which required a linked program. Continue the same saved relocation attempt. For each selected step, record the instruction address, the value before the instruction, and the value after the instruction. Note whether a branch, call, or return moved execution to a different address.",
+					projectLink:
+						"https://github.com/instruction-material/Assembly/tree/3421f982e690a3baaea9cf597d847ef8326c5f72/ASM-11-asm13-expansion-ideas-and-next-steps/starter",
+					solutionLink:
+						"https://github.com/instruction-material/Assembly/tree/3421f982e690a3baaea9cf597d847ef8326c5f72/ASM-11-asm13-expansion-ideas-and-next-steps/solution"
 				},
 				{
 					title: "Next Steps Transfer Practice",
@@ -1137,10 +1143,16 @@ const assemblySourceCourse: RawCourse = {
 			supplementalProjects: [
 				{
 					title: "Stack Trace Studio: Extension Challenge",
+					id: "assembly-optional-assembly-pathways-and-studio-archive-supplemental-extension-challenge-stack-trace-studio",
+					ideImport: true,
 					preserveInstructions: true,
 					contentKind: "assignment",
 					content:
-						"Continue the same saved stack project. Reserve 32 local bytes in a separate run. Predict the new downward distances before changing the expected values, and verify that both call-site and child-entry alignment stay valid."
+						"Continue the same saved stack project. Reserve 32 local bytes in a separate run. Predict the new downward distances before changing the expected values, and verify that both call-site and child-entry alignment stay valid.\n\n**Completion evidence:** Compare the two runs in a table of caller baseline, stack pointer before the nested call, child entry and restored caller state. Express each address as a distance from that run’s baseline, since absolute addresses can differ. Verify that the distance across the call accounts for its pushed return address.",
+					projectLink:
+						"https://github.com/instruction-material/Assembly/tree/49e3c8b868481a8ac18181d62120a119934950d5/ASM-01-assembly-lab-15/starter",
+					solutionLink:
+						"https://github.com/instruction-material/Assembly/tree/49e3c8b868481a8ac18181d62120a119934950d5/ASM-01-assembly-lab-15/solution"
 				},
 				{
 					title: "Stack Trace Transfer Practice",
@@ -1202,10 +1214,16 @@ const assemblySourceCourse: RawCourse = {
 			supplementalProjects: [
 				{
 					title: "ABI Integration Studio: Extension Challenge",
+					id: "assembly-optional-assembly-pathways-and-studio-archive-supplemental-extension-challenge-abi-integration-studio",
+					ideImport: true,
 					preserveInstructions: true,
 					contentKind: "assignment",
 					content:
-						"Continue the same saved result-structure project. Add a case with two negative inputs and a case with equal inputs. Predict the pair of stored values before running and verify that each field matches the separate C calculation."
+						"Continue the same saved result-structure project. Add a case with two negative inputs and a case with equal inputs. Predict the pair of stored values before running and verify that each field matches the separate C calculation.\n\n**Completion evidence:** Record the C field names, the predicted and observed value of each field, and which store wrote it. Include a mixed-sign comparison case so the record distinguishes an incorrect signed comparison from a store to the wrong field. Check the same cases against the C model.",
+					projectLink:
+						"https://github.com/instruction-material/Assembly/tree/49e3c8b868481a8ac18181d62120a119934950d5/ASM-02-assembly-lab-16/starter",
+					solutionLink:
+						"https://github.com/instruction-material/Assembly/tree/49e3c8b868481a8ac18181d62120a119934950d5/ASM-02-assembly-lab-16/solution"
 				},
 				{
 					title: "ABI Integration Transfer Practice",
@@ -1267,10 +1285,16 @@ const assemblySourceCourse: RawCourse = {
 			supplementalProjects: [
 				{
 					title: "Reverse Trace Studio: Extension Challenge",
+					id: "assembly-optional-assembly-pathways-and-studio-archive-supplemental-extension-challenge-reverse-trace-studio",
+					ideImport: true,
 					preserveInstructions: true,
 					contentKind: "assignment",
 					content:
-						"Continue the same saved toy classifier project. Add two flag values with the same low bit and different higher bits. Predict which categories can change and justify the result using the actual flag test."
+						"Continue the same saved toy classifier project. Add two flag values with the same low bit and different higher bits. Predict which categories can change and justify the result using the actual flag test.\n\n**Completion evidence:** Pair the same numeric input with both flags. Record the tested mask, the branch destination and the returned category for each. Then change only the low bit at an input that reaches the flag check, and compare with the corresponding C model result.",
+					projectLink:
+						"https://github.com/instruction-material/Assembly/tree/49e3c8b868481a8ac18181d62120a119934950d5/ASM-03-assembly-lab-17/starter",
+					solutionLink:
+						"https://github.com/instruction-material/Assembly/tree/49e3c8b868481a8ac18181d62120a119934950d5/ASM-03-assembly-lab-17/solution"
 				},
 				{
 					title: "Reverse Trace Transfer Practice",

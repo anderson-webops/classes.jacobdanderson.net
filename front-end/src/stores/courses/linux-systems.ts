@@ -158,7 +158,7 @@ const linuxSystemsSourceCourse: RawCourse = {
 					title: "Build Small Pipelines Before Writing Scripts",
 					preserveInstructions: true,
 					content:
-						"Write a predicted result for each stage before joining the commands. Start with the log-file filter, show the matches, then count the severity column or count individual severity matches. In the supplied sample, expect two ERROR lines and one WARNING line. Keep diagnostics separate so the summary contains only the requested counts.\n\nTry a known absent severity and an unreadable or missing fixture path as separate cases. Decide which result should produce a zero count and which should fail the job before turning the pipeline into a script."
+						"Write a predicted result for each stage before joining the commands. Start with the log-file filter, show the matches, then count the severity column or count individual severity matches. In the supplied sample, expect two ERROR lines and one WARNING line. Keep diagnostics separate so the summary contains only the requested counts.\n\nTry a known absent severity and an unreadable or missing fixture path as separate cases. **Completion evidence:** Record the status and diagnostics for both cases. A search with no matches can report zero; an unreadable input fails the job and keeps the earlier summary intact."
 				},
 				{
 					title: "Unit 1: Shell Foundations: Core Project",
@@ -539,7 +539,7 @@ const linuxSystemsSourceCourse: RawCourse = {
 					title: "Daily Commands: status, start, stop, restart, reload, enable, disable",
 					preserveInstructions: true,
 					content:
-						"`start` and `stop` change runtime state. `restart` stops and starts again. `reload` asks a supported service to reread its application configuration. `daemon-reload` makes the systemd manager reread unit definitions. `enable` and `disable` change how a unit is linked into startup or activation and can be combined with `--now` when the runtime state should change too.\n\nPredict the result of stopping an enabled lab service and of enabling an inactive one without `--now`. Check runtime and enablement separately with `systemctl is-active` and `systemctl is-enabled`."
+						"`start` and `stop` change runtime state. `restart` stops and starts again. `reload` asks a supported service to reread its application configuration. `daemon-reload` makes the systemd manager reread unit definitions. `enable` and `disable` change how a unit is linked into startup or activation and can be combined with `--now` when also changing runtime state.\n\nPredict the result of stopping an enabled lab service and of enabling an inactive one without `--now`. Check runtime and enablement separately with `systemctl is-active` and `systemctl is-enabled`."
 				},
 				{
 					title: "Dependencies, Startup Ordering, and Environment Overrides",
@@ -760,6 +760,7 @@ const linuxSystemsSourceCourse: RawCourse = {
 				},
 				{
 					title: "Package Install vs Source Build vs Tarball Drop",
+					contentKind: "reading",
 					preserveInstructions: true,
 					content:
 						"A distribution package has a recorded version, file ownership and update route. A source build needs a documented revision, dependencies and install prefix. A standalone vendor archive needs verified provenance, an install location and its own maintenance procedure. Name who removes and updates the files before choosing an approach.\n\nCompare a distribution Nginx package with a fictional read-only release placed under `/opt/signal-garden`. Point to the records that would identify the current version and show how to retire each installation."
@@ -856,7 +857,7 @@ const linuxSystemsSourceCourse: RawCourse = {
 					title: "Bridge to a Networking Course without Losing the Systems Lens",
 					preserveInstructions: true,
 					content:
-						"Start with the nearest dependency. Read the socket, send one loopback request to the owned service, compare its status and body, then verify the intended name and interface where relevant. Each observation should eliminate or confirm a specific cause.\n\nIn the worksheet, pair the 503 response with one journal observation and state what those two results establish. Use the smallest repeatable local request after the correction."
+						"Start with the nearest dependency. Read the socket, send one loopback request to the owned service, compare its status and body, then verify the intended name and interface where relevant. Use each observation to eliminate or confirm a specific cause.\n\nIn the worksheet, pair the 503 response with one journal observation and state what those two results establish. Use the smallest repeatable local request after the correction."
 				},
 				{
 					title: "Unit 10: Networking from a Systems View: Core Project",

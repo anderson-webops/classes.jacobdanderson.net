@@ -370,6 +370,9 @@ export const assemblyCompilerOptionalPacks = [
 const assemblyStudioPracticeRevision =
 	"038a1a5fb69178938368c3e57cbf3bde704b275d";
 
+const assemblyArchiveLessonPrefix =
+	"assembly-optional-assembly-pathways-and-studio-archive-supplemental-";
+
 export const assemblyArchivePathwayPacks = [
 	{
 		pack: "ASM-29-applied-studio-15-assembly-lab-15-supplemental-2",
@@ -404,21 +407,37 @@ export const assemblyArchivePathwayPacks = [
 	{
 		pack: "ASM-01-assembly-lab-15",
 		revision: "49e3c8b868481a8ac18181d62120a119934950d5",
+		coreItemId: `${assemblyArchiveLessonPrefix}core-project-stack-trace-studio`,
+		continuationItemIds: [
+			`${assemblyArchiveLessonPrefix}extension-challenge-stack-trace-studio`
+		],
 		roleFiles: ["routine.S", "main.c"]
 	},
 	{
 		pack: "ASM-02-assembly-lab-16",
 		revision: "49e3c8b868481a8ac18181d62120a119934950d5",
+		coreItemId: `${assemblyArchiveLessonPrefix}core-project-abi-integration-studio`,
+		continuationItemIds: [
+			`${assemblyArchiveLessonPrefix}extension-challenge-abi-integration-studio`
+		],
 		roleFiles: ["routine.S", "main.c"]
 	},
 	{
 		pack: "ASM-03-assembly-lab-17",
 		revision: "49e3c8b868481a8ac18181d62120a119934950d5",
+		coreItemId: `${assemblyArchiveLessonPrefix}core-project-reverse-trace-studio`,
+		continuationItemIds: [
+			`${assemblyArchiveLessonPrefix}extension-challenge-reverse-trace-studio`
+		],
 		roleFiles: ["model.c", "routine.S", "main.c"]
 	},
 	{
 		pack: "ASM-11-asm13-expansion-ideas-and-next-steps",
 		revision: "3421f982e690a3baaea9cf597d847ef8326c5f72",
+		coreItemId: `${assemblyArchiveLessonPrefix}core-project-expansion-ideas-and-next-steps`,
+		continuationItemIds: [
+			`${assemblyArchiveLessonPrefix}register-trace-worksheet-expansion-ideas-and-next-steps`
+		],
 		roleFiles: ["routine.S", "main.c", "helper.c"]
 	},
 	{

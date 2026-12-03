@@ -1,4 +1,8 @@
+import { createPinia, setActivePinia } from "pinia";
 import { describe, expect, it } from "vitest";
+import { assemblyCourseProjectKey } from "@/modules/assemblyProjectResources";
+import { useAppStore } from "@/stores/app";
+import { useCoursesStore } from "@/stores/courses";
 import { assemblyCourse } from "@/stores/courses/assembly";
 
 const EXPECTED_PRIMARY_SEQUENCE = [
@@ -20,7 +24,7 @@ const EXPECTED_PRIMARY_SEQUENCE = [
 const REQUIRED_TRACE_IDS = [
 	"assembly-unit-1-machine-model-and-toolchain-supplemental-register-trace-worksheet-machine-model-and-toolchain",
 	"assembly-unit-3-arithmetic-and-logic-supplemental-register-trace-worksheet-arithmetic-and-logic",
-    "assembly-unit-8-system-calls-and-runtime-interaction-supplemental-system-call-transfer-practice"
+	"assembly-unit-8-system-calls-and-runtime-interaction-supplemental-system-call-transfer-practice"
 ];
 
 function requireModule(title: string) {
@@ -159,4 +163,80 @@ describe("Assembly learner flow", () => {
 			"Pseudocode output matches the toy binary"
 		);
 	});
+});
+
+it("continues each archive activity in its original role-specific project", async () => {
+	const prefix =
+		"assembly-optional-assembly-pathways-and-studio-archive-supplemental-";
+	const continuations = [
+		[
+			"expansion-ideas-and-next-steps",
+			"register-trace-worksheet-expansion-ideas-and-next-steps"
+		],
+		["stack-trace-studio", "extension-challenge-stack-trace-studio"],
+		[
+			"abi-integration-studio",
+			"extension-challenge-abi-integration-studio"
+		],
+		["reverse-trace-studio", "extension-challenge-reverse-trace-studio"]
+	];
+	for (const instructor of [false, true]) {
+		setActivePinia(createPinia());
+		if (instructor) {
+			useAppStore().setCurrentTutor({
+				_id: "assembly-archive-tutor",
+				name: "Archive instructor",
+				email: "tutor@example.invalid",
+				age: 30,
+				state: "UT",
+				usersOfTutorLength: 0,
+				coursePermissions: ["assembly"],
+				editTutors: false,
+				saveEdit: "Save"
+			});
+		}
+		const course = await useCoursesStore().loadCourseById("assembly");
+		const items = course?.modules.find(
+			module => module.kind === "appendix"
+		)?.supplementalProjects;
+		expect(items).toBeDefined();
+		for (const [projectSlug, continuationSlug] of continuations) {
+			const project = items!.find(
+				item => item.id === `${prefix}core-project-${projectSlug}`
+			);
+			const continuation = items!.find(
+				item => item.id === `${prefix}${continuationSlug}`
+			);
+			expect(project?.projectLink, projectSlug).toBeTruthy();
+			expect(continuation?.projectLink, continuationSlug).toBe(
+				project?.projectLink
+			);
+			expect(continuation?.ideImport).toBe(true);
+			expect(continuation?.id).not.toBe(project?.id);
+			const starter = (id: string) =>
+				assemblyCourseProjectKey(
+					"assembly",
+					id,
+					"starter",
+					project!.projectLink!
+				);
+			expect(starter(continuation!.id)).toBe(starter(project!.id));
+			if (instructor) {
+				expect(continuation!.solutionLink).toBe(project!.solutionLink);
+				const reference = (id: string) =>
+					assemblyCourseProjectKey(
+						"assembly",
+						id,
+						"reference",
+						project!.solutionLink!
+					);
+				expect(reference(continuation!.id)).toBe(
+					reference(project!.id)
+				);
+				expect(reference(project!.id)).not.toBe(starter(project!.id));
+			} else {
+				expect(continuation!.solutionLink).toBeUndefined();
+			}
+		}
+	}
 });
