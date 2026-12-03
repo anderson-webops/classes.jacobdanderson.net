@@ -1374,7 +1374,7 @@ nodeTest(
 						assert.match(card.text, /zero crossing cost/);
 					} else if (fixture.silverJavaPack && fixture.coreVariant === "retry") {
 						assert.match(card.text, /\boptional (?:changed-case reconstruction|practice)\b/i);
-						assert.match(card.text, /Close the reference/);
+						assert.match(card.text, /\bclose the reference\b/i);
 					} else {
 						const activityGuidance = fixture.lessonView === 1
 							? /Required implementation checkpoint/
