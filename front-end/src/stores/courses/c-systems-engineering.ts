@@ -15,23 +15,35 @@ const cSystemsEngineeringSourceCourse: RawCourse = {
 			curriculum: [
 				{
 					title: "Preferred IDEs and Core Toolchain",
-					content:
-						"Standardize on portable C17 in `CLion` or `VS Code` and make the real requirement the underlying toolchain rather than the editor itself. Verify `clang --version`, `cmake --version`, and `lldb --version` or an equivalent GCC and GDB toolchain. Keep `-Wall -Wextra -Wpedantic` enabled, use `CTest` or an equivalent deterministic harness, and run AddressSanitizer/UndefinedBehaviorSanitizer or the closest supported diagnostic before the course depends on unsafe buffers, binary inspection, or dynamic allocation."
+					preserveInstructions: true,
+					content: [
+						"Edit in the site IDE, CLion, VS Code, or another text editor. For native work, record `cc --version`, `cmake --version`, and either `lldb --version` or `gdb --version`. Check these in the same terminal where the downloaded project will build.",
+						"Build as C17 with `-Wall -Wextra -Wpedantic`. Run `ctest --test-dir build --output-on-failure` after building the starter. Compare its first failing boundary case with the classification rules before changing the function. Use the separate sanitizer configuration described in the project guide to check a completed build."
+					].join("\n\n")
 				},
 				{
 					title: "macOS and Windows Setup Walkthroughs",
-					content:
-						"On macOS, install Apple command-line tools with `xcode-select --install`, then confirm CMake and LLDB are available. On Windows, prefer WSL2 with Ubuntu so the compilation, filesystem, and debugger workflow stays close to the Unix-style environment used by the rest of the course."
+					preserveInstructions: true,
+					content: [
+						"On macOS, use `xcode-select --install` if the Apple command-line tools are missing. Verify `clang`, `lldb`, and CMake separately. Build the opening project inside its extracted role directory.",
+						"On Windows, run `wsl --list --verbose` in PowerShell, then open a version 2 Linux distribution. Run the compiler, CMake, and debugger version checks inside Linux. Use the [Microsoft WSL setup guide](https://learn.microsoft.com/windows/wsl/install) if the distribution is missing."
+					].join("\n\n")
 				},
 				{
 					title: "Course Positioning and Prerequisites",
-					content:
-						"Position the course as the next low-level step after `C++ Level 2`, with C used to expose memory, representation, and data movement more directly. Already be comfortable with variables, loops, functions, arrays, pointers, and manual lifetime reasoning before the course adds stricter debugging and more explicit representation work."
+					preserveInstructions: true,
+					content: [
+						"Start after C++ Level 2 or equivalent work with functions, arrays, pointers, and object lifetimes. For a readiness check, explain why a function that receives an array pointer also needs the element count and what storage its caller owns.",
+						"This course uses C17 to trace the representation, bounds, and lifetime of that storage. The required projects build small utilities and use C tests to check the same assumptions an instructor would ask about during a walkthrough."
+					].join("\n\n")
 				},
 				{
 					title: "Core Outcomes and Daily Working Habits",
-					content:
-						"By the end of the course, the expected outcome is reading binary and hexadecimal representations, using bitwise operators confidently, reasoning about layout and lifetime, and building small systems-style tools in C. Every unit pairs the abstract idea with a printed byte or memory view plus a short written explanation of why the code works."
+					preserveInstructions: true,
+					content: [
+						"Before editing, write a small input, the expected output, and the rule connecting them. For the setup classifier, use 99, 100, and 101 to check both sides of the upper boundary.",
+						"Save the first attempt, run the tests, and use a failed case to explain which assumption needs changing. Keep compiler diagnostics, runtime observations, and expected results distinct in the engineering notebook."
+					].join("\n\n")
 				},
 				{
 					title: "CSE0 Setup and Tooling: Core Project",
@@ -85,23 +97,33 @@ const cSystemsEngineeringSourceCourse: RawCourse = {
 			curriculum: [
 				{
 					title: "Translation Units, Compilation, and Linking",
-					content:
-						"C becomes useful for systems work once the source-file, object-file, and linked-program path is clear. Linking is not trivia for its own sake; it is the model that explains where declarations, definitions, and build artifacts live."
+					preserveInstructions: true,
+					content: [
+						"A translation unit is the source seen after preprocessing a `.c` file, including the headers it includes. In the Unit 1 project, run `cc -std=c17 -E main.c -o main.i` to view the preprocessed driver, then `cc -std=c17 -c main.c -o main.o` to produce its object file.",
+						"Compile `reading.c` and `labels.c` to their own objects. Predict what happens if you link `main.o` and `reading.o` without `labels.o`. The driver can compile using the declaration of `reading_label`, while the link still needs its definition."
+					].join("\n\n")
 				},
 				{
 					title: "Runtime Model Compared to Higher-Level Languages",
-					content:
-						"Compare C's runtime model to higher-level environments that hide allocation, object layout, and dispatch details. C gives fewer automatic protections but a clearer view of data movement and memory representation, which is exactly why it is valuable for systems work."
+					preserveInstructions: true,
+					content: [
+						"For `int readings[3] = {10, 20, 30};`, pass `readings` and its count separately to a function such as `sum(const int *items, size_t count)`. The pointer identifies the first element, and the count bounds the traversal.",
+						"At the call site, `sizeof readings / sizeof readings[0]` gives three. Inside `sum`, `sizeof items` measures the pointer itself. Trace that distinction before opening the first project that works from a buffer and length."
+					].join("\n\n")
 				},
 				{
 					title: "Headers, Source Files, and Observable Build Boundaries",
-					content:
-						"Use a small multi-file example to show what belongs in a header versus a source file and why duplicate definitions or missing declarations produce concrete compiler or linker failures. This builds an engineering mindset around build boundaries rather than only around syntax."
+					preserveInstructions: true,
+					content: [
+						"In the Unit 1 project, `reading.h` gives callers the prototype for `reading_label`. `labels.c` defines it, and `main.c` includes the header before calling it. Include the same header in the defining file so the compiler can check that the signature agrees.",
+						"Compile the objects separately and use `nm labels.o` to locate the symbol. The linked program needs one external definition. Supplying no definition and supplying two definitions are different link failures."
+					].join("\n\n")
 				},
 				{
 					title: "Why This Course Uses Small Utilities Instead of Giant Apps",
+					preserveInstructions: true,
 					content:
-						"Reinforce that the course is about engineering fundamentals: bytes, layout, parsing, invariants, and observability. Small CLI tools are a better classroom than oversized UI-heavy apps because each byte and each assumption can be inspected directly."
+						"The Unit 1 utility makes the processing steps easy to observe. One file classifies a number, one maps the category to a printable label, and the driver shows the result. Test the mapping for −1, 0, 1, and an unexpected category before feeding it measured readings."
 				},
 				{
 					title: "Unit 1: Why C for Systems Work: Core Project",
@@ -155,18 +177,27 @@ const cSystemsEngineeringSourceCourse: RawCourse = {
 			curriculum: [
 				{
 					title: "Bits, Nibbles, Bytes, and Words",
-					content:
-						"Binary representation starts with physical groupings: bits form nibbles, nibbles form bytes, and bytes are the practical units that keep appearing in memory dumps and file formats. This removes the intimidation factor from later byte-level work."
+					preserveInstructions: true,
+					content: [
+						"One bit is a binary digit. A nibble holds four bits, corresponding to one hexadecimal digit. The course fixtures use eight-bit bytes, so a byte written as `0xA6` has high nibble A and low nibble 6. In portable C, `CHAR_BIT` states the number of bits in a byte.",
+						"Name the width when writing a value. A memory dump might display `A6`, while an inspector for a 16-bit field displays `00A6`. The leading zeroes show the field width."
+					].join("\n\n")
 				},
 				{
 					title: "Decimal, Binary, and Hex Conversions",
-					content:
-						"Practice converting small values across decimal, binary, and hexadecimal until moving between representations no longer depends on guessing. Hex works as a readable shorthand for groups of four bits, not as an unrelated numbering system."
+					preserveInstructions: true,
+					content: [
+						"For `0b1010 0110`, convert each group of four bits to A and 6. Hexadecimal `0xA6` is decimal `10 × 16 + 6 = 166`. The displayed `0b` form here is a notation for reading binary; portable C17 code can write `0xA6u`.",
+						"Predict the four hexadecimal digits and unsigned decimal value for the sixteen-bit pattern with all low bits set and the highest bit clear. Check for `0x7FFF` and 32767."
+					].join("\n\n")
 				},
 				{
 					title: "Signed vs Unsigned Integers and Two's Complement",
-					content:
-						"The same 16 bits can name one unsigned value and one signed value. Connect that idea to two's complement and the meaning of the top bit, then explain signedness as an interpretation rule rather than as a different kind of memory."
+					preserveInstructions: true,
+					content: [
+						"As an unsigned 16-bit word, `0xFFFE` is 65534. With the course’s two’s-complement interpretation, a word with bit 15 set has signed value `unsigned_value - 65536`, so the same bits represent −2.",
+						"Compute the interpretation in a type that can hold both raw and signed values, such as `int32_t`. Test both sides of the boundary: `0x7FFF` is 32767, and `0x8000` is −32768. Apply the rule to the displayed bits before relying on a cast."
+					].join("\n\n")
 				},
 				{
 					title: "Project: Hex and Binary Inspector",
@@ -220,18 +251,27 @@ const cSystemsEngineeringSourceCourse: RawCourse = {
 			curriculum: [
 				{
 					title: "AND, OR, XOR, NOT, and Shifts",
-					content:
-						"Bitwise operators are data-shaping tools, not abstract truth tables alone. Track what gets cleared with AND, what gets set with OR, what toggles with XOR, and why left and right shifts only make sense when they describe the bit movement clearly."
+					preserveInstructions: true,
+					content: [
+						"For unsigned inputs `0xAu` and `0xCu`, AND keeps shared bits and gives `0x8`, OR gives `0xE`, and XOR gives `0x6`. To demonstrate NOT over four bits, use `(~0xAu) & 0xFu`, which gives `0x5`. The mask makes the chosen field width explicit.",
+						"For the unsigned value `0xAu`, shifting left one gives `0x14` before any field mask, and shifting right one gives `0x5`. Check that a shift count is smaller than the width of the promoted operand. Use unsigned values for the bit operations here."
+					].join("\n\n")
 				},
 				{
 					title: "Masking, Flag Extraction, and Bit Packing",
-					content:
-						"Use realistic packed bytes and small protocol-style fields to show why systems code compresses multiple meanings into one byte or word. The emphasis is on reading and writing masks deliberately, not on memorizing operator precedence without context."
+					preserveInstructions: true,
+					content: [
+						"Suppose a practice byte stores an enabled flag at bit zero and a two-bit mode at bits four and five. For `0xB5u`, read the flag with `byte & 1u` and the mode with `(byte >> 4) & 3u`, giving flag 1 and mode 3.",
+						"To replace only that mode with 2, clear its positions with `byte & ~0x30u` and OR in `2u << 4`. Predict `0xA5u`. Check that the enabled flag and the other bits survived. Use the actual masks specified in the Bitflag Configuration Parser when working on that project."
+					].join("\n\n")
 				},
 				{
 					title: "XOR as a Reversible Byte-Level Transform",
-					content:
-						"Give XOR special attention because it shows up in parity, toggling, checksums, and simple reversible transforms. Explain in plain language why `x ^ k ^ k` returns the original byte instead of treating XOR as a magic classroom trick."
+					preserveInstructions: true,
+					content: [
+						"In each bit position, XOR with zero preserves the bit and XOR with one flips it. Applying the same flip a second time restores the original. For example, `0xA6u ^ 0x5Fu` gives `0xF9u`, and XOR with `0x5Fu` again gives `0xA6u`.",
+						"Apply the transform over an explicit byte length. Include a zero byte in a test so the test catches accidental use of a string terminator. This reversible classroom encoding provides no confidentiality."
+					].join("\n\n")
 				},
 				{
 					title: "Project: Bitflag Configuration Parser",
@@ -295,18 +335,27 @@ const cSystemsEngineeringSourceCourse: RawCourse = {
 			curriculum: [
 				{
 					title: "Addresses and Pointer Arithmetic",
-					content:
-						"Use arrays and pointer arithmetic to show that addresses move in element-sized steps rather than in vague 'next item' intuition. Connect pointer movement directly to type size and memory layout."
+					preserveInstructions: true,
+					content: [
+						"For `int values[4]`, `values + 2` addresses the third element. The byte displacement from the first element is `2 * sizeof values[0]`. Subtracting `values` from `values + 2` gives two elements.",
+						"`values + 4` is the one-past pointer used for an end comparison. Stop before dereferencing it. Trace an empty loop and the last legal element separately."
+					].join("\n\n")
 				},
 				{
 					title: "Stack vs Heap vs Static Storage",
-					content:
-						"The main storage regions have different lifetime stories: static data lasts for the process, stack data follows scope, and heap data follows explicit allocation and free rules. This framing pays off later when bugs are really lifetime mistakes with visible memory consequences."
+					preserveInstructions: true,
+					content: [
+						"An ordinary local object has automatic storage duration. Its lifetime ends when execution leaves its block. An object declared `static` has storage for the whole program, and an allocation remains available until the program releases it with `free`.",
+						"A function may fill caller-provided storage and return a status. Trace who allocates the object, who may read or change it, and who releases it. A pointer to the function’s ordinary local array cannot keep that array alive after return."
+					].join("\n\n")
 				},
 				{
 					title: "Alignment, Padding, Arrays, and Struct Layout",
-					content:
-						"Struct layout becomes measurable with `sizeof`, `offsetof`, and printed addresses. Padding and alignment are concrete layout decisions that can be observed directly rather than treated as mysterious compiler behavior."
+					preserveInstructions: true,
+					content: [
+						"For `struct reading { char tag; int value; };`, measure `offsetof(struct reading, value)`, `_Alignof(struct reading)`, and `sizeof(struct reading)` using the course compiler. Padding can appear between members and after the last member, allowing each next record to start suitably aligned.",
+						"An array uses `sizeof(struct reading)` as its stride. Locate `records[1].value` by adding that stride and the measured field offset to the base. Record the target alongside the observation because layout can vary."
+					].join("\n\n")
 				},
 				{
 					title: "Project: Memory Visualizer for Arrays and Structs",
