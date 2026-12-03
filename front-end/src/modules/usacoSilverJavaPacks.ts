@@ -68,15 +68,151 @@ const silverJavaPractice = [
 const trainingRevision = "9a92565bf93b16c1294a001767bd7a89cd3f63ea";
 const silverJavaTraining = [
 	{
+		slug: "hamming",
+		folder: "US17-Hamming-Codes",
+		save: "hamming-codes",
+		oldTitle: "Hamming Codes",
+		title: "Hamming Codes: XOR and Lexicographic Search",
+		retryTitle: "Hamming Codes: Distance-Bound Retry",
+		purpose:
+			"Optional bit and search practice. Use pairwise compatibility to prune ordered choices.",
+		retry: "Use N=2, B=5 and D=5. Predict why a word's only partner differs in every bit. Then lower D and trace the first newly feasible partner.",
+		revision: "477295bc00487f88e1cccb70d6e51861367eb945",
+		contract:
+			"[USACO Training Gateway](https://usaco.training/usacogate)\n\nRead N, B and D from hamming.in. Select N integers from 0 through 2ᴮ−1 (N from 1 through 64, B from 1 through 8, D from 1 through 7). Every pair of codewords must disagree in at least D bit positions. Find the lexicographically first increasing list. Write its codewords to hamming.out with ten per line, except for a shorter last line.",
+		prediction:
+			"For N=4, B=3 and D=2, the answer is 0 3 5 6. Verify the six pairs. Try a perfect complement pair at D=B. For tiny bit widths, independently enumerate combinations and compare both the distances and the first matching list. A candidate-count bound can prune impossible prefixes. The reference also groups mutually incompatible candidates to bound how many more words any prefix can gain.",
+		tasks: "Complete the marked tasks in Main.java. XOR gives a 1 where two bits differ, and a bit count gives their Hamming distance. Model each possible codeword as a vertex, connecting compatible pairs. Build a list in increasing order. For each candidate, keep only later codewords that are compatible with it and every earlier choice. If a prefix cannot fill the remaining slots, backtrack. The first complete list is lexicographically smallest because the search tries smaller choices first.",
+		checks: "Check pair distances independently by comparing the bits. For a tiny width, enumerate combinations in order and verify the whole list and its line breaks."
+	},
+	{
+		slug: "dance",
+		folder: "US34-Dance-Mooves",
+		save: "dance-mooves",
+		oldTitle: "Problem: Dance Mooves",
+		title: "Dance Mooves: One Round and Permutation Cycles",
+		retryTitle: "Dance Mooves: Repeated-Swap Counting Retry",
+		purpose:
+			"Optional functional-graph practice. Use the end-of-round permutation to account for every later visit.",
+		retry: "Choose two swaps that cancel. Record every intermediate visit before looking at the unchanged end arrangement. Use a second case where a single swap crosses a cycle and compare the totals with literal repeated rounds.",
+		mainFile: "src/main/java/Main.java",
+		placement: {
+			moduleId:
+				"usaco-silver-unit-2-dfs-bfs-flood-fill-trees-and-functional-graphs",
+			moduleTitle:
+				"Unit 2: DFS, BFS, Flood Fill, Trees, and Functional Graphs",
+			itemId: "usaco-silver-unit-2-dfs-bfs-flood-fill-trees-and-functional-graphs-supplemental-problem-dance-mooves"
+		},
+		retryPlacement: {
+			moduleId:
+				"usaco-silver-unit-4-prefix-and-difference-sums-ranges-and-sliding-windows",
+			moduleTitle:
+				"Unit 4: Prefix and Difference Sums, Ranges, and Sliding Windows",
+			itemId: "usaco-silver-unit-4-prefix-and-difference-sums-ranges-and-sliding-windows-supplemental-dance-mooves",
+			previousTitle: "Dance Mooves"
+		},
+		revision: "477295bc00487f88e1cccb70d6e51861367eb945",
+		contract:
+			"[January 2021 USACO Silver, problem 1](https://usaco.org/index.php?page=viewproblem2&cpid=1086)\n\nRead N positions (2 through 100,000), K swaps (1 through 200,000), then K pairs of positions a < b, numbered from 1. Cow i starts at i. Repeat the same list of swaps indefinitely. Print each cow's number of distinct visited positions on its own line, including its starting position.",
+		prediction:
+			"With four cows and swaps (1,2), (2,3), the first three cows are in one end-position cycle and each sees three positions. Cow 4 sees only its start. Trace two rounds and explain why the within-round visits matter even when a swap is undone before the round ends. On tiny cases, repeat the full swap list until the whole arrangement repeats and compare all counts.",
+		tasks: "Complete the marked tasks in src/main/java/Main.java. Watch one whole round. Record the positions each cow visits and where it ends. The end positions form a permutation of the round's starting positions. If a cow ends where another cow began, its next round follows that starting position's recorded path. Walk each permutation cycle and union its recorded paths. Every cow in the cycle reaches the same union.",
+		checks: "Independently replay full rounds until the entire starting arrangement repeats. Include a canceled pair of swaps and a cow that never moves.",
+		input: "sample.in",
+		output: "stdout"
+	},
+	{
+		slug: "rut",
+		folder: "US35-Stuck-in-a-Rut-Silver",
+		save: "stuck-in-a-rut-silver",
+		oldTitle: "Stuck in a Rut Silver",
+		title: "Stuck in a Rut: Stopping Events and Descendants",
+		purpose:
+			"Optional postmortem practice. Open the starter after the protected capstone attempt. Explain how stop times restrict later events.",
+		retry: "Create an equal-arrival crossing and then move one starting point. Predict whether a stop appears and trace it in a simultaneous simulation.",
+		mainFile: "src/main/java/Main.java",
+		placement: {
+			moduleId:
+				"usaco-silver-unit-6-protected-silver-sets-postmortems-and-gold-readiness",
+			moduleTitle:
+				"Unit 6: Protected Silver Sets, Postmortems, and Gold Readiness",
+			itemId: "usaco-silver-unit-6-protected-silver-sets-postmortems-and-gold-readiness-supplemental-stuck-in-a-rut-silver",
+			learningPath: "challenge"
+		},
+		revision: "477295bc00487f88e1cccb70d6e51861367eb945",
+		contract:
+			"[December 2020 USACO Silver, problem 3](https://usaco.org/index.php?page=viewproblem2&cpid=1064)\n\nRead N (1 through 1,000), then the direction N or E and the starting x and y of each cow. Coordinates are from 0 through 1,000,000,000. No two cows share an x-coordinate or a y-coordinate. Each walks one cell per hour until reaching grass already eaten. Two cows arriving together both continue. Print each cow's total number of direct and indirect stops, one count per line in input order.",
+		prediction:
+			"Try E at (2,3), N at (3,0) and E at (0,2). The first eastbound cow stops the northbound cow at (3,3). The northbound cow has already eaten the cell (3,2) before the other eastbound cow arrives, so the counts are 2, 1 and 0. Trace that earlier visit even though the blocker has stopped by the time it matters. Compare a small version with a simultaneous hour-by-hour simulation.",
+		tasks: "Complete the marked tasks in src/main/java/Main.java. For a crossing ahead of both cows, compare the two travel times. Unequal times make one possible stop. Process these possibilities by the later arrival time. Accept a stop only if the victim is still moving and the earlier cow reached and ate the crossing before its own stop. Each cow has at most one direct blocker. Count descendants for each cow by propagating totals from the leaves to their blockers.",
+		checks: "Keep a time-indexed map of previously grazed cells for a tiny simulation. Apply stops before recording any grazing in that hour, so equal arrivals continue. Compare the direct blockers and all descendant counts.",
+		input: "sample.in",
+		output: "stdout"
+	},
+	{
+		slug: "closest",
+		folder: "US39-Closest-Cow-Wins",
+		save: "closest-cow-wins",
+		oldTitle: "Closest Cow Wins",
+		title: "Closest Cow Wins: Strict Windows and Marginal Gains",
+		purpose:
+			"Optional sliding-window and greedy practice. Find the best one-cow value in a gap before allocating additional cows.",
+		retry: "Change the value of the patch at position 7. Predict whether the strict half-gap window shifts to the right, then enumerate tiny placements to check.",
+		mainFile: "src/main/java/Main.java",
+		placement: {
+			moduleId:
+				"usaco-silver-optional-historical-and-applied-silver-studios",
+			moduleTitle: "Optional Historical and Applied Silver Studios",
+			itemId: "usaco-silver-optional-historical-and-applied-silver-studios-supplemental-closest-cow-wins"
+		},
+		revision: "477295bc00487f88e1cccb70d6e51861367eb945",
+		contract:
+			"[December 2021 USACO Silver, problem 1](https://usaco.org/index.php?page=viewproblem2&cpid=1158)\n\nRead K patches, M rival cows and N cows to place. Each count is from 1 through 200,000. Read K position-value pairs and M rival positions. All patch and rival positions are distinct integers from 0 through 1,000,000,000, and values are nonnegative and at most 1,000,000,000. New cow positions may be fractional. A patch belongs to the closer side, with ties awarded to the rival. Print the maximum total value using 64-bit arithmetic.",
+		prediction:
+			"With rivals at 0 and 10 and patches at 2, 6 and 7 of values 7, 6 and 5, one cow can win the patches at 2 and 6 for 13. Winning the patches at 2 and 7 together would require beating a tie at exactly half the gap. With two cows all three can be won for 18. Trace the window when the right edge moves to 7 and compare tiny cases by enumerating candidate placements between the boundary points where ownership changes.",
+		tasks: "Complete the marked tasks in src/main/java/Main.java. Rival cows divide the line into independent gaps. One cow can claim the full value of an unbounded end gap. In a bounded gap of length L, a cow can win a contiguous block of patches whose span is strictly less than L/2. Use a sorted sliding window to find the best such block. Up to two placed cows can win the whole gap, so its two gains are the best one-cow value and the gap total minus that value. The first gain is at least the second, which makes taking the largest gains across the gaps feasible.",
+		checks: "For each patch, find the open interval of placements that beat its nearest rival. Test midpoints between ownership boundaries and compare the best union on tiny inputs. Include exact half-gap distances and totals beyond 32 bits.",
+		input: "sample.in",
+		output: "stdout"
+	},
+	{
+		slug: "custom-keys",
+		folder: "US5-Custom-Classes-with-Hash-Sets-and-Hash-Maps",
+		save: "custom-classes-with-hashsets-and-hashmaps",
+		oldTitle: "Custom Classes with HashSets and HashMaps",
+		title: "Custom Classes: Stable Equality for Set and Map Keys",
+		purpose:
+			"Optional Java collection practice. Implement consistent equality and hashing for immutable keys.",
+		retry: "Add two students with the same first name and grade but different last names. Then add the same first name at another grade and predict which school each lookup returns.",
+		placement: {
+			moduleId:
+				"usaco-silver-optional-historical-and-applied-silver-studios",
+			moduleTitle: "Optional Historical and Applied Silver Studios",
+			itemId: "usaco-silver-optional-historical-and-applied-silver-studios-supplemental-custom-classes-with-hashsets-and-hashmaps"
+		},
+		revision: "477295bc00487f88e1cccb70d6e51861367eb945",
+		contract:
+			"In this exercise a student's key is their first name and grade. Two student objects with that key are equal, even if their last names differ. Equal objects must have equal hash codes. The key fields are immutable while stored in a set or map.\n\nRead Q (1 through 10,000) and then Q commands from standard input. A name or school is a single word, and grades are integers from 1 through 12.\n\n- `ADD first last grade school` stores or updates the student's school. Print NEW when adding a new key and UPDATED otherwise.\n- `LOOKUP first grade` prints the current school or UNKNOWN.\n- `SIZE` prints the number of distinct keys.",
+		prediction:
+			"Start with Mira Park in grade 8 at Brook. Adding Mira Reed in grade 8 at Vale keeps a single key and changes the lookup to Vale. Adding Mira in grade 9 creates a second key. Explain how one key can retrieve a value when the query supplies no last name. Use a short list searched by first name and grade as an independent check.",
+		tasks: "Complete the marked tasks in Main.java. Complete the key equality and hash code in Main.java using both first name and grade. Implement ADD and SIZE with a HashSet and use the same key for the program's HashMap. Trace a lookup made with a separate Student object.",
+		checks: "Compare each command to a small list with linear first-name and grade lookup. Show that changing the last name preserves the key and that changing grade produces a distinct key.",
+		input: "sample.in",
+		output: "stdout"
+	},
+	{
 		slug: "berries",
 		folder: "US-Berry-Picking",
 		save: "us-berry-picking",
 		oldTitle: "US Berry Picking",
 		title: "Berry Picking: Whole Baskets and Remainders",
 		retryTitle: "Berry Picking: Empty-Basket Retry",
-		purpose: "Optional greedy practice. Use a feasible basket size and allocate whole baskets before remainders.",
-		contract: "[Official USACO Silver problem](https://usaco.org/index.php?page=viewproblem2&cpid=990). Read N, even K, and N positive tree yields from berries.in. N, K and each yield are at most 1000. Each basket uses at most one tree, empty baskets are allowed, and the largest K/2 baskets go to Elsie. Write the maximum total kept in the other K/2 baskets to berries.out.",
-		prediction: "For the practice yields 6 and 4 with four baskets, try basket size 3. There are three full baskets and one remainder of 1. Elsie takes two full baskets, so Bessie keeps 3 + 1 = 4. Check whether size 2 gives the same total.",
+		purpose:
+			"Optional greedy practice. Use a feasible basket size and allocate whole baskets before remainders.",
+		contract:
+			"[Official USACO Silver problem](https://usaco.org/index.php?page=viewproblem2&cpid=990). Read N, even K, and N positive tree yields from berries.in. N, K and each yield are at most 1000. Each basket uses at most one tree, empty baskets are allowed, and the largest K/2 baskets go to Elsie. Write the maximum total kept in the other K/2 baskets to berries.out.",
+		prediction:
+			"For the practice yields 6 and 4 with four baskets, try basket size 3. There are three full baskets and one remainder of 1. Elsie takes two full baskets, so Bessie keeps 3 + 1 = 4. Check whether size 2 gives the same total.",
 		tasks: "Complete maximumBerries in Main.java. Try positive sizes through the largest yield. Use integer division to count full baskets and use a frequency table for the remainders. Reserve half the baskets for Elsie, then take as many full baskets as possible and fill the remaining slots with the largest remainders.",
 		checks: "A larger size cannot increase the count of full baskets. Explain when that fact lets you stop the scan. Check excess basket slots. On tiny inputs, independently enumerate ways to split each tree into baskets and compare the lower-half total.",
 		retry: "Give a single tree one berry and allow eight baskets. Predict what Bessie keeps. Then create a case in which a tree contributes a whole basket and a nonzero remainder, and compare with exhaustive allocations.",
@@ -89,9 +225,12 @@ const silverJavaTraining = [
 		oldTitle: "The Castle",
 		title: "The Castle: Label Rooms Before Removing Walls",
 		retryTitle: "The Castle: Wall Tie-Break Retry",
-		purpose: "Optional flood-fill practice. Label each room once and use its size to evaluate every wall.",
-		contract: "[USACO Training Gateway](https://usaco.training/usacogate). Read M columns and N rows (each from 1 through 50) and a mask per cell from castle.in. Walls use flags west 1, north 2, east 4 and south 8. The outside is closed, neighbors agree on interior walls, and there are at least two rooms. Write room count, largest room, largest area after removing a wall and the wall's one-based row, column and N or E direction to castle.out, one result per line.",
-		prediction: "The 2-by-2 practice grid has mask 15 everywhere. There are four rooms of size one, and any interior opening makes area two. The winning wall is 2 1 N because ties prefer the westernmost column, then the southernmost row, then N before E.",
+		purpose:
+			"Optional flood-fill practice. Label each room once and use its size to evaluate every wall.",
+		contract:
+			"[USACO Training Gateway](https://usaco.training/usacogate). Read M columns and N rows (each from 1 through 50) and a mask per cell from castle.in. Walls use flags west 1, north 2, east 4 and south 8. The outside is closed, neighbors agree on interior walls, and there are at least two rooms. Write room count, largest room, largest area after removing a wall and the wall's one-based row, column and N or E direction to castle.out, one result per line.",
+		prediction:
+			"The 2-by-2 practice grid has mask 15 everywhere. There are four rooms of size one, and any interior opening makes area two. The winning wall is 2 1 N because ties prefer the westernmost column, then the southernmost row, then N before E.",
 		tasks: "Complete summarize in Main.java. Flood-fill through open sides and label each cell as soon as it is discovered. Record the area of each room. Visit interior north and east walls in tie order and sum the areas on the two sides when the labels differ.",
 		checks: "Trace a hallway cycle to explain why a labeled cell never needs a second queue entry. For a tiny grid, independently remove each wall on both sides and flood-fill again. Compare the best area and exact wall address. Both passes take O(MN) time and space.",
 		retry: "Open one horizontal wall in the practice grid. Predict the new label sizes and the first best wall in tie order, then compare with an independent remove-and-fill trace.",
@@ -103,9 +242,12 @@ const silverJavaTraining = [
 		save: "subset-equality",
 		oldTitle: "Subset Equality",
 		title: "Subset Equality: Compare Letter Projections",
-		purpose: "Optional preprocessing practice. Use singleton and letter-pair comparisons to answer larger queries.",
-		contract: "[Official USACO Silver problem](https://usaco.org/index.php?page=viewproblem2&cpid=1231). Read two strings of up to 100000 characters from a through r, then Q (1 through 100000) distinct nonempty subsets from standard input. Each subset is a strictly increasing string. Delete unselected letters without changing the order of the retained characters. Print one Y or N per query on the same line.",
-		prediction: "For abac and baad, the query a gives aa on both sides. Keeping ab gives aba and baa. Keeping cd yields c and d, while e yields two empty strings. The four answers are YNNY.",
+		purpose:
+			"Optional preprocessing practice. Use singleton and letter-pair comparisons to answer larger queries.",
+		contract:
+			"[Official USACO Silver problem](https://usaco.org/index.php?page=viewproblem2&cpid=1231). Read two strings of up to 100000 characters from a through r, then Q (1 through 100000) distinct nonempty subsets from standard input. Each subset is a strictly increasing string. Delete unselected letters without changing the order of the retained characters. Print one Y or N per query on the same line.",
+		prediction:
+			"For abac and baad, the query a gives aa on both sides. Keeping ab gives aba and baa. Keeping cd yields c and d, while e yields two empty strings. The four answers are YNNY.",
 		tasks: "Complete compareSubsets in src/main/java/Main.java. Compare both strings for each singleton and pair of letters. Store those results in a table. Check all singletons and pairs in each query, keeping the answers in query order.",
 		checks: "If a restricted string ends early, some selected letter counts differ. If the first difference is between two letters, keeping only that pair preserves the disagreement. Check missing letters and swapped order, then independently construct the full query projections on tiny inputs.",
 		retry: "Swap two neighboring distinct letters and predict exactly which queries can detect the swap. Check that prediction by constructing the full projected strings.",
@@ -116,7 +258,7 @@ const silverJavaTraining = [
 		placement: {
 			moduleId: studioId,
 			moduleTitle: studioTitle,
-			itemId: studioId + "-supplemental-subset-equality"
+			itemId: `${studioId}-supplemental-subset-equality`
 		}
 	},
 	{
@@ -431,6 +573,8 @@ export const silverJavaPacks = [
 	...[...silverJavaTraining, ...silverJavaContest].map(training => {
 		const placement =
 			"placement" in training ? training.placement : undefined;
+		const retryPlacement =
+			"retryPlacement" in training ? training.retryPlacement : undefined;
 		const firstAssignment = {
 			itemId:
 				placement?.itemId ??
@@ -447,7 +591,10 @@ export const silverJavaPacks = [
 					: undefined,
 			section: "supplementalProjects" as const,
 			variant: "practice" as const,
-			learningPath: "choice" as const,
+			learningPath:
+				placement && "learningPath" in placement
+					? placement.learningPath
+					: ("choice" as const),
 			previousTitle: placement
 				? training.oldTitle
 				: `${training.oldTitle}: Core Project`,
@@ -461,7 +608,8 @@ export const silverJavaPacks = [
 					? contestRevision
 					: trainingRevision),
 			input: "input" in training ? training.input : `${training.slug}.in`,
-			output: "output" in training ? training.output : `${training.slug}.out`,
+			output:
+				"output" in training ? training.output : `${training.slug}.out`,
 			mainFile: "mainFile" in training ? training.mainFile : "Main.java",
 			expectedFile: "sample.expected",
 			assignments: [
@@ -470,10 +618,20 @@ export const silverJavaPacks = [
 					? [
 							{
 								...firstAssignment,
-								itemId: `${studioId}-supplemental-extension-challenge-${training.save}`,
+								itemId:
+									retryPlacement?.itemId ??
+									`${studioId}-supplemental-extension-challenge-${training.save}`,
+								moduleId:
+									retryPlacement?.moduleId ??
+									firstAssignment.moduleId,
+								moduleTitle:
+									retryPlacement?.moduleTitle ??
+									firstAssignment.moduleTitle,
 								variant: "retry" as const,
 								learningPath: "challenge" as const,
-								previousTitle: `${training.oldTitle}: Extension Challenge`,
+								previousTitle:
+									retryPlacement?.previousTitle ??
+									`${training.oldTitle}: Extension Challenge`,
 								title: training.retryTitle
 							}
 						]

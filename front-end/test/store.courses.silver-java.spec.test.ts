@@ -152,8 +152,7 @@ describe("Silver native Java lessons", () => {
 						expect(instructions).toContain("Main < sample.in");
 						expect(instructions).toContain("sample.expected");
 						expect(javaNativeBuildInstructions(base)).toBeNull();
-					}
-					if ("expectedFile" in pack) {
+					} else if ("expectedFile" in pack) {
 						expect(instructions).toContain(pack.input);
 						expect(instructions).toContain(pack.output);
 						expect(instructions).toContain("sample.expected");

@@ -115,6 +115,152 @@ export const silverPracticeFixtures = packs.flatMap(pack =>
 
 const trainingPacks = [
 	{
+		"slug": "hamming",
+		"folder": "US17-Hamming-Codes",
+		"save": "hamming-codes",
+		"revision": "477295bc00487f88e1cccb70d6e51861367eb945",
+		"expected": "0 3 5 6\n",
+		"hashes": {
+			"starter": {
+				"Main.java": "413331d8ef532563eabfd3e9d8b9c750a9eb8bf5e7521c814c387c77be374e34",
+				"README.md": "85c85857d80f486e98512e9a95fc50b22b4005238f444d716c49ae9bb3003415",
+				"hamming.in": "c92516fcc58f00750fc45e43d4a99452b0628c1811cf5251cb986fdd511afcb9",
+				"sample.expected": "8c72dbcf83e44210d0ff3fbb52e4ec4423e90f71f6a27e3b77f725bf56815300"
+			},
+			"solution": {
+				"Main.java": "2b654d931f5e71e595880dc5ff67318100ab88500cefacca7917ad8e1c76f043",
+				"README.md": "4e8ff7cf6f56b77ac47fa37955d43395761bc20cf0d4dc5c7cf807f9aa574390",
+				"hamming.in": "c92516fcc58f00750fc45e43d4a99452b0628c1811cf5251cb986fdd511afcb9",
+				"sample.expected": "8c72dbcf83e44210d0ff3fbb52e4ec4423e90f71f6a27e3b77f725bf56815300"
+			}
+		}
+	},
+	{
+		"slug": "dance",
+		"folder": "US34-Dance-Mooves",
+		"save": "dance-mooves",
+		"mainFile": "src/main/java/Main.java",
+		"placement": {
+			"moduleId": "usaco-silver-unit-2-dfs-bfs-flood-fill-trees-and-functional-graphs",
+			"moduleTitle": "Unit 2: DFS, BFS, Flood Fill, Trees, and Functional Graphs",
+			"itemId": "usaco-silver-unit-2-dfs-bfs-flood-fill-trees-and-functional-graphs-supplemental-problem-dance-mooves"
+		},
+		"retryPlacement": {
+			"moduleId": "usaco-silver-unit-4-prefix-and-difference-sums-ranges-and-sliding-windows",
+			"moduleTitle": "Unit 4: Prefix and Difference Sums, Ranges, and Sliding Windows",
+			"itemId": "usaco-silver-unit-4-prefix-and-difference-sums-ranges-and-sliding-windows-supplemental-dance-mooves",
+			"previousTitle": "Dance Mooves"
+		},
+		"revision": "477295bc00487f88e1cccb70d6e51861367eb945",
+		"input": "sample.in",
+		"output": "stdout",
+		"expected": "3\n3\n3\n1\n",
+		"hashes": {
+			"starter": {
+				"src/main/java/Main.java": "0a4181be94402d1d981665a5ff5402b882dfef16a40ebb8f06e06add9d156748",
+				"README.md": "18e102328e4089e2ec6d99df63b2518e672cf9eab6957f7db0317733ea55e39f",
+				"sample.in": "aa7d1460e256879b48ea55c264257624ddedccbaef42ae30236bb215ad42af08",
+				"sample.expected": "b8d1c637070f902fd6e2fd6dbc62122c94a488efd7f9b2a0ca80bc8a1fca6c61"
+			},
+			"solution": {
+				"src/main/java/Main.java": "7a2ee664407dc1007acb47b10190e66880e54621a03e712070c22bec917f727b",
+				"README.md": "abbcaa1298a94e4cc5232f4569a56c13b0b8cf9dea8af42797dafc433ce8c8f4",
+				"sample.in": "aa7d1460e256879b48ea55c264257624ddedccbaef42ae30236bb215ad42af08",
+				"sample.expected": "b8d1c637070f902fd6e2fd6dbc62122c94a488efd7f9b2a0ca80bc8a1fca6c61",
+				"pom.xml": "151ec1245109a1377f957695f2177a18c6c7f1e68ea1aa57c0486c31c9272600"
+			}
+		}
+	},
+	{
+		"slug": "rut",
+		"folder": "US35-Stuck-in-a-Rut-Silver",
+		"save": "stuck-in-a-rut-silver",
+		"mainFile": "src/main/java/Main.java",
+		"placement": {
+			"moduleId": "usaco-silver-unit-6-protected-silver-sets-postmortems-and-gold-readiness",
+			"moduleTitle": "Unit 6: Protected Silver Sets, Postmortems, and Gold Readiness",
+			"itemId": "usaco-silver-unit-6-protected-silver-sets-postmortems-and-gold-readiness-supplemental-stuck-in-a-rut-silver",
+			"learningPath": "challenge"
+		},
+		"revision": "477295bc00487f88e1cccb70d6e51861367eb945",
+		"input": "sample.in",
+		"output": "stdout",
+		"expected": "2\n1\n0\n",
+		"hashes": {
+			"starter": {
+				"src/main/java/Main.java": "5d25ab81f3faaa5ce9a8686952c7ebafcc0a0a858371955dbfc121ed3a4e9ecd",
+				"README.md": "540585deda2871901cfc461e0f13f37aba0fabd8029de44f4de2adcbe1b3a904",
+				"sample.in": "19f133e27104222aad5fbf536a4517fbea1bd2506cbcfc1adf566898490b20a5",
+				"sample.expected": "8a414018b18c37616efc7f7fb9f7104875d82331397f2389eec13cf4913e0210"
+			},
+			"solution": {
+				"src/main/java/Main.java": "c4fa9d4145521a6d49224574f82d1df999dbbcee979ad7e5f68f06c54725fa5f",
+				"README.md": "f593e1e674a2b470d4c4255bcddcc6d9914f82095d0973ea3f1febac79f07b18",
+				"sample.in": "19f133e27104222aad5fbf536a4517fbea1bd2506cbcfc1adf566898490b20a5",
+				"sample.expected": "8a414018b18c37616efc7f7fb9f7104875d82331397f2389eec13cf4913e0210",
+				"pom.xml": "151ec1245109a1377f957695f2177a18c6c7f1e68ea1aa57c0486c31c9272600"
+			}
+		}
+	},
+	{
+		"slug": "closest",
+		"folder": "US39-Closest-Cow-Wins",
+		"save": "closest-cow-wins",
+		"mainFile": "src/main/java/Main.java",
+		"placement": {
+			"moduleId": "usaco-silver-optional-historical-and-applied-silver-studios",
+			"moduleTitle": "Optional Historical and Applied Silver Studios",
+			"itemId": "usaco-silver-optional-historical-and-applied-silver-studios-supplemental-closest-cow-wins"
+		},
+		"revision": "477295bc00487f88e1cccb70d6e51861367eb945",
+		"input": "sample.in",
+		"output": "stdout",
+		"expected": "13\n",
+		"hashes": {
+			"starter": {
+				"src/main/java/Main.java": "0d9bcdc6b8302949ef8f39a14d762f2005272ae86b3b4ab2825d4069dd4c78ac",
+				"README.md": "bee399e11e31579caf47c80cde3e070702840817d72e6b7a0d56f2ea3fee212c",
+				"sample.in": "42954960ece129640df8fd21d59be9958175776e0c38711dadcece2601b56fd0",
+				"sample.expected": "1a252402972f6057fa53cc172b52b9ffca698e18311facd0f3b06ecaaef79e17"
+			},
+			"solution": {
+				"src/main/java/Main.java": "66f61526e226d78970a02006dc903e6f98e6fed941f49b6cefc2fdb5dbf4143b",
+				"README.md": "1608020de6e5663373d4c941a4a0eb4ba89e62954d22e4fcb44b8fbc1b636977",
+				"sample.in": "42954960ece129640df8fd21d59be9958175776e0c38711dadcece2601b56fd0",
+				"sample.expected": "1a252402972f6057fa53cc172b52b9ffca698e18311facd0f3b06ecaaef79e17",
+				"pom.xml": "151ec1245109a1377f957695f2177a18c6c7f1e68ea1aa57c0486c31c9272600"
+			}
+		}
+	},
+	{
+		"slug": "custom-keys",
+		"folder": "US5-Custom-Classes-with-Hash-Sets-and-Hash-Maps",
+		"save": "custom-classes-with-hashsets-and-hashmaps",
+		"placement": {
+			"moduleId": "usaco-silver-optional-historical-and-applied-silver-studios",
+			"moduleTitle": "Optional Historical and Applied Silver Studios",
+			"itemId": "usaco-silver-optional-historical-and-applied-silver-studios-supplemental-custom-classes-with-hashsets-and-hashmaps"
+		},
+		"revision": "477295bc00487f88e1cccb70d6e51861367eb945",
+		"input": "sample.in",
+		"output": "stdout",
+		"expected": "NEW\nUPDATED\n1\nVale\nUNKNOWN\nNEW\n2\n",
+		"hashes": {
+			"starter": {
+				"Main.java": "cc3caab81b226ab123e95f3585e060c60e8a26ea66911508e0a74abc736aa909",
+				"README.md": "388b401971bc74012784eb7c7b3d006f3f8d1712cdbaf98102a28758048f7770",
+				"sample.in": "349784dca27edd058a4ff9783e0e93ee5a8ca2bad23460e37ff911f2f679d780",
+				"sample.expected": "98ec37f30de8f8808c093fc820c974708b64fe105f16b63627046f9041d18379"
+			},
+			"solution": {
+				"Main.java": "06180852305a2595a8294cdb50752a736a24a5c101de56ee8db6d865068b063d",
+				"README.md": "de19c4a42428b0357de7d7742bf41b2473603b76b522cff026b0493ff63592f6",
+				"sample.in": "349784dca27edd058a4ff9783e0e93ee5a8ca2bad23460e37ff911f2f679d780",
+				"sample.expected": "98ec37f30de8f8808c093fc820c974708b64fe105f16b63627046f9041d18379"
+			}
+		}
+	},
+	{
 		"slug": "berries",
 		"folder": "US-Berry-Picking",
 		"save": "us-berry-picking",
@@ -391,16 +537,16 @@ const contestPacks = [
 ];
 
 export const silverTrainingFixtures = [...trainingPacks, ...contestPacks].flatMap(pack =>
-	(pack.placement ? ["core-project"] : ["core-project", "extension-challenge"]).flatMap((type, index) =>
+	(pack.placement && !pack.retryPlacement ? ["core-project"] : ["core-project", "extension-challenge"]).flatMap((type, index) =>
 		["starter", "solution"].map(role => ({
 			repository,
 			revision: pack.revision ?? (contestPacks.includes(pack) ? "bc1146a91d69bf024b833c79c74e1b0be1cede77" : "9a92565bf93b16c1294a001767bd7a89cd3f63ea"),
 			catalogRevision: pack.revision ?? (contestPacks.includes(pack) ? "bc1146a91d69bf024b833c79c74e1b0be1cede77" : "9a92565bf93b16c1294a001767bd7a89cd3f63ea"),
 			courseId: "usaco-silver",
 			folder: `${pack.folder}/${role}`,
-			anchor: pack.placement?.moduleId ?? anchor,
+			anchor: (index === 0 ? pack.placement : pack.retryPlacement)?.moduleId ?? anchor,
 			legacyAnchor: pack.placement?.legacyAnchor,
-			itemId: pack.placement?.itemId ?? `${anchor}-supplemental-${type}-${pack.save}`,
+			itemId: (index === 0 ? pack.placement : pack.retryPlacement)?.itemId ?? `${anchor}-supplemental-${type}-${pack.save}`,
 			mode: "java",
 			input: pack.input ?? `${pack.slug}.in`,
 			output: pack.output ?? `${pack.slug}.out`,

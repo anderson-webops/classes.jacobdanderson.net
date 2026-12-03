@@ -78,6 +78,36 @@ export const usacoRestoredResources = [
 	{
 		course: "usaco-silver",
 		repository: "USACO-Silver",
+		folder: "US17-Hamming-Codes",
+		mode: "java"
+	},
+	{
+		course: "usaco-silver",
+		repository: "USACO-Silver",
+		folder: "US34-Dance-Mooves",
+		mode: "java"
+	},
+	{
+		course: "usaco-silver",
+		repository: "USACO-Silver",
+		folder: "US35-Stuck-in-a-Rut-Silver",
+		mode: "java"
+	},
+	{
+		course: "usaco-silver",
+		repository: "USACO-Silver",
+		folder: "US39-Closest-Cow-Wins",
+		mode: "java"
+	},
+	{
+		course: "usaco-silver",
+		repository: "USACO-Silver",
+		folder: "US5-Custom-Classes-with-Hash-Sets-and-Hash-Maps",
+		mode: "java"
+	},
+	{
+		course: "usaco-silver",
+		repository: "USACO-Silver",
 		folder: "US-Berry-Picking",
 		mode: "java"
 	},
