@@ -1377,7 +1377,7 @@ nodeTest(
 							? /Required implementation checkpoint/
 							: fixture.bronzeRequiredPack
 								? /Optional changed-case reconstruction/
-								: /optional practice/;
+								: /\boptional practice\b/i;
 						assert.match(card.text, activityGuidance);
 					}
 				}
