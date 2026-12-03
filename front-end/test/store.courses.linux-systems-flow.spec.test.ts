@@ -110,7 +110,28 @@ describe("Linux Systems learner flow", () => {
 			"Linux Systems Lab 15: Automation and Observability Studio"
 		);
 		expect(text).toContain("Linux Systems Lab 16: Backup Recovery Studio");
-		expect(text).toContain("completing all three is not required");
+		expect(text).toContain("Completing all three is not required");
+		const cases = [
+			[
+				"Service Deployment Studio: Core Concepts",
+				"web-server-and-reverse-proxy-case"
+			],
+			[
+				"Automation and Observability Studio: Core Concepts",
+				"scheduler-and-automation-case"
+			],
+			[
+				"Backup Recovery Studio: Core Concepts",
+				"backup-restore-and-capacity-case"
+			]
+		];
+		for (const [title, section] of cases) {
+			expect(
+				archive?.supplementalProjects.find(item => item.title === title)
+					?.datasetLink,
+				title
+			).toMatch(new RegExp(`#${section}$`, "u"));
+		}
 	});
 
 	it("adds a bounded schedule and six-part operational map to every core module", () => {
@@ -242,17 +263,29 @@ describe("Linux Systems learner flow", () => {
 	});
 
 	it("retains course-specific operational language and canonical anchor labs", async () => {
-		const text = JSON.stringify(await requireLinuxSystemsCourse());
-
-		expect(text).toContain(
-			"`grep`, `find`, `rg`, `sort`, `uniq`, `wc`, and `xargs` work as a family"
-		);
-		expect(text).toContain(
-			"File permissions and directory permissions behave differently"
-		);
-		expect(text).toContain(
-			"`journalctl` is the central way to read systemd-managed service output"
-		);
+		const course = await requireLinuxSystemsCourse();
+		const text = JSON.stringify(course);
+		for (const [moduleTitle, evidence] of [
+			[
+				"Unit 1: Shell Foundations",
+				["pipefail", "app 1.log", "xargs -0"]
+			],
+			[
+				"Unit 3: Users, Groups, and Permissions",
+				["all ancestors", "0640", "namei -l"]
+			],
+			[
+				"Unit 7: Logging and Observability",
+				["journalctl -u", "cannot read", "0600"]
+			]
+		] as const) {
+			const concepts = course.modules.find(
+				module => module.title === moduleTitle
+			)?.curriculum[0].content;
+			for (const term of evidence) {
+				expect(concepts?.toLowerCase().includes(term), term).toBe(true);
+			}
+		}
 		for (const folder of [
 			"LS1-Personal-Lab-VM",
 			"LS2-Static-Site-from-srv",
