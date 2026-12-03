@@ -57,7 +57,7 @@ export function assemblyBuildInstructions(
 		return [
 			...lines,
 			`From the extracted project folder: cd ${selected.role}`,
-			`cc -Wall -Wextra -Werror -std=c17 ${roleFiles.join(" ")} -o lab`,
+			`cc -g -Wall -Wextra -Werror -std=c17 ${roleFiles.join(" ")} -o lab`,
 			"./lab",
 			"Read ../README.md for the expected result and the object, compiler listing, or packed-lane observations for this project."
 		];

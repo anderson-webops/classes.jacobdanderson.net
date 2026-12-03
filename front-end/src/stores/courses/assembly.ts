@@ -4,6 +4,9 @@ import assemblyArchivePackedReading from "../../assets/course-guides/assembly-ar
 import assemblyArchiveRelocationReading from "../../assets/course-guides/assembly-archive-relocation.md?raw";
 import setupPreprocessReading from "../../assets/course-guides/assembly-setup-preprocess.md?raw";
 import setupSymbolsReading from "../../assets/course-guides/assembly-setup-symbols.md?raw";
+import assemblyStudioAbiReading from "../../assets/course-guides/assembly-studio-abi-integration.md?raw";
+import assemblyStudioReverseReading from "../../assets/course-guides/assembly-studio-reverse-trace.md?raw";
+import assemblyStudioStackReading from "../../assets/course-guides/assembly-studio-stack-trace.md?raw";
 import {
 	assemblySeventhArgumentReading,
 	assemblySixArgumentReading
@@ -72,7 +75,6 @@ import {
 	assemblySyscallWriteReading,
 	assemblySyscallWriteTraceReading
 } from "./assemblySyscallProjectReading";
-import { buildImplementationLabGuidance } from "./implementationLabGuidance";
 import { buildProjectGuidance } from "./projectGuidance";
 
 const assemblySourceCourse: RawCourse = {
@@ -1069,53 +1071,43 @@ const assemblySourceCourse: RawCourse = {
 			curriculum: [
 				{
 					title: "Stack Trace Studio: Core Concepts",
-					content: buildImplementationLabGuidance({
-						courseFamily: "assembly",
-						moduleTitle: "Assembly Lab 15: Stack Trace Studio",
-						section: "concepts"
-					})
+					preserveInstructions: true,
+					contentKind: "reading",
+					content:
+						"Use distances from the parent’s entry stack pointer to compare frames across debugger runs. Track both the stack depth and the alignment remainder. A call adds one eight-byte return address before the child begins."
 				},
 				{
 					title: "Stack Trace Studio: Guided Example",
-					content: buildImplementationLabGuidance({
-						courseFamily: "assembly",
-						moduleTitle: "Assembly Lab 15: Stack Trace Studio",
-						section: "example"
-					})
+					preserveInstructions: true,
+					contentKind: "reading",
+					content:
+						"If the entry stack pointer is 0x1008, one saved register and a 16-byte local allocation put it at 0x0ff0 before the nested call. The child enters at 0x0fe8. Record both distances from the parent entry and each address modulo 16."
 				},
 				{
 					title: "Stack Trace Studio: Core Project",
-					content: buildImplementationLabGuidance({
-						courseFamily: "assembly",
-						moduleTitle: "Assembly Lab 15: Stack Trace Studio",
-						section: "coreProject"
-					}),
+					preserveInstructions: true,
+					ideImport: true,
+					content: assemblyStudioStackReading.trim(),
 					projectLink:
-						"https://github.com/instruction-material/Assembly/tree/main/ASM-01-assembly-lab-15/starter",
+						"https://github.com/instruction-material/Assembly/tree/49e3c8b868481a8ac18181d62120a119934950d5/ASM-01-assembly-lab-15/starter",
 					solutionLink:
-						"https://github.com/instruction-material/Assembly/tree/main/ASM-01-assembly-lab-15/solution"
+						"https://github.com/instruction-material/Assembly/tree/49e3c8b868481a8ac18181d62120a119934950d5/ASM-01-assembly-lab-15/solution"
 				},
 				{
 					title: "Stack Trace Studio: Review",
-					content: buildImplementationLabGuidance({
-						courseFamily: "assembly",
-						moduleTitle: "Assembly Lab 15: Stack Trace Studio",
-						section: "review"
-					})
+					preserveInstructions: true,
+					contentKind: "reading",
+					content:
+						"Compare the recorded parent entry and restored stack remainder. Explain where the original output pointer is stored and why it has to be recovered after the child overwrites RDI."
 				}
 			],
 			supplementalProjects: [
 				{
 					title: "Stack Trace Studio: Extension Challenge",
-					content: buildImplementationLabGuidance({
-						courseFamily: "assembly",
-						moduleTitle: "Assembly Lab 15: Stack Trace Studio",
-						section: "extension"
-					}),
-					projectLink:
-						"https://github.com/instruction-material/Assembly/tree/main/ASM-01-assembly-lab-15/starter",
-					solutionLink:
-						"https://github.com/instruction-material/Assembly/tree/main/ASM-01-assembly-lab-15/solution"
+					preserveInstructions: true,
+					contentKind: "assignment",
+					content:
+						"Continue the same saved stack project. Reserve 32 local bytes in a separate run. Predict the new downward distances before changing the expected values, and verify that both call-site and child-entry alignment stay valid."
 				},
 				{
 					title: "Stack Trace Transfer Practice",
@@ -1150,53 +1142,43 @@ const assemblySourceCourse: RawCourse = {
 			curriculum: [
 				{
 					title: "ABI Integration Studio: Core Concepts",
-					content: buildImplementationLabGuidance({
-						courseFamily: "assembly",
-						moduleTitle: "Assembly Lab 16: ABI Integration Studio",
-						section: "concepts"
-					})
+					preserveInstructions: true,
+					contentKind: "reading",
+					content:
+						"A function can return multiple values through a pointer supplied by its caller. Use the C declaration and confirmed layout to decide which argument register holds the pointer and which store width each field needs."
 				},
 				{
 					title: "ABI Integration Studio: Guided Example",
-					content: buildImplementationLabGuidance({
-						courseFamily: "assembly",
-						moduleTitle: "Assembly Lab 16: ABI Integration Studio",
-						section: "example"
-					})
+					preserveInstructions: true,
+					contentKind: "reading",
+					content:
+						"When left is −10 and right is 7, widening produces two signed 64-bit values. Write −3 at offset 0 and −17 at offset 8. Trace the register used for the pointer separately from the two temporary values."
 				},
 				{
 					title: "ABI Integration Studio: Core Project",
-					content: buildImplementationLabGuidance({
-						courseFamily: "assembly",
-						moduleTitle: "Assembly Lab 16: ABI Integration Studio",
-						section: "coreProject"
-					}),
+					preserveInstructions: true,
+					ideImport: true,
+					content: assemblyStudioAbiReading.trim(),
 					projectLink:
-						"https://github.com/instruction-material/Assembly/tree/main/ASM-02-assembly-lab-16/starter",
+						"https://github.com/instruction-material/Assembly/tree/49e3c8b868481a8ac18181d62120a119934950d5/ASM-02-assembly-lab-16/starter",
 					solutionLink:
-						"https://github.com/instruction-material/Assembly/tree/main/ASM-02-assembly-lab-16/solution"
+						"https://github.com/instruction-material/Assembly/tree/49e3c8b868481a8ac18181d62120a119934950d5/ASM-02-assembly-lab-16/solution"
 				},
 				{
 					title: "ABI Integration Studio: Review",
-					content: buildImplementationLabGuidance({
-						courseFamily: "assembly",
-						moduleTitle: "Assembly Lab 16: ABI Integration Studio",
-						section: "review"
-					})
+					preserveInstructions: true,
+					contentKind: "reading",
+					content:
+						"Compare the C model and the Assembly stores at offsets 0 and 8. Explain why subtracting two signed 32-bit extremes requires a 64-bit result and why the pointer must remain full-width."
 				}
 			],
 			supplementalProjects: [
 				{
 					title: "ABI Integration Studio: Extension Challenge",
-					content: buildImplementationLabGuidance({
-						courseFamily: "assembly",
-						moduleTitle: "Assembly Lab 16: ABI Integration Studio",
-						section: "extension"
-					}),
-					projectLink:
-						"https://github.com/instruction-material/Assembly/tree/main/ASM-02-assembly-lab-16/starter",
-					solutionLink:
-						"https://github.com/instruction-material/Assembly/tree/main/ASM-02-assembly-lab-16/solution"
+					preserveInstructions: true,
+					contentKind: "assignment",
+					content:
+						"Continue the same saved result-structure project. Add a case with two negative inputs and a case with equal inputs. Predict the pair of stored values before running and verify that each field matches the separate C calculation."
 				},
 				{
 					title: "ABI Integration Transfer Practice",
@@ -1231,53 +1213,43 @@ const assemblySourceCourse: RawCourse = {
 			curriculum: [
 				{
 					title: "Reverse Trace Studio: Core Concepts",
-					content: buildImplementationLabGuidance({
-						courseFamily: "assembly",
-						moduleTitle: "Assembly Lab 17: Reverse Trace Studio",
-						section: "concepts"
-					})
+					preserveInstructions: true,
+					contentKind: "reading",
+					content:
+						"Treat the supplied toy classifier as a small decision table. Record which input register feeds each condition and which result can reach the return. Signed and unsigned comparisons can make different decisions on the same bits."
 				},
 				{
 					title: "Reverse Trace Studio: Guided Example",
-					content: buildImplementationLabGuidance({
-						courseFamily: "assembly",
-						moduleTitle: "Assembly Lab 17: Reverse Trace Studio",
-						section: "example"
-					})
+					preserveInstructions: true,
+					contentKind: "reading",
+					content:
+						"Trace one input with the low flag bit clear. Start at the entry instruction, identify the first condition, and record the result at the shared return. Repeat with the low flag bit set while keeping the count the same."
 				},
 				{
 					title: "Reverse Trace Studio: Core Project",
-					content: buildImplementationLabGuidance({
-						courseFamily: "assembly",
-						moduleTitle: "Assembly Lab 17: Reverse Trace Studio",
-						section: "coreProject"
-					}),
+					preserveInstructions: true,
+					ideImport: true,
+					content: assemblyStudioReverseReading.trim(),
 					projectLink:
-						"https://github.com/instruction-material/Assembly/tree/main/ASM-03-assembly-lab-17/starter",
+						"https://github.com/instruction-material/Assembly/tree/49e3c8b868481a8ac18181d62120a119934950d5/ASM-03-assembly-lab-17/starter",
 					solutionLink:
-						"https://github.com/instruction-material/Assembly/tree/main/ASM-03-assembly-lab-17/solution"
+						"https://github.com/instruction-material/Assembly/tree/49e3c8b868481a8ac18181d62120a119934950d5/ASM-03-assembly-lab-17/solution"
 				},
 				{
 					title: "Reverse Trace Studio: Review",
-					content: buildImplementationLabGuidance({
-						courseFamily: "assembly",
-						moduleTitle: "Assembly Lab 17: Reverse Trace Studio",
-						section: "review"
-					})
+					preserveInstructions: true,
+					contentKind: "reading",
+					content:
+						"Check the reconstructed C decision table against the original toy routine and compare cases immediately below and at each boundary. Explain the category returned for the largest unsigned count."
 				}
 			],
 			supplementalProjects: [
 				{
 					title: "Reverse Trace Studio: Extension Challenge",
-					content: buildImplementationLabGuidance({
-						courseFamily: "assembly",
-						moduleTitle: "Assembly Lab 17: Reverse Trace Studio",
-						section: "extension"
-					}),
-					projectLink:
-						"https://github.com/instruction-material/Assembly/tree/main/ASM-03-assembly-lab-17/starter",
-					solutionLink:
-						"https://github.com/instruction-material/Assembly/tree/main/ASM-03-assembly-lab-17/solution"
+					preserveInstructions: true,
+					contentKind: "assignment",
+					content:
+						"Continue the same saved toy classifier project. Add two flag values with the same low bit and different higher bits. Predict which categories can change and justify the result using the actual flag test."
 				},
 				{
 					title: "Reverse Trace Transfer Practice",

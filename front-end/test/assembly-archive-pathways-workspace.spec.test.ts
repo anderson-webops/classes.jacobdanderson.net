@@ -6,7 +6,7 @@ import {
 } from "@/modules/assemblyProjectResources";
 import { assemblyCourse } from "@/stores/courses/assembly";
 
-it("keeps the three archive pathways optional and exports complete separate roles", () => {
+it("keeps archive pathways and applied studios optional with complete separate roles", () => {
 	const archive = assemblyCourse.modules.find(module => module.kind === "appendix");
 	expect(archive?.title).toBe("Optional Assembly Pathways and Studio Archive");
 
@@ -25,6 +25,21 @@ it("keeps the three archive pathways optional and exports complete separate role
 			title: "Next Steps Extension Practice",
 			files: ["routine.S", "main.c"],
 			check: "paddd"
+		},
+		{
+			title: "Stack Trace Studio: Core Project",
+			files: ["routine.S", "main.c"],
+			check: "child’s first instruction"
+		},
+		{
+			title: "ABI Integration Studio: Core Project",
+			files: ["routine.S", "main.c"],
+			check: "4294967295"
+		},
+		{
+			title: "Reverse Trace Studio: Core Project",
+			files: ["model.c", "routine.S", "main.c"],
+			check: "--disassemble=classify_activity"
 		}
 	]) {
 		const item = archive?.supplementalProjects.find(item => item.title === title);

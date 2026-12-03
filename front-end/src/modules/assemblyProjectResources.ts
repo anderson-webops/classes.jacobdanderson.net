@@ -369,6 +369,21 @@ export const assemblyCompilerOptionalPacks = [
 
 export const assemblyArchivePathwayPacks = [
 	{
+		pack: "ASM-01-assembly-lab-15",
+		revision: "49e3c8b868481a8ac18181d62120a119934950d5",
+		roleFiles: ["routine.S", "main.c"]
+	},
+	{
+		pack: "ASM-02-assembly-lab-16",
+		revision: "49e3c8b868481a8ac18181d62120a119934950d5",
+		roleFiles: ["routine.S", "main.c"]
+	},
+	{
+		pack: "ASM-03-assembly-lab-17",
+		revision: "49e3c8b868481a8ac18181d62120a119934950d5",
+		roleFiles: ["model.c", "routine.S", "main.c"]
+	},
+	{
 		pack: "ASM-11-asm13-expansion-ideas-and-next-steps",
 		revision: "3421f982e690a3baaea9cf597d847ef8326c5f72",
 		roleFiles: ["routine.S", "main.c", "helper.c"]
