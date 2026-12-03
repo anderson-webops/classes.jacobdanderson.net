@@ -569,18 +569,27 @@ const assemblySourceCourse: RawCourse = {
 			curriculum: [
 				{
 					title: "Base Plus Index Plus Scale Addressing",
-					content:
-						"Complex addressing is a readable formula, not a syntax trick. Decode the base register, scaled index, and displacement into a statement such as 'array base plus element index times element size plus field offset,' then verify that the resulting address matches the data being loaded or stored."
+					preserveInstructions: true,
+					content: [
+						"An x86-64 memory operand can combine a base, an index multiplied by 1, 2, 4, or 8, and a constant displacement. For `DWORD PTR [rdi + rcx*4 + 8]` with `rdi = 0x1000` and `rcx = 3`, the address is `0x1014` and a load reads four bytes. The scale changes the address; the operand size determines the number of bytes accessed.",
+						"`lea rax, [rdi + rcx*4 + 8]` computes the same address and places it in `rax` without reading those four bytes. Predict the address when `rcx` increases to 4."
+					].join("\n\n")
 				},
 				{
 					title: "Arrays, Strings, and Sequential Memory Walks",
-					content:
-						"Use arrays and strings to reinforce that iteration in assembly is really address arithmetic and stop conditions. The key habit is explaining which address gets read next and why the loop exits when it does."
+					preserveInstructions: true,
+					content: [
+						"For a length-delimited array, test the index against the element count before each load. For a NUL-terminated byte string, the first zero byte ends the scan. A bounded scan checks its remaining capacity before inspecting the next byte, even when it expects a terminator.",
+						"Given bytes `41 42 00 43` and capacity four, inspect offsets 0, 1, and 2. Length is two, and the byte at offset 3 is outside the string. Capacity two permits reading only the first two bytes, so report that no terminator was found within the bound."
+					].join("\n\n")
 				},
 				{
 					title: "Struct Field Offsets and Data Layout Thinking",
-					content:
-						"Bring back struct offsets from C so assembly code that addresses a field becomes layout reasoning made explicit. This helps transfer earlier layout work into reverse engineering and compiler-output reading later in the course."
+					preserveInstructions: true,
+					content: [
+						"For `struct sample { char tag; int value; };` under the course’s Linux x86-64 ABI, `tag` begins at byte 0 and `value` at byte 4. The intervening bytes are padding. Confirm the offsets with C’s `offsetof` from `<stddef.h>` and confirm the array stride with `sizeof` before writing an assembly load.",
+						"If the stride is eight and the array starts at `0x1000`, the `value` field of record 2 begins at `0x1014`. Changing a field type or target can change both the offset and the stride. Predict which numbers to recheck after adding a field."
+					].join("\n\n")
 				},
 				{
 					title: "Project: String Length and Copy Routines",
@@ -695,23 +704,35 @@ const assemblySourceCourse: RawCourse = {
 			curriculum: [
 				{
 					title: "Compile C to Assembly on Purpose",
-					content:
-						"Make compiler output a first-class learning tool. Repeatedly compile small C helpers to assembly so manual code shape can be compared to the compiler's choices instead of imagining the compiler as an opaque black box."
+					preserveInstructions: true,
+					content: [
+						"In the Linux x86-64 lab, save `unsigned bump(unsigned x) { return x + 1u; }` as `bump.c`. Run `cc -S -O0 -masm=intel bump.c -o bump-O0.s`. `-S` stops at the assembly listing. An executable still needs assembly and linking, plus an entry point such as a test driver.",
+						"Find `bump` and mark where the input reaches the calculation and where the result is placed before `ret`. Run the same command with `-O2` and a different output filename. Record the compiler version and options with each listing."
+					].join("\n\n")
 				},
 				{
 					title: "Map Source Lines to Instructions",
-					content:
-						"Align a source-level branch, loop, or local variable with its instruction-level representation. This becomes the bridge between high-level reasoning and low-level debugging when stepping instruction by instruction."
+					preserveInstructions: true,
+					content: [
+						"In a Linux build with debug information (`-g`), stop inside a function and use GDB’s `disassemble /s` to view instructions alongside source. Read the address ranges around a decision and identify the instruction that produces its condition and the instruction that consumes it.",
+						"One source line can produce several instructions or no instructions of its own. Start with an input on either side of a condition. Trace both paths to their returned values even if the debugger shows the same source line for more than one step."
+					].join("\n\n")
 				},
 				{
 					title: "Optimization Changes the Shape, Not the Goal",
-					content:
-						"Unoptimized code favors readability and stack-heavy layouts, while optimized code may remove frames, reuse registers aggressively, or replace obvious source structure with tighter control flow. The point is to understand what changed and what semantic goal stayed the same."
+					preserveInstructions: true,
+					content: [
+						"`-O0` usually keeps a closer correspondence with source operations. An optimized build may keep a local in a register, combine operations, or remove a branch. Both builds should preserve the C program’s defined observable behavior.",
+						"For the unsigned `bump` example, input `0xffffffffu` produces zero on the course target because unsigned addition wraps. Compare the returned value across builds. The listing can explain the implementation, while the test establishes the result for that input."
+					].join("\n\n")
 				},
 				{
 					title: "C-to-Assembly Compare: Loop at O0 and O2",
-					content:
-						"Compile the same small loop with two optimization levels and compare the resulting assembly. Identify which parts got shorter, which values moved into registers, and which source-level intent remained unchanged."
+					preserveInstructions: true,
+					content: [
+						"Save `unsigned sum3(const unsigned *p) { unsigned sum = 0; for (unsigned i = 0; i < 3; ++i) sum += p[i]; return sum; }` as `sum3.c`. The caller provides three readable values. Compile it with the preceding `-S -masm=intel` commands at `-O0` and `-O2`, using separate output files.",
+						"For `[2, 4, 8]`, predict loads from offsets 0, 4, and 8 and a result of 14. Trace the counter in the first listing when it appears, then locate the three loads in the second. The compiler may unroll or combine them. Check the result before comparing the generated code."
+					].join("\n\n")
 				},
 				{
 					title: "Unit 9: Reading Compiler Output: Core Project",
@@ -763,23 +784,35 @@ const assemblySourceCourse: RawCourse = {
 			curriculum: [
 				{
 					title: "Step Instructions, Not Just Source Lines",
-					content:
-						"Instruction-level debugging treats a single machine instruction as the smallest meaningful step. One compare, move, load, store, or conditional jump can change the state that the next instruction depends on, so the trace records the machine state before and after each step."
+					preserveInstructions: true,
+					content: [
+						"In GDB, `x/i $pc` shows the next instruction and `stepi` executes one machine instruction. At a `cmp`, first predict the flags, run `stepi`, then record the flags at the following instruction. Step the conditional jump and compare the next program counter with the predicted target or fall-through address.",
+						"Repeat for an equal and a non-equal input. A debugger stop before a branch still has the pending branch at the program counter."
+					].join("\n\n")
 				},
 				{
 					title: "Watching Registers and Memory Together",
-					content:
-						"Use the debugger to watch the register file and selected memory ranges at the same time. The important habit is correlating the pointer values with the bytes they reference instead of treating registers and memory as separate worlds."
+					preserveInstructions: true,
+					content: [
+						"At entry to the Unit 4 array search with input `[4, -2, 7]`, use `info registers rdi rsi edx` to read the pointer, count, and 32-bit threshold. To inspect the first three signed four-byte elements, use `x/3wd $rdi` only after confirming the count is at least three and the input storage is valid.",
+						"Compare the address expression at the current load with the next element you expect. `info registers` shows the pointer value; the `x` command shows bytes interpreted at that address."
+					].join("\n\n")
 				},
 				{
 					title: "Breakpoints on Functions and Addresses",
-					content:
-						"Symbolic breakpoints and raw address breakpoints both matter: symbols are convenient when source context exists, while address breakpoints still work for stripped-down instruction sequences. This becomes especially useful once optimization or reverse-engineering exercises make source-line stepping unreliable."
+					preserveInstructions: true,
+					content: [
+						"A breakpoint named `break asm_find_first_ge` targets the function by symbol and may stop after its prologue. Use `break *asm_find_first_ge` to stop at its first instruction and inspect the incoming registers.",
+						"Once the process has started, use `disassemble asm_find_first_ge` to find the address displayed beside a particular branch, then set `break *ADDRESS` with that address. Obtain it from the current run since layout can change between launches."
+					].join("\n\n")
 				},
 				{
 					title: "Instruction-Level Debug Pass on an Existing Lab",
-					content:
-						"Re-open an earlier lab and debug it from the assembly side only, without immediately jumping back to the C harness. Prove they can explain the bug or behavior from the instruction stream and machine state directly."
+					preserveInstructions: true,
+					content: [
+						"Reopen the completed Unit 4 lab and use a case with `[4, -2, 7]` and threshold 5. At the search entry, record base address, count, and threshold. Predict the first comparison that succeeds before stepping.",
+						"Capture the two fall-through decisions, the successful comparison, and the return index 2. Repeat with threshold 8 and explain how the loop exits with −1 before a fourth load. Use the instruction trace to explain both results."
+					].join("\n\n")
 				},
 				{
 					title: "Unit 10: Debugging at Instruction Level: Core Project",
@@ -831,23 +864,35 @@ const assemblySourceCourse: RawCourse = {
 			curriculum: [
 				{
 					title: "Branch Cost and Predictability",
-					content:
-						"Branches can affect performance, but this unit is about evidence rather than premature micro-optimization. Predictable straight-line code often behaves differently from branch-heavy code even when the instruction count looks similar on paper, so measurements and traces matter more than guesses."
+					preserveInstructions: true,
+					content: [
+						"A processor can predict the direction of a branch. A wrong prediction may delay useful work even if the program still executes the same number of branch instructions. As a controlled comparison, use the same signed values in grouped and shuffled order and count the outcomes of the same branch.",
+						"Check that the two orders keep the same number of each outcome. Measure several runs with the same binary and harness. Outcome counts describe the branch input, while elapsed time or supported hardware counters describe the observed performance."
+					].join("\n\n")
 				},
 				{
 					title: "Memory Locality and Access Patterns",
-					content:
-						"Use array walks and pointer-chasing examples to connect performance back to layout and locality. The key lesson is that where data lives in memory can matter as much as the arithmetic instructions operating on it."
+					preserveInstructions: true,
+					content: [
+						"Compare visiting `values[0]`, `values[1]`, and `values[2]` with visiting the same elements through `values[order[i]]`. In the indexed version each iteration reads an index before it can compute the value address. With a larger shuffled order, consecutive iterations may visit widely separated parts of the array.",
+						"Use each index exactly once and check the same unsigned sum for both traversals. Keep data size and binary fixed while varying the order. Record which load belongs to the index array and which belongs to the data array."
+					].join("\n\n")
 				},
 				{
 					title: "Instruction Count versus Real Performance",
-					content:
-						"Distrust simplistic 'fewer instructions always wins' thinking. Some instructions are more expensive than others, memory access matters, and compiler optimizations often reshape the cost model in ways that require observation rather than assumption."
+					preserveInstructions: true,
+					content: [
+						"Count instructions on the executed path, then consider the work those instructions perform. A load that waits for memory, a load that depends on a previous index, and arithmetic on values already in registers have different costs.",
+						"Time repeated measurements with matching inputs and build options. Record run variation and a checksum so each variant’s result is checked. If the differences are smaller than ordinary run variation, report that the measurement does not distinguish them."
+					].join("\n\n")
 				},
 				{
 					title: "C-to-Assembly Compare: Loop Shape versus Loop Cost",
-					content:
-						"Compare two small assembly listings from alternate versions of an array routine. Decide whether visible instruction count alone tells the whole performance story, then name the missing evidence such as memory access, branching, or cache behavior."
+					preserveInstructions: true,
+					content: [
+						"Compare the sequential and indexed routines in the core project. For each loop, mark the loop-control instructions, the data load, and any extra index load. Write the effective address computed by the first two iterations for each routine.",
+						"Compare the output totals before using any timing data. Then compare grouped and shuffled indices in the same indexed routine. The instructions can stay the same while the order of effective addresses changes."
+					].join("\n\n")
 				},
 				{
 					title: "Unit 11: Performance and Code Shape: Core Project",
