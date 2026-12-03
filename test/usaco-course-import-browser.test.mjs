@@ -1369,7 +1369,17 @@ nodeTest(
 						assert.match(card.text, /java -ea -Xmx256m Main/);
 						assert.doesNotMatch(card.text, /sample.in|rm -f dijkstra.out|file-I\/O\/ordering program/);
 					}
-					assert.match(card.text, fixture.bronzeRequiredPack ? fixture.lessonView === 1 ? /Required implementation checkpoint/ : /Optional changed-case reconstruction/ : fixture.lessonView === 1 ? /Required implementation checkpoint/ : /optional practice/);
+					if (fixture.historicalPack === "visit-fj" && fixture.identityLabel === "retry") {
+						assert.match(card.text, /This optional retry follows a saved first implementation/);
+						assert.match(card.text, /zero crossing cost/);
+					} else {
+						const activityGuidance = fixture.lessonView === 1
+							? /Required implementation checkpoint/
+							: fixture.bronzeRequiredPack
+								? /Optional changed-case reconstruction/
+								: /optional practice/;
+						assert.match(card.text, activityGuidance);
+					}
 				}
 
                 if (fixture.treeTimePack) {
