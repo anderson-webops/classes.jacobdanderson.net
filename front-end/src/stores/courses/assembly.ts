@@ -90,23 +90,35 @@ const assemblySourceCourse: RawCourse = {
 			curriculum: [
 				{
 					title: "Preferred IDEs and Core Toolchain",
-					content:
-						"Standardize the executable course on an `x86-64 Linux` environment using the System V AMD64 ABI, GNU/Clang `.S` files with `.intel_syntax noprefix`, and a consistent C compiler, assembler, linker, debugger, `objdump`, and `CMake`/`CTest` workflow. `CLion` or `VS Code` may edit the files, but the exact target triple, ABI, syntax, build command, and disassembly syntax stay fixed so traces are comparable."
+					preserveInstructions: true,
+					content: [
+						"Use the course IDE, VS Code, CLion, or a text editor to edit the same files. Build and debug the project in a Linux x86-64 terminal with a C compiler, CMake, CTest, GDB, and binutils.",
+						"In that terminal, record `uname -s`, `uname -m`, `cc --version`, `cmake --version`, `gdb --version`, and `objdump --version`. Expect `Linux` and `x86_64` from the first two commands. Save those results with the opening project’s first build and trace."
+					].join("\n\n")
 				},
 				{
 					title: "macOS and Windows Walkthroughs",
-					content:
-						"On Windows, use an x86-64 WSL2 Linux distribution. On macOS—especially Apple Silicon—use a supported x86-64 Linux VM or remote lab environment for the required path rather than mixing native ARM64 instructions, Mach-O conventions, or the Apple ABI into Linux examples. Native ARM64 comparison belongs in the optional archive after the baseline traces are stable."
+					preserveInstructions: true,
+					content: [
+						"On Windows, run `wsl --list --verbose` in PowerShell and open an x86-64 distribution listed as version 2. Run the toolchain checks inside that Linux shell. If WSL is missing, follow the [Microsoft WSL setup guide](https://learn.microsoft.com/windows/wsl/install).",
+						"On macOS, open an x86-64 Linux lab or guest. On Apple Silicon, use an emulated x86-64 guest or a remote x86-64 lab. Check `uname -s` and `uname -m` in the guest terminal before building. If they report `Darwin` or `aarch64`, switch to the course’s Linux x86-64 terminal."
+					].join("\n\n")
 				},
 				{
 					title: "Architecture Choice and Syntax Policy",
-					content:
-						"Use `x86-64 assembly` first because the debugger support, desktop relevance, and reverse-engineering value are strong for a first course. The required path writes GNU/Clang `.S` source with `.intel_syntax noprefix` and follows the System V AMD64 ABI on Linux. AT&T syntax, NASM syntax, Windows x64 conventions, Mach-O, and ARM64 are recognized as distinct variants rather than silently mixed into active code."
+					preserveInstructions: true,
+					content: [
+						"The course builds Linux x86-64 ELF executables using the System V AMD64 ABI. GNU or Clang processes `.S` files before assembly. `.intel_syntax noprefix` means operands are written destination first and register names have no `%` prefix.",
+						"Compare `mov eax, edi` in course source with `movl %edi, %eax` in AT&T output. Both copy the low 32-bit argument to EAX. Use `objdump -d -Mintel` on a linked course build to keep the disassembly in the same syntax as the lessons."
+					].join("\n\n")
 				},
 				{
 					title: "Audience, Prerequisites, and Core Outcomes",
-					content:
-						"Position the course after `C Systems Engineering` or equivalent low-level C work. Already be comfortable with pointers, structs, stack versus heap, compilation, and debugger basics before the course asks them to read registers, trace stack frames, and explain calling conventions at the instruction level."
+					preserveInstructions: true,
+					content: [
+						"Start after C Systems Engineering or equivalent practice with pointers, struct layout, local storage, native compilation, and debugger breakpoints. As a readiness check, explain how a C caller passes a pointer to writable output and where that output lives until the function returns.",
+						"In this course, follow the same contract at instruction level. Record the input registers, confirm the relevant memory addresses and branch decisions, and compare the returned value with the C test driver."
+					].join("\n\n")
 				},
 				{
 					title: "Core Project: Build and Trace a Linux x86-64 Function",
@@ -690,8 +702,11 @@ const assemblySourceCourse: RawCourse = {
 			supplementalProjects: [
 				{
 					title: "Register-Trace Worksheet: System Calls and Runtime Interaction",
-					content:
-						"Use a focused trace worksheet for system calls and runtime interaction that records the key registers, flag changes, memory addresses, and one plain-language explanation of why the control flow moved the way it did. Focus especially on argument pointers, parse-state changes, and the exact point where invalid input stops the flow so the worksheet narrates instruction flow rather than only skimming mnemonics. A complete entry records the instruction address, the value before the instruction, the value after the instruction, and the evidence that explains the next branch, call, or return.",
+					preserveInstructions: true,
+					content: [
+						"Use the Tiny Command-Line Parser attempt for this worksheet. Trace `+00042` and `42x` in `asm_parse_i64`. At entry, identify the text pointer in RDI and the output pointer in RSI. Follow the character index and magnitude through the digit loop.",
+						"Before each return, record the success flag in EAX and whether the output slot changed. The first input stores 42 and returns 1. The trailing `x` makes the second input return 0 and preserve the caller’s earlier output. Identify the instruction where the two paths diverge."
+					].join("\n\n"),
 					projectLink:
 						"https://github.com/instruction-material/Assembly/blob/b87661c22a4bc08245cac18a0d6b8d672723eec8/ASM5-Tiny-Command-Line-Parser/README.md"
 				},
@@ -954,18 +969,27 @@ const assemblySourceCourse: RawCourse = {
 			curriculum: [
 				{
 					title: "Stack Canaries, PIE, and Binary Hardening Signals",
-					content:
-						"Stack canaries, PIE, and related hardening features appear as visible patterns around familiar function, call, and process-layout code. This is not exhaustive exploit-mitigation coverage; the useful skill is recognizing how security features show up in ordinary disassembly and runtime layout evidence."
+					preserveInstructions: true,
+					content: [
+						"A compiler-instrumented stack guard saves a value on entry and checks it on return. In the course-owned hardening lab, compare the same function before and after enabling the guard. Mark the added save, comparison, and failure branch in the linked disassembly while using the ordinary passing fixture.",
+						"Use `readelf -h` on the baseline and guarded PIE executables. Record the ELF type and the known build options together. Position-independent linking supports relocation. An ELF type on its own cannot show whether the operating system randomized any particular run."
+					].join("\n\n")
 				},
 				{
 					title: "How Assembly Explains Low-Level Bugs",
-					content:
-						"Buffer mistakes, stale pointers, and bad control-flow assumptions become easier to explain once the actual loads, stores, and branch decisions are visible. Use assembly as a clarity tool for reliability work, not only as a language to write by hand."
+					preserveInstructions: true,
+					content: [
+						"In an array routine, the guard and the load answer separate questions. For two four-byte elements at base address B, legal element starts are B and B + 4. At index two the guard must exit before the load at B + 8. Compare the branch and the effective address on the last valid iteration and the first rejected one.",
+						"Record the input count, the index at the branch, and whether the next instruction reads memory. A failing result tells you what the caller observed. The trace can show which comparison or address calculation caused it."
+					].join("\n\n")
 				},
 				{
 					title: "Reverse Engineering as a Reliability and Security Skill",
-					content:
-						"Position reverse engineering as a way to recover intent from compiled artifacts, inspect unfamiliar binaries, and validate assumptions about generated code. This makes the course useful not only for authorship, but for inspection and debugging work later in security or systems courses."
+					preserveInstructions: true,
+					content: [
+						"Use a course-owned toy binary with a known signature and deterministic fixtures. Find its function entry and return, map the inputs to argument registers, then trace the instructions that set each result or decision. Record arithmetic width and whether each comparison is signed.",
+						"For `mystery_score`, trace a small even input and a small odd input separately, then locate the final threshold comparison. Write C or pseudocode for the observed behavior and compare it with the toy routine’s output at the threshold and on both sides."
+					].join("\n\n")
 				},
 				{
 					title: "Project: Reverse-Engineer a Toy Program Back into Pseudocode",
@@ -1013,23 +1037,27 @@ const assemblySourceCourse: RawCourse = {
 			curriculum: [
 				{
 					title: "ARM64 Comparison Module",
+					preserveInstructions: true,
 					content:
-						"Offer an ARM64 comparison module once x86-64 tracing is stable. The useful lesson is not memorizing a second ISA immediately, but seeing which concepts transfer cleanly across register sets, calling conventions, and instruction encodings."
+						"Use Next Steps Transfer Practice to generate x86-64 and ARM64 listings from the same freestanding C function. Map the two input registers, the XOR and addition, and the result register on each target. The exercise runs the x86-64 implementation and reads the ARM64 listing."
 				},
 				{
 					title: "SIMD and Wider Data Paths",
+					preserveInstructions: true,
 					content:
-						"Treat SIMD as a later specialization rather than a prerequisite. First be fluent in scalar register tracing and calling conventions, then move into packed-data operations once the underlying mental model is stable."
+						"Use Next Steps Extension Practice to add four 32-bit lanes with SSE2. Predict individual lane results, including a wrap to zero, and verify that the store changes only the four requested values. The exercise follows scalar arithmetic and the memory layout units."
 				},
 				{
 					title: "Reverse-Engineering Elective",
+					preserveInstructions: true,
 					content:
-						"Extend the course into a reverse-engineering elective with more disassembly-only exercises, function identification, and pseudocode recovery. This is a natural direction for deeper low-level security, tooling, or binary-analysis work."
+						"Choose Reverse Trace Studio to reconstruct the supplied toy classifier and verify its C model. The transfer exercise follows a small mode dispatch, and the extension traces a bounded loop. Choose the task that matches the control flow you want to practice."
 				},
 				{
 					title: "Linker, Relocation, and Symbol Deep Dives",
+					preserveInstructions: true,
 					content:
-						"A final expansion path can go deeper into object files, relocation, static versus dynamic linking, and symbol resolution. Those topics make more sense after the core course has already made functions, calls, and build artifacts concrete."
+						"Use the archive’s relocation project to follow a named C helper from an unresolved symbol in an Assembly object to a resolved call in the linked executable. The accompanying trace worksheet records the caller and callee state for the same saved attempt."
 				},
 				{
 					title: "ASM13 Expansion Ideas and Next Steps: Core Project",

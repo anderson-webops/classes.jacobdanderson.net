@@ -124,9 +124,9 @@ describe("Assembly learner flow", () => {
 		expect(setupText).toContain("x86-64 Linux");
 		expect(setupText).toContain("System V AMD64 ABI");
 		expect(setupText).toContain(".intel_syntax noprefix");
-		expect(setupText).toContain(
-			"rather than mixing native ARM64 instructions"
-		);
+		expect(setupText).toContain("wsl --list --verbose");
+		expect(setupText).toContain("emulated x86-64 guest");
+		expect(setupText).toContain("Expect `Linux` and `x86_64`");
 		expect(readiness?.content).toContain("objdump -Mintel");
 		expect(calls.curriculum[0]?.content).toContain(
 			"preserve every callee-saved register touched"
