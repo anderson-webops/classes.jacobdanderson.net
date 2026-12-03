@@ -140,6 +140,27 @@ const trainingPacks = [
 		}
 	},
 	{
+		"slug": "hps",
+		"folder": "US22-Hoof-Paper-Scissors",
+		"save": "hoof-paper-scissors",
+		"revision": "e8fb88d40a53811bb19841ed4ec0941785430887",
+		"expected": "4\n",
+		"hashes": {
+			"starter": {
+				"Main.java": "8ec736946943efd4f84d588a9c78d8545b312327e3e3df6ed4c53952b18dfd75",
+				"README.md": "e52e03f92c41fae4b8e987c8a6be011c863c60fbb710722836b8f604ff1cbde2",
+				"hps.in": "c8a220d464f0f80069ce3745565edbe6e498d4d55b8a455d50704dd615e23b1b",
+				"sample.expected": "7de1555df0c2700329e815b93b32c571c3ea54dc967b89e81ab73b9972b72d1d"
+			},
+			"solution": {
+				"Main.java": "832c46152811549b91e95a876cd15021e79cdbca55cc058dd1cc3d4102db8692",
+				"README.md": "73c3e7af208f097cecdea0570f217d22d954f2d81e25c6013c9b7e3c020e7d45",
+				"hps.in": "c8a220d464f0f80069ce3745565edbe6e498d4d55b8a455d50704dd615e23b1b",
+				"sample.expected": "7de1555df0c2700329e815b93b32c571c3ea54dc967b89e81ab73b9972b72d1d"
+			}
+		}
+	},
+	{
 		"slug": "sprime",
 		"folder": "US11-Superprime-Rib",
 		"save": "superprime-rib",

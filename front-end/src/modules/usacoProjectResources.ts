@@ -102,6 +102,12 @@ export const usacoRestoredResources = [
 	{
 		course: "usaco-silver",
 		repository: "USACO-Silver",
+		folder: "US22-Hoof-Paper-Scissors",
+		mode: "java"
+	},
+	{
+		course: "usaco-silver",
+		repository: "USACO-Silver",
 		folder: "US24-Why-Did-the-Cow-Cross-the-Road",
 		mode: "java"
 	},

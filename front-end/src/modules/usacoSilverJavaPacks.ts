@@ -90,6 +90,24 @@ const silverJavaTraining = [
 		}
 	},
 	{
+		slug: "hps",
+		folder: "US22-Hoof-Paper-Scissors",
+		revision: "e8fb88d40a53811bb19841ed4ec0941785430887",
+		save: "hoof-paper-scissors",
+		oldTitle: "Hoof Paper Scissors",
+		title: "Hoof, Paper, Scissors: Choosing a Split",
+		retryTitle: "Hoof, Paper, Scissors: One-Switch Retry",
+		purpose:
+			"Optional prefix-count practice. Score the two parts of a game when each permits one fixed gesture.",
+		contract:
+			"[Official USACO Silver problem](https://usaco.org/index.php?page=viewproblem2&cpid=691). Read N from hps.in (1 through 100,000), followed by N opponent gestures H, P or S. H beats S, S beats P and P beats H. A tie yields zero wins. Choose a gesture for each round with at most one change, then write the maximum wins to hps.out.",
+		prediction:
+			"For H, H, P, P, S, split after round two. Play paper for the first two rounds and scissors for the rest. This wins four rounds. Move the split one round later and update each count to explain the new score.",
+		tasks: "Complete maximumWins in Main.java. Count the three opposing gestures to the right of the starting split. A fixed gesture can win against exactly one opposing gesture, so the best score in each segment is its largest count. Move one gesture from right to left at each split and compare the two-sided sum with the best score.",
+		checks: "Allow an empty side to represent no switch. Check one round, identical gestures and tied counts. For a tiny case, enumerate each split and all nine pairs of chosen gestures, then simulate the rounds. Pause at a split during a walkthrough and explain why both counts describe disjoint segments. The algorithm takes O(N) time and O(1) extra space beyond the input.",
+		retry: "Use the opponent sequence H, P, S, H, P, S. Predict the best split before coding and verify it by trying all gesture pairs. Choose a second test in which no switch attains the best score and explain why a split cannot win more."
+	},
+	{
 		slug: "sprime",
 		folder: "US11-Superprime-Rib",
 		save: "superprime-rib",

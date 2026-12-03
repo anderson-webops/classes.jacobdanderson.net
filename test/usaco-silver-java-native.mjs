@@ -87,6 +87,10 @@ const practiceCases = {
 };
 
 const trainingCases = {
+	hps: {
+		changed: ["3\nH\nP\nS\n", "2\n"],
+		invalid: "2\nH\nX\n"
+	},
 	ariprog: {
 		changed: ["4\n1\n", "NONE\n"],
 		invalid: "3\n251\n"
