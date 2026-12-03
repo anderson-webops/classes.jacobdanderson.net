@@ -176,16 +176,114 @@ const trainingPacks = [
 	}
 ];
 
-export const silverTrainingFixtures = trainingPacks.flatMap(pack =>
-	["core-project", "extension-challenge"].flatMap((type, index) =>
+const contestPacks = [
+	{
+		"slug": "helpcross",
+		"folder": "US24-Why-Did-the-Cow-Cross-the-Road",
+		"save": "why-did-the-cow-cross-the-road",
+		"expected": "3\n",
+		"hashes": {
+			"starter": {
+				"Main.java": "0ab2cecfd34dfad580450d1bf3978f0163e09958f770c5ba049740e515a0a577",
+				"README.md": "155ddf448de368e5cd8487f70fc33e1579fd1c041e68b014870fb5dd27fca0d8",
+				"helpcross.in": "716cfc6ac140e55637c4c243cd5d6f28523778538ac8b07ad033af7365af81f0",
+				"sample.expected": "1121cfccd5913f0a63fec40a6ffd44ea64f9dc135c66634ba001d10bcf4302a2"
+			},
+			"solution": {
+				"Main.java": "e173c96830fc56f51f07cb32581df00f0827128340b7515d0dc17e729b64f89b",
+				"README.md": "f4b6a166422f38251f36eb3bb5f6fa65f6dbcb7ae5eed8076feda29ce849733b",
+				"helpcross.in": "716cfc6ac140e55637c4c243cd5d6f28523778538ac8b07ad033af7365af81f0",
+				"sample.expected": "1121cfccd5913f0a63fec40a6ffd44ea64f9dc135c66634ba001d10bcf4302a2"
+			}
+		}
+	},
+	{
+		"slug": "countcross",
+		"folder": "US26-Why-Did-the-Cow-Cross-the-Road-III",
+		"save": "why-did-the-cow-cross-the-road-iii",
+		"placement": {
+			"moduleId": "usaco-silver-unit-2-dfs-bfs-flood-fill-trees-and-functional-graphs",
+			"itemId": "usaco-silver-uss0-setup-and-silver-transition-supplemental-why-did-the-cow-cross-the-road-iii",
+			"legacyAnchor": "usaco-silver-uss0-setup-and-silver-transition-usaco-silver-uss0-setup-and-silver-transition-supplemental-why-did-the-cow-cross-the-road-iii"
+		},
+		"expected": "2\n",
+		"hashes": {
+			"starter": {
+				"Main.java": "64b8a0cdef829178e94f26d710cb56a0c917a0de923018e38befddc05d72cfc5",
+				"README.md": "5395b74d3854d545bc9ba725d8f1e1cc599ba4a764d06fec854b381b3068ee15",
+				"countcross.in": "84f7bbebda18082293893d8e686f355c112ad91c2fb33a3c5e4ba28bc07c6307",
+				"sample.expected": "53c234e5e8472b6ac51c1ae1cab3fe06fad053beb8ebfd8977b010655bfdd3c3"
+			},
+			"solution": {
+				"Main.java": "753042e39df7c7696d41f817a432917af17f129a8af4b4e2707ea7c8b5026f9f",
+				"README.md": "b8a1b9dfbb358ae3658a44ed36238853f43ab865cc2821cc7b5314f5acaaccc3",
+				"countcross.in": "84f7bbebda18082293893d8e686f355c112ad91c2fb33a3c5e4ba28bc07c6307",
+				"sample.expected": "53c234e5e8472b6ac51c1ae1cab3fe06fad053beb8ebfd8977b010655bfdd3c3"
+			}
+		}
+	},
+	{
+		"slug": "pairup",
+		"folder": "US27-Paired-Up",
+		"save": "paired-up",
+		"placement": {
+			"moduleId": "usaco-silver-unit-3-sorting-two-pointers-compression-and-binary-search",
+			"itemId": "usaco-silver-uss0-setup-and-silver-transition-supplemental-paired-up",
+			"legacyAnchor": "usaco-silver-uss0-setup-and-silver-transition-usaco-silver-uss0-setup-and-silver-transition-supplemental-paired-up"
+		},
+		"expected": "11\n",
+		"hashes": {
+			"starter": {
+				"Main.java": "b1eb8f604ff60c6f22486afe7b9cd34c12a3126218956f5cc25bf1a3494ad436",
+				"README.md": "90e9c564cec847f08054f7f0342e1b6699deb61a7b62bf892cd1df1d1a797f6c",
+				"pairup.in": "84ccf34113e35e3ba8417b180259353e56479e9c09fb3c5d7e13eff3dbf242b8",
+				"sample.expected": "25d4f2a86deb5e2574bb3210b67bb24fcc4afb19f93a7b65a057daa874a9d18e"
+			},
+			"solution": {
+				"Main.java": "3723043ecda44eae984e8458972ccde1af0d598f8dfdbef93f9461cfdc20d3d2",
+				"README.md": "05d9566cc97baea8d7668beeeafefb763897dd59f4daac3dda06492bfec76cae",
+				"pairup.in": "84ccf34113e35e3ba8417b180259353e56479e9c09fb3c5d7e13eff3dbf242b8",
+				"sample.expected": "25d4f2a86deb5e2574bb3210b67bb24fcc4afb19f93a7b65a057daa874a9d18e"
+			}
+		}
+	},
+	{
+		"slug": "cownomics",
+		"folder": "US28-Bovine-Genomics",
+		"save": "bovine-genomics",
+		"placement": {
+			"moduleId": "usaco-silver-unit-1-maps-sets-and-problem-modeling",
+			"itemId": "usaco-silver-unit-1-maps-sets-and-problem-modeling-supplemental-bovine-genomics"
+		},
+		"expected": "3\n",
+		"hashes": {
+			"starter": {
+				"Main.java": "912b2f837fb5ae954d494c79fe6e37d28d35bdd06e260b174a186cce7d6f582e",
+				"README.md": "46548f47118d7be87396bed2f4057adb216273228cfdf7c0c3ef63441d212bc1",
+				"cownomics.in": "12654d6d9a0932287d313113739b29c3c9b65d16371a8fb9417c9c3dce5d0159",
+				"sample.expected": "1121cfccd5913f0a63fec40a6ffd44ea64f9dc135c66634ba001d10bcf4302a2"
+			},
+			"solution": {
+				"Main.java": "bc4bf13a2db3702769a141709f9353575c7d874ac0bf28e9c16b7d68800a39dc",
+				"README.md": "6333a21c459e1055e6300a9bf18e87bbfd3a6190a045841c31a600017390f2ec",
+				"cownomics.in": "12654d6d9a0932287d313113739b29c3c9b65d16371a8fb9417c9c3dce5d0159",
+				"sample.expected": "1121cfccd5913f0a63fec40a6ffd44ea64f9dc135c66634ba001d10bcf4302a2"
+			}
+		}
+	}
+];
+
+export const silverTrainingFixtures = [...trainingPacks, ...contestPacks].flatMap(pack =>
+	(pack.placement ? ["core-project"] : ["core-project", "extension-challenge"]).flatMap((type, index) =>
 		["starter", "solution"].map(role => ({
 			repository,
-			revision: "9a92565bf93b16c1294a001767bd7a89cd3f63ea",
-			catalogRevision: "9a92565bf93b16c1294a001767bd7a89cd3f63ea",
+			revision: contestPacks.includes(pack) ? "bc1146a91d69bf024b833c79c74e1b0be1cede77" : "9a92565bf93b16c1294a001767bd7a89cd3f63ea",
+			catalogRevision: contestPacks.includes(pack) ? "bc1146a91d69bf024b833c79c74e1b0be1cede77" : "9a92565bf93b16c1294a001767bd7a89cd3f63ea",
 			courseId: "usaco-silver",
 			folder: `${pack.folder}/${role}`,
-			anchor,
-			itemId: `${anchor}-supplemental-${type}-${pack.save}`,
+			anchor: pack.placement?.moduleId ?? anchor,
+			legacyAnchor: pack.placement?.legacyAnchor,
+			itemId: pack.placement?.itemId ?? `${anchor}-supplemental-${type}-${pack.save}`,
 			mode: "java",
 			input: `${pack.slug}.in`,
 			output: `${pack.slug}.out`,
@@ -194,6 +292,7 @@ export const silverTrainingFixtures = trainingPacks.flatMap(pack =>
 			reference: role === "solution",
 			silverJavaPack: pack.slug,
 			coreVariant: index === 0 ? "practice" : "retry",
+			identityLabel: index === 0 ? "first" : "retry",
 			mainFile: "Main.java",
 			directoryRequests: 1,
 			projectKeySuffix: "native-java",

@@ -4,6 +4,7 @@ import { resolve } from "node:path";
 import { createPinia, setActivePinia } from "pinia";
 import { expect, it } from "vitest";
 import { goldHistoricalLegacyItemId } from "@/modules/usacoHistoricalPacks";
+import { silverJavaLegacyItemId } from "@/modules/usacoSilverJavaPacks";
 import { useAppStore } from "@/stores/app";
 import { useCoursesStore } from "@/stores/courses";
 import { courseCatalog } from "@/stores/courses/index";
@@ -63,6 +64,22 @@ const movedGoldLessons = [
 		previousModuleId: goldHistoricalStudios,
 		moduleId: goldShortestPaths,
 		previousIndex: 14
+	}
+];
+
+const silverSetup = "usaco-silver-uss0-setup-and-silver-transition";
+const movedSilverLessons = [
+	{
+		id: silverSetup + "-supplemental-why-did-the-cow-cross-the-road-iii",
+		previousModuleId: silverSetup,
+		moduleId: "usaco-silver-unit-2-dfs-bfs-flood-fill-trees-and-functional-graphs",
+		previousIndex: 1
+	},
+	{
+		id: silverSetup + "-supplemental-paired-up",
+		previousModuleId: silverSetup,
+		moduleId: "usaco-silver-unit-3-sorting-two-pointers-compression-and-binary-search",
+		previousIndex: 2
 	}
 ];
 
@@ -221,17 +238,19 @@ it("preserves published assignment identities across the complete catalog", asyn
 			);
 		}
 
-		// Check the new Gold placement and old link, then restore the published order.
-		if (id === "usaco-gold") {
-			const movedIds = new Set(movedGoldLessons.map(lesson => lesson.id));
-			for (const lesson of movedGoldLessons) {
+		// Check the new placement and old link, then restore the published order.
+		if (id === "usaco-gold" || id === "usaco-silver") {
+			const movedLessons = id === "usaco-gold" ? movedGoldLessons : movedSilverLessons;
+			const legacyItemId = id === "usaco-gold" ? goldHistoricalLegacyItemId : silverJavaLegacyItemId;
+			const movedIds = new Set(movedLessons.map(lesson => lesson.id));
+			for (const lesson of movedLessons) {
 				expect(actual.filter(item => item.id === lesson.id)).toEqual([
 					{ moduleId: lesson.moduleId, id: lesson.id, section: "optional" }
 				]);
-				expect(goldHistoricalLegacyItemId(lesson.previousModuleId + "-" + lesson.id)).toBe(lesson.id);
+				expect(legacyItemId(lesson.previousModuleId + "-" + lesson.id)).toBe(lesson.id);
 			}
 			const unmoved = originalIdentities.filter(item => !movedIds.has(item.id));
-			for (const lesson of movedGoldLessons) {
+			for (const lesson of movedLessons) {
 				const firstOptional = unmoved.findIndex(
 					item => item.moduleId === lesson.previousModuleId && item.section === "optional"
 				);

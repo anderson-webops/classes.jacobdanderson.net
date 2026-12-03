@@ -120,6 +120,98 @@ const silverJavaTraining = [
 	}
 ];
 
+const contestRevision = "bc1146a91d69bf024b833c79c74e1b0be1cede77";
+const silverJavaContest = [
+	{
+		slug: "helpcross",
+		folder: "US24-Why-Did-the-Cow-Cross-the-Road",
+		save: "why-did-the-cow-cross-the-road",
+		oldTitle: "Why Did the Cow Cross the Road",
+		title: "Help Cross: Earliest-Ending Match",
+		purpose:
+			"Optional greedy practice with sorted events and a queue of deadlines.",
+		contract:
+			"[Official USACO Silver problem](https://usaco.org/index.php?page=viewproblem2&cpid=714).\n\nRead C and N from helpcross.in, followed by C times and N inclusive windows A B. Both counts are from 1 through 20000. Times are from 0 through 1000000000, and A ≤ B. Each time and each window can be paired once. Write the maximum number of compatible pairs to helpcross.out.",
+		prediction:
+			"The practice times are 1, 1 and 4. At time 1, take the window [1,1] first, then [0,4]. Use [4,4] at time 4. All three matches are possible and sample.expected contains 3.",
+		tasks: "Complete maximumPairs in Main.java. Sort the times and the windows by start. Add eligible windows to a min-heap of end times and discard ends that are strictly earlier than the current time. Match the earliest ending window still in the heap.",
+		checks: "If a different window used the current time and the earliest end was used later, swap those assignments. The other window still covers that later time. Test repeated times and a match at an endpoint. For tiny cases, enumerate all matchings. Time is O((C + N) log(C + N)).",
+		retry: "Create a tied-time case where choosing the longer window first loses a match. Mark each insertion and expiration before running, then compare the total with exhaustive matching.",
+		retryTitle: "Help Cross: Tied-Time Retry"
+	},
+	{
+		slug: "countcross",
+		folder: "US26-Why-Did-the-Cow-Cross-the-Road-III",
+		save: "why-did-the-cow-cross-the-road-iii",
+		oldTitle: "Why Did the Cow Cross the Road III",
+		title: "Count Cross: Road-Free Components",
+		purpose:
+			"Optional application of flood fill to a grid with blocked edges.",
+		contract:
+			"[Official USACO Silver problem](https://usaco.org/index.php?page=viewproblem2&cpid=716).\n\nRead N, K and R from countcross.in. N is from 2 through 100 and K is from 1 through min(100, N²). Read R roads between adjacent cells, then K distinct cow positions. Coordinates are one-based. Movement follows cardinal edges without roads. Write the number of unordered pairs that cannot meet along those edges to countcross.out.",
+		prediction:
+			"The 2-by-2 practice grid has both horizontal edges blocked. Two cows occupy the left component and one occupies the right. Exactly two pairs are separated, as shown in sample.expected.",
+		tasks: "Complete countDistantPairs in Main.java. Flood-fill every unseen component while ignoring blocked edges in both directions. Count its cows. Multiply its count by the number of cows in earlier components and add the product.",
+		checks: "Trace how the running sum counts each pair once. Reverse a road record without changing the result. Compare every cow pair on a small board and include a road whose endpoints remain connected by a longer route. Time and space are O(N²).",
+		retry: "Move one road and predict the new component sizes and pair count before rerunning.",
+		placement: {
+			moduleId:
+				"usaco-silver-unit-2-dfs-bfs-flood-fill-trees-and-functional-graphs",
+			moduleTitle:
+				"Unit 2: DFS, BFS, Flood Fill, Trees, and Functional Graphs",
+			itemId: "usaco-silver-uss0-setup-and-silver-transition-supplemental-why-did-the-cow-cross-the-road-iii",
+			previousModuleId: "usaco-silver-uss0-setup-and-silver-transition",
+			previousModuleTitle: "USS0 Setup and Silver Transition"
+		}
+	},
+	{
+		slug: "pairup",
+		folder: "US27-Paired-Up",
+		save: "paired-up",
+		oldTitle: "Paired Up",
+		title: "Paired Up: Grouped Extremes",
+		purpose:
+			"Optional two-pointer practice on grouped counts. Minimize the largest pair sum without expanding the input.",
+		contract:
+			"[Official USACO Silver problem](https://usaco.org/index.php?page=viewproblem2&cpid=738).\n\nRead N groups from pairup.in. N is from 1 through 100000. Each row gives the count x and output y, where y is from 1 through 1000000000. The total count is even and at most 1000000000. Ignore empty groups. Pair all cows so the greatest output sum is as small as possible. Write that value to pairup.out, or zero for empty input groups with no cows.",
+		prediction:
+			"The practice groups represent outputs 3,4,4,4,7,7. The extreme pairings produce sums 10, 11 and 8, so sample.expected contains 11. Track which group is exhausted first.",
+		tasks: "Complete minimumMaximum in Main.java. Sort the groups by output. Pair the lowest and highest remaining outputs in batches, consuming the smaller count. When the pointers meet, pair the remaining cows in that group.",
+		checks: "If the extremes have separate partners, pairing the extremes and pairing their former partners cannot increase the old greatest sum. Compare against all pairings on tiny expanded inputs. Include one group and duplicate outputs. Time is O(N log N) and space is O(N).",
+		retry: "Change the counts so both pointers finish in the same group and predict the maximum before rerunning.",
+		placement: {
+			moduleId:
+				"usaco-silver-unit-3-sorting-two-pointers-compression-and-binary-search",
+			moduleTitle:
+				"Unit 3: Sorting, Two Pointers, Compression, and Binary Search",
+			itemId: "usaco-silver-uss0-setup-and-silver-transition-supplemental-paired-up",
+			previousModuleId: "usaco-silver-uss0-setup-and-silver-transition",
+			previousModuleTitle: "USS0 Setup and Silver Transition"
+		}
+	},
+	{
+		slug: "cownomics",
+		folder: "US28-Bovine-Genomics",
+		save: "bovine-genomics",
+		oldTitle: "Bovine Genomics",
+		title: "Bovine Genomics: Distinguishing Triples",
+		purpose:
+			"Optional set-membership practice. Compare compact keys from three selected columns.",
+		contract:
+			"[Official USACO Silver problem](https://usaco.org/index.php?page=viewproblem2&cpid=739).\n\nRead N and M from cownomics.in, followed by N spotted and N plain rows of M letters from A, C, G and T. N is from 1 through 500 and M is from 3 through 50. Choose three distinct columns in increasing order. A triple qualifies when the resulting pattern sets share no value. Write the number of qualifying triples to cownomics.out.",
+		prediction:
+			"The practice rows are AAAA and AAAT. Only the fourth column differs. Three triples include that column, so the expected answer is 3.",
+		tasks: "Complete distinguishingTriples in Main.java. Enumerate increasing column triples. Encode the three letters as a base-four key from 0 through 63. Record spotted keys as bits of a long and stop checking a triple as soon as a plain key collides.",
+		checks: "Test identical rows, a key of 63, and M=3. Check tiny inputs using literal strings and two sets. The running time is O(N M³) with constant auxiliary space beyond the input.",
+		retry: "Change which column differs and trace how many triples still contain it.",
+		placement: {
+			moduleId: "usaco-silver-unit-1-maps-sets-and-problem-modeling",
+			moduleTitle: "Unit 1: Maps, Sets, and Problem Modeling",
+			itemId: "usaco-silver-unit-1-maps-sets-and-problem-modeling-supplemental-bovine-genomics"
+		}
+	}
+] as const;
+
 // Exact source roles and existing lesson identities, including the transition log.
 export const silverJavaPacks = [
 	{
@@ -244,38 +336,59 @@ export const silverJavaPacks = [
 			}
 		]
 	},
-	...silverJavaTraining.map(
-		({ save, oldTitle, retryTitle, ...training }) => ({
+	...[...silverJavaTraining, ...silverJavaContest].map(training => {
+		const placement =
+			"placement" in training ? training.placement : undefined;
+		const firstAssignment = {
+			itemId:
+				placement?.itemId ??
+				`${studioId}-supplemental-core-project-${training.save}`,
+			moduleId: placement?.moduleId ?? studioId,
+			moduleTitle: placement?.moduleTitle ?? studioTitle,
+			previousModuleId:
+				placement && "previousModuleId" in placement
+					? placement.previousModuleId
+					: undefined,
+			previousModuleTitle:
+				placement && "previousModuleTitle" in placement
+					? placement.previousModuleTitle
+					: undefined,
+			section: "supplementalProjects" as const,
+			variant: "practice" as const,
+			learningPath: "choice" as const,
+			previousTitle: placement
+				? training.oldTitle
+				: `${training.oldTitle}: Core Project`,
+			title: training.title
+		};
+		return {
 			...training,
-			revision: trainingRevision,
+			revision: silverJavaContest.some(
+				pack => pack.folder === training.folder
+			)
+				? contestRevision
+				: trainingRevision,
 			input: `${training.slug}.in`,
 			output: `${training.slug}.out`,
 			mainFile: "Main.java",
 			expectedFile: "sample.expected",
 			assignments: [
-				{
-					itemId: `${studioId}-supplemental-core-project-${save}`,
-					moduleId: studioId,
-					moduleTitle: studioTitle,
-					section: "supplementalProjects" as const,
-					variant: "practice" as const,
-					learningPath: "choice" as const,
-					previousTitle: `${oldTitle}: Core Project`,
-					title: training.title
-				},
-				{
-					itemId: `${studioId}-supplemental-extension-challenge-${save}`,
-					moduleId: studioId,
-					moduleTitle: studioTitle,
-					section: "supplementalProjects" as const,
-					variant: "retry" as const,
-					learningPath: "challenge" as const,
-					previousTitle: `${oldTitle}: Extension Challenge`,
-					title: retryTitle
-				}
+				firstAssignment,
+				...("retryTitle" in training
+					? [
+							{
+								...firstAssignment,
+								itemId: `${studioId}-supplemental-extension-challenge-${training.save}`,
+								variant: "retry" as const,
+								learningPath: "challenge" as const,
+								previousTitle: `${training.oldTitle}: Extension Challenge`,
+								title: training.retryTitle
+							}
+						]
+					: [])
 			]
-		})
-	),
+		};
+	}),
 	...silverJavaPractice.map(({ legacySlug, ...practice }) => ({
 		...practice,
 		revision: practiceRevision,
@@ -302,6 +415,18 @@ export function silverJavaAssignment(itemId: string) {
 			item => item.itemId === itemId
 		);
 		if (assignment) return { pack, assignment };
+	}
+}
+
+export function silverJavaLegacyItemId(anchor: string) {
+	for (const pack of silverJavaPacks) {
+		const lesson = pack.assignments.find(
+			assignment =>
+				"previousModuleId" in assignment &&
+				assignment.previousModuleId &&
+				`${assignment.previousModuleId}-${assignment.itemId}` === anchor
+		);
+		if (lesson) return lesson.itemId;
 	}
 }
 

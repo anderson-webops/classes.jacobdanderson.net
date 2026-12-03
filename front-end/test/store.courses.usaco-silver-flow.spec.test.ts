@@ -115,7 +115,11 @@ describe("USACO Silver learner flow", () => {
 			"Hamming Codes: Core Project",
 			"Priority Queues: Core Project",
 			"Hoof Paper Scissors: Core Project",
-			"Why Did the Cow Cross the Road: Core Project"
+			"Help Cross: Earliest-Ending Match",
+			"Help Cross: Tied-Time Retry",
+			"Count Cross: Road-Free Components",
+			"Paired Up: Grouped Extremes",
+			"Bovine Genomics: Distinguishing Triples"
 		]) {
 			expect(optionTitles, title).toContain(title);
 		}

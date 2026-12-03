@@ -87,6 +87,22 @@ const practiceCases = {
 };
 
 const trainingCases = {
+	helpcross: {
+		changed: ["2 2\n1\n2\n1 2\n1 1\n", "2\n"],
+		invalid: "1 1\n0\n5 2\n"
+	},
+	countcross: {
+		changed: ["2 2 1\n1 2 1 1\n1 2\n1 1\n", "0\n"],
+		invalid: "2 1 1\n1 1 2 2\n1 1\n"
+	},
+	pairup: {
+		changed: ["2\n2 1000000000\n0 1\n", "2000000000\n"],
+		invalid: "1\n3 1\n"
+	},
+	cownomics: {
+		changed: ["1 3\nTTT\nAAA\n", "1\n"],
+		invalid: "1 3\nAXA\nCCC\n"
+	},
 	sprime: {
 		changed: ["1\n", "2\n3\n5\n7\n"],
 		invalid: "9\n"
