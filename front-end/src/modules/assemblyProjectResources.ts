@@ -367,7 +367,40 @@ export const assemblyCompilerOptionalPacks = [
 	}
 ] as const;
 
+const assemblyStudioPracticeRevision =
+	"038a1a5fb69178938368c3e57cbf3bde704b275d";
+
 export const assemblyArchivePathwayPacks = [
+	{
+		pack: "ASM-29-applied-studio-15-assembly-lab-15-supplemental-2",
+		revision: assemblyStudioPracticeRevision,
+		roleFiles: ["routine.S", "main.c"]
+	},
+	{
+		pack: "ASM-30-applied-studio-15-assembly-lab-15-supplemental-3",
+		revision: assemblyStudioPracticeRevision,
+		roleFiles: ["routine.S", "main.c"]
+	},
+	{
+		pack: "ASM-31-applied-studio-16-assembly-lab-16-supplemental-2",
+		revision: assemblyStudioPracticeRevision,
+		roleFiles: ["routine.S", "main.c"]
+	},
+	{
+		pack: "ASM-32-applied-studio-16-assembly-lab-16-supplemental-3",
+		revision: assemblyStudioPracticeRevision,
+		roleFiles: ["routine.S", "main.c"]
+	},
+	{
+		pack: "ASM-33-applied-studio-17-assembly-lab-17-supplemental-2",
+		revision: assemblyStudioPracticeRevision,
+		roleFiles: ["model.c", "routine.S", "main.c"]
+	},
+	{
+		pack: "ASM-34-applied-studio-17-assembly-lab-17-supplemental-3",
+		revision: assemblyStudioPracticeRevision,
+		roleFiles: ["model.c", "routine.S", "main.c"]
+	},
 	{
 		pack: "ASM-01-assembly-lab-15",
 		revision: "49e3c8b868481a8ac18181d62120a119934950d5",

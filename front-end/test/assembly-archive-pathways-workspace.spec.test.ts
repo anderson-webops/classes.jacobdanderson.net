@@ -40,6 +40,36 @@ it("keeps archive pathways and applied studios optional with complete separate r
 			title: "Reverse Trace Studio: Core Project",
 			files: ["model.c", "routine.S", "main.c"],
 			check: "--disassemble=classify_activity"
+		},
+		{
+			title: "Stack Trace Transfer Practice",
+			files: ["routine.S", "main.c"],
+			check: "update_local_pair"
+		},
+		{
+			title: "Stack Trace Extension Practice",
+			files: ["routine.S", "main.c"],
+			check: "recursive_total"
+		},
+		{
+			title: "ABI Integration Transfer Practice",
+			files: ["routine.S", "main.c"],
+			check: "mixed_total"
+		},
+		{
+			title: "ABI Integration Extension Practice",
+			files: ["routine.S", "main.c"],
+			check: "invoke_adjusted"
+		},
+		{
+			title: "Reverse Trace Transfer Practice",
+			files: ["model.c", "routine.S", "main.c"],
+			check: "bucket_tag"
+		},
+		{
+			title: "Reverse Trace Extension Practice",
+			files: ["model.c", "routine.S", "main.c"],
+			check: "digit_score"
 		}
 	]) {
 		const item = archive?.supplementalProjects.find(item => item.title === title);

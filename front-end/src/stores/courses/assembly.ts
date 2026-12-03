@@ -5,6 +5,12 @@ import assemblyArchiveRelocationReading from "../../assets/course-guides/assembl
 import setupPreprocessReading from "../../assets/course-guides/assembly-setup-preprocess.md?raw";
 import setupSymbolsReading from "../../assets/course-guides/assembly-setup-symbols.md?raw";
 import assemblyStudioAbiReading from "../../assets/course-guides/assembly-studio-abi-integration.md?raw";
+import assemblyPracticeCallback from "../../assets/course-guides/assembly-studio-practice-callback.md?raw";
+import assemblyPracticeDigitScore from "../../assets/course-guides/assembly-studio-practice-digit-score.md?raw";
+import assemblyPracticeMixedWidth from "../../assets/course-guides/assembly-studio-practice-mixed-width.md?raw";
+import assemblyPracticeModeDispatch from "../../assets/course-guides/assembly-studio-practice-mode-dispatch.md?raw";
+import assemblyPracticeRecursiveSum from "../../assets/course-guides/assembly-studio-practice-recursive-sum.md?raw";
+import assemblyPracticeStackLocals from "../../assets/course-guides/assembly-studio-practice-stack-locals.md?raw";
 import assemblyStudioReverseReading from "../../assets/course-guides/assembly-studio-reverse-trace.md?raw";
 import assemblyStudioStackReading from "../../assets/course-guides/assembly-studio-stack-trace.md?raw";
 import {
@@ -75,7 +81,6 @@ import {
 	assemblySyscallWriteReading,
 	assemblySyscallWriteTraceReading
 } from "./assemblySyscallProjectReading";
-import { buildProjectGuidance } from "./projectGuidance";
 
 const assemblySourceCourse: RawCourse = {
 	name: "Assembly",
@@ -1111,29 +1116,23 @@ const assemblySourceCourse: RawCourse = {
 				},
 				{
 					title: "Stack Trace Transfer Practice",
-					content: buildProjectGuidance({
-						courseFamily: "assembly",
-						moduleTitle: "Assembly Lab 15: Stack Trace Studio",
-						projectKind: "extension",
-						hasReference: true
-					}),
+					preserveInstructions: true,
+					ideImport: true,
+					content: assemblyPracticeStackLocals.trim(),
 					projectLink:
-						"https://github.com/instruction-material/Assembly/tree/main/ASM-29-applied-studio-15-assembly-lab-15-supplemental-2/starter",
+						"https://github.com/instruction-material/Assembly/tree/038a1a5fb69178938368c3e57cbf3bde704b275d/ASM-29-applied-studio-15-assembly-lab-15-supplemental-2/starter",
 					solutionLink:
-						"https://github.com/instruction-material/Assembly/tree/main/ASM-29-applied-studio-15-assembly-lab-15-supplemental-2/solution"
+						"https://github.com/instruction-material/Assembly/tree/038a1a5fb69178938368c3e57cbf3bde704b275d/ASM-29-applied-studio-15-assembly-lab-15-supplemental-2/solution"
 				},
 				{
 					title: "Stack Trace Extension Practice",
-					content: buildProjectGuidance({
-						courseFamily: "assembly",
-						moduleTitle: "Assembly Lab 15: Stack Trace Studio",
-						projectKind: "extension",
-						hasReference: true
-					}),
+					preserveInstructions: true,
+					ideImport: true,
+					content: assemblyPracticeRecursiveSum.trim(),
 					projectLink:
-						"https://github.com/instruction-material/Assembly/tree/main/ASM-30-applied-studio-15-assembly-lab-15-supplemental-3/starter",
+						"https://github.com/instruction-material/Assembly/tree/038a1a5fb69178938368c3e57cbf3bde704b275d/ASM-30-applied-studio-15-assembly-lab-15-supplemental-3/starter",
 					solutionLink:
-						"https://github.com/instruction-material/Assembly/tree/main/ASM-30-applied-studio-15-assembly-lab-15-supplemental-3/solution"
+						"https://github.com/instruction-material/Assembly/tree/038a1a5fb69178938368c3e57cbf3bde704b275d/ASM-30-applied-studio-15-assembly-lab-15-supplemental-3/solution"
 				}
 			]
 		},
@@ -1182,29 +1181,23 @@ const assemblySourceCourse: RawCourse = {
 				},
 				{
 					title: "ABI Integration Transfer Practice",
-					content: buildProjectGuidance({
-						courseFamily: "assembly",
-						moduleTitle: "Assembly Lab 16: ABI Integration Studio",
-						projectKind: "extension",
-						hasReference: true
-					}),
+					preserveInstructions: true,
+					ideImport: true,
+					content: assemblyPracticeMixedWidth.trim(),
 					projectLink:
-						"https://github.com/instruction-material/Assembly/tree/main/ASM-31-applied-studio-16-assembly-lab-16-supplemental-2/starter",
+						"https://github.com/instruction-material/Assembly/tree/038a1a5fb69178938368c3e57cbf3bde704b275d/ASM-31-applied-studio-16-assembly-lab-16-supplemental-2/starter",
 					solutionLink:
-						"https://github.com/instruction-material/Assembly/tree/main/ASM-31-applied-studio-16-assembly-lab-16-supplemental-2/solution"
+						"https://github.com/instruction-material/Assembly/tree/038a1a5fb69178938368c3e57cbf3bde704b275d/ASM-31-applied-studio-16-assembly-lab-16-supplemental-2/solution"
 				},
 				{
 					title: "ABI Integration Extension Practice",
-					content: buildProjectGuidance({
-						courseFamily: "assembly",
-						moduleTitle: "Assembly Lab 16: ABI Integration Studio",
-						projectKind: "extension",
-						hasReference: true
-					}),
+					preserveInstructions: true,
+					ideImport: true,
+					content: assemblyPracticeCallback.trim(),
 					projectLink:
-						"https://github.com/instruction-material/Assembly/tree/main/ASM-32-applied-studio-16-assembly-lab-16-supplemental-3/starter",
+						"https://github.com/instruction-material/Assembly/tree/038a1a5fb69178938368c3e57cbf3bde704b275d/ASM-32-applied-studio-16-assembly-lab-16-supplemental-3/starter",
 					solutionLink:
-						"https://github.com/instruction-material/Assembly/tree/main/ASM-32-applied-studio-16-assembly-lab-16-supplemental-3/solution"
+						"https://github.com/instruction-material/Assembly/tree/038a1a5fb69178938368c3e57cbf3bde704b275d/ASM-32-applied-studio-16-assembly-lab-16-supplemental-3/solution"
 				}
 			]
 		},
@@ -1253,29 +1246,23 @@ const assemblySourceCourse: RawCourse = {
 				},
 				{
 					title: "Reverse Trace Transfer Practice",
-					content: buildProjectGuidance({
-						courseFamily: "assembly",
-						moduleTitle: "Assembly Lab 17: Reverse Trace Studio",
-						projectKind: "extension",
-						hasReference: true
-					}),
+					preserveInstructions: true,
+					ideImport: true,
+					content: assemblyPracticeModeDispatch.trim(),
 					projectLink:
-						"https://github.com/instruction-material/Assembly/tree/main/ASM-33-applied-studio-17-assembly-lab-17-supplemental-2/starter",
+						"https://github.com/instruction-material/Assembly/tree/038a1a5fb69178938368c3e57cbf3bde704b275d/ASM-33-applied-studio-17-assembly-lab-17-supplemental-2/starter",
 					solutionLink:
-						"https://github.com/instruction-material/Assembly/tree/main/ASM-33-applied-studio-17-assembly-lab-17-supplemental-2/solution"
+						"https://github.com/instruction-material/Assembly/tree/038a1a5fb69178938368c3e57cbf3bde704b275d/ASM-33-applied-studio-17-assembly-lab-17-supplemental-2/solution"
 				},
 				{
 					title: "Reverse Trace Extension Practice",
-					content: buildProjectGuidance({
-						courseFamily: "assembly",
-						moduleTitle: "Assembly Lab 17: Reverse Trace Studio",
-						projectKind: "extension",
-						hasReference: true
-					}),
+					preserveInstructions: true,
+					ideImport: true,
+					content: assemblyPracticeDigitScore.trim(),
 					projectLink:
-						"https://github.com/instruction-material/Assembly/tree/main/ASM-34-applied-studio-17-assembly-lab-17-supplemental-3/starter",
+						"https://github.com/instruction-material/Assembly/tree/038a1a5fb69178938368c3e57cbf3bde704b275d/ASM-34-applied-studio-17-assembly-lab-17-supplemental-3/starter",
 					solutionLink:
-						"https://github.com/instruction-material/Assembly/tree/main/ASM-34-applied-studio-17-assembly-lab-17-supplemental-3/solution"
+						"https://github.com/instruction-material/Assembly/tree/038a1a5fb69178938368c3e57cbf3bde704b275d/ASM-34-applied-studio-17-assembly-lab-17-supplemental-3/solution"
 				}
 			]
 		}
