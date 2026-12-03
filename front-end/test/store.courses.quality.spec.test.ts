@@ -2020,8 +2020,8 @@ describe("course text quality normalization", () => {
 			expect(corpus).toMatch(
 				/\*\*Focus:\*\* [^.\n]+ proof work starts with a smallest-case trace, then confirms the implementation against sample output and one adversarial boundary case/
 			);
-			expect(corpus).toMatch(
-				/After [^.\n]+ samples and custom cases pass, compare against the reference and record one difference in invariant, complexity, or edge-case handling/
+			expect(corpus).toContain(
+				"Match its prefix entries to the learner invariant"
 			);
 			expect(corpus).not.toContain(
 				"After the local lab works, compare against the reference and record one difference in evidence capture, boundary assumptions, defensive control, or rollback path"
@@ -2903,12 +2903,9 @@ describe("course text quality normalization", () => {
 							"Core Project: Signal Repairs and Native Window Setup"
 					},
 					{
-						title: "Why Did the Cow Cross the Road III",
-						subject: "Why Did the Cow Cross the Road III"
-					},
-					{
-						title: "Paired Up",
-						subject: "Paired Up"
+						title: "Silver Log: Setup and Window Reasoning",
+						subject: "Silver Log: Setup and Window Reasoning",
+						expectedText: "record one structural idea, one failed approach"
 					}
 				]
 			},
@@ -2969,6 +2966,37 @@ describe("course text quality normalization", () => {
 				new Set(contents),
 				`${setupModule.courseId} setup project prompts`
 			).toHaveProperty("size", contents.length);
+		}
+	});
+
+	it("places Silver practice with its algorithm while preserving saved identities", async () => {
+		const course = await loadRawCourse("usaco-silver");
+		expect(course).not.toBeNull();
+
+		for (const practice of [
+			{
+				module: "Unit 2: DFS, BFS, Flood Fill, Trees, and Functional Graphs",
+				title: "Count Cross: Road-Free Components",
+				savedId: "why-did-the-cow-cross-the-road-iii",
+				check: "Reverse a road record without changing the result"
+			},
+			{
+				module: "Unit 3: Sorting, Two Pointers, Compression, and Binary Search",
+				title: "Paired Up: Grouped Extremes",
+				savedId: "paired-up",
+				check: "Compare against all pairings on tiny expanded inputs"
+			}
+		]) {
+			const module = course?.modules.find(
+				module => module.title === practice.module
+			);
+			const item = module?.supplementalProjects.find(
+				item => item.title === practice.title
+			);
+			expect(item?.id, practice.title).toBe(
+				`usaco-silver-uss0-setup-and-silver-transition-supplemental-${practice.savedId}`
+			);
+			expect(item?.content, practice.title).toContain(practice.check);
 		}
 	});
 
