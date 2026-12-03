@@ -1372,6 +1372,9 @@ nodeTest(
 					if (fixture.historicalPack === "visit-fj" && fixture.identityLabel === "retry") {
 						assert.match(card.text, /This optional retry follows a saved first implementation/);
 						assert.match(card.text, /zero crossing cost/);
+					} else if (fixture.silverJavaPack && fixture.coreVariant === "retry") {
+						assert.match(card.text, /\boptional (?:changed-case reconstruction|practice)\b/i);
+						assert.match(card.text, /Close the reference/);
 					} else {
 						const activityGuidance = fixture.lessonView === 1
 							? /Required implementation checkpoint/
