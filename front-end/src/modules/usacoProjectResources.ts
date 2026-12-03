@@ -78,6 +78,12 @@ export const usacoRestoredResources = [
 	{
 		course: "usaco-silver",
 		repository: "USACO-Silver",
+		folder: "US8-Arithmetic-Progressions",
+		mode: "java"
+	},
+	{
+		course: "usaco-silver",
+		repository: "USACO-Silver",
 		folder: "US11-Superprime-Rib",
 		mode: "java"
 	},

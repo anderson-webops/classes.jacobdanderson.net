@@ -37,8 +37,8 @@ assert.ok(!process.env.COURSE_IMPORT_SCOPE || focusedBronze, "Unknown local acce
 assert.ok(!focusedBronze || !process.env.CI, "Hosted CI must verify every USACO fixture");
 const selectedFixtures = focusedBronze ? usacoFixtures.filter(fixture => fixture.bronzeRequiredPack) : usacoFixtures;
 const selectedPackCount = new Set(selectedFixtures.map(fixture => `${fixture.repository}/${fixture.folder.split("/")[0]}`)).size;
-assert.equal(usacoFixtures.length, 242);
-assert.equal(new Set(usacoFixtures.map(fixture => `${fixture.repository}/${fixture.folder.split("/")[0]}`)).size, 74);
+assert.equal(usacoFixtures.length, 244);
+assert.equal(new Set(usacoFixtures.map(fixture => `${fixture.repository}/${fixture.folder.split("/")[0]}`)).size, 75);
 // Cache only immutable, hash-verified test-source bytes. Every browser action,
 // request-count assertion, native role check and saved-attempt check still runs.
 const sourceCache = new Map();
@@ -1369,7 +1369,20 @@ nodeTest(
 						assert.match(card.text, /java -ea -Xmx256m Main/);
 						assert.doesNotMatch(card.text, /sample.in|rm -f dijkstra.out|file-I\/O\/ordering program/);
 					}
-					assert.match(card.text, fixture.bronzeRequiredPack ? fixture.lessonView === 1 ? /Required implementation checkpoint/ : /Optional changed-case reconstruction/ : fixture.lessonView === 1 ? /Required implementation checkpoint/ : /optional practice/);
+					if (fixture.historicalPack === "visit-fj" && fixture.identityLabel === "retry") {
+						assert.match(card.text, /This optional retry follows a saved first implementation/);
+						assert.match(card.text, /zero crossing cost/);
+					} else if (fixture.silverJavaPack && fixture.coreVariant === "retry") {
+						assert.match(card.text, /\boptional (?:changed-case reconstruction|practice)\b/i);
+						assert.match(card.text, /Close the reference/);
+					} else {
+						const activityGuidance = fixture.lessonView === 1
+							? /Required implementation checkpoint/
+							: fixture.bronzeRequiredPack
+								? /Optional changed-case reconstruction/
+								: /\boptional practice\b/i;
+						assert.match(card.text, activityGuidance);
+					}
 				}
 
                 if (fixture.treeTimePack) {

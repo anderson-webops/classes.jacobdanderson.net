@@ -68,6 +68,28 @@ const silverJavaPractice = [
 const trainingRevision = "9a92565bf93b16c1294a001767bd7a89cd3f63ea";
 const silverJavaTraining = [
 	{
+		slug: "ariprog",
+		folder: "US8-Arithmetic-Progressions",
+		revision: "5bec834cfce7c7be1cfd4ec9e2bde5e521debcc7",
+		save: "arithmetic-progressions",
+		oldTitle: "Arithmetic Progressions",
+		title: "Arithmetic Progressions: Bisquare Membership",
+		purpose:
+			"Optional bounded-search practice using a membership table and an ordered scan.",
+		contract:
+			"[USACO Training Gateway](https://usaco.training/). Read N (3 through 25) and M (1 through 250) from ariprog.in. A bisquare is p² + q², with p and q from 0 through M. Report each start a and positive step b whose N terms are all bisquares. Write one pair per line to ariprog.out in increasing b, breaking ties by increasing a. Write NONE when no pair qualifies.",
+		prediction:
+			"For N = 3 and M = 2, the bisquares are 0, 1, 2, 4, 5 and 8. The pairs are (0, 1), (0, 2), (2, 3) and (0, 4), in that order. Trace why (1, 1) fails when the third term would be 3.",
+		tasks: "Complete writeProgressions in Main.java. Mark the bisquares, collect the marked start values in increasing order, and visit positive steps in increasing order. For each step, stop scanning starts once a + (N − 1)b exceeds 2M². Check the last term and then the interior. Write each qualifying pair as you find it.",
+		checks: "Use N = 4 and M = 1 to check the NONE case. For a tiny bound, enumerate pairs of distinct bisquares as the first two terms and compare the entire ordered answer. During a walkthrough, pause at the upper bound for a start and explain why it is safe to stop. The membership table and ordered list use O(M²) space. Results stream to a temporary file so the earlier answer survives an unfinished attempt.",
+		retry: "Increase N from 3 to 4 at M = 2. Predict what happens to the four earlier pairs, then use the independent first-two-terms check to look for any others.",
+		placement: {
+			moduleId: studioId,
+			moduleTitle: studioTitle,
+			itemId: `${studioId}-supplemental-arithmetic-progressions`
+		}
+	},
+	{
 		slug: "sprime",
 		folder: "US11-Superprime-Rib",
 		save: "superprime-rib",
@@ -118,7 +140,7 @@ const silverJavaTraining = [
 		checks: "For tiny inputs, enumerate all subsets and sort adequate lists by count and indices. Check ties, zero contributions and a case in which every feed is required. The search takes O(V × 2^G) time and O(V + G) auxiliary space.",
 		retry: "Change the requirement so the previously chosen pair is inadequate. Construct two valid minimum solutions, predict which index list wins, and check with an independent bit-mask enumeration."
 	}
-];
+] as const;
 
 const contestRevision = "bc1146a91d69bf024b833c79c74e1b0be1cede77";
 const silverJavaContest = [
@@ -363,11 +385,11 @@ export const silverJavaPacks = [
 		};
 		return {
 			...training,
-			revision: silverJavaContest.some(
-				pack => pack.folder === training.folder
-			)
-				? contestRevision
-				: trainingRevision,
+			revision:
+				("revision" in training ? training.revision : undefined) ??
+				(silverJavaContest.some(pack => pack.folder === training.folder)
+					? contestRevision
+					: trainingRevision),
 			input: `${training.slug}.in`,
 			output: `${training.slug}.out`,
 			mainFile: "Main.java",

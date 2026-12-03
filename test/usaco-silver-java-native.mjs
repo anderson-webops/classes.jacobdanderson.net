@@ -87,6 +87,10 @@ const practiceCases = {
 };
 
 const trainingCases = {
+	ariprog: {
+		changed: ["4\n1\n", "NONE\n"],
+		invalid: "3\n251\n"
+	},
 	helpcross: {
 		changed: ["2 2\n1\n2\n1 2\n1 1\n", "2\n"],
 		invalid: "1 1\n0\n5 2\n"

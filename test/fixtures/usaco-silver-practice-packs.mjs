@@ -115,6 +115,31 @@ export const silverPracticeFixtures = packs.flatMap(pack =>
 
 const trainingPacks = [
 	{
+		"slug": "ariprog",
+		"folder": "US8-Arithmetic-Progressions",
+		"save": "arithmetic-progressions",
+		"revision": "5bec834cfce7c7be1cfd4ec9e2bde5e521debcc7",
+		"placement": {
+			"moduleId": "usaco-silver-optional-historical-and-applied-silver-studios",
+			"itemId": "usaco-silver-optional-historical-and-applied-silver-studios-supplemental-arithmetic-progressions"
+		},
+		"expected": "0 1\n0 2\n2 3\n0 4\n",
+		"hashes": {
+			"starter": {
+				"Main.java": "6d769edd125bed31f5c3deec8ac63a8e951758899e766a7b784e0c6876a95559",
+				"README.md": "1f7bd00ee837cf453e71c1de13c7142d34582f750bbe896117d12924803807f1",
+				"ariprog.in": "751f43ef30ddf4d6c674a46de13ceb7c92008fe3a8b8f71cf49b291112dc120b",
+				"sample.expected": "95faee09069512bc51747bbc833d807e60f332d42b94dfaf520416cfab4cb0fd"
+			},
+			"solution": {
+				"Main.java": "8798355fb290ff82945b27ef1eb4b31f4fa2102458e9d6196cd4fc23a3e29e8d",
+				"README.md": "c106cb8a949ec2097217bea08f7a1633bdca424b43fc22073f7d374c66a989c5",
+				"ariprog.in": "751f43ef30ddf4d6c674a46de13ceb7c92008fe3a8b8f71cf49b291112dc120b",
+				"sample.expected": "95faee09069512bc51747bbc833d807e60f332d42b94dfaf520416cfab4cb0fd"
+			}
+		}
+	},
+	{
 		"slug": "sprime",
 		"folder": "US11-Superprime-Rib",
 		"save": "superprime-rib",
@@ -277,8 +302,8 @@ export const silverTrainingFixtures = [...trainingPacks, ...contestPacks].flatMa
 	(pack.placement ? ["core-project"] : ["core-project", "extension-challenge"]).flatMap((type, index) =>
 		["starter", "solution"].map(role => ({
 			repository,
-			revision: contestPacks.includes(pack) ? "bc1146a91d69bf024b833c79c74e1b0be1cede77" : "9a92565bf93b16c1294a001767bd7a89cd3f63ea",
-			catalogRevision: contestPacks.includes(pack) ? "bc1146a91d69bf024b833c79c74e1b0be1cede77" : "9a92565bf93b16c1294a001767bd7a89cd3f63ea",
+			revision: pack.revision ?? (contestPacks.includes(pack) ? "bc1146a91d69bf024b833c79c74e1b0be1cede77" : "9a92565bf93b16c1294a001767bd7a89cd3f63ea"),
+			catalogRevision: pack.revision ?? (contestPacks.includes(pack) ? "bc1146a91d69bf024b833c79c74e1b0be1cede77" : "9a92565bf93b16c1294a001767bd7a89cd3f63ea"),
 			courseId: "usaco-silver",
 			folder: `${pack.folder}/${role}`,
 			anchor: pack.placement?.moduleId ?? anchor,
