@@ -206,18 +206,36 @@ const assemblySourceCourse: RawCourse = {
 			curriculum: [
 				{
 					title: "General-Purpose Registers and Partial Register Views",
-					content:
-						"`rax`, `rbx`, `rcx`, `rdx`, pointer registers, and index registers are the working storage for many early examples. The 64-bit, 32-bit, 16-bit, and 8-bit views of a register are connected, so partial-register writes must be traced carefully because some destinations clear upper bits while others preserve them."
+					preserveInstructions: true,
+					content: [
+						"In x86-64, `rax` is the full 64-bit register. `eax` names its low 32 bits, `ax` its low 16 bits and `al` its low eight bits. Writing `al` or `ax` preserves the higher bits. A write to `eax` clears the upper half of `rax`.",
+						"",
+						"Reset `rax` to `0x1122334455667788` before each instruction. Predict the full register, then compare with the trace.",
+						"",
+						"| Instruction | RAX afterward |",
+						"| --- | --- |",
+						"| `mov al, 0xaa` | `0x11223344556677aa` |",
+						"| `mov ax, 0xaabb` | `0x112233445566aabb` |",
+						"| `mov eax, 0xaabbccdd` | `0x00000000aabbccdd` |"
+					].join("\n")
 				},
 				{
 					title: "mov, Zero Extension, and Sign Extension",
-					content:
-						"`mov` represents data transfer rather than hidden computation. Zero-extension and sign-extension instructions show how a smaller value becomes a wider value safely, which matters immediately when mixing bytes, ints, pointers, and return values."
+					preserveInstructions: true,
+					content: [
+						"`mov` copies bits. When a narrower source must become wider, choose the extension that matches its interpretation. `movzx` pads the source with zeros. `movsx` copies the source's sign bit into the added positions. Use `movsxd` to widen a signed 32-bit value to 64 bits.",
+						"Start each case with `al = 0xf4`. `movzx eax, al` leaves `rax` at `0x00000000000000f4`, or 244. `movsx rax, al` leaves `rax` at `0xfffffffffffffff4`, or −12 as a signed 64-bit value.",
+						"Predict the two results for `al = 0x74`. Both represent 116 because this byte's sign bit is clear."
+					].join("\n\n")
 				},
 				{
 					title: "Immediate, Register, and Memory Operands",
-					content:
-						"Trace the three core operand categories deliberately: immediate constants, register-to-register moves, and memory loads or stores. The recurring question is: where is the value coming from, and where is it going?"
+					preserveInstructions: true,
+					content: [
+						"Read Intel syntax as `mov destination, source`. In `mov ecx, 12`, the source is the immediate constant 12. In `mov edx, ecx`, it is the current value of a register. Square brackets name a memory access.",
+						"With `rdi` pointing to a readable eight-byte buffer, `mov edx, DWORD PTR [rdi + 4]` loads four bytes starting at offset four. If those bytes are `01 02 03 04` in ascending address order, `edx` becomes `0x04030201` because x86-64 uses little-endian byte order.",
+						"`mov DWORD PTR [rdi], edx` stores those four bytes at offsets zero through three when the buffer is writable. Predict which bytes change and which stay the same. Ordinary `mov` uses a register between a memory load and a memory store."
+					].join("\n\n")
 				},
 				{
 					title: "Project: Integer Calculator in Assembly",
