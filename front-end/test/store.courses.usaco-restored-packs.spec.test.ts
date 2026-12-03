@@ -572,7 +572,7 @@ describe("restored USACO project workflows", () => {
 		}
 		for (const [id, repo, folder] of [
 			["usaco-bronze", "USACO-Bronze", "UB1-Square-Pasture-Java"],
-			["usaco-silver", "USACO-Silver", "US8-Arithmetic-Progressions"],
+			["usaco-silver", "USACO-Silver", "US20-Moocast"],
 			["usaco-gold", "USACO-Gold", "UG29-Cowpatibility"]
 		]) {
 			expect(
@@ -676,7 +676,7 @@ describe("restored USACO project workflows", () => {
 						pack.folder ===
 							"UB-22-Why-Did-the-Cow-Cross-the-Road-Java") &&
 						pack.mode === "java"
-						? `javac --release 17 -encoding UTF-8 -Xlint:all -Werror -d target/classes ${pack.folder === "US38-Redistributing-Gifts" ? "src/main/java/Main.java" : "Main.java"}`
+						? `javac --release 17 -encoding UTF-8 -Xlint:all -Werror -d target/classes ${silverJava?.pack.mainFile ?? "Main.java"}`
 						: pack.mode === "cpp"
 							? "-std=c++20"
 							: pack.mode === "java"

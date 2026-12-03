@@ -37,8 +37,8 @@ assert.ok(!process.env.COURSE_IMPORT_SCOPE || focusedBronze, "Unknown local acce
 assert.ok(!focusedBronze || !process.env.CI, "Hosted CI must verify every USACO fixture");
 const selectedFixtures = focusedBronze ? usacoFixtures.filter(fixture => fixture.bronzeRequiredPack) : usacoFixtures;
 const selectedPackCount = new Set(selectedFixtures.map(fixture => `${fixture.repository}/${fixture.folder.split("/")[0]}`)).size;
-assert.equal(usacoFixtures.length, 232);
-assert.equal(new Set(usacoFixtures.map(fixture => `${fixture.repository}/${fixture.folder.split("/")[0]}`)).size, 70);
+assert.equal(usacoFixtures.length, 272);
+assert.equal(new Set(usacoFixtures.map(fixture => `${fixture.repository}/${fixture.folder.split("/")[0]}`)).size, 84);
 // Cache only immutable, hash-verified test-source bytes. Every browser action,
 // request-count assertion, native role check and saved-attempt check still runs.
 const sourceCache = new Map();

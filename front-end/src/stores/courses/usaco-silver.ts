@@ -1884,13 +1884,31 @@ for (const pack of silverJavaPacks) {
 		);
 		if (
 			matches.length !== 1 ||
-			matches[0]!.module.title !== assignment.moduleTitle
+			matches[0]!.module.title !==
+				(("previousModuleTitle" in assignment &&
+					assignment.previousModuleTitle) ||
+					assignment.moduleTitle)
 		) {
 			throw new Error(
 				`Missing or ambiguous Silver source: ${pack.folder}`
 			);
 		}
-		const { item } = matches[0]!;
+		const { item, module } = matches[0]!;
+		if (module.title !== assignment.moduleTitle) {
+			const destination = usacoSilverCourse.modules.find(
+				module => module.title === assignment.moduleTitle
+			);
+			if (!destination) {
+				throw new Error(
+					`Missing Silver destination: ${assignment.moduleTitle}`
+				);
+			}
+			module[assignment.section].splice(
+				module[assignment.section].indexOf(item),
+				1
+			);
+			destination[assignment.section].push(item);
+		}
 		item.id = assignment.itemId;
 		item.title = assignment.title;
 		item.learningPath = assignment.learningPath;

@@ -85,7 +85,10 @@ import {
 	goldHistoricalLegacyItemId,
 	goldHistoricalProjectKey
 } from "@/modules/usacoHistoricalPacks";
-import { silverJavaProjectKey } from "@/modules/usacoSilverJavaPacks";
+import {
+	silverJavaLegacyItemId,
+	silverJavaProjectKey
+} from "@/modules/usacoSilverJavaPacks";
 import { goldSpanningIntervalLegacyItemId } from "@/modules/usacoSpanningIntervalPacks";
 import {
 	webCourseProjectKey,
@@ -902,6 +905,7 @@ watch(
 		}
 		if (module && (moduleChanged || anchor !== previous?.[2])) {
 			const legacyItemId =
+				silverJavaLegacyItemId(anchor) ??
 				goldHistoricalLegacyItemId(anchor) ??
 				goldSpanningIntervalLegacyItemId(anchor);
 			const matchingView = lessonViews.find(view =>
@@ -1045,6 +1049,7 @@ function moduleIdFromHash(modules: VisibleModule[]) {
 	const anchor = currentHashAnchor.value;
 	if (!anchor) return "";
 	const legacyItemId =
+		silverJavaLegacyItemId(anchor) ??
 		goldHistoricalLegacyItemId(anchor) ??
 		goldSpanningIntervalLegacyItemId(anchor);
 

@@ -56,6 +56,29 @@ function gifts(rows) {
 }
 
 const practiceCases = {
+	dance: {
+		valid: [["2 2\n1 2\n1 2\n", "2\n2\n"], ["3 1\n1 3\n", "2\n1\n2\n"]],
+		invalid: "2 1\n2 1\n"
+	},
+	rut: {
+		valid: [["2\nE 0 1\nN 1 0\n", "0\n0\n"], ["2\nE 0 2\nN 1 0\n", "1\n0\n"]],
+		invalid: "2\nE 0 1\nN 0 2\n"
+	},
+	closest: {
+		valid: [["3 2 2\n2 7\n6 6\n7 5\n0\n10\n", "18\n"], ["3 1 1\n0 1000000000\n1 1000000000\n2 1000000000\n8\n", "3000000000\n"]],
+		invalid: "1 1 1\n3 9\n3\n"
+	},
+	"custom-keys": {
+		valid: [["2\nSIZE\nLOOKUP Mira 8\n", "0\nUNKNOWN\n"], ["3\nADD Jun A 8 First\nADD Jun B 8 Second\nLOOKUP Jun 8\n", "NEW\nUPDATED\nSecond\n"]],
+		invalid: "1\nADD Jun A 13 School\n"
+	},
+	subsets: {
+		valid: [
+			["ab\nba\n2\na\nab\n", "YN\n"],
+			["a\n\n2\na\nr\n", "NY\n"]
+		],
+		invalid: "ab\nba\n1\nba\n"
+	},
 	dfs: {
 		valid: [
 			["1 0 0\n", "0\n"],
@@ -87,6 +110,42 @@ const practiceCases = {
 };
 
 const trainingCases = {
+	hamming: {
+		changed: ["2 5 5\n", "0 31\n"],
+		invalid: "3 2 7\n"
+	},
+	berries: {
+		changed: ["1 8\n1\n", "0\n"],
+		invalid: "1 3\n4\n"
+	},
+	castle: {
+		changed: ["2 1\n15 15\n", "2\n1\n2\n1 1 E\n"],
+		invalid: "2 1\n15 14\n"
+	},
+	hps: {
+		changed: ["3\nH\nP\nS\n", "2\n"],
+		invalid: "2\nH\nX\n"
+	},
+	ariprog: {
+		changed: ["4\n1\n", "NONE\n"],
+		invalid: "3\n251\n"
+	},
+	helpcross: {
+		changed: ["2 2\n1\n2\n1 2\n1 1\n", "2\n"],
+		invalid: "1 1\n0\n5 2\n"
+	},
+	countcross: {
+		changed: ["2 2 1\n1 2 1 1\n1 2\n1 1\n", "0\n"],
+		invalid: "2 1 1\n1 1 2 2\n1 1\n"
+	},
+	pairup: {
+		changed: ["2\n2 1000000000\n0 1\n", "2000000000\n"],
+		invalid: "1\n3 1\n"
+	},
+	cownomics: {
+		changed: ["1 3\nTTT\nAAA\n", "1\n"],
+		invalid: "1 3\nAXA\nCCC\n"
+	},
 	sprime: {
 		changed: ["1\n", "2\n3\n5\n7\n"],
 		invalid: "9\n"
@@ -174,7 +233,7 @@ export async function verifySilverJavaExport(
 			assert.equal(await readFile(join(directory, name), "utf8"), content);
 		record("verified-silver-java-native-role", {
 			pack: slug,
-			variant: "practice",
+			variant: fixture.coreVariant ?? "practice",
 			role: fixture.reference ? "reference" : "learner",
 			nativeStdio: true,
 			sourceFilesUnchanged: true,

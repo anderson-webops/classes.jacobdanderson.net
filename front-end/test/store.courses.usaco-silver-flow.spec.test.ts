@@ -107,15 +107,26 @@ describe("USACO Silver learner flow", () => {
 			"Problem: Cities and States",
 			"Problem: Moocast",
 			"Problem: Rectangular Pasture",
-			"US Berry Picking: Core Project",
+			"Berry Picking: Whole Baskets and Remainders",
 			"Superprime Rib: Pruning Prime Prefixes",
-			"The Castle: Core Project",
+			"The Castle: Label Rooms Before Removing Walls",
 			"Three-Valued Sorting: Exchanges and Cycles",
 			"Healthy Holsteins: Minimum Feed Sets",
-			"Hamming Codes: Core Project",
+			"Hamming Codes: XOR and Lexicographic Search",
 			"Priority Queues: Core Project",
-			"Hoof Paper Scissors: Core Project",
-			"Why Did the Cow Cross the Road: Core Project"
+			"Hoof, Paper, Scissors: Choosing a Split",
+			"Help Cross: Earliest-Ending Match",
+			"Help Cross: Tied-Time Retry",
+			"Count Cross: Road-Free Components",
+			"Paired Up: Grouped Extremes",
+			"Bovine Genomics: Distinguishing Triples",
+		"Arithmetic Progressions: Bisquare Membership",
+		"Subset Equality: Compare Letter Projections",
+		"Dance Mooves: One Round and Permutation Cycles",
+		"Dance Mooves: Repeated-Swap Counting Retry",
+		"Stuck in a Rut: Stopping Events and Descendants",
+		"Closest Cow Wins: Strict Windows and Marginal Gains",
+		"Custom Classes: Stable Equality for Set and Map Keys"
 		]) {
 			expect(optionTitles, title).toContain(title);
 		}
