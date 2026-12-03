@@ -27,11 +27,9 @@ import { confirmProjectImport, downloadProjectZip, openProjectSidebar } from "./
 
 const root = fileURLToPath(new URL("../front-end/", import.meta.url));
 const taskId = process.env.CLASSES_FAMILY_TASK_ID ?? "usaco-course-import-browser-ci";
-// Sequential imports include native boundary checks and both viewport captures.
-// The accepted 164-import suite took 17 minutes; 36 new imports also execute
-// named-file Python workers, completed tasks and changed cases.
-// Keep the full run bounded with room for slower runners and cleanup.
-const browserWorkflowTimeoutMs = 40 * 60 * 1000;
+// The full 272-import suite took 49 minutes on a hosted runner, including
+// native exports and named-file Python cases. Leave room for runner variation.
+const browserWorkflowTimeoutMs = 60 * 60 * 1000;
 const focusedBronze = process.env.COURSE_IMPORT_SCOPE === "bronze-required";
 assert.ok(!process.env.COURSE_IMPORT_SCOPE || focusedBronze, "Unknown local acceptance scope");
 assert.ok(!focusedBronze || !process.env.CI, "Hosted CI must verify every USACO fixture");
