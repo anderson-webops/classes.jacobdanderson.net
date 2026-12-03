@@ -53,7 +53,7 @@ import { rowImportPacks, rowImportRevision } from "./fixtures/cpp-row-import-pac
 import { taskManagerPacks, taskManagerRevision } from "./fixtures/cpp-task-manager-packs.mjs";
 import { valueTemplatePacks, valueTemplateRevision } from "./fixtures/cpp-value-template-packs.mjs";
 import { graphPacks, graphRevision } from "./fixtures/dsa-graph-packs.mjs";
-import { ownershipAnchors, ownershipPacks, ownershipRevision } from "./fixtures/dsa-node-ownership-packs.mjs";
+import { benchmarkRevision, ownershipAnchors, ownershipPacks, ownershipRevision } from "./fixtures/dsa-node-ownership-packs.mjs";
 import { setupPacks, setupRevision } from "./fixtures/dsa-setup-packs.mjs";
 import { stateAnchors, statePacks, stateRevision } from "./fixtures/dsa-state-project-packs.mjs";
 import { recordPacks, recordRevision } from "./fixtures/dsa-task-record-packs.mjs";
@@ -431,7 +431,7 @@ const preservedPacks = { ...stateLearnerPacks, ...recordLearnerPacks, ...ownersh
 const fixtures = [
 	...Object.entries(statePacks).map(([folder, hashes]) => ({ repository: "instruction-material/Data-Structures-and-Algorithms-in-CPP", revision: stateRevision, courseId: "data-structures-and-algorithms-in-cpp", standard: 20, folder, hashes, anchor: stateAnchors[folder.split("/")[0]], reference: folder.endsWith("/solution") })),
 	...Object.entries(recordPacks).map(([folder, hashes]) => ({ repository: "instruction-material/Data-Structures-and-Algorithms-in-CPP", revision: recordRevision, courseId: "data-structures-and-algorithms-in-cpp", standard: 20, folder, hashes, anchor: "dscpp1-interfaces-records-and-a-task-manager-cli", reference: folder.endsWith("/solution") })),
-	...Object.entries(ownershipPacks).map(([folder, hashes]) => ({ repository: "instruction-material/Data-Structures-and-Algorithms-in-CPP", revision: ownershipRevision, courseId: "data-structures-and-algorithms-in-cpp", standard: 20, folder, hashes, anchor: ownershipAnchors[folder.split("/")[0]], reference: folder.endsWith("/solution") })),
+	...Object.entries(ownershipPacks).map(([folder, hashes]) => ({ repository: "instruction-material/Data-Structures-and-Algorithms-in-CPP", revision: folder.startsWith("DSCPP9-") ? benchmarkRevision : ownershipRevision, courseId: "data-structures-and-algorithms-in-cpp", standard: 20, folder, hashes, anchor: ownershipAnchors[folder.split("/")[0]], reference: folder.endsWith("/solution") })),
 	...Object.entries(setupPacks).map(([folder, hashes]) => ({ repository: "instruction-material/Data-Structures-and-Algorithms-in-CPP", revision: setupRevision, courseId: "data-structures-and-algorithms-in-cpp", standard: 20, folder, hashes, anchor: "dscpp0-setup-and-positioning", reference: folder.endsWith("/solution") })),
 	...Object.entries(graphPacks).map(([folder, hashes]) => ({ repository: "instruction-material/Data-Structures-and-Algorithms-in-CPP", revision: graphRevision, courseId: "data-structures-and-algorithms-in-cpp", standard: 20, folder, hashes, anchor: "dscpp2-graphs-and-shortest-paths", reference: folder.endsWith("/solution") })),
 	...Object.entries(roverPacks).map(([folder, hashes]) => ({
@@ -1367,6 +1367,7 @@ async function verifyPublishedCourse(courseId) {
 		let folder;
 		let files;
 		let sourceRequests = 0;
+		let courseSourceRef = "main";
 		let remoteWrites = 0;
 		let runtimeRequests = 0;
 		let courseFixture = true;
@@ -1379,13 +1380,13 @@ async function verifyPublishedCourse(courseId) {
 			if (url.hostname === "api.github.com") {
 				sourceRequests++;
 				assert.equal(url.pathname, `/repos/${repository}/contents/${folder}`);
-				assert.equal(url.searchParams.get("ref"), "main");
-				void respond(JSON.stringify(Object.keys(files).map(name => ({ type: "file", name, path: `${folder}/${name}`, size: Buffer.byteLength(files[name]), html_url: `https://github.com/${repository}/blob/main/${folder}/${name}`, download_url: `https://raw.githubusercontent.com/${repository}/main/${folder}/${name}` }))));
+				assert.equal(url.searchParams.get("ref"), courseSourceRef);
+				void respond(JSON.stringify(Object.keys(files).map(name => ({ type: "file", name, path: `${folder}/${name}`, size: Buffer.byteLength(files[name]), html_url: `https://github.com/${repository}/blob/${courseSourceRef}/${folder}/${name}`, download_url: `https://raw.githubusercontent.com/${repository}/${courseSourceRef}/${folder}/${name}` }))));
 			}
 			else if (url.hostname === "raw.githubusercontent.com") {
 				sourceRequests++;
 				const name = url.pathname.split("/").at(-1);
-				assert.equal(url.pathname, `/${repository}/main/${folder}/${name}`);
+				assert.equal(url.pathname, `/${repository}/${courseSourceRef}/${folder}/${name}`);
 				assert.ok(Object.hasOwn(files, name));
 				void respond(files[name], "text/plain");
 			}
@@ -1406,6 +1407,7 @@ async function verifyPublishedCourse(courseId) {
 		// the two capstone targets. Pin published starter bytes independently.
 		for (const fixture of courseFixtures) {
 			({ repository, courseId, folder } = fixture);
+			courseSourceRef = folder.startsWith("DSCPP9-") ? benchmarkRevision : "main";
 			const { revision, standard, hashes, anchor } = fixture;
 			referenceFixture = fixture.reference ?? false;
 			const mode = folder.endsWith("/java") ? "java" : "cpp";
@@ -1477,7 +1479,7 @@ async function verifyPublishedCourse(courseId) {
 			courseFixture = true;
 			assert.ok(anchor);
 			await page.goto(`${origin}/courses#${courseId}-${anchor}`, { waitUntil: "domcontentloaded" });
-			const selector = folder.startsWith("CPPI6-Enum-") ? referenceFixture ? "a.resource-link.is-solution[href*='cppi6-state-review']" : "a[href='https://github.com/instruction-material/CPP-Level-3/blob/main/CPPI6-Enum-vs-Polymorphic-State-Review/WORKSHEET.md']" : folder.startsWith("CPPI5-Template-") ? referenceFixture ? "a.resource-link.is-solution[href*='reference-pack-v1']" : "a[href='https://github.com/instruction-material/CPP-Level-3/blob/main/CPPI5-Template-Error-Reading-Drill/WORKSHEET.md']" : `a[href='https://github.com/${repository}/tree/main/${folder}']:not(.is-ide-starter)`;
+			const selector = folder.startsWith("CPPI6-Enum-") ? referenceFixture ? "a.resource-link.is-solution[href*='cppi6-state-review']" : "a[href='https://github.com/instruction-material/CPP-Level-3/blob/main/CPPI6-Enum-vs-Polymorphic-State-Review/WORKSHEET.md']" : folder.startsWith("CPPI5-Template-") ? referenceFixture ? "a.resource-link.is-solution[href*='reference-pack-v1']" : "a[href='https://github.com/instruction-material/CPP-Level-3/blob/main/CPPI5-Template-Error-Reading-Drill/WORKSHEET.md']" : `a[href='https://github.com/${repository}/tree/${courseSourceRef}/${folder}']:not(.is-ide-starter)`;
 			await revealCourseSource(page, selector);
 			// Seed a saved attempt only after the prior IDE has finished unloading.
 			// Its newer timestamp lets the storage reader reconcile the legacy mirror
@@ -1884,7 +1886,7 @@ async function verifyPublishedCourse(courseId) {
 			assert.ok(href, "The selected source has its own IDE action");
 			const params = new URL(href, origin).searchParams;
 			assert.equal(params.get("mode"), mode);
-			assert.equal(params.get("starterUrl"), `https://github.com/${repository}/tree/main/${folder}`);
+			assert.equal(params.get("starterUrl"), `https://github.com/${repository}/tree/${courseSourceRef}/${folder}`);
 			assert.equal(sourceRequests, before, "Catalog choices never fetch source without consent");
 			const key = params.get("projectKey");
 			assert.ok(key);
@@ -2021,7 +2023,7 @@ async function verifyPublishedCourse(courseId) {
 			}
 			if (Object.hasOwn(ownershipPacks, folder)) {
 				await verifyNodeOwnershipExport(directory, folder, runNative);
-				record("verified-native-node-ownership-export", { folder, fileCount: Object.keys(exported).length, ordinaryAndSanitized: true, copyAndMoveRejected: true, independentLifetimes: 32, learnerTasksPreserved: !referenceFixture });
+				record("verified-native-node-ownership-export", { folder, fileCount: Object.keys(exported).length, ordinaryAndSanitized: true, copyAndMoveRejected: referenceFixture || !folder.startsWith("DSCPP9-"), independentLifetimes: !referenceFixture && folder.startsWith("DSCPP9-") ? null : 32, learnerTasksPreserved: !referenceFixture });
 			}
 			if (Object.hasOwn(setupPacks, folder)) {
 				await verifySetupExport(directory, runNative);
@@ -2161,7 +2163,7 @@ async function verifyPublishedCourse(courseId) {
 				if (Object.hasOwn(recordPacks, folder)) assert.equal(freshKey, `${courseId}:dscpp1-task-record:current-pack-v1`);
 				if (Object.hasOwn(ownershipPacks, folder)) {
 					const unit = folder.split("-")[0].toLowerCase();
-					assert.equal(freshKey, `${courseId}:${unit}-node-ownership:current-pack-v1`);
+					assert.equal(freshKey, `${courseId}:${unit}-${unit === "dscpp9" ? "benchmark-contract" : "node-ownership"}:current-pack-v1`);
 				}
 				courseFixture = false;
 				await page.goto(new URL(freshHref, origin).href, { waitUntil: "domcontentloaded" });

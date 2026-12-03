@@ -370,18 +370,21 @@ const dataStructuresAndAlgorithmsInCppSourceCourse: RawCourse = {
 			curriculum: [
 				{
 					title: "Why Templates Matter Here",
+					preserveInstructions: true,
 					content:
-						"Templates let the same linked-list logic work across multiple data types without copying code. The important distinction is that templates are resolved at compile time rather than behaving like runtime generics."
+						"A class template parameterizes the stored value type. The compiler can instantiate `SinglyLinkedList<int>` and `SinglyLinkedList<std::string>` from the same definition. A node stores `T`, and a value-based removal requires `T` to support the equality comparison used by the implementation.\n\nTry the same operations on integers and strings, then verify both results. Each list owns its own nodes. Pass an existing list to a helper by reference so the helper works with that list's lifetime and ownership."
 				},
 				{
 					title: "Single-Linked Nodes and Pointer Updates",
+					preserveInstructions: true,
 					content:
-						"Insertion and removal require one pointer change at a time. This is the point where head updates, middle insertions, and missing-target behavior must be fluent. Keep the CS235 linked-list discipline: templated list, no STL inside the implementation, clear/remove/index tests, and no leaks."
+						"Draw the head and every next link for `8 → 13 → 21`. To remove `13`, retain its successor `21`, update the link from `8`, and delete the removed node once. The new traversal is `8 → 21`. Removing the head updates the head pointer. A missing target leaves all links intact.\n\nCheck the empty and single-node cases, then remove the last node of a longer list. Compare traversal, length and ownership before and after each operation. Clear the same object twice and verify it remains empty."
 				},
 				{
 					title: "Index Access and Structural Tradeoffs",
+					preserveInstructions: true,
 					content:
-						"Use index-based access mainly as a learning contrast: linked lists are good at local insertion patterns and poor at random access. Connect that tradeoff to later tree and array conversations."
+						"The first node has index zero. Find index two by walking two links from the head. If the list is empty, or the index is negative or past the end, the project rejects the access. Walking to arbitrary positions takes linear time in the worst case, while inserting at the head is constant time.\n\nCompare removing an identified successor with first finding a value to remove. The link update is constant work once the relevant link is found. The search determines the total cost for removal by value."
 				},
 				{
 					title: "Templates and Linked Structures: Verification and Reflection",
@@ -448,18 +451,21 @@ const dataStructuresAndAlgorithmsInCppSourceCourse: RawCourse = {
 			curriculum: [
 				{
 					title: "Ordering Invariants in Tree Form",
+					preserveInstructions: true,
 					content:
-						"BSTs are ordered structures, not just branching shapes. State the left-subtree and right-subtree invariants clearly and use those invariants to justify insertion, search, and removal behavior."
+						"Every key in a node's left subtree is smaller than its key, and every key in the right subtree is larger under this project's duplicate policy. Checking only the immediate children misses errors. For example, a node with value `12` cannot appear anywhere in the left subtree of a root with value `10`, even if its immediate parent is `5`.\n\nTrace an in-order traversal and check that the output strictly increases. During a recursive invariant check, carry the permissible lower and upper bounds into each child."
 				},
 				{
 					title: "Recursive Insert and Search",
+					preserveInstructions: true,
 					content:
-						"Make recursive tree traversal feel like controlled narrowing: each comparison shrinks the problem to one subtree. This is the first place where recursion becomes a natural tool for data-structure navigation instead of only maze search."
+						"Insert `8, 3, 10, 5`. Search for `5` by choosing left at `8`, right at `3`, and stopping at `5`. Searching for `6` continues right from `5` and reaches an empty child. Insertion at that empty child would give `5` a right link to `6`.\n\nTrace a duplicate `3` and verify it does not create another node. Report comparisons relative to tree height. The same keys in a different insertion order can have very different heights."
 				},
 				{
 					title: "Removal with Predecessors",
+					preserveInstructions: true,
 					content:
-						"Removal requires careful reasoning because it combines structure cases with invariant preservation. Explicitly reason through leaf removal, one-child replacement, two-child replacement using the in-order predecessor, duplicate rejection, and invalid removals that leave the tree unchanged."
+						"Remove a leaf by clearing its link. Replace a one-child node with its only child. For a two-child node, this project uses the in-order predecessor, the largest key in its left subtree. For a root `8` with left branch `3 → right 5` and right child `10`, replace `8` with `5` and then remove the original `5` node from the left subtree.\n\nWrite the in-order keys before and after. Exactly one occurrence of the removed key should disappear, any predecessor child must remain reachable, and removing an absent key should leave the traversal and node count unchanged."
 				},
 				{
 					title: "Binary Search Trees: Verification and Reflection",
@@ -526,18 +532,21 @@ const dataStructuresAndAlgorithmsInCppSourceCourse: RawCourse = {
 			curriculum: [
 				{
 					title: "Why Balancing Exists",
+					preserveInstructions: true,
 					content:
-						"Start from the BST weakness: ordered insert patterns can destroy the expected performance story. AVL trees exist to keep height under control by repairing local imbalance as insertions and removals change the shape."
+						"In a plain BST, `10, 20, 30` creates a chain. After the third insert, an AVL tree rotates left at `10` and has root `20` with children `10` and `30`. Search still follows the same ordering rule, while the repaired tree has fewer levels.\n\nCompare early, middle and missing keys in each shape. Keep the rule local: every node must have left and right subtree heights differing by at most one."
 				},
 				{
 					title: "Heights and Balance Factors",
+					preserveInstructions: true,
 					content:
-						"Height maintenance and balance factors are structural evidence. The important work is computing imbalance from the tree shape, not just memorizing the names of the rotation cases."
+						"The project uses height zero for an empty child and one for a leaf. A node height is one plus the larger child height. Its balance factor is left height minus right height. With left height 2 and right height 0, the node's factor is +2 and needs repair.\n\nAfter rewiring nodes, refresh the former root before its new parent, because the parent's height uses its children's heights. Verify every stored height by recomputing it from the current shape."
 				},
 				{
 					title: "Single and Double Rotations",
+					preserveInstructions: true,
 					content:
-						"Make left-left, right-right, left-right, and right-left cases concrete with tiny examples. Rotations are local rewiring steps that preserve in-order structure while reducing height problems. Stress the CS235-style verification cases: ordered inserts, duplicate inserts, missing removals, and repeated add/remove operations that keep every balance factor valid."
+						"Use four three-key sequences. `30, 20, 10` needs a right rotation. `10, 20, 30` needs a left rotation. `30, 10, 20` needs a left rotation at `10` followed by a right rotation at `30`. `10, 30, 20` needs a right rotation at `30` followed by a left rotation at `10`. Each ends with in-order keys `10, 20, 30` and root `20`.\n\nDraw where the middle subtrees go during each rotation. Then remove a key from a larger tree and recompute every height on the changed path. Removal may require rebalancing above the first repaired node."
 				},
 				{
 					title: "AVL Trees and Rebalancing: Verification and Reflection",
@@ -604,18 +613,21 @@ const dataStructuresAndAlgorithmsInCppSourceCourse: RawCourse = {
 			curriculum: [
 				{
 					title: "Asymptotic Language versus Real Measurements",
+					preserveInstructions: true,
 					content:
-						"Close the course by connecting complexity claims to actual timing data. Big-O is still the right long-run story, but practical measurements depend on constants, memory layout, balancing, and container implementation details."
+						"A bound describes how work grows with input size. Measurements show how a given implementation behaves on a particular machine. Ordered unique inserts into a plain BST build a chain, so later insertions do more comparisons. An AVL tree keeps height logarithmic but performs extra work to maintain balance.\n\nPredict what changes from 128 to 512 to 2048 keys. Compare medians for the same collection, operation and order. Keep the result in nanoseconds per batch, or divide by the number of calls when the question is about time per operation."
 				},
 				{
 					title: "Comparing Standard Containers and Custom Structures",
+					preserveInstructions: true,
 					content:
-						"Use timed inserts, removals, and lookups to compare `set`, `unordered_set`, a custom linked list, a BST, and an AVL tree under both random and ordered workloads. The point is not to crown one universal winner, but to connect operation patterns to the right tool and to explain why ordered input punishes an unbalanced BST."
+						"The exercise compares `std::set`, `std::unordered_set`, a linked set, a plain BST and an AVL set. Each keeps one copy of a key. The benchmark uses identical keys in increasing or seeded shuffled insertion order. Lookup and removal each use a batch that alternates present and missing keys.\n\nRun the correctness gate before comparing time. The starter measures the two standard containers; complete its three custom sets using the earlier labs. Compare a reported lookup median only with another lookup median under the same workload, or compute a per-call figure when a batch size changes."
 				},
 				{
 					title: "Interpreting Results Without Overclaiming",
+					preserveInstructions: true,
 					content:
-						"Talk cautiously about benchmarks: build mode, machine state, sample size, warm-up, workload shape, random seed, and implementation detail all matter. Separate correctness tests from timing, use repeated measurements and a robust summary such as the median, and preserve the raw results. Good benchmarking language reports what this fixture supports without declaring a universal winner."
+						"Each case has one unreported warm-up and five raw trials. In the exported CSV, sample 0 is the median of samples 1–5. The harness measures insertion, lookup and removal separately, with correctness checks outside the timed sections. Record the compiler, build flags, machine, operating system and seed beside the sample file.\n\nChoose one result that agrees with the predicted shape effect and one that differs. Repeat with one changed workload property. Describe the measured effect for those settings and include the raw samples so the conclusion is reproducible."
 				},
 				{
 					title: "Benchmarking and Data Structure Tradeoffs: Verification and Reflection",
@@ -628,17 +640,13 @@ const dataStructuresAndAlgorithmsInCppSourceCourse: RawCourse = {
 				},
 				{
 					title: "DSCPP9 Benchmarking and Data-Structure Tradeoffs: Core Project",
-					content: buildProjectGuidance({
-						courseFamily: "C++",
-						moduleTitle:
-							"DSCPP9 Benchmarking and Data-Structure Tradeoffs",
-						projectKind: "core",
-						hasReference: true
-					}),
+					preserveInstructions: true,
+					content:
+						"Complete the missing linked set, plain BST and AVL set by adapting the earlier course projects. Each set stores one copy of each key. Implement add, membership lookup and removal, with removal returning whether the value was present. Use a new container for every trial. Add each type to both TODO positions in main.cpp, then update the learner check's unfinished status once all five pass.\n\n**Run the correctness gate.** Confirm the learner import, edit the files, and download the ZIP. From the extracted role folder, run `c++ -std=c++20 -Wall -Wextra -Wpedantic -Werror -g main.cpp -o benchmark-check` and `./benchmark-check --check`. The untouched starter checks both standard sets and reports status 78 for the unfinished work. The shared fixture compares membership against std::set after duplicate insertions and leaf, two-child and missing removals. A complete attempt exits 0.\n\n**Collect timing evidence.** Rebuild with `-O2 -DNDEBUG` in place of `-g`, then run `./benchmark-check > timings.csv`. Compare the same operation and workload at sizes 128, 512 and 2048. Sample rows 1\u20135 are measured batches, and sample 0 is their median. Retain the raw measurements, record the compiler and environment, and explain what changed when one workload property changed.",
 					projectLink:
-						"https://github.com/instruction-material/Data-Structures-and-Algorithms-in-CPP/tree/main/DSCPP9-Performance-Benchmarks/starter",
+						"https://github.com/instruction-material/Data-Structures-and-Algorithms-in-CPP/tree/e62534134ac58e69e18d92bd12d2ce4647719ca9/DSCPP9-Performance-Benchmarks/starter",
 					solutionLink:
-						"https://github.com/instruction-material/Data-Structures-and-Algorithms-in-CPP/tree/main/DSCPP9-Performance-Benchmarks/solution"
+						"https://github.com/instruction-material/Data-Structures-and-Algorithms-in-CPP/tree/e62534134ac58e69e18d92bd12d2ce4647719ca9/DSCPP9-Performance-Benchmarks/solution"
 				}
 			],
 			supplementalProjects: [
@@ -647,9 +655,9 @@ const dataStructuresAndAlgorithmsInCppSourceCourse: RawCourse = {
 					content:
 						"Benchmark standard containers and custom linked or tree structures on a controlled insertion workload, then explain the timing differences in terms of structure, lookup behavior, and balancing. This is the reflective capstone to the whole sequence.",
 					projectLink:
-						"https://github.com/instruction-material/Data-Structures-and-Algorithms-in-CPP/tree/main/DSCPP9-Performance-Benchmarks/starter",
+						"https://github.com/instruction-material/Data-Structures-and-Algorithms-in-CPP/tree/e62534134ac58e69e18d92bd12d2ce4647719ca9/DSCPP9-Performance-Benchmarks/starter",
 					solutionLink:
-						"https://github.com/instruction-material/Data-Structures-and-Algorithms-in-CPP/tree/main/DSCPP9-Performance-Benchmarks/solution"
+						"https://github.com/instruction-material/Data-Structures-and-Algorithms-in-CPP/tree/e62534134ac58e69e18d92bd12d2ce4647719ca9/DSCPP9-Performance-Benchmarks/solution"
 				},
 				{
 					title: "Benchmarking Transfer Practice",
@@ -1593,6 +1601,18 @@ function decorateDataStructuresCppModule(
 			item => item.title === `${module.title}: Core Project`
 		)!;
 		project.ideImport = true;
+		const courseId = "data-structures-and-algorithms-in-cpp";
+		const params = new URLSearchParams({
+			course: courseId,
+			mode: "cpp",
+			projectKey: `${courseId}:dscpp9-benchmark-contract:current-pack-v1`,
+			starterUrl: project.projectLink!,
+			starterTitle:
+				"Core Project: Benchmarking and Data-Structure Tradeoffs",
+			starterLabel: "Learner starter",
+			lesson: `${courseId}-dscpp9-benchmarking-and-data-structure-tradeoffs`
+		});
+		project.content += `\n\n[Open current starter separately](/ide?${params}) opens a separate consented import and keeps an existing benchmark attempt available.`;
 		curriculum.push({
 			title: "DSCPP9 Capstone Completion Contract",
 			content: [
