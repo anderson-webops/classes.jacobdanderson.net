@@ -6,6 +6,28 @@ round resets work. This guide supplies integration examples rather than a
 complete game or an audio asset. Independently, trace each state change before
 running it; with an instructor, pause at the same points and predict the result.
 
+## Draw one terrain region
+
+Define a rectangle alongside the other level objects. The first pair is the
+top-left position. The second is the width and height in pixels.
+
+```python
+sand = ZRect((110, 130), (100, 100))
+```
+
+In the existing `draw()`, paint the background first, then draw the sand before
+the ball. Adjust the position so the whole rectangle fits in the playfield.
+
+```python
+screen.draw.filled_rect(sand, (218, 187, 121))
+```
+
+Run the game and check that the sand is visible during play. Move or resize the
+rectangle and check again. Use the same `sand` rectangle for the collision check
+so the terrain effect follows the visible shape. Keep friction, wind, and resets
+in `update()`, under the existing play-state guard.
+[Pygame Zero drawing reference](https://pygame-zero.readthedocs.io/en/stable/builtins.html#screen).
+
 ## Surface friction and continuous motion
 
 Choose one damping factor per frame. With the lesson's pixels-per-frame speeds,
