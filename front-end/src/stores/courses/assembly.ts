@@ -345,18 +345,27 @@ const assemblySourceCourse: RawCourse = {
 			curriculum: [
 				{
 					title: "cmp, jmp, and Conditional Jumps",
-					content:
-						"Branching becomes clearer when the compare-and-branch relationship is explicit: `cmp` prepares flags, unconditional jumps move control directly, and `jcc` instructions read the current flag state. Conditional jumps are easier to predict when they are tied back to the instruction that last set the relevant flags."
+					preserveInstructions: true,
+					content: [
+						"`cmp eax, 3` sets flags as if it subtracted 3 from `eax`, while leaving `eax` unchanged. `je` branches on equality. `jl` branches on signed less-than, and `jb` branches on unsigned below. `jmp` always transfers control.",
+						"If EAX holds `0xffffffff`, signed comparison treats it as −1, so `jl` branches. Unsigned comparison treats the same bits as 4294967295, so `jb` falls through. Trace each branch immediately after its own `cmp`. Instructions such as `add` and `test` can change the flags between a comparison and a jump."
+					].join("\n\n")
 				},
 				{
 					title: "Loop Construction and State Tracing",
-					content:
-						"Loops are built from labels, compares, and jumps instead of hiding iteration in higher-level syntax. The key prediction targets are the loop counter, current address, and exit condition before the next instruction runs."
+					preserveInstructions: true,
+					content: [
+						"In an indexed scan, let `i` mean the number of elements already examined. Start at zero and compare `i` with `count` before loading memory. For a nonnegative count, an unsigned at-or-above branch (`jae`) can exit when `i >= count`. If the function accepts a signed count, handle zero and negative counts before this scan.",
+						"For `count = 2`, the comparisons at `i = 0` and `i = 1` permit a load. At `i = 2`, exit before loading. With four-byte elements the two load addresses are `base` and `base + 4`. Predict how many loads occur when `count = 0`."
+					].join("\n\n")
 				},
 				{
 					title: "Search and Accumulation Patterns",
-					content:
-						"Use array summation, scanning, and threshold checks as the recurring examples because they produce visible state changes without introducing too much scaffolding. These patterns also transfer directly into later performance and compiler-output discussions."
+					preserveInstructions: true,
+					content: [
+						"For signed values `[4, -2, 7]`, the running sum starts at zero and becomes 4, 2 and 9. An early-exit search for the first value at least 5 returns index 2. With threshold 4 it returns index 0, and with threshold 8 it returns the project’s no-match value, −1.",
+						"Trace the index, loaded value and decision in separate columns. For summation, add the value and continue. For search, return as soon as the predicate holds. Test equality at the threshold as well as a value on each side."
+					].join("\n\n")
 				},
 				{
 					title: "Project: Array Sum and Search Routines",
@@ -408,23 +417,35 @@ const assemblySourceCourse: RawCourse = {
 			curriculum: [
 				{
 					title: "call, ret, and Return Addresses",
-					content:
-						"`call` and `ret` are stack operations as well as control-flow operations. A call places the return address on the stack, so call depth, frame layout, and corruption bugs become visible as concrete data movement rather than abstract function behavior."
+					preserveInstructions: true,
+					content: [
+						"A near `call` on x86-64 subtracts eight from `rsp`, stores the address of the instruction after the call at `[rsp]`, and transfers to the callee. A plain `ret` reads that address, adds eight to `rsp`, and resumes the caller there.",
+						"If `rsp` is `0x1000` before `call`, entry `rsp` is `0x0ff8`. At the callee’s `ret`, after restoring its stack, `rsp` is again `0x0ff8`. After returning it is `0x1000`. The return address belongs to the caller’s instruction stream and is separate from the function result in `rax`."
+					].join("\n\n")
 				},
 				{
 					title: "Stack Frames and Local Storage",
-					content:
-						"Stack frames are a bookkeeping convention rather than a law of nature. The important patterns are the prologue, the epilogue, when local stack space is reserved, and why optimized code may partially remove the frame that a beginner expects to see."
+					preserveInstructions: true,
+					content: [
+						"At the start of a conventional frame, `push rbp` saves the caller’s frame pointer and `mov rbp, rsp` establishes the new one. `sub rsp, 16` reserves space below it. In this frame `[rbp]` holds the saved pointer, `[rbp + 8]` holds the return address, and `[rbp - 8]` can hold one eight-byte local.",
+						"To close this frame, `mov rsp, rbp` discards the local space, then `pop rbp` restores the caller’s frame pointer before `ret`. A compiler can omit `rbp` as a frame pointer. Follow the actual offsets and register lifetimes in its output."
+					].join("\n\n")
 				},
 				{
 					title: "Saved Registers and Stack Alignment",
-					content:
-						"Explain why some registers must be preserved across calls and why stack alignment matters before calling into another function. This is the point where calls become ABI obligations, not just jumps with a convenient return."
+					preserveInstructions: true,
+					content: [
+						"For the ordinary System V AMD64 calls in this course, `rsp` is a multiple of 16 just before `call` and 8 modulo 16 at the callee’s entry. At entry, one push makes it aligned for a nested call. A second push changes the remainder back to 8, so account for every save and local allocation.",
+						"If you use `rbx`, `rbp`, or `r12` through `r15`, return their incoming values. A caller that needs a live value in a caller-saved register must keep it somewhere safe before the call. Predict the stack remainder at both nested calls in the core project and verify it in the trace."
+					].join("\n\n")
 				},
 				{
 					title: "C-to-Assembly Compare: Stack Frame Walkthrough",
-					content:
-						"Use a tiny C function with one local variable and one nested call to make the stack frame concrete. Map each assembly frame adjustment back to the source-level intent before changing the code."
+					preserveInstructions: true,
+					content: [
+						"In a file named `frame.c`, declare `int helper(int);` above `int frame(int x) { int saved = x; return helper(x) ^ saved; }`. The original `x` is still needed after the nested call. The XOR makes that lifetime visible in compiler output.",
+						"In the Linux x86-64 lab, run `cc -S -O0 -fno-omit-frame-pointer -masm=intel frame.c -o frame-O0.s`. Repeat with `-O2` and output `frame-O2.s`. Find the call, the location that preserves `x`, the XOR, and the return in both listings. A stack slot and a saved register are two ways to preserve the same value."
+					].join("\n\n")
 				},
 				{
 					title: "Unit 5: The Stack and Function Calls: Core Project",
@@ -476,18 +497,27 @@ const assemblySourceCourse: RawCourse = {
 			curriculum: [
 				{
 					title: "Parameter Passing and Return Values",
-					content:
-						"The System V AMD64 calling convention defines where the first arguments live, where integer return values come back, and when extra values spill to the stack. Before stepping through a call, the expected argument registers and return register are predictable from the function signature."
+					preserveInstructions: true,
+					content: [
+						"For ordinary scalar integer or pointer arguments in System V AMD64, the first six go in `rdi`, `rsi`, `rdx`, `rcx`, `r8` and `r9`, in order. For seven 64-bit integer arguments, the seventh is at `[rsp + 8]` at callee entry before any stack adjustment. `[rsp]` holds the return address. An integer result of up to 64 bits returns in the matching width of `rax`.",
+						"For `clamp_to_range(48, -20, 40)` with three `int64_t` arguments, predict `rdi = 48`, `rsi = -20`, `rdx = 40` at entry and `rax = 40` on return. Floating-point values and aggregates have separate rules."
+					].join("\n\n")
 				},
 				{
 					title: "Caller-Saved versus Callee-Saved Registers",
-					content:
-						"Frame register-saving rules as part of a contract between functions. The point is not rote memorization alone; it is understanding why a function that forgets to preserve the wrong register can silently corrupt its caller."
+					preserveInstructions: true,
+					content: [
+						"A caller can expect `rbx`, `rbp` and `r12` through `r15` to retain their values across an ordinary System V AMD64 call. The callee also restores the stack pointer for return. The callee may overwrite `rax`, `rcx`, `rdx`, `rsi`, `rdi` and `r8` through `r11`.",
+						"If a running total sits in `rcx` before a helper call, store it in a stack local or a properly saved callee-saved register when it is still needed afterward. `rax` now holds the helper’s return value. Trace the running total and the return value as two separate pieces of state."
+					].join("\n\n")
 				},
 				{
 					title: "Interacting with C Cleanly",
-					content:
-						"Use mixed C and assembly examples to show how prototypes, symbol names, argument widths, and return values must line up across languages. This keeps ABI work grounded in practical interoperability rather than only in diagrams."
+					preserveInstructions: true,
+					content: [
+						"Start with the declared C signature. In the core project, `const int32_t *values` arrives as a full pointer in `rdi`, while each element occupies four bytes. The C helper takes three `int64_t` arguments. Move all 64 bits of each signed value into the right argument register when preparing that call.",
+						"Build the C and assembly files together through the provided project so the linker resolves the named C symbol and the test caller uses the declared interface. At the helper entry, compare the incoming argument registers with the predicted values. At return, compare the 64-bit result in `rax` with the C driver’s result."
+					].join("\n\n")
 				},
 				{
 					title: "Project: Call a C Helper from Assembly",
