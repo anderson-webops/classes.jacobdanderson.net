@@ -3,6 +3,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { createPinia, setActivePinia } from "pinia";
 import { expect, it } from "vitest";
+import { goldHistoricalLegacyItemId } from "@/modules/usacoHistoricalPacks";
 import { useAppStore } from "@/stores/app";
 import { useCoursesStore } from "@/stores/courses";
 import { courseCatalog } from "@/stores/courses/index";
@@ -45,6 +46,25 @@ const publishedAPModuleOrder = JSON.parse(
 		"utf8"
 	)
 ) as { moduleIds: string[] };
+
+const goldShortestPaths =
+	"usaco-gold-unit-2-shortest-paths-dags-and-weighted-graphs";
+const goldHistoricalStudios =
+	"usaco-gold-optional-historical-and-applied-gold-studios";
+const movedGoldLessons = [
+	{
+		id: goldShortestPaths + "-supplemental-why-did-the-cow-cross-the-road-ii",
+		previousModuleId: goldShortestPaths,
+		moduleId: "usaco-gold-unit-1-dynamic-programming-knapsack-and-state-design",
+		previousIndex: 3
+	},
+	{
+		id: goldHistoricalStudios + "-supplemental-core-project-why-did-the-cow-cross-the-road",
+		previousModuleId: goldHistoricalStudios,
+		moduleId: goldShortestPaths,
+		previousIndex: 14
+	}
+];
 
 const scratchCapstoneModule = "scratch-level-1-gs13-master-project";
 const scratchTypingId =
@@ -199,6 +219,30 @@ it("preserves published assignment identities across the complete catalog", asyn
 					section: "optional"
 				}))
 			);
+		}
+
+		// Check the new Gold placement and old link, then restore the published order.
+		if (id === "usaco-gold") {
+			const movedIds = new Set(movedGoldLessons.map(lesson => lesson.id));
+			for (const lesson of movedGoldLessons) {
+				expect(actual.filter(item => item.id === lesson.id)).toEqual([
+					{ moduleId: lesson.moduleId, id: lesson.id, section: "optional" }
+				]);
+				expect(goldHistoricalLegacyItemId(lesson.previousModuleId + "-" + lesson.id)).toBe(lesson.id);
+			}
+			const unmoved = originalIdentities.filter(item => !movedIds.has(item.id));
+			for (const lesson of movedGoldLessons) {
+				const firstOptional = unmoved.findIndex(
+					item => item.moduleId === lesson.previousModuleId && item.section === "optional"
+				);
+				expect(firstOptional).toBeGreaterThanOrEqual(0);
+				unmoved.splice(firstOptional + lesson.previousIndex, 0, {
+					moduleId: lesson.previousModuleId,
+					id: lesson.id,
+					section: "optional"
+				});
+			}
+			originalIdentities.splice(0, originalIdentities.length, ...unmoved);
 		}
 
 		// Typing moved from the last core slot to the first optional slot.

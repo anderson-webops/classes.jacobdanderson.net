@@ -37,8 +37,8 @@ assert.ok(!process.env.COURSE_IMPORT_SCOPE || focusedBronze, "Unknown local acce
 assert.ok(!focusedBronze || !process.env.CI, "Hosted CI must verify every USACO fixture");
 const selectedFixtures = focusedBronze ? usacoFixtures.filter(fixture => fixture.bronzeRequiredPack) : usacoFixtures;
 const selectedPackCount = new Set(selectedFixtures.map(fixture => `${fixture.repository}/${fixture.folder.split("/")[0]}`)).size;
-assert.equal(usacoFixtures.length, 208);
-assert.equal(new Set(usacoFixtures.map(fixture => `${fixture.repository}/${fixture.folder.split("/")[0]}`)).size, 62);
+assert.equal(usacoFixtures.length, 232);
+assert.equal(new Set(usacoFixtures.map(fixture => `${fixture.repository}/${fixture.folder.split("/")[0]}`)).size, 70);
 // Cache only immutable, hash-verified test-source bytes. Every browser action,
 // request-count assertion, native role check and saved-attempt check still runs.
 const sourceCache = new Map();
@@ -1335,11 +1335,11 @@ nodeTest(
 					await page.waitForSelector(`.lesson-view-toggle button:nth-child(${position})[aria-pressed='true']`);
 					if (await page.$(selector)) break;
 				}
-				if (fixture.spanningIntervalPack) {
+				if (fixture.legacyAnchor) {
 					await page.goto(`${origin}/courses#${fixture.legacyAnchor}`, { waitUntil: "domcontentloaded" });
 					await page.waitForSelector(selector);
 					assert.equal(sourceRequests, before, "Legacy lesson links must not fetch source");
-					record("verified-spanning-interval-legacy-anchor", { itemId: fixture.itemId, reference: fixture.reference, legacyAnchor: fixture.legacyAnchor, module: fixture.anchor });
+					record(fixture.spanningIntervalPack ? "verified-spanning-interval-legacy-anchor" : "verified-legacy-lesson-anchor", { itemId: fixture.itemId, reference: fixture.reference, legacyAnchor: fixture.legacyAnchor, module: fixture.anchor });
 				}
 				if (fixture.silverFoundationPack) {
 					assert.ok(await page.$(`#${fixture.anchor}-${fixture.itemId}`));

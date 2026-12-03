@@ -81,7 +81,10 @@ import {
 	swiftCourseResourceUrl
 } from "@/modules/swiftProjectResources";
 import { bronzeRequiredProjectKey } from "@/modules/usacoBronzeRequiredPacks";
-import { goldHistoricalProjectKey } from "@/modules/usacoHistoricalPacks";
+import {
+	goldHistoricalLegacyItemId,
+	goldHistoricalProjectKey
+} from "@/modules/usacoHistoricalPacks";
 import { silverJavaProjectKey } from "@/modules/usacoSilverJavaPacks";
 import { goldSpanningIntervalLegacyItemId } from "@/modules/usacoSpanningIntervalPacks";
 import {
@@ -898,12 +901,15 @@ watch(
 					: "projects";
 		}
 		if (module && (moduleChanged || anchor !== previous?.[2])) {
+			const legacyItemId =
+				goldHistoricalLegacyItemId(anchor) ??
+				goldSpanningIntervalLegacyItemId(anchor);
 			const matchingView = lessonViews.find(view =>
 				lessonItemsByView.value[view.id].some(item =>
 					progressIds(item).some(
 						id =>
 							itemAnchorId(module.id, id) === anchor ||
-							goldSpanningIntervalLegacyItemId(anchor) === id
+							legacyItemId === id
 					)
 				)
 			);
@@ -1038,6 +1044,9 @@ function learnerOptionLabel(learner: User, index: number) {
 function moduleIdFromHash(modules: VisibleModule[]) {
 	const anchor = currentHashAnchor.value;
 	if (!anchor) return "";
+	const legacyItemId =
+		goldHistoricalLegacyItemId(anchor) ??
+		goldSpanningIntervalLegacyItemId(anchor);
 
 	for (const module of modules) {
 		const allItems = [...module.curriculum, ...module.supplementalProjects];
@@ -1045,7 +1054,7 @@ function moduleIdFromHash(modules: VisibleModule[]) {
 			allItems.some(
 				item =>
 					itemAnchorId(module.id, item.id) === anchor ||
-					goldSpanningIntervalLegacyItemId(anchor) === item.id
+					legacyItemId === item.id
 			)
 		) {
 			return module.id;

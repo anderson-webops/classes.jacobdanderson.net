@@ -210,7 +210,9 @@ export const goldHistoricalAssignments = [
 		variant: "first",
 		title: "Visit FJ: Shortest Paths with a Move Phase",
 		previousFolder: "UG12-Why-Did-the-Cow-Cross-the-Road",
-		previousTitle: "Core Project"
+		previousTitle: "Core Project",
+		previousModuleId:
+			"usaco-gold-optional-historical-and-applied-gold-studios"
 	},
 	{
 		id: "usaco-gold-optional-historical-and-applied-gold-studios-supplemental-extension-challenge-why-did-the-cow-cross-the-road",
@@ -225,7 +227,9 @@ export const goldHistoricalAssignments = [
 		slug: "no-cross",
 		variant: "first",
 		title: "No Cross: Order-Preserving Matching",
-		previousFolder: "UG31-Why-Did-the-Cow-Cross-the-Road-II"
+		previousFolder: "UG31-Why-Did-the-Cow-Cross-the-Road-II",
+		previousModuleId:
+			"usaco-gold-unit-2-shortest-paths-dags-and-weighted-graphs"
 	},
 	{
 		id: "usaco-gold-optional-historical-and-applied-gold-studios-supplemental-cow-checklist",
@@ -424,6 +428,14 @@ const variantTasks: Partial<
 			"After the feasibility DP and subset checker agree, compare the historical two-dimensional table with separate previous/next rolling rows in a saved working copy. Reset unreachable next states, copy skip choices and take each cow from the previous row only; clamp threshold-or-heavier weights to W. Explain why in-place reuse at clamped W can select a cow repeatedly. Preserve monotone integer binary search, long transformed scores and talent.in/out. Measure storage as O(W) versus O(N*W), and compare all answers with the independent subset checker before increasing to 250 cows and W=1000."
 	}
 };
+
+export function goldHistoricalLegacyItemId(anchor: string) {
+	return goldHistoricalAssignments.find(
+		assignment =>
+			"previousModuleId" in assignment &&
+			`${assignment.previousModuleId}-${assignment.id}` === anchor
+	)?.id;
+}
 
 export function goldHistoricalAssignment(itemId: string) {
 	const assignment = goldHistoricalAssignments.find(
