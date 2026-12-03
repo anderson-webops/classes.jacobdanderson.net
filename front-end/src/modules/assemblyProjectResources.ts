@@ -367,7 +367,26 @@ export const assemblyCompilerOptionalPacks = [
 	}
 ] as const;
 
+export const assemblyArchivePathwayPacks = [
+	{
+		pack: "ASM-11-asm13-expansion-ideas-and-next-steps",
+		revision: "3421f982e690a3baaea9cf597d847ef8326c5f72",
+		roleFiles: ["routine.S", "main.c", "helper.c"]
+	},
+	{
+		pack: "ASM-27-asm13-expansion-ideas-and-next-steps-supplemental-2",
+		revision: "3421f982e690a3baaea9cf597d847ef8326c5f72",
+		roleFiles: ["routine.S", "main.c", "compare.c"]
+	},
+	{
+		pack: "ASM-28-asm13-expansion-ideas-and-next-steps-supplemental-3",
+		revision: "3421f982e690a3baaea9cf597d847ef8326c5f72",
+		roleFiles: ["routine.S", "main.c"]
+	}
+] as const;
+
 export const assemblyVerifiedPacks = [
+	...assemblyArchivePathwayPacks,
 	...assemblyCompilerOptionalPacks,
 	...assemblyMemoryLayoutOptionalPacks,
 	...assemblyAbiOptionalPacks,

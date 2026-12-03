@@ -1,6 +1,7 @@
 import type { PythonIdeFile } from "@/modules/pythonIde";
 import {
 	assemblyAbiOptionalPacks,
+	assemblyArchivePathwayPacks,
 	assemblyArithmeticPack,
 	assemblyArrayPack,
 	assemblyCalculatorPack,
@@ -37,6 +38,30 @@ export function assemblyBuildInstructions(
 		"Assembly compilation, tests and debugging require Linux x86-64, the System V AMD64 ABI, GNU/Clang assembly with the syntax specified in README.md, and a native Clang or GCC toolchain.",
 		"The workspace edits and saves source. Use an x86-64 Linux VM or lab on macOS, or an x86-64 WSL distribution on Windows."
 	];
+	if (
+		selected &&
+		assemblyArchivePathwayPacks.some(pack => pack.pack === selected.pack)
+	) {
+		const roleFiles = selected.definition.roleFiles;
+		if (
+			!roleFiles.every(name =>
+				files.some(file => file.name === `${selected.role}/${name}`)
+			) ||
+			!files.some(file => file.name === "README.md")
+		) {
+			return [
+				...lines,
+				"Restore the selected role’s source files and README.md before building."
+			];
+		}
+		return [
+			...lines,
+			`From the extracted project folder: cd ${selected.role}`,
+			`cc -Wall -Wextra -Werror -std=c17 ${roleFiles.join(" ")} -o lab`,
+			"./lab",
+			"Read ../README.md for the expected result and the object, compiler listing, or packed-lane observations for this project."
+		];
+	}
 	if (
 		selected &&
 		assemblyCompilerOptionalPacks.some(pack => pack.pack === selected.pack)

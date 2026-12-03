@@ -1,4 +1,7 @@
 import type { RawCourse } from "./types";
+import assemblyArchiveComparisonReading from "../../assets/course-guides/assembly-archive-architecture.md?raw";
+import assemblyArchivePackedReading from "../../assets/course-guides/assembly-archive-packed-lanes.md?raw";
+import assemblyArchiveRelocationReading from "../../assets/course-guides/assembly-archive-relocation.md?raw";
 import setupPreprocessReading from "../../assets/course-guides/assembly-setup-preprocess.md?raw";
 import setupSymbolsReading from "../../assets/course-guides/assembly-setup-symbols.md?raw";
 import {
@@ -1023,53 +1026,41 @@ const assemblySourceCourse: RawCourse = {
 				},
 				{
 					title: "ASM13 Expansion Ideas and Next Steps: Core Project",
-					content: buildProjectGuidance({
-						courseFamily: "assembly",
-						moduleTitle: "ASM13 Expansion Ideas and Next Steps",
-						projectKind: "core",
-						hasReference: true
-					}),
+					preserveInstructions: true,
+					ideImport: true,
+					content: assemblyArchiveRelocationReading.trim(),
 					projectLink:
-						"https://github.com/instruction-material/Assembly/tree/main/ASM-11-asm13-expansion-ideas-and-next-steps/starter",
+						"https://github.com/instruction-material/Assembly/tree/3421f982e690a3baaea9cf597d847ef8326c5f72/ASM-11-asm13-expansion-ideas-and-next-steps/starter",
 					solutionLink:
-						"https://github.com/instruction-material/Assembly/tree/main/ASM-11-asm13-expansion-ideas-and-next-steps/solution"
+						"https://github.com/instruction-material/Assembly/tree/3421f982e690a3baaea9cf597d847ef8326c5f72/ASM-11-asm13-expansion-ideas-and-next-steps/solution"
 				}
 			],
 			supplementalProjects: [
 				{
 					title: "Register-Trace Worksheet: Expansion Ideas and Next Steps",
+					preserveInstructions: true,
 					content:
-						"Use a focused trace worksheet for expansion ideas and next steps that records the key registers, flag changes, memory addresses, and one plain-language explanation of why the control flow moved the way it did. Focus especially on which next specialization fits the current strengths and why; the worksheet narrates instruction flow rather than only skimming mnemonics. A complete entry records the instruction address, the value before the instruction, the value after the instruction, and the evidence that explains the next branch, call, or return. The final note connects the chosen specialization to a concrete trace skill already demonstrated.",
-					projectLink:
-						"https://github.com/instruction-material/Assembly/tree/main/ASM-11-asm13-expansion-ideas-and-next-steps/starter",
-					solutionLink:
-						"https://github.com/instruction-material/Assembly/tree/main/ASM-11-asm13-expansion-ideas-and-next-steps/solution"
+						"Use the completed relocation project in this archive. Record the helper symbol in the assembly object, its relocation entry and the resolved call in the linked executable. Trace the incoming EDI, the stack remainder immediately before the call, the helper's EAX and the final returned value for input 4. Explain which evidence came from the object file and which required a linked program. Continue the same saved relocation attempt."
 				},
 				{
 					title: "Next Steps Transfer Practice",
-					content: buildProjectGuidance({
-						courseFamily: "assembly",
-						moduleTitle: "ASM13 Expansion Ideas and Next Steps",
-						projectKind: "extension",
-						hasReference: true
-					}),
+					preserveInstructions: true,
+					ideImport: true,
+					content: assemblyArchiveComparisonReading.trim(),
 					projectLink:
-						"https://github.com/instruction-material/Assembly/tree/main/ASM-27-asm13-expansion-ideas-and-next-steps-supplemental-2/starter",
+						"https://github.com/instruction-material/Assembly/tree/3421f982e690a3baaea9cf597d847ef8326c5f72/ASM-27-asm13-expansion-ideas-and-next-steps-supplemental-2/starter",
 					solutionLink:
-						"https://github.com/instruction-material/Assembly/tree/main/ASM-27-asm13-expansion-ideas-and-next-steps-supplemental-2/solution"
+						"https://github.com/instruction-material/Assembly/tree/3421f982e690a3baaea9cf597d847ef8326c5f72/ASM-27-asm13-expansion-ideas-and-next-steps-supplemental-2/solution"
 				},
 				{
 					title: "Next Steps Extension Practice",
-					content: buildProjectGuidance({
-						courseFamily: "assembly",
-						moduleTitle: "ASM13 Expansion Ideas and Next Steps",
-						projectKind: "extension",
-						hasReference: true
-					}),
+					preserveInstructions: true,
+					ideImport: true,
+					content: assemblyArchivePackedReading.trim(),
 					projectLink:
-						"https://github.com/instruction-material/Assembly/tree/main/ASM-28-asm13-expansion-ideas-and-next-steps-supplemental-3/starter",
+						"https://github.com/instruction-material/Assembly/tree/3421f982e690a3baaea9cf597d847ef8326c5f72/ASM-28-asm13-expansion-ideas-and-next-steps-supplemental-3/starter",
 					solutionLink:
-						"https://github.com/instruction-material/Assembly/tree/main/ASM-28-asm13-expansion-ideas-and-next-steps-supplemental-3/solution"
+						"https://github.com/instruction-material/Assembly/tree/3421f982e690a3baaea9cf597d847ef8326c5f72/ASM-28-asm13-expansion-ideas-and-next-steps-supplemental-3/solution"
 				}
 			]
 		},
