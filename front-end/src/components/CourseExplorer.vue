@@ -37,6 +37,7 @@ import {
 } from "@/modules/courseLessonPresentation";
 import { unmatchedCourseProgress } from "@/modules/courseProgressHistory";
 import { visibleCourseModules } from "@/modules/courseVisibility";
+import { cppOptionalStudioProjectKey } from "@/modules/cppOptionalStudioResources";
 import { dataScienceChartProjectKey } from "@/modules/dataScienceChartResources";
 import { dataScienceCleaningProjectKey } from "@/modules/dataScienceCleaningResources";
 import { dataScienceCsvProjectKey } from "@/modules/dataScienceCsvResources";
@@ -1955,6 +1956,10 @@ function ideStarterHref(item: CourseModuleItem, resource: ResourceLink) {
 		starterLabel: resource.label,
 		lesson: itemAnchorId(activeModuleId.value, item.id)
 	});
+	if (selectedCourse.value.id === "data-structures-and-algorithms-in-cpp") {
+		const studioKey = cppOptionalStudioProjectKey(starterUrl);
+		if (studioKey) params.set("projectKey", studioKey);
+	}
 	if (selectedCourse.value.id === "java-level-1" && mode === "java") {
 		// Keep saved Karel imports accessible when opening the corrected Java workspace.
 		params.set("projectKey", `${params.get("projectKey")}:java`);
@@ -2819,7 +2824,8 @@ function writeStoredValue(key: string, value: string) {
 											Media unavailable:
 											<strong>{{
 												staticAssetName(item.mediaLink)
-											}}</strong>.
+											}}</strong
+											>.
 										</p>
 									</div>
 								</article>

@@ -1,4 +1,5 @@
 import type { RawCourseModuleItem } from "./types";
+import { cppOptionalStudioProjectKey } from "@/modules/cppOptionalStudioResources";
 
 const course = "data-structures-and-algorithms-in-cpp";
 const source =
@@ -119,21 +120,13 @@ export const dsaOptionalStudioActivities = studios.flatMap(
 		const folder = `DSA-${String(index + 1).padStart(2, "0")}-cpp-algorithm-lab-${lab}`;
 		const roleUrl = `${source}/${folder}`;
 		const projectLink = `${roleUrl}/starter`;
-		const projectKey = `${course}:optional-studio-${lab}:current-v1`;
-		const params = new URLSearchParams({
-			course,
-			mode: "cpp",
-			projectKey,
-			starterUrl: projectLink,
-			starterTitle: `${title}: Core Project`,
-			starterLabel: "Learner starter"
-		});
+		const projectKey = cppOptionalStudioProjectKey(projectLink)!;
 		const continuation = new URLSearchParams({
 			course,
 			mode: "cpp",
 			projectKey
 		});
-		const resume = `[Continue this studio project](/ide?${continuation}). If the project is missing, open the current starter from the Core Project card.`;
+		const resume = `[Continue this studio project](/ide?${continuation}). Open the Core Project starter first.`;
 
 		return [
 			{
@@ -152,7 +145,7 @@ export const dsaOptionalStudioActivities = studios.flatMap(
 			},
 			{
 				title: `${title}: Core Project`,
-				content: `${studio.task}\n\nOpen the starter, then export the project to compile it locally. From the extracted folder run \`c++ -std=c++20 -Wall -Wextra -Wpedantic main.cpp -o app\` and then \`./app\`. Complete the marked function and run the supplied cases.\n\n[Open current starter separately](/ide?${params}) to keep a previous attempt available. Compare the reference after the supplied checks and one new case pass.\n\n**Completion checks:** ${studio.review}`,
+				content: `${studio.task}\n\nOpen the starter, then export the project to compile it locally. From the extracted folder run \`c++ -std=c++20 -Wall -Wextra -Wpedantic main.cpp -o app\` and then \`./app\`. Complete the marked function and run the supplied cases.\n\nOpen older studio attempts from the IDE project list. Compare the reference after the supplied checks and one new case pass.\n\n**Completion checks:** ${studio.review}`,
 				contentKind: "assignment",
 				learningPath: "choice",
 				preserveInstructions: true,

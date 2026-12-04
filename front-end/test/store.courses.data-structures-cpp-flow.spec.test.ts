@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { cppOptionalStudioProjectKey } from "@/modules/cppOptionalStudioResources";
 import { loadRawCourse } from "@/stores/courses/index";
 import { dataStructuresAndAlgorithmsInCppCourse } from "@/stores/courses/data-structures-and-algorithms-in-cpp";
 
@@ -125,14 +126,25 @@ describe("Data Structures and Algorithms in C++ learner flow", () => {
 			expect(project.solutionLink).toBe(
 				project.projectLink?.replace(/starter$/, "solution")
 			);
-			const href = project.content.match(/\]\((\/ide\?[^)]+)\)/)?.[1];
-			expect(href).toBeDefined();
-			const params = new URL(href!, "https://classes.example")
-				.searchParams;
-			expect(params.get("projectKey")).toBe(
-				`${id}:optional-studio-${lab}:current-v1`
+			const key = cppOptionalStudioProjectKey(project.projectLink!);
+			expect(key).toBe(`${id}:optional-studio-${lab}:current-v1`);
+			expect(cppOptionalStudioProjectKey(project.solutionLink!)).toBe(
+				`${id}:optional-studio-${lab}:reference-v1`
 			);
-			expect(params.get("starterUrl")).toBe(project.projectLink);
+			const continuations = archive?.supplementalProjects
+				.flatMap(item => [
+					...item.content.matchAll(/\]\((\/ide\?[^)]+)\)/g)
+				])
+				.map(
+					match =>
+						new URL(match[1], "https://classes.example")
+							.searchParams
+				)
+				.filter(params => params.get("projectKey") === key);
+			expect(continuations).toHaveLength(3);
+			expect(
+				continuations?.every(params => !params.has("starterUrl"))
+			).toBe(true);
 		}
 	});
 

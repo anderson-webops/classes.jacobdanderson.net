@@ -1415,6 +1415,79 @@ describe("CourseExplorer.vue", () => {
 		}
 	);
 
+	it("opens the same saved C++ studio through the normal button and continuation", async () => {
+		const id = "data-structures-and-algorithms-in-cpp";
+		const pinia = createPinia();
+		setActivePinia(pinia);
+		const app = useAppStore();
+		const courses = useCoursesStore();
+		app.setCurrentUser({
+			_id: "studio-student",
+			name: "Student",
+			email: "student@example.invalid",
+			age: 14,
+			state: "GA",
+			courseAccess: [id],
+			courseProgress: [],
+			editUsers: false,
+			saveEdit: "Save"
+		});
+		const course = (await courses.loadCourseById(id))!;
+		const archive = course.modules.find(
+			module => module.kind === "appendix"
+		)!;
+		vi.spyOn(courses, "loadCourseById").mockResolvedValue({
+			...course,
+			modules: [archive]
+		});
+		const wrapper = mount(CourseExplorer, { global: { plugins: [pinia] } });
+		try {
+			await flushPromises();
+			const projectView = wrapper
+				.findAll(".lesson-view-toggle button")
+				.find(button => button.text() === "Supplemental Projects");
+			await projectView?.trigger("click");
+			const start = wrapper
+				.findAll(".is-ide-starter")
+				.find(link =>
+					link.attributes("href")?.includes("cpp-algorithm-lab-11")
+				);
+			expect(start?.text()).toContain("Start in IDE");
+			const key = `${id}:optional-studio-11:current-v1`;
+			const open = new URL(
+				start!.attributes("href")!,
+				"https://classes.example"
+			).searchParams;
+			expect(open.get("projectKey")).toBe(key);
+			expect(open.get("starterUrl")).toContain(
+				"DSA-01-cpp-algorithm-lab-11/starter"
+			);
+			await vi.waitFor(() => {
+				const continuation = wrapper
+					.findAll(".item-content-markdown a")
+					.find(link => {
+						const href = link.attributes("href");
+						return (
+							link.text().includes("Continue this studio project") &&
+							href &&
+							new URL(href, "https://classes.example").searchParams.get(
+								"projectKey"
+							) === key
+						);
+					});
+				expect(continuation?.attributes("href")).toBeTruthy();
+				expect(
+					new URL(
+						continuation!.attributes("href")!,
+						"https://classes.example"
+					).searchParams.has("starterUrl")
+				).toBe(false);
+			});
+		} finally {
+			wrapper.unmount();
+		}
+	});
+
 	it("marks PyGame course-level IDE links as course starters", async () => {
 		const pinia = createPinia();
 		setActivePinia(pinia);

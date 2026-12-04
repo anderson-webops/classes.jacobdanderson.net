@@ -1918,10 +1918,7 @@ async function verifyPublishedCourse(courseId) {
 			if ((folder.startsWith("CPPI6-Enum-") || folder.startsWith("CPPI5-Template-")) && !referenceFixture) {
 				await page.waitForFunction((selector, label) => [...document.querySelector(selector)?.closest(".lesson-item").querySelectorAll(".item-content-markdown a") ?? []].some(action => action.textContent.trim() === label && action.getAttribute("href")?.startsWith("/ide?")), {}, selector, folder.startsWith("CPPI6-Enum-") ? "Open separate state review practice" : "Open separate template practice");
 			}
-			const href = optionalStudio && !referenceFixture
-				? await page.$eval(selector, (link) => [...link.closest(".lesson-item").querySelectorAll(".item-content-markdown a")]
-					.find(action => action.textContent.trim() === "Open current starter separately")?.getAttribute("href"))
-				: (folder.startsWith("CPPI6-Enum-") || folder.startsWith("CPPI5-Template-")) ? await page.$eval(selector, (link, reference, label) => reference ? link.getAttribute("href") : [...link.closest(".lesson-item").querySelectorAll(".item-content-markdown a")].find(action => action.textContent.trim() === label)?.getAttribute("href"), referenceFixture, folder.startsWith("CPPI6-Enum-") ? "Open separate state review practice" : "Open separate template practice") : await page.$eval(selector, link => [...link.closest(".lesson-item").querySelectorAll(".is-ide-starter")].find(action => new URL(action.href).searchParams.get("starterUrl") === link.href)?.getAttribute("href"));
+			const href = (folder.startsWith("CPPI6-Enum-") || folder.startsWith("CPPI5-Template-")) ? await page.$eval(selector, (link, reference, label) => reference ? link.getAttribute("href") : [...link.closest(".lesson-item").querySelectorAll(".item-content-markdown a")].find(action => action.textContent.trim() === label)?.getAttribute("href"), referenceFixture, folder.startsWith("CPPI6-Enum-") ? "Open separate state review practice" : "Open separate template practice") : await page.$eval(selector, link => [...link.closest(".lesson-item").querySelectorAll(".is-ide-starter")].find(action => new URL(action.href).searchParams.get("starterUrl") === link.href)?.getAttribute("href"));
 			assert.ok(href, "The selected source has its own IDE action");
 			const params = new URL(href, origin).searchParams;
 			assert.equal(params.get("mode"), mode);
@@ -1929,12 +1926,11 @@ async function verifyPublishedCourse(courseId) {
 			assert.equal(sourceRequests, before, "Catalog choices never fetch source without consent");
 			const key = params.get("projectKey");
 			assert.ok(key);
-			const optionalResumeHref = optionalStudio && !referenceFixture
-				? await page.$$eval(".item-content-markdown a", (links, key) =>
-					links.find(link => link.textContent.trim() === "Continue this studio project" &&
-						new URL(link.href).searchParams.get("projectKey") === key)?.getAttribute("href"), key)
-				: null;
+			let optionalResumeHref;
 			if (optionalStudio && !referenceFixture) {
+				const continuationSelector = `.item-content-markdown a[href*="${encodeURIComponent(key)}"]`;
+				await page.waitForSelector(continuationSelector);
+				optionalResumeHref = await page.$eval(continuationSelector, link => link.getAttribute("href"));
 				assert.ok(optionalResumeHref, "An optional activity links to the same saved attempt");
 				assert.equal(new URL(optionalResumeHref, origin).searchParams.has("starterUrl"), false);
 			}
