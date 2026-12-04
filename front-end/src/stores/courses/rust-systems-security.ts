@@ -11,17 +11,17 @@ const rustSystemsSecuritySourceCourse: RawCourse = {
 				{
 					title: "Rustup, Cargo, rustfmt, and Clippy",
 					content:
-						"Standardize the workflow around `rustup`, `cargo`, `rustfmt`, and `clippy`. Feel that the Rust toolchain is part of the security story because it makes structured feedback, repeatable builds, and static analysis normal."
+						"Rustup selects the toolchain. Cargo reads the manifest and drives builds and tests. Rustfmt checks layout, while Clippy flags code patterns worth reviewing. From the supplied CLI folder, record `rustc -Vv` and `cargo -V`, then run `cargo fmt --all -- --check` and `cargo test --locked`. A clean format check establishes consistent formatting. The tests establish the behavior covered by their inputs."
 				},
 				{
 					title: "The Comparative Framing",
 					content:
-						"Frame the course around specific low-level bug classes from C and C++: dangling pointers, double frees, unchecked indexing, null-like misuse, error-code drift, and race conditions. Every Rust concept answers what changes about those risks."
+						"Systems code has to account for who owns a resource, how long a view stays valid, and how failures reach the caller. In the label CLI, parsing yields either a cleaned label or a typed error. Follow one of each from input to output. Write down the step responsible for cleanup and the step responsible for reporting failure."
 				},
 				{
 					title: "Compiler Guidance as an Engineering Tool",
 					content:
-						"Visible pattern: The compiler as a collaborator that narrows unsafe states early. The goal is not blind obedience to borrow-checker rules; it is understanding the engineering reason those rules exist."
+						'Read the first diagnostic with its source span, then identify what type or lifetime the compiler expected. To see the diagnostic, assign the integer `42` to a binding declared as `String` and run `cargo check`. Replace the initializer with `String::from("42")` and check again. A clean type check establishes that the types agree. A test still needs to verify that the text has the intended value.'
 				},
 				{
 					title: "Tooling, Cargo, and Why Rust Exists: Verification and Reflection",
@@ -89,17 +89,17 @@ const rustSystemsSecuritySourceCourse: RawCourse = {
 				{
 					title: "Single Ownership as a Memory Rule",
 					content:
-						"Ownership means one clear owner for a resource at a time. Compare it directly to ambiguous cleanup responsibility that leads to double free or use-after-free bugs in C and C++."
+						"Ownership means one clear owner for a resource at a time. In the resource ledger, `label_count(&original)` borrows the batch, leaving its owner unchanged. Passing `original` to `normalize` transfers ownership into that function. Trace the owner before each call, inside the call, and after binding the returned batch."
 				},
 				{
 					title: "Moves, Copies, and Clone",
 					content:
-						"Distinguish cheap copy semantics for simple values from ownership-moving semantics for heap-backed data. This distinction is central to understanding why Rust prevents some accidental aliasing patterns."
+						"Assigning one `u32` binding to another copies the value. Assigning a `String` to another binding moves the owned string, so the old binding can no longer be read. `String::clone` creates a second owned string. Count how many independent strings are needed when one function only reads a label and a second task edits its own copy."
 				},
 				{
 					title: "Drop Timing and Scope",
 					content:
-						"Explain how values are cleaned up when they leave scope and why that makes resource lifetime more explicit than in manual-memory designs."
+						'An active local owner is normally dropped when its scope ends. Create `let name = String::from("cat");` inside an inner block and trace where it is dropped. Repeat the trace with the block returning `name` into an outer binding. Ownership moves out of the block, so the drop point follows the outer owner.'
 				},
 				{
 					title: "Ownership, Moves, and Memory Responsibility: Verification and Reflection",
@@ -171,17 +171,17 @@ const rustSystemsSecuritySourceCourse: RawCourse = {
 				{
 					title: "Shared vs. Mutable Borrowing",
 					content:
-						"Rust's borrowing rules limit ambiguous mutation and observation. Connect the rules to aliasing bugs that become hard to reason about in larger C/C++ systems."
+						"A shared reference such as `&str` lets several callers read the same text. A mutable reference such as `&mut String` gives its borrower exclusive access while that borrow is in use. In the label lab, read the first label, use it to make owned text, and then append. Mark where the shared reference is last used before the vector changes."
 				},
 				{
 					title: "Lifetime Reasoning without Mysticism",
 					content:
-						"Lifetime thinking starts with scope relationships first and explicit annotations second. The goal is practical reasoning about which reference can safely outlive which value."
+						"A reference must stay within the lifetime of the value it points to. A function can return a slice of its input label because the caller owns that label. A slice of a local `String` would refer to a value dropped as the function returns. Sketch both timelines, then choose an owned return value when the label is created inside the function."
 				},
 				{
 					title: "Why Borrow Checking Matters for Security",
 					content:
-						"Make the security angle explicit: a compiler that rejects dangling references or conflicting mutable access is removing a meaningful class of memory safety hazards before runtime."
+						"Growing a vector can move its elements to a new allocation. Safe Rust rejects retaining an element reference across a mutation that needs exclusive access while the reference is still used. In the practice case, compare returning the borrowed first label with returning the owned normalized label. The owned result remains usable after the append."
 				},
 				{
 					title: "Borrowing, Aliasing, and Lifetimes: Verification and Reflection",

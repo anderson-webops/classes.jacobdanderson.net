@@ -995,7 +995,23 @@ export const pyGamesCourse: RawCourse = hideBroadPyGamesRootPairs({
 - When the alien reaches the right edge, call \`time.sleep(1)\` before resetting the alien to the left.
 - Observe that the pause freezes the whole game, including input and animation.
 
-**Design note:** This is a blocking demonstration only. \`time.sleep()\` stops input and animation along with the program. For an actual game transition, use a state guard and clock scheduling as described next.`
+**Design note:** This is a blocking demonstration only. \`time.sleep()\` stops input and animation along with the program. For an actual game transition, use a state guard and clock scheduling as described next.
+
+**Cycle frames during an active scene.** Record the scene's start time once with \`time.monotonic()\`. In the existing \`update()\`, subtract that start time from a new clock reading. Use the same elapsed time for frame selection and for the scene's end. Every 0.75 seconds, the frame advances. The frame wraps after six intervals. The effect ends after seven seconds. No timer is reset during the effect.
+
+~~~python
+def star_frame(elapsed):
+    if elapsed >= 7.0:
+        return None
+    step = int(elapsed / 0.75)
+    return f"star_{step % 6 + 1}"
+~~~
+
+Check elapsed times 0, 0.75, 3.75, 4.50 and 7.00. Expect \`star_1\`, \`star_2\`, \`star_6\`, \`star_1\` and \`None\`. An update delayed until 2.30 seconds selects \`star_4\` directly. The example calculates names without loading images.
+
+To use the frames in a project, save them as \`images/star_1.png\` through \`images/star_6.png\`. Keep the lowercase spelling consistent and assign the returned name to the actor's image without the folder or extension. Give each PNG a consistent transparent canvas so the sprite stays visually aligned. When the function returns \`None\`, end the effect and restore the normal image. Draw the actor as usual and verify that input still responds between frame changes.
+
+[The Python monotonic clock](https://docs.python.org/3/library/time.html#time.monotonic) · [Pygame Zero update hooks](https://pygame-zero.readthedocs.io/en/stable/hooks.html#update)`
 				},
 				{
 					title: "Clock Scheduling in Pygame Zero",

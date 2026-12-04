@@ -53,7 +53,8 @@ import { rowImportPacks, rowImportRevision } from "./fixtures/cpp-row-import-pac
 import { taskManagerPacks, taskManagerRevision } from "./fixtures/cpp-task-manager-packs.mjs";
 import { valueTemplatePacks, valueTemplateRevision } from "./fixtures/cpp-value-template-packs.mjs";
 import { graphPacks, graphRevision } from "./fixtures/dsa-graph-packs.mjs";
-import { ownershipAnchors, ownershipPacks, ownershipRevision } from "./fixtures/dsa-node-ownership-packs.mjs";
+import { benchmarkRevision, ownershipAnchors, ownershipPacks, ownershipRevision } from "./fixtures/dsa-node-ownership-packs.mjs";
+import { optionalStudioPacks, optionalStudioRevision } from "./fixtures/dsa-optional-studio-packs.mjs";
 import { setupPacks, setupRevision } from "./fixtures/dsa-setup-packs.mjs";
 import { stateAnchors, statePacks, stateRevision } from "./fixtures/dsa-state-project-packs.mjs";
 import { recordPacks, recordRevision } from "./fixtures/dsa-task-record-packs.mjs";
@@ -429,9 +430,19 @@ const ownershipLearnerPacks = Object.fromEntries(Object.entries(ownershipPacks).
 const preservedPacks = { ...stateLearnerPacks, ...recordLearnerPacks, ...ownershipLearnerPacks, ...setupLearnerPacks, ...graphLearnerPacks, ...roverLearnerPacks, ...valueTemplateLearnerPacks, ...fileProcessorLearnerPacks, ...inventoryLearnerPacks, ...mazeSearchLearnerPacks, ...rowImportLearnerPacks, ...taskManagerLearnerPacks, ...checkpointLearnerPacks, ...pointerPacks, ...arrayPacks, ...gamePacks, ...twoDimensionalPacks, ...dynamicMemoryPacks, ...capstonePacks };
 
 const fixtures = [
+	...Object.entries(optionalStudioPacks).map(([folder, { hashes }]) => ({
+		repository: "instruction-material/Data-Structures-and-Algorithms-in-CPP",
+		revision: optionalStudioRevision,
+		courseId: "data-structures-and-algorithms-in-cpp",
+		standard: 20,
+		folder,
+		hashes,
+		anchor: "optional-algorithm-studios-and-transfer-archive",
+		reference: folder.endsWith("/solution")
+	})),
 	...Object.entries(statePacks).map(([folder, hashes]) => ({ repository: "instruction-material/Data-Structures-and-Algorithms-in-CPP", revision: stateRevision, courseId: "data-structures-and-algorithms-in-cpp", standard: 20, folder, hashes, anchor: stateAnchors[folder.split("/")[0]], reference: folder.endsWith("/solution") })),
 	...Object.entries(recordPacks).map(([folder, hashes]) => ({ repository: "instruction-material/Data-Structures-and-Algorithms-in-CPP", revision: recordRevision, courseId: "data-structures-and-algorithms-in-cpp", standard: 20, folder, hashes, anchor: "dscpp1-interfaces-records-and-a-task-manager-cli", reference: folder.endsWith("/solution") })),
-	...Object.entries(ownershipPacks).map(([folder, hashes]) => ({ repository: "instruction-material/Data-Structures-and-Algorithms-in-CPP", revision: ownershipRevision, courseId: "data-structures-and-algorithms-in-cpp", standard: 20, folder, hashes, anchor: ownershipAnchors[folder.split("/")[0]], reference: folder.endsWith("/solution") })),
+	...Object.entries(ownershipPacks).map(([folder, hashes]) => ({ repository: "instruction-material/Data-Structures-and-Algorithms-in-CPP", revision: folder.startsWith("DSCPP9-") ? benchmarkRevision : ownershipRevision, courseId: "data-structures-and-algorithms-in-cpp", standard: 20, folder, hashes, anchor: ownershipAnchors[folder.split("/")[0]], reference: folder.endsWith("/solution") })),
 	...Object.entries(setupPacks).map(([folder, hashes]) => ({ repository: "instruction-material/Data-Structures-and-Algorithms-in-CPP", revision: setupRevision, courseId: "data-structures-and-algorithms-in-cpp", standard: 20, folder, hashes, anchor: "dscpp0-setup-and-positioning", reference: folder.endsWith("/solution") })),
 	...Object.entries(graphPacks).map(([folder, hashes]) => ({ repository: "instruction-material/Data-Structures-and-Algorithms-in-CPP", revision: graphRevision, courseId: "data-structures-and-algorithms-in-cpp", standard: 20, folder, hashes, anchor: "dscpp2-graphs-and-shortest-paths", reference: folder.endsWith("/solution") })),
 	...Object.entries(roverPacks).map(([folder, hashes]) => ({
@@ -680,6 +691,26 @@ async function compileExport(directory, names, mode, standard = 17, warningsAsEr
 	const args = mode === "java" ? ["-Xlint:all", ...names.filter(name => name.endsWith(".java"))] : [`-std=c++${standard}`, "-Wall", "-Wextra", "-Wpedantic", ...(warningsAsErrors ? ["-Werror"] : []), "-I.", ...names.filter(name => /\.(?:cc|cpp|cxx)$/.test(name)), "-o", "project"];
 	const result = await runNative(command, args, directory);
 	assert.equal(result.code, 0, `Native compilation failed: ${result.stderr}`);
+}
+
+
+async function verifyOptionalStudioExport(directory, expectedOutput, complete) {
+	for (const mode of [["-O2"], ["-O1", "-fsanitize=address,undefined", "-fno-sanitize-recover=all"]]) {
+		const compile = await runNative("clang++", [
+			"-std=c++17", "-Wall", "-Wextra", "-Wpedantic", "-Werror",
+			...mode, "main.cpp", "-o", "studio"
+		], directory);
+		assert.equal(compile.code, 0, compile.stderr);
+		const result = await runNative(join(directory, "studio"), [], directory);
+		if (complete) {
+			assert.deepEqual(result, { code: 0, stdout: expectedOutput, stderr: "" });
+		}
+		else {
+			assert.notEqual(result.code, 0);
+			assert.equal(result.stdout, "");
+			assert.match(result.stderr, /assertion.*fail/i);
+		}
+	}
 }
 
 function completeMemoryAttempt(folder, source) {
@@ -1367,6 +1398,7 @@ async function verifyPublishedCourse(courseId) {
 		let folder;
 		let files;
 		let sourceRequests = 0;
+		let courseSourceRef = "main";
 		let remoteWrites = 0;
 		let runtimeRequests = 0;
 		let courseFixture = true;
@@ -1379,13 +1411,13 @@ async function verifyPublishedCourse(courseId) {
 			if (url.hostname === "api.github.com") {
 				sourceRequests++;
 				assert.equal(url.pathname, `/repos/${repository}/contents/${folder}`);
-				assert.equal(url.searchParams.get("ref"), "main");
-				void respond(JSON.stringify(Object.keys(files).map(name => ({ type: "file", name, path: `${folder}/${name}`, size: Buffer.byteLength(files[name]), html_url: `https://github.com/${repository}/blob/main/${folder}/${name}`, download_url: `https://raw.githubusercontent.com/${repository}/main/${folder}/${name}` }))));
+				assert.equal(url.searchParams.get("ref"), courseSourceRef);
+				void respond(JSON.stringify(Object.keys(files).map(name => ({ type: "file", name, path: `${folder}/${name}`, size: Buffer.byteLength(files[name]), html_url: `https://github.com/${repository}/blob/${courseSourceRef}/${folder}/${name}`, download_url: `https://raw.githubusercontent.com/${repository}/${courseSourceRef}/${folder}/${name}` }))));
 			}
 			else if (url.hostname === "raw.githubusercontent.com") {
 				sourceRequests++;
 				const name = url.pathname.split("/").at(-1);
-				assert.equal(url.pathname, `/${repository}/main/${folder}/${name}`);
+				assert.equal(url.pathname, `/${repository}/${courseSourceRef}/${folder}/${name}`);
 				assert.ok(Object.hasOwn(files, name));
 				void respond(files[name], "text/plain");
 			}
@@ -1406,12 +1438,18 @@ async function verifyPublishedCourse(courseId) {
 		// the two capstone targets. Pin published starter bytes independently.
 		for (const fixture of courseFixtures) {
 			({ repository, courseId, folder } = fixture);
+			courseSourceRef = Object.hasOwn(optionalStudioPacks, folder) ? optionalStudioRevision : folder.startsWith("DSCPP9-") ? benchmarkRevision : "main";
 			const { revision, standard, hashes, anchor } = fixture;
 			referenceFixture = fixture.reference ?? false;
 			const mode = folder.endsWith("/java") ? "java" : "cpp";
 			const entryFile = mode === "java" ? "Main.java" : "main.cpp";
 			await page.setViewport({ width: folder.startsWith("CPPI5") || folder === "CPPI4-Resource-Safe-File-Processor/starter" || folder === "CPPI3-Inventory-Indexer/starter" || folder === "CPPI2-Recursive-Maze-Search/starter" || folder === "CPPI1-Import-and-Reject-Bad-Rows/starter" || folder === "CPPI1-Saveable-Task-Manager/starter" || folder === "CPPI0-Build-and-Debug-Checkpoint/starter" || folder.startsWith("CPPM0-Lifetime") || folder === "CPPM5-Profile-Posts-Starter" || folder === "CPPM5-Modern-Ownership-Reflection" || folder.startsWith("PTJ1") || folder.startsWith("CPPF1") || folder.startsWith("CPPF3-Number-Guesser") || folder.startsWith("CPPF4-Person-Class/") || folder.startsWith("CPPF5-Bank-Accounts/") || folder.startsWith("CPPF6-Defanging-a-Website-URL/") || folder.startsWith("CPPF7-Matrix-Addition/") || folder.startsWith("CPPF8-Profile-Posts/") || mode === "java" ? 390 : 1280, height: 900 });
 			files = await readStarter(repository, revision, folder, hashes);
+			const optionalStudio = optionalStudioPacks[folder];
+			const optionalReferenceFolder = optionalStudio && folder.replace(/starter$/, "solution");
+			const optionalReference = optionalStudio && (referenceFixture ? files : await readStarter(
+				repository, revision, optionalReferenceFolder, optionalStudioPacks[optionalReferenceFolder].hashes
+			));
 			if (Object.hasOwn(pointerPacks, folder)) {
 				const referenceFolder = folder.replace(/-Starter$/, "");
 				pointerReferenceCode[folder] = (await readStarter(repository, revision, referenceFolder, pointerReferences[referenceFolder]))["main.cpp"];
@@ -1477,7 +1515,7 @@ async function verifyPublishedCourse(courseId) {
 			courseFixture = true;
 			assert.ok(anchor);
 			await page.goto(`${origin}/courses#${courseId}-${anchor}`, { waitUntil: "domcontentloaded" });
-			const selector = folder.startsWith("CPPI6-Enum-") ? referenceFixture ? "a.resource-link.is-solution[href*='cppi6-state-review']" : "a[href='https://github.com/instruction-material/CPP-Level-3/blob/main/CPPI6-Enum-vs-Polymorphic-State-Review/WORKSHEET.md']" : folder.startsWith("CPPI5-Template-") ? referenceFixture ? "a.resource-link.is-solution[href*='reference-pack-v1']" : "a[href='https://github.com/instruction-material/CPP-Level-3/blob/main/CPPI5-Template-Error-Reading-Drill/WORKSHEET.md']" : `a[href='https://github.com/${repository}/tree/main/${folder}']:not(.is-ide-starter)`;
+			const selector = folder.startsWith("CPPI6-Enum-") ? referenceFixture ? "a.resource-link.is-solution[href*='cppi6-state-review']" : "a[href='https://github.com/instruction-material/CPP-Level-3/blob/main/CPPI6-Enum-vs-Polymorphic-State-Review/WORKSHEET.md']" : folder.startsWith("CPPI5-Template-") ? referenceFixture ? "a.resource-link.is-solution[href*='reference-pack-v1']" : "a[href='https://github.com/instruction-material/CPP-Level-3/blob/main/CPPI5-Template-Error-Reading-Drill/WORKSHEET.md']" : `a[href='https://github.com/${repository}/tree/${courseSourceRef}/${folder}']:not(.is-ide-starter)`;
 			await revealCourseSource(page, selector);
 			// Seed a saved attempt only after the prior IDE has finished unloading.
 			// Its newer timestamp lets the storage reader reconcile the legacy mirror
@@ -1880,14 +1918,26 @@ async function verifyPublishedCourse(courseId) {
 			if ((folder.startsWith("CPPI6-Enum-") || folder.startsWith("CPPI5-Template-")) && !referenceFixture) {
 				await page.waitForFunction((selector, label) => [...document.querySelector(selector)?.closest(".lesson-item").querySelectorAll(".item-content-markdown a") ?? []].some(action => action.textContent.trim() === label && action.getAttribute("href")?.startsWith("/ide?")), {}, selector, folder.startsWith("CPPI6-Enum-") ? "Open separate state review practice" : "Open separate template practice");
 			}
-			const href = (folder.startsWith("CPPI6-Enum-") || folder.startsWith("CPPI5-Template-")) ? await page.$eval(selector, (link, reference, label) => reference ? link.getAttribute("href") : [...link.closest(".lesson-item").querySelectorAll(".item-content-markdown a")].find(action => action.textContent.trim() === label)?.getAttribute("href"), referenceFixture, folder.startsWith("CPPI6-Enum-") ? "Open separate state review practice" : "Open separate template practice") : await page.$eval(selector, link => [...link.closest(".lesson-item").querySelectorAll(".is-ide-starter")].find(action => new URL(action.href).searchParams.get("starterUrl") === link.href)?.getAttribute("href"));
+			const href = optionalStudio && !referenceFixture
+				? await page.$eval(selector, (link) => [...link.closest(".lesson-item").querySelectorAll(".item-content-markdown a")]
+					.find(action => action.textContent.trim() === "Open current starter separately")?.getAttribute("href"))
+				: (folder.startsWith("CPPI6-Enum-") || folder.startsWith("CPPI5-Template-")) ? await page.$eval(selector, (link, reference, label) => reference ? link.getAttribute("href") : [...link.closest(".lesson-item").querySelectorAll(".item-content-markdown a")].find(action => action.textContent.trim() === label)?.getAttribute("href"), referenceFixture, folder.startsWith("CPPI6-Enum-") ? "Open separate state review practice" : "Open separate template practice") : await page.$eval(selector, link => [...link.closest(".lesson-item").querySelectorAll(".is-ide-starter")].find(action => new URL(action.href).searchParams.get("starterUrl") === link.href)?.getAttribute("href"));
 			assert.ok(href, "The selected source has its own IDE action");
 			const params = new URL(href, origin).searchParams;
 			assert.equal(params.get("mode"), mode);
-			assert.equal(params.get("starterUrl"), `https://github.com/${repository}/tree/main/${folder}`);
+			assert.equal(params.get("starterUrl"), `https://github.com/${repository}/tree/${courseSourceRef}/${folder}`);
 			assert.equal(sourceRequests, before, "Catalog choices never fetch source without consent");
 			const key = params.get("projectKey");
 			assert.ok(key);
+			const optionalResumeHref = optionalStudio && !referenceFixture
+				? await page.$$eval(".item-content-markdown a", (links, key) =>
+					links.find(link => link.textContent.trim() === "Continue this studio project" &&
+						new URL(link.href).searchParams.get("projectKey") === key)?.getAttribute("href"), key)
+				: null;
+			if (optionalStudio && !referenceFixture) {
+				assert.ok(optionalResumeHref, "An optional activity links to the same saved attempt");
+				assert.equal(new URL(optionalResumeHref, origin).searchParams.has("starterUrl"), false);
+			}
 			courseFixture = false;
 			await page.goto(new URL(href, origin).href, { waitUntil: "domcontentloaded" });
 			await page.waitForSelector("[data-testid='ide-route-import-confirm']");
@@ -1908,13 +1958,14 @@ async function verifyPublishedCourse(courseId) {
 			await page.waitForFunction(mode => document.querySelector(".cm-content")?.textContent.includes(mode === "java" ? "public class Main" : "#include"), {}, mode);
 			assert.equal(sourceRequests, before + 1 + Object.keys(files).length);
 			await openProjectSidebar(page);
-			if (((Object.hasOwn(dynamicMemoryPacks, folder) || Object.hasOwn(capstonePacks, folder)) && folder.endsWith("-Starter")) || (isNativeContractPack(folder) && folder.endsWith("/starter"))) {
+			if (((Object.hasOwn(dynamicMemoryPacks, folder) || Object.hasOwn(capstonePacks, folder)) && folder.endsWith("-Starter")) || (isNativeContractPack(folder) && folder.endsWith("/starter")) || (optionalStudio && !referenceFixture)) {
 				const untouched = await downloadProjectFiles(page);
 				assert.deepEqual(untouched, files);
 				const directory = join(temporary, `${folder.replaceAll("/", "-")}-untouched`);
 				await mkdir(directory);
 				for (const [name, content] of Object.entries(untouched)) await writeFile(join(directory, name), content);
-				if (Object.hasOwn(statePacks, folder)) await verifyStateProjectExport(directory, folder, runNative);
+				if (optionalStudio) await verifyOptionalStudioExport(directory, optionalStudio.expectedOutput, false);
+				else if (Object.hasOwn(statePacks, folder)) await verifyStateProjectExport(directory, folder, runNative);
 				else if (Object.hasOwn(recordPacks, folder)) await verifyTaskRecordExport(directory, folder, runNative, true);
 				else if (Object.hasOwn(ownershipPacks, folder)) await verifyNodeOwnershipExport(directory, folder, runNative);
 				else if (Object.hasOwn(setupPacks, folder)) await verifySetupExport(directory, runNative, true);
@@ -1944,7 +1995,7 @@ async function verifyPublishedCourse(courseId) {
 			const firstLine = files[entryFile].split("\n").find(line => line.trim());
 			await page.waitForFunction(line => document.querySelector(".cm-content")?.textContent.includes(line), {}, firstLine);
 			const modifier = await page.evaluate(() => /Mac/.test(navigator.platform) ? "Meta" : "Control");
-			const completed = Object.hasOwn(statePacks, folder) ? files[entryFile] : Object.hasOwn(recordPacks, folder) ? completeTaskRecordFile(folder, files[entryFile], recordReferenceFiles[folder]) : Object.hasOwn(ownershipPacks, folder) ? files[entryFile] : Object.hasOwn(setupPacks, folder) ? completeSetupFile(folder, entryFile, files[entryFile], setupReferenceFiles[folder]) : Object.hasOwn(graphPacks, folder) ? completeGraphFile(folder, files[entryFile], graphReferenceFiles[folder]?.[entryFile]) : Object.hasOwn(roverPacks, folder) ? completeRoverFile(folder, entryFile, files[entryFile], roverReferenceFiles[folder]) : Object.hasOwn(valueTemplatePacks, folder) ? completeValueTemplateFile(folder, files[entryFile], valueTemplateReferenceFiles[folder]) : Object.hasOwn(fileProcessorPacks, folder) ? completeFileProcessorFile(folder, files[entryFile], fileProcessorReferenceFiles[folder]) : Object.hasOwn(inventoryPacks, folder) ? completeInventoryFile(folder, files[entryFile], inventoryReferenceFiles[folder]) : Object.hasOwn(mazeSearchPacks, folder) ? completeMazeSearchFile(folder, entryFile, files[entryFile], mazeSearchReferenceFiles[folder]) : Object.hasOwn(rowImportPacks, folder) ? completeRowImportFile(folder, entryFile, files[entryFile], rowImportReferenceFiles[folder]) : Object.hasOwn(taskManagerPacks, folder) ? completeTaskManagerFile(folder, entryFile, files[entryFile], taskManagerReferenceFiles[folder]) : Object.hasOwn(checkpointPacks, folder) ? completeBuildDebugFile(folder, entryFile, files[entryFile]) : Object.hasOwn(capstoneFolders, folder) ? completeManualCapstoneFile(folder, entryFile, files[entryFile], capstoneReferenceFiles[folder]) : Object.hasOwn(dynamicMemoryFolders, folder) ? completeDynamicMemoryFile(folder, entryFile, files[entryFile], dynamicMemoryReferenceFiles[folder]) : completeMemoryAttempt(folder, files[entryFile]);
+			const completed = optionalReference ? optionalReference[entryFile] : Object.hasOwn(statePacks, folder) ? files[entryFile] : Object.hasOwn(recordPacks, folder) ? completeTaskRecordFile(folder, files[entryFile], recordReferenceFiles[folder]) : Object.hasOwn(ownershipPacks, folder) ? files[entryFile] : Object.hasOwn(setupPacks, folder) ? completeSetupFile(folder, entryFile, files[entryFile], setupReferenceFiles[folder]) : Object.hasOwn(graphPacks, folder) ? completeGraphFile(folder, files[entryFile], graphReferenceFiles[folder]?.[entryFile]) : Object.hasOwn(roverPacks, folder) ? completeRoverFile(folder, entryFile, files[entryFile], roverReferenceFiles[folder]) : Object.hasOwn(valueTemplatePacks, folder) ? completeValueTemplateFile(folder, files[entryFile], valueTemplateReferenceFiles[folder]) : Object.hasOwn(fileProcessorPacks, folder) ? completeFileProcessorFile(folder, files[entryFile], fileProcessorReferenceFiles[folder]) : Object.hasOwn(inventoryPacks, folder) ? completeInventoryFile(folder, files[entryFile], inventoryReferenceFiles[folder]) : Object.hasOwn(mazeSearchPacks, folder) ? completeMazeSearchFile(folder, entryFile, files[entryFile], mazeSearchReferenceFiles[folder]) : Object.hasOwn(rowImportPacks, folder) ? completeRowImportFile(folder, entryFile, files[entryFile], rowImportReferenceFiles[folder]) : Object.hasOwn(taskManagerPacks, folder) ? completeTaskManagerFile(folder, entryFile, files[entryFile], taskManagerReferenceFiles[folder]) : Object.hasOwn(checkpointPacks, folder) ? completeBuildDebugFile(folder, entryFile, files[entryFile]) : Object.hasOwn(capstoneFolders, folder) ? completeManualCapstoneFile(folder, entryFile, files[entryFile], capstoneReferenceFiles[folder]) : Object.hasOwn(dynamicMemoryFolders, folder) ? completeDynamicMemoryFile(folder, entryFile, files[entryFile], dynamicMemoryReferenceFiles[folder]) : completeMemoryAttempt(folder, files[entryFile]);
 			const edited = `${completed}\n// Browser workflow edit\n`;
 			expectedFiles[entryFile] = edited;
 			await page.click(".cm-content");
@@ -2003,14 +2054,18 @@ async function verifyPublishedCourse(courseId) {
 			// below; the limited browser interpreter is not its execution gate.
 			const exported = await downloadProjectFiles(page);
 			assert.deepEqual(exported, expectedFiles);
-			const directory = join(temporary, `${isNativeContractPack(folder) ? folder.replaceAll("/", "-") : folder.split("/")[0]}-${mode}`);
+			const directory = join(temporary, `${isNativeContractPack(folder) || optionalStudio ? folder.replaceAll("/", "-") : folder.split("/")[0]}-${mode}`);
 			await mkdir(directory);
 			for (const [name, content] of Object.entries(exported)) {
 				const path = join(directory, name);
 				await mkdir(dirname(path), { recursive: true });
 				await writeFile(path, content);
 			}
-			await compileExport(directory, Object.keys(exported), mode, standard, isNativeContractPack(folder));
+			await compileExport(directory, Object.keys(exported), mode, standard, isNativeContractPack(folder) || Boolean(optionalStudio));
+			if (optionalStudio) {
+				await verifyOptionalStudioExport(directory, optionalStudio.expectedOutput, true);
+				record("verified-native-optional-studio-export", { folder, fileCount: Object.keys(exported).length, ordinaryAndSanitized: true });
+			}
 			if (Object.hasOwn(statePacks, folder)) {
 				await verifyStateProjectExport(directory, folder, runNative);
 				record("verified-native-state-project-export", { folder, fileCount: Object.keys(exported).length, ordinaryAndSanitized: true, originalDemonstration: true, learnerTasksPreserved: !referenceFixture, windowModels: folder.startsWith("DSCPP3") && referenceFixture ? 320 : null, malformedReloads: folder.startsWith("DSCPP4") ? 17 : null, mazeLayouts: folder.startsWith("DSCPP4") ? 37 : null, sortCases: folder.startsWith("DSCPP5") && referenceFixture ? 3816 : null, partitionCases: folder.startsWith("DSCPP5") && referenceFixture ? 516 : null, pivotCases: folder.startsWith("DSCPP5") && referenceFixture ? 516 : null });
@@ -2021,7 +2076,7 @@ async function verifyPublishedCourse(courseId) {
 			}
 			if (Object.hasOwn(ownershipPacks, folder)) {
 				await verifyNodeOwnershipExport(directory, folder, runNative);
-				record("verified-native-node-ownership-export", { folder, fileCount: Object.keys(exported).length, ordinaryAndSanitized: true, copyAndMoveRejected: true, independentLifetimes: 32, learnerTasksPreserved: !referenceFixture });
+				record("verified-native-node-ownership-export", { folder, fileCount: Object.keys(exported).length, ordinaryAndSanitized: true, copyAndMoveRejected: referenceFixture || !folder.startsWith("DSCPP9-"), independentLifetimes: !referenceFixture && folder.startsWith("DSCPP9-") ? null : 32, learnerTasksPreserved: !referenceFixture });
 			}
 			if (Object.hasOwn(setupPacks, folder)) {
 				await verifySetupExport(directory, runNative);
@@ -2046,7 +2101,8 @@ async function verifyPublishedCourse(courseId) {
 			if (Object.hasOwn(mazeSearchPacks, folder)) await verifyMazeSearchExport(directory, runNative);
 			if (Object.hasOwn(checkpointPacks, folder)) await verifyBuildDebugExport(directory, runNative);
 			if (folder.startsWith("CPPM")) await verifyMemoryExport(directory, folder);
-			await page.reload({ waitUntil: "domcontentloaded" });
+			if (optionalResumeHref) await page.goto(new URL(optionalResumeHref, origin).href, { waitUntil: "domcontentloaded" });
+			else await page.reload({ waitUntil: "domcontentloaded" });
 			await openProjectSidebar(page);
 			await page.waitForFunction(name => [...document.querySelectorAll(".file-button")].some(button => button.textContent.includes(name)), {}, entryFile);
 			await selectProjectFile(page, entryFile);
@@ -2161,7 +2217,7 @@ async function verifyPublishedCourse(courseId) {
 				if (Object.hasOwn(recordPacks, folder)) assert.equal(freshKey, `${courseId}:dscpp1-task-record:current-pack-v1`);
 				if (Object.hasOwn(ownershipPacks, folder)) {
 					const unit = folder.split("-")[0].toLowerCase();
-					assert.equal(freshKey, `${courseId}:${unit}-node-ownership:current-pack-v1`);
+					assert.equal(freshKey, `${courseId}:${unit}-${unit === "dscpp9" ? "benchmark-contract" : "node-ownership"}:current-pack-v1`);
 				}
 				courseFixture = false;
 				await page.goto(new URL(freshHref, origin).href, { waitUntil: "domcontentloaded" });

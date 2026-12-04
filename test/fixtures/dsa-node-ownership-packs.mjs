@@ -1,4 +1,5 @@
 export const ownershipRevision = "c6645c2bd977b793c45d440f75e5ac177d6ffe93";
+export const benchmarkRevision = "e62534134ac58e69e18d92bd12d2ce4647719ca9";
 export const ownershipPacks = {
 	"DSCPP6-Template-Linked-List/starter": {
 		"main.cpp": "c74c5922f9416fbbc3de0b79122c4f4360a47ff33ca28f1e889e0bbe705f2697"
@@ -18,8 +19,11 @@ export const ownershipPacks = {
 	"DSCPP8-AVL-Tree/solution": {
 		"main.cpp": "eff34380fafeac3e3c2eb7ede0605a36990d2ed3e3698f4b949d776f572f185d"
 	},
+	"DSCPP9-Performance-Benchmarks/starter": {
+		"main.cpp": "b1de9902f0571afada62bc748e9d3819a49a542fb0d637576830f06dd46d8a27"
+	},
 	"DSCPP9-Performance-Benchmarks/solution": {
-		"main.cpp": "c1931bc4a80ee68fe9cb753ec572a49e6922e2350bcd06fb0a974e1879c4c380"
+		"main.cpp": "63599645b3cf5e984c176eb030236cf0dedcb37cbbee5cc2d13aa43e23b52c64"
 	}
 };
 export const ownershipAnchors = {

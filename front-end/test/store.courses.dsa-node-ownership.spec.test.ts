@@ -52,6 +52,29 @@ describe("node-owning course native build directions", () => {
 						expect(item.solutionLink).toMatch(/\/solution$/);
 					else expect(item.solutionLink).toBeUndefined();
 				}
+				if (folder === "DSCPP9-Performance-Benchmarks") {
+					expect(item.projectLink).toMatch(/\/tree\/[a-f0-9]{40}\//u);
+					expect(item.id).toBe(
+						`${courseId}-dscpp9-benchmarking-and-data-structure-tradeoffs-curriculum-core-project-benchmarking-and-data-structure-tradeoffs`
+					);
+					if (role === "instructor") {
+						expect(item.solutionLink).toBe(
+							item.projectLink!.replace(/starter$/u, "solution")
+						);
+					}
+					expect(item.content).toContain("./benchmark-check --check");
+					const separate = item.content.match(
+						/\[Open current starter separately\]\((\/ide\?[^)]+)\)/u
+					);
+					const params = new URL(
+						separate![1],
+						"https://classes.local"
+					).searchParams;
+					expect(params.get("starterUrl")).toBe(item.projectLink);
+					expect(params.get("projectKey")).toBe(
+						`${courseId}:dscpp9-benchmark-contract:current-pack-v1`
+					);
+				}
 				for (const sourceRole of role === "learner"
 					? ["starter"]
 					: ["starter", "solution"]) {

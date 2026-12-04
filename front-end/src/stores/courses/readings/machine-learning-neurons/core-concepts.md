@@ -38,6 +38,14 @@ The output neuron consumes the hidden activations, not the original inputs again
 
 With `x2=0` and all other values unchanged, both hidden logits are 1. Each hidden activation is approximately 0.731059, and the final output becomes `8*sigmoid(1)+1`, approximately 6.848469. Trace those intermediate values before running the changed case.
 
+## Check an identity shortcut
+
+A residual block with an identity shortcut can compute `output = x + F(x)` by adding two arrays of the same shape. The shortcut passes `x` directly, and the learned branch `F(x)` supplies a correction. If `F(x)` is zero in every component, this sum reproduces `x`.
+
+For `x = [2, -3]`, a correction of `[0, 0]` gives `[2, -3]`. A correction of `[1, -2]` gives `[3, -5]`. Predict the result of setting `F(x) = x`, then compare with the identity result. Setting the branch output to zero is a statement about its output, independent of how its weights, biases and activations produce that output.
+
+This example concerns the addition itself. A separate operation after the sum can change the result. Apply ReLU to the unchanged `[2, -3]` sum to see why the second component then becomes zero. [Original residual-network paper](https://arxiv.org/abs/1512.03385)
+
 ## Turn loss into an update
 
 Training adds labelled examples, a loss and a rule for changing parameters. Consider just the first sigmoid neuron, its original inputs and a target label `y=1`. Binary cross-entropy for this one example is `-log(p)`, where `p=sigmoid(3)`. The loss is approximately 0.048587.

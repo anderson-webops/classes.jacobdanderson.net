@@ -797,7 +797,9 @@ function hasLessonBackbone(item: {
 	return (
 		(item.contentKind === "reading" &&
 			wordCount(item.content) >= 80 &&
-			/^```(?:html|css|javascript|swift)\n[\s\S]+?\n```/m.test(item.content)) ||
+			/^```(?:html|css|javascript|swift)\n[\s\S]+?\n```/m.test(
+				item.content
+			)) ||
 		(item.contentKind === "reading" &&
 			wordCount(item.content) >= 120 &&
 			(item.content.match(/^## /gm)?.length ?? 0) >= 2 &&
@@ -2020,8 +2022,8 @@ describe("course text quality normalization", () => {
 			expect(corpus).toMatch(
 				/\*\*Focus:\*\* [^.\n]+ proof work starts with a smallest-case trace, then confirms the implementation against sample output and one adversarial boundary case/
 			);
-			expect(corpus).toMatch(
-				/After [^.\n]+ samples and custom cases pass, compare against the reference and record one difference in invariant, complexity, or edge-case handling/
+			expect(corpus).toContain(
+				"Match its prefix entries to the learner invariant"
 			);
 			expect(corpus).not.toContain(
 				"After the local lab works, compare against the reference and record one difference in evidence capture, boundary assumptions, defensive control, or rollback path"
@@ -2201,9 +2203,10 @@ describe("course text quality normalization", () => {
 			expect(corpus).toMatch(
 				/Try program, PROGRAM, a space-padded program, an empty answer, a cancelled prompt and wrong/
 			);
-			expect(corpus).toMatch(
+			expect(corpus).not.toMatch(
 				/Build the core [^.\n]+ first, then add one diagnostic, error path, or data-structure detail at a time/
 			);
+			expect(corpus).toContain("Sample rows 1–5 are measured batches");
 			expect(corpus).toContain(
 				"Record predicted and observed scores for both policies in CASES.md"
 			);
@@ -2445,7 +2448,9 @@ describe("course text quality normalization", () => {
 			);
 			expect(corpus).toContain("rerun cleanly with predictable output");
 			expect(corpus).toContain("PyGame development");
-			expect(corpus).toContain("Use @State for transient view-owned data");
+			expect(corpus).toContain(
+				"Use @State for transient view-owned data"
+			);
 			expect(corpus).toContain("Linux systems practice");
 			expect(corpus).toContain("network systems practice");
 			expect(corpus).toContain("AP CSA Java reasoning");
@@ -2780,13 +2785,11 @@ describe("course text quality normalization", () => {
 		);
 
 		expect(corpus).toContain(
-			"C becomes useful for systems work once the source-file, object-file, and linked-program path is clear."
+			"Compile the objects separately and use `nm labels.o` to locate the symbol."
 		);
+		expect(corpus).toContain("AND keeps shared bits and gives `0x8`");
 		expect(corpus).toContain(
-			"Bitwise operators are data-shaping tools, not abstract truth tables alone."
-		);
-		expect(corpus).toContain(
-			"Heap allocation calls are explicit ownership decisions instead of generic ways to 'make more memory.'"
+			"Check size calculations and the returned pointer before storing elements."
 		);
 		expect(corpus).toContain(
 			"Transfer Practice: Compare compiler results at classification boundaries"
@@ -2888,7 +2891,8 @@ describe("course text quality normalization", () => {
 					},
 					{
 						title: "UB 24 Why Did the Cow Cross the Road III Java",
-						subject: "UB 24 Why Did the Cow Cross the Road III Java",
+						subject:
+							"UB 24 Why Did the Cow Cross the Road III Java",
 						expectedText: "cowqueue.out contains 7"
 					}
 				]
@@ -2903,12 +2907,10 @@ describe("course text quality normalization", () => {
 							"Core Project: Signal Repairs and Native Window Setup"
 					},
 					{
-						title: "Why Did the Cow Cross the Road III",
-						subject: "Why Did the Cow Cross the Road III"
-					},
-					{
-						title: "Paired Up",
-						subject: "Paired Up"
+						title: "Silver Log: Setup and Window Reasoning",
+						subject: "Silver Log: Setup and Window Reasoning",
+						expectedText:
+							"record one structural idea, one failed approach"
 					}
 				]
 			},
@@ -2945,30 +2947,66 @@ describe("course text quality normalization", () => {
 				...module.curriculum,
 				...module.supplementalProjects
 			];
-			const contents = setupModule.items.map(({ title, subject, expectedText }) => {
-				const item = moduleItems.find(item => item.title === title);
-				expect(item, `${setupModule.courseId}: ${title}`).toBeTruthy();
-				expect(
-					item?.content,
-					`${setupModule.courseId}: ${title}`
-				).toContain(
-					expectedText ??
-					(setupModule.courseId === "usaco-gold" ||
-						(["usaco-bronze", "usaco-silver"].includes(
-							setupModule.courseId
-						) &&
-							title.startsWith("Core Project:"))
-						? `## ${subject}`
-						: `**${subject}**`)
-				);
+			const contents = setupModule.items.map(
+				({ title, subject, expectedText }) => {
+					const item = moduleItems.find(item => item.title === title);
+					expect(
+						item,
+						`${setupModule.courseId}: ${title}`
+					).toBeTruthy();
+					expect(
+						item?.content,
+						`${setupModule.courseId}: ${title}`
+					).toContain(
+						expectedText ??
+							(setupModule.courseId === "usaco-gold" ||
+							(["usaco-bronze", "usaco-silver"].includes(
+								setupModule.courseId
+							) &&
+								title.startsWith("Core Project:"))
+								? `## ${subject}`
+								: `**${subject}**`)
+					);
 
-				return item?.content ?? "";
-			});
+					return item?.content ?? "";
+				}
+			);
 
 			expect(
 				new Set(contents),
 				`${setupModule.courseId} setup project prompts`
 			).toHaveProperty("size", contents.length);
+		}
+	});
+
+	it("places Silver practice with its algorithm while preserving saved identities", async () => {
+		const course = await loadRawCourse("usaco-silver");
+		expect(course).not.toBeNull();
+
+		for (const practice of [
+			{
+				module: "Unit 2: DFS, BFS, Flood Fill, Trees, and Functional Graphs",
+				title: "Count Cross: Road-Free Components",
+				savedId: "why-did-the-cow-cross-the-road-iii",
+				check: "Reverse a road record without changing the result"
+			},
+			{
+				module: "Unit 3: Sorting, Two Pointers, Compression, and Binary Search",
+				title: "Paired Up: Grouped Extremes",
+				savedId: "paired-up",
+				check: "Compare against all pairings on tiny expanded inputs"
+			}
+		]) {
+			const module = course?.modules.find(
+				module => module.title === practice.module
+			);
+			const item = module?.supplementalProjects.find(
+				item => item.title === practice.title
+			);
+			expect(item?.id, practice.title).toBe(
+				`usaco-silver-uss0-setup-and-silver-transition-supplemental-${practice.savedId}`
+			);
+			expect(item?.content, practice.title).toContain(practice.check);
 		}
 	});
 
@@ -3007,41 +3045,50 @@ describe("course text quality normalization", () => {
 	it.each([
 		["usaco-silver", 7],
 		["usaco-gold", 8]
-	] as const)("keeps the authored examples visible in %s", async (id, count) => {
-		const course = await loadRawCourse(id);
-		const modules = course?.modules.slice(0, count) ?? [];
-		expect(modules).toHaveLength(count);
+	] as const)(
+		"keeps the authored examples visible in %s",
+		async (id, count) => {
+			const course = await loadRawCourse(id);
+			const modules = course?.modules.slice(0, count) ?? [];
+			expect(modules).toHaveLength(count);
 
-		for (const module of modules) {
-			const reading = module.curriculum.find(item =>
-				item.title.endsWith("Core Concepts")
+			for (const module of modules) {
+				const reading = module.curriculum.find(item =>
+					item.title.endsWith("Core Concepts")
+				);
+				expect(reading?.contentKind, module.title).toBe("reading");
+				expect(reading?.content, module.title).toContain(
+					"**Worked example**"
+				);
+				expect(reading?.content, module.title).toContain(
+					"**Mastery check**"
+				);
+				expect(reading?.content, module.title).not.toContain(
+					"**Concept path:**"
+				);
+			}
+
+			const tier = id.slice("usaco-".length);
+			const bank = course?.modules.find(module =>
+				module.title.endsWith("Problem Bank")
 			);
-			expect(reading?.contentKind, module.title).toBe("reading");
-			expect(reading?.content, module.title).toContain("**Worked example**");
-			expect(reading?.content, module.title).toContain("**Mastery check**");
-			expect(reading?.content, module.title).not.toContain("**Concept path:**");
+			const guide = bank?.curriculum.find(
+				item => item.title === "Problem Bank Scope Guide"
+			);
+			const legacyIdPrefix = `${id}-optional-${tier}-problem-bank-supplemental`;
+			expect(guide?.aliases).toEqual([
+				`${legacyIdPrefix}-core-project-optional-${tier}-problem-bank`,
+				`${legacyIdPrefix}-problem-bank-full-${tier}-repo`
+			]);
+			expect(guide?.projectLink).toBeUndefined();
+			expect(guide?.content.match(/\/tree\/main\)/g)).toHaveLength(1);
+			expect(
+				bank?.supplementalProjects.some(item =>
+					item.projectLink?.endsWith("/tree/main")
+				)
+			).toBe(false);
 		}
-
-		const tier = id.slice("usaco-".length);
-		const bank = course?.modules.find(module =>
-			module.title.endsWith("Problem Bank")
-		);
-		const guide = bank?.curriculum.find(
-			item => item.title === "Problem Bank Scope Guide"
-		);
-		const legacyIdPrefix = `${id}-optional-${tier}-problem-bank-supplemental`;
-		expect(guide?.aliases).toEqual([
-			`${legacyIdPrefix}-core-project-optional-${tier}-problem-bank`,
-			`${legacyIdPrefix}-problem-bank-full-${tier}-repo`
-		]);
-		expect(guide?.projectLink).toBeUndefined();
-		expect(guide?.content.match(/\/tree\/main\)/g)).toHaveLength(1);
-		expect(
-			bank?.supplementalProjects.some(item =>
-				item.projectLink?.endsWith("/tree/main")
-			)
-		).toBe(false);
-	});
+	);
 
 	it("keeps USACO practice blocks contest-specific instead of scaffold-labeled", async () => {
 		const courses = await Promise.all([
@@ -3064,8 +3111,13 @@ describe("course text quality normalization", () => {
 		expect(corpus).not.toMatch(/Target skill:/i);
 		expect(corpus).not.toMatch(/Practice focus:/i);
 		expect(corpus).not.toMatch(/The goal is to/i);
-		const barn = findItem(courses[0]!, /^UB 12 Barn Repair Java: Guided Example$/);
-		expect(barn.content).toContain("The six empty stalls between the groups");
+		const barn = findItem(
+			courses[0]!,
+			/^UB 12 Barn Repair Java: Guided Example$/
+		);
+		expect(barn.content).toContain(
+			"The six empty stalls between the groups"
+		);
 		expect(barn.content).toContain("from 10 to 4");
 		expect(corpus).toContain("US Berry Picking: Practice Studio");
 		expect(corpus).toContain(
@@ -3080,7 +3132,10 @@ describe("course text quality normalization", () => {
 		const courseEvidence = {
 			"c-level-1": ["the caller observes 7", "position 2"],
 			"cpp-level-2": ["row 1 starts at index 3", "expected sum 19"],
-			"cpp-level-3": ["rejected for its missing argument", "blue and red once each"]
+			"cpp-level-3": [
+				"rejected for its missing argument",
+				"blue and red once each"
+			]
 		};
 		const appendixTitles = [
 			"C++ Levels 1-3 Concept Matrix and Placement",
@@ -3100,7 +3155,10 @@ describe("course text quality normalization", () => {
 
 			const text = course.modules
 				.filter(module => appendixTitles.includes(module.title))
-				.flatMap(module => [...module.curriculum, ...module.supplementalProjects])
+				.flatMap(module => [
+					...module.curriculum,
+					...module.supplementalProjects
+				])
 				.map(item => item.content)
 				.join("\n");
 			for (const evidence of courseEvidence[courseId]) {
@@ -3504,16 +3562,21 @@ describe("course text quality normalization", () => {
 			"utf8"
 		);
 		const advanced = course?.modules.find(
-			module => module.title === "Optional Advanced Java Engineering Sequence"
+			module =>
+				module.title === "Optional Advanced Java Engineering Sequence"
 		);
 		expect(advanced).toBeDefined();
 		const advancedTrackText = [
 			...advanced!.curriculum,
 			...advanced!.supplementalProjects
-		].map(item => item.content).join("\n");
+		]
+			.map(item => item.content)
+			.join("\n");
 
 		expect(advancedTrackText).not.toMatch(/\bCover:/);
-		expect(advancedTrackText).not.toMatch(/Start with a small buggy service/i);
+		expect(advancedTrackText).not.toMatch(
+			/Start with a small buggy service/i
+		);
 		expect(source).not.toMatch(/\bshould\b/i);
 		expect(corpus).toContain(
 			"A class declared in package gradebook belongs under src/gradebook"
@@ -3521,9 +3584,7 @@ describe("course text quality normalization", () => {
 		expect(corpus).toContain(
 			"Generics are API contracts for reusable, type-safe code"
 		);
-		expect(corpus).toContain(
-			"Keep at most one batch of jobs outstanding"
-		);
+		expect(corpus).toContain("Keep at most one batch of jobs outstanding");
 		expect(corpus).toContain("Refactoring Transfer Practice");
 		expect(corpus).toContain("Priority Queue Transfer Practice");
 		expect(corpus).toContain("Graph Modeling Extension Practice");
@@ -3606,7 +3667,11 @@ describe("course text quality normalization", () => {
 			},
 			{
 				title: /Fruit Stand/,
-				required: ["1 for the orange", "2 for starfruit", "3 for the cherry"]
+				required: [
+					"1 for the orange",
+					"2 for starfruit",
+					"3 for the cherry"
+				]
 			}
 		];
 
@@ -3859,7 +3924,8 @@ describe("course text quality normalization", () => {
 		expect(goldItem?.contentKind).toBe("reading");
 		const goldContent = goldItem?.content ?? "";
 
-		const studioId = "usaco-gold-optional-historical-and-applied-gold-studios";
+		const studioId =
+			"usaco-gold-optional-historical-and-applied-gold-studios";
 		expect(goldContent).toContain(
 			`/courses#${studioId}-${studioId}-supplemental-treasure-chest`
 		);
@@ -3919,7 +3985,11 @@ describe("course text quality normalization", () => {
 			},
 			{
 				title: /^GrS13 Project 5: Turtle Collision$/,
-				required: ["strictly below 10", "previous one did not", "40-frame run"]
+				required: [
+					"strictly below 10",
+					"previous one did not",
+					"40-frame run"
+				]
 			},
 			{
 				title: /^GrS14 Supplemental Project 3: Paddle Rally$/,
@@ -5035,7 +5105,7 @@ describe("course text quality normalization", () => {
 			"Shortest-path work is a repeated relaxation problem"
 		);
 		expect(corpus).toContain(
-			"Height maintenance and balance factors are structural evidence"
+			"Verify every stored height by recomputing it from the current shape."
 		);
 		expect(corpus).toContain("Setup and Positioning Transfer Practice");
 		expect(corpus).toContain("Graph Navigation Transfer Practice");
@@ -5065,8 +5135,12 @@ describe("course text quality normalization", () => {
 		expect(corpus).not.toMatch(/\bsupplemental [23]\b/i);
 		expect(corpus).not.toMatch(/\bImplementation Lab\b/i);
 		expect(corpus).not.toMatch(/\bshould\b/i);
-		expect(corpus).toContain("Both executables link to the same formatter library.");
-		expect(corpus).toContain("add_test registers a runnable check with CTest.");
+		expect(corpus).toContain(
+			"Both executables link to the same formatter library."
+		);
+		expect(corpus).toContain(
+			"add_test registers a runnable check with CTest."
+		);
 		expect(corpus).toContain("Lifetime is part of architecture in C++");
 		expect(corpus).toContain(
 			"The design question is when an interface clarifies a seam"
@@ -5248,13 +5322,13 @@ describe("course text quality normalization", () => {
 		expect(corpus).not.toMatch(/\bImplementation Lab\b/i);
 		expect(corpus).not.toMatch(/\bshould\b/i);
 		expect(corpus).toContain(
-			"`grep`, `find`, `rg`, `sort`, `uniq`, `wc`, and `xargs` work as a family"
+			"searches the logs, including `app 1.log`, without reading `notes.txt`."
 		);
 		expect(corpus).toContain(
-			"File permissions and directory permissions behave differently"
+			"All ancestors must be traversable to reach an existing file."
 		);
 		expect(corpus).toContain(
-			"`journalctl` is the central way to read systemd-managed service output"
+			"`journalctl -u signal-garden.service -b -n 25 --no-pager`"
 		);
 		expect(corpus).toContain(
 			"Literal Search, Filename Boundaries and Three Outcomes"
@@ -5581,8 +5655,10 @@ describe("course text quality normalization", () => {
 			for (const sourceFolder of expectedSourceFolders) {
 				for (const role of ["starter", "solution"]) {
 					expect(
-						links.some(({ link }) =>
-							link === `${javaPracticeSource}/${sourceFolder}/${role}`
+						links.some(
+							({ link }) =>
+								link ===
+								`${javaPracticeSource}/${sourceFolder}/${role}`
 						),
 						`${sourceFolder}/${role}`
 					).toBe(true);
@@ -6457,7 +6533,9 @@ describe("course text quality normalization", () => {
 
 		const scratchLevel2Bridge = scratchLevel2!.modules
 			.find(module => module.title === "GM15 Scratch-to-Python Bridge")
-			?.curriculum.find(item => item.content.includes("A Scratch list uses position 1"));
+			?.curriculum.find(item =>
+				item.content.includes("A Scratch list uses position 1")
+			);
 		expect(scratchLevel2Bridge).toBeDefined();
 		expect(scratchLevel2Bridge!.content).toContain(
 			"A Scratch list uses position 1"
@@ -7819,7 +7897,9 @@ describe("course text quality normalization", () => {
 			} else if (courseId in authoredReadingCounts) {
 				expectAuthoredReadings(course, courseId);
 			} else if (courseId === "usaco-bronze-on-demand") {
-				expect(text).toContain("Record first-read complexity, attempt order, submission time, and judge outcome");
+				expect(text).toContain(
+					"Record first-read complexity, attempt order, submission time, and judge outcome"
+				);
 				expect(text).toContain("**Checkpoints:**");
 				expect(text).toContain("preserve the last attempt");
 			} else {
@@ -7956,7 +8036,10 @@ describe("course text quality normalization", () => {
 			} else if (courseId === "scratch-level-1-bootcamp") {
 				const checks = [
 					["Move one block", "x: 20 y: 10"],
-					["three turns of 120 degrees", "which version can reach Done"],
+					[
+						"three turns of 120 degrees",
+						"which version can reach Done"
+					],
 					["correct run ends at 2", "10, 3 and 30"],
 					["one near miss", "repeat the last input"]
 				];
@@ -7975,13 +8058,17 @@ describe("course text quality normalization", () => {
 					}
 				}
 			} else if (courseId === "usaco-bronze-on-demand") {
-				expect(text).toContain("predicted runtime and the judge result");
+				expect(text).toContain(
+					"predicted runtime and the judge result"
+				);
 			} else {
 				expect(text).toContain("**Setup:**");
 				expect(text).toContain("**Process:**");
 			}
 			expect(text).toContain(
-				courseId === "usaco-bronze-on-demand" ? "**Checkpoints:**" : "**Completion evidence:**"
+				courseId === "usaco-bronze-on-demand"
+					? "**Checkpoints:**"
+					: "**Completion evidence:**"
 			);
 			expect(text).not.toMatch(
 				/The .* connection matters because .* builds skill through repeated evidence/i
@@ -8017,7 +8104,9 @@ describe("course text quality normalization", () => {
 		expect(allCourseText(earlyReading!)).toContain(
 			"An inference is an idea drawn from clues"
 		);
-		expect(corpus).toContain("one successful delayed rewrite of a previously missed problem");
+		expect(corpus).toContain(
+			"one successful delayed rewrite of a previously missed problem"
+		);
 		for (const material of earlyElementaryAMaterials) {
 			for (const task of material.tasks) {
 				expect(allCourseText(earlyMath!), task.title).toContain(
@@ -9155,7 +9244,9 @@ describe("course text quality normalization", () => {
 		);
 		expect(reading?.contentKind).toBe("reading");
 		expect(reading?.content?.match(/^## /gm)).toHaveLength(4);
-		expect(reading?.content).not.toContain("static.classes.jacobdanderson.net");
+		expect(reading?.content).not.toContain(
+			"static.classes.jacobdanderson.net"
+		);
 	});
 
 	it("adds Pre-Algebra A reference archive from the math sequence", async () => {
@@ -11211,13 +11302,13 @@ describe("course text quality normalization", () => {
 		expect(corpus).not.toMatch(/\bImplementation Lab\b/i);
 		expect(corpus).not.toMatch(/\bshould\b/i);
 		expect(corpus).toContain(
-			"The assembly pipeline is an artifact flow: source becomes object code"
+			"GNU or Clang processes `.S` files before assembly."
 		);
 		expect(corpus).toContain(
-			"The System V AMD64 calling convention defines where the first arguments live"
+			"the first six go in `rdi`, `rsi`, `rdx`, `rcx`, `r8` and `r9`, in order."
 		);
 		expect(corpus).toContain(
-			"Instruction-level debugging treats a single machine instruction as the smallest meaningful step."
+			"`x/i $pc` shows the next instruction and `stepi` executes one machine instruction."
 		);
 		expect(corpus).toContain("Symbol Binding Transfer Investigation");
 		expect(corpus).toContain(
