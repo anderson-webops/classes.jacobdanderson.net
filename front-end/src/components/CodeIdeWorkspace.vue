@@ -1211,7 +1211,8 @@ const webProjectRequirement = computed(() => {
 		return "Runs from the exported index.html.";
 	const selected = webCourseResource(selectedProject.value?.starterUrl ?? "");
 	if (!selected) return "Requires a local web server.";
-	return selected.definition.workflow === "standalone"
+	return selected.definition.workflow === "standalone" ||
+		selected.definition.workflow === "offline-typescript"
 		? "Requires Node.js 24."
 		: "Requires Node.js 24 and the complete source repository's lockfile.";
 });
@@ -9419,8 +9420,9 @@ defineExpose({ stop: stopCurrentProject, runIsolated, releaseIsolatedPointer });
 								Edit
 								<strong>{{
 									selectedPythonFileIoPack.input
-								}}</strong>, select <strong>main.py</strong>,
-								and choose Run. Open
+								}}</strong
+								>, select <strong>main.py</strong>, and choose
+								Run. Open
 								<strong>{{
 									selectedPythonFileIoPack.output
 								}}</strong>

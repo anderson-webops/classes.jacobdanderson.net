@@ -139,6 +139,29 @@ describe("python project routes", () => {
 		}
 	);
 
+	it.each(["user", "course-code"] as const)(
+		"stores an exported TypeScript source project for a %s owner",
+		async owner => {
+			const files = [
+				{ name: "logParser.ts", content: "export const count: number = 2;", encoding: "text" },
+				{ name: "README.md", content: "Synthetic logs", encoding: "text" }
+			];
+			await withPythonProjectRoute(async baseUrl => {
+				const response = await postJson(baseUrl, {
+					mode: "web",
+					files,
+					activeFileName: "logParser.ts",
+					courseID: "network-security",
+					courseProjectKey: "network-security:log-parser:starter:web-source-v1"
+				});
+				expect(response.status).toBe(201);
+				const body = await response.json();
+				expect(body.project.files).toEqual(files);
+				expect(body.project.activeFileName).toBe("logParser.ts");
+			}, owner, "network-security");
+		}
+	);
+
 	it.each([
 		{ name: "../main.js", encoding: "text" },
 		{ name: "main.py", encoding: "text" },

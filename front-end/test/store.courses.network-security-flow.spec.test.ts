@@ -1,8 +1,23 @@
 import fs from "node:fs";
 import path from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import {
+	isPythonIdeRunnableFile,
+	isValidPythonFileName,
+	loadPythonIdeStarterFilesFromGitHub,
+	pythonIdeModeForCourseResource
+} from "@/modules/pythonIde";
+import { webBuildInstructions } from "@/modules/webBuildInstructions";
+import {
+	webCourseProjectKey,
+	webCourseResourceUrl
+} from "@/modules/webProjectResources";
 import { loadRawCourse } from "@/stores/courses/index";
 import { networkSecurityCourse } from "@/stores/courses/network-security";
+import {
+	isWebProjectSourcePath as apiWebProjectSourcePath,
+	isWebProjectTextPath as apiWebProjectTextPath
+} from "../../back-end/src/utils/webProjectFiles";
 
 const EXPECTED_CORE_SEQUENCE = [
 	"NSEC0 Setup and Tooling",
@@ -54,7 +69,7 @@ function courseItems(module: (typeof networkSecurityCourse.modules)[number]) {
 
 function markdownHeadingSlugs(markdown: string) {
 	return new Set(
-		[...markdown.matchAll(/^#{1,6}\s+(.+)$/gmu)].map(([, heading]) =>
+		[...markdown.matchAll(/^#{1,6}[ \t]+(\S.*)$/gmu)].map(([, heading]) =>
 			heading
 				.toLowerCase()
 				.replace(/[`*_]/gu, "")
@@ -76,7 +91,103 @@ function assetText(filename: string) {
 	);
 }
 
-describe("Network Security learner flow", () => {
+describe("network Security learner flow", () => {
+	it("opens only the verified log parser in the TypeScript source workspace", async () => {
+		const loaded = await requireNetworkSecurityCourse();
+		const project = loaded.modules
+			.flatMap(courseItems)
+			.find(
+				item => item.title === "Project: Suspicious Request Log Parser"
+			);
+		const starter = project?.projectLink ?? "";
+		const solution = project?.solutionLink ?? "";
+		expect(
+			pythonIdeModeForCourseResource("network-security", starter)
+		).toBe("web");
+		expect(
+			pythonIdeModeForCourseResource("network-security", solution)
+		).toBe("web");
+		expect(
+			pythonIdeModeForCourseResource(
+				"web-development-foundations",
+				starter
+			)
+		).toBeNull();
+		expect(
+			pythonIdeModeForCourseResource(
+				"network-security",
+				starter.replace(
+					"NSEC3-Suspicious-Request-Log-Parser",
+					"another-project"
+				)
+			)
+		).toBeNull();
+		expect(
+			pythonIdeModeForCourseResource(
+				"network-security",
+				starter.replace("/main/", "/another-revision/")
+			)
+		).toBeNull();
+
+		const revision = "50aa722c122325b9a95ec7657fb047fbe38d7d91";
+		const starterKey = webCourseProjectKey(
+			"network-security",
+			"project",
+			"starter",
+			starter
+		);
+		expect(starterKey).toBe(
+			webCourseProjectKey(
+				"network-security",
+				"notebook",
+				"starter",
+				starter
+			)
+		);
+		expect(starterKey).not.toBe(
+			webCourseProjectKey(
+				"network-security",
+				"project",
+				"reference",
+				solution
+			)
+		);
+		expect(webCourseResourceUrl(starter)).toContain(`/tree/${revision}/`);
+		expect(webBuildInstructions(starter).join("\n")).toContain(
+			'"./logParser.ts"'
+		);
+		expect(isValidPythonFileName("logParser.ts", "web")).toBe(true);
+		expect(isPythonIdeRunnableFile("logParser.ts", "web")).toBe(true);
+		expect(apiWebProjectTextPath("logParser.ts")).toBe(true);
+		expect(apiWebProjectSourcePath("logParser.ts")).toBe(true);
+
+		const fetchSource = vi.fn(
+			async (input: string) =>
+				new Response(
+					input.endsWith(".ts")
+						? "export const sampleLogLines = [];"
+						: "Log parser instructions"
+				)
+		);
+		vi.stubGlobal("fetch", fetchSource);
+		try {
+			const files = await loadPythonIdeStarterFilesFromGitHub(
+				starter,
+				"web"
+			);
+			expect(files.map(file => file.name)).toEqual([
+				"logParser.ts",
+				"README.md"
+			]);
+			expect(fetchSource.mock.calls.map(([url]) => url)).toEqual([
+				`https://raw.githubusercontent.com/instruction-material/Network-Security/${revision}/NSEC3-Suspicious-Request-Log-Parser/starter/logParser.ts`,
+				`https://raw.githubusercontent.com/instruction-material/Network-Security/${revision}/NSEC3-Suspicious-Request-Log-Parser/README.md`
+			]);
+		} finally {
+			vi.unstubAllGlobals();
+		}
+	});
+
 	it("keeps one coherent secure-service progression and capstone", async () => {
 		const loaded = await requireNetworkSecurityCourse();
 		const loadedCore = loaded.modules.filter(

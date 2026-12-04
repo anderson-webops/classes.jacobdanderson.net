@@ -148,6 +148,15 @@ const definitions = [
 	}
 ] as const;
 const originalPortfolioRevision = "2c7a9fa89e052cd5cdc51987ebf837ae81e3557f";
+const logParserDefinition = {
+	revision: "50aa722c122325b9a95ec7657fb047fbe38d7d91",
+	pack: "NSEC3-Suspicious-Request-Log-Parser",
+	project: "log-parser",
+	version: 1,
+	workflow: "offline-typescript",
+	files: ["logParser.ts"],
+	shared: ["README.md"]
+} as const;
 const historicalDefinitions = [
 	{
 		...definitions[0],
@@ -161,13 +170,33 @@ const historicalDefinitions = [
 
 export function webCourseResource(url: string) {
 	const resource = parseGitHubResource(url);
-	if (
-		!resource ||
-		resource.owner.toLowerCase() !== "instruction-material" ||
-		resource.repo.toLowerCase() !== "web-development-foundations"
-	) {
+	if (!resource || resource.owner.toLowerCase() !== "instruction-material") {
 		return null;
 	}
+	const repository = resource.repo.toLowerCase();
+	if (repository === "network-security") {
+		const { pack, revision } = logParserDefinition;
+		const role =
+			resource.path === `${pack}/starter`
+				? "starter"
+				: resource.path === `${pack}/solution`
+					? "solution"
+					: null;
+		if (
+			!role ||
+			resource.mode !== "tree" ||
+			!["main", revision].includes(resource.ref)
+		) {
+			return null;
+		}
+		return {
+			resource: { ...resource, ref: revision },
+			pack,
+			role,
+			definition: logParserDefinition
+		} as const;
+	}
+	if (repository !== "web-development-foundations") return null;
 	const originalMainPath = [
 		`${webModulePortfolioPack}/starter`,
 		`${webModulePortfolioPack}/solution`
@@ -224,7 +253,10 @@ export function webCourseProjectKey(
 	url: string
 ) {
 	const selected = webCourseResource(url);
-	return courseID === "web-development-foundations" && selected
+	return selected &&
+		(selected.definition.workflow === "offline-typescript"
+			? courseID === "network-security"
+			: courseID === "web-development-foundations")
 		? `${courseID}:${selected.definition.project}:${role}:web-source-v${selected.definition.version}`
 		: `${courseID}:${itemID}:${role}`;
 }

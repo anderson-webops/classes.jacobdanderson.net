@@ -34,6 +34,14 @@ export function webBuildInstructions(starterUrl?: string) {
 			"Use the project's README for its server and build commands. This workspace edits source and does not run Node.js or npm."
 		];
 	}
+	if (selected.definition.workflow === "offline-typescript") {
+		return [
+			"Save and download the ZIP, then extract it.",
+			"From the extracted folder, use Node.js 24 to check the supplied synthetic logs:",
+			"node --input-type=module -e 'import { sampleLogLines, summarizeSuspiciousActivity } from \"./logParser.ts\"; console.log(summarizeSuspiciousActivity(sampleLogLines))'",
+			"Add a successful request to the sample and check that its source has an empty reason list."
+		];
+	}
 	if (selected.definition.workflow === "standalone") {
 		return [
 			"Save and download the ZIP, then extract it with every imported file.",
