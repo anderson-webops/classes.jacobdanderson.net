@@ -13,7 +13,7 @@ const studios = [
 		example:
 			"In `[4, 2, 3, 3, 5, 6]`, the repeated 3 starts a run at index 3. The final run is `[3, 5, 6]`, so the result is start 3 and length 3.",
 		task: "Implement `longest_run` to return the start and length of the first longest increasing run. Return start 0 and length 0 for an empty input.",
-		review: "Check empty, single-value, all-equal and tied runs. Explain why updating the best on an equal length would change the reported index.",
+		review: "Start with an empty input and predict the returned index and length. Then test a single value and an all-equal list. Each nonempty list has a longest run of length one, and the earliest run starts at index zero.\n\nFor `[1, 4, 0, 2, -1]`, trace the current start and length after each pair of neighbors. Report the first completed run with length two, then mark the comparison that prevents the second run of the same length from replacing it. Contrast the actual result with the index a greater-than-or-equal update would produce. End with an increasing run that lasts to the end of the input and check that it is counted.",
 		challenge:
 			"Measure how many adjacent comparisons the implementation makes for a list of 100 values. Explain why the data order cannot increase that count.",
 		transfer:
@@ -28,7 +28,7 @@ const studios = [
 		example:
 			"The supplied graph lists neighbors 1 and 2 for node 0. Node 1 first discovers node 3, so following parents back from 3 gives the forward route `[0, 1, 3]`.",
 		task: "Implement `shortest_route` for a graph with valid neighbor indices. Return a route containing both endpoints. Return an empty vector for invalid endpoints or an unreachable goal.",
-		review: "Check both directions of a route, an isolated goal, a start equal to the goal and an endpoint beyond the graph. Explain why marking a node at enqueue time prevents duplicated work on cycles.",
+		review: "Use a graph with edges from 0 to 1 and 1 to 2, and a fourth isolated vertex. Predict the complete route from 0 to 2, then test the reverse direction using those same directed edges. Check start equal to goal, an isolated goal, and an endpoint outside the graph.\n\nAdd an edge from 2 back to 0. Trace the queue and parent assignments until the goal is discovered. Record exactly when node 0 is marked discovered and explain why the new cycle produces neither a repeated insertion nor a cycle in the returned parent chain. Verify that every consecutive pair in the returned route is connected by an edge in the original direction.",
 		challenge:
 			"Use the same project to return the number of hops alongside the route. Check that a route containing only the starting vertex has zero hops.",
 		transfer:
@@ -43,7 +43,7 @@ const studios = [
 		example:
 			"For values `[5, -2, 8]` and target 3, taking 5 leaves -2. Taking the next value makes the remainder 0. A negative remainder is a valid intermediate state.",
 		task: "Implement `has_subset` to report whether a subset reaches the target. Keep new fixtures to at most 16 integers and an initial target in the int range.",
-		review: "Check a negative target and a mixed-sign success. Verify that two positions containing 7 can make 14 and that one position containing 7 cannot.",
+		review: "Try `[5, -2, 8]` for targets 3 and -2. Trace a successful path for each target by writing down the index and amount still needed at every call. Notice that a negative amount can occur partway through a valid search. Keep advancing the index on both the take and skip branches.\n\nCompare target 14 with inputs `[7, 7]` and `[7]`. Record the returned value and the positions used in the successful trace. Verify that target zero succeeds for an empty input, then test a nonzero impossible target so the empty-input failure path is exercised too. Record why an exhausted index with a nonzero remainder cannot produce a successful subset.",
 		challenge:
 			"Return the selected positions as an optional result. Check that target 0 yields a present, empty subset and an impossible target yields no subset.",
 		transfer:
@@ -58,7 +58,7 @@ const studios = [
 		example:
 			"Partition `[3, 1, 3, 4, 0, 3]` around 3. There are two smaller values and three equal values, so the equal range starts at 2 and ends before 5.",
 		task: "Implement `partition_values` in place. Return the start and excluded end of the equal range. Keep every original value, including duplicates.",
-		review: "Check the three value regions and compare sorted copies before and after partitioning. Include all-equal and empty inputs.",
+		review: "Partition `[3, 1, 3, 4, 0, 3]` around 3 and check that the returned equal range is `[2, 5)`. Verify each region by comparing its elements with the pivot. Sort a copy of the output and a copy of the original input and compare them to confirm that no value was lost or duplicated.\n\nRepeat with an all-equal list and an empty list. If either bound is wrong, trace a step where the current element is swapped with the larger suffix. Identify which index stays put and explain why the incoming element still needs classification. Include a missing-pivot case and check that the two bounds coincide at the split.",
 		challenge:
 			"Add a case where the pivot is absent, so the equal range has length 0. Confirm that the two sides still meet the partition contract.",
 		transfer:
@@ -73,7 +73,7 @@ const studios = [
 		example:
 			"Push first, then second. The head contains second and owns a successor containing first. Popping second returns that value and leaves first available for the next pop.",
 		task: "Complete `pop` for the supplied template stack. Return no value when empty. Otherwise, move the value into the result and transfer the successor into the head.",
-		review: "Check empty, two-item and final-pop behavior. Use the move-only fixture to verify that the implementation needs neither a copied payload nor a copied node.",
+		review: "Call pop on an empty stack and confirm that the result contains no value. Push 4, then 9, and predict both pop results before running the program. Inspect the head after each call. The first pop returns 9 and leaves a node containing 4, and the next returns 4 and leaves the head empty.\n\nRun the supplied move-only fixture to check that neither the payload nor its node needs to be copied. Sketch who owns the successor immediately before and after the head changes. Identify where the extracted node stops owning the remaining list. Push another value after draining the stack and verify that the new top can still be popped.",
 		challenge:
 			"Extend this stack with a const peek that borrows the top value. Document when the borrow expires and show that peek does not change the next pop.",
 		transfer:
@@ -88,7 +88,7 @@ const studios = [
 		example:
 			"The root is 10. Its left child is 5, whose right child is 12. Although 12 is greater than 5, it violates the inherited upper bound of 10.",
 		task: "Implement `valid_tree` with optional exclusive bounds. An empty tree is valid. Duplicate keys fail and the smallest and largest int keys can appear in a valid tree.",
-		review: "Check a valid tree with both int extrema, a duplicate, an empty tree and a grandchild that violates an ancestor bound. Explain which comparison rejects each invalid tree.",
+		review: "Build a tree rooted at zero with the smallest int on the left and the largest int on the right. Predict a valid result and record the bounds passed to both children. Check an empty tree and a left child that duplicates its parent. The duplicate reaches a bound it must stay strictly below.\n\nFor root 10, left child 5 and grandchild 12 on the right of 5, trace the lower and upper limits at the grandchild. Record the full interval inherited from the two ancestors, then identify the comparison that rejects 12 even though it is greater than its parent. Repeat with a deep descendant that violates a lower bound on the right side of the root.",
 		challenge:
 			"Return the first invalid node as well as the validity result. Test a deeper violation and state the traversal order used to choose the reported node.",
 		transfer:
@@ -103,7 +103,7 @@ const studios = [
 		example:
 			"For `[1, 3, 5, 7, 9, 11, 13]` and queries `[1, 7, 13, 2]`, linear search visits 19 elements and binary search visits 10. The first-element-only case favors linear search, 1 visit to 3.",
 		task: "Implement `count_probes` for linear search and midpoint binary search over the same sorted input. Return total visits in that order. Handle empty data and empty query lists.",
-		review: "Check a workload with hits and misses and a workload with only first-element hits. Explain why fewer visits in one fixture alone cannot establish faster wall-clock performance.",
+		review: "Run the comparison on `[1, 3, 5, 7, 9, 11, 13]` with queries `[1, 7, 13, 2]`. Trace the element indices checked by both searches for the missing value 2. Add those counts to the counts for the three hits and compare your totals with the returned pair.\n\nRepeat with only the first element as a query and explain why linear search now checks fewer elements. Check an empty query list and record the expected zero totals. In your conclusion, describe which workload favored each search and distinguish element visits from elapsed time. Check an empty data set against a nonempty query list and confirm that neither search visits an element.",
 		challenge:
 			"Count visits for every target in a fixed sorted input. Report the distribution of counts as well as the total and explain the difference.",
 		transfer:
