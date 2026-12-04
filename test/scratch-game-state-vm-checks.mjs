@@ -130,6 +130,14 @@ export async function checkRepairedScratchGame(frame, output, project) {
 				});
 				wrap("control_wait", (args, util, original) => {
 					if (
+						project === "348994271"
+						&& !util.target.isOriginal
+						&& util.target.sprite.name === "Fruit"
+						&& Number(args.DURATION) === 0.2
+					) {
+						return original(args, util);
+					}
+					if (
 						util.target.sprite.name === "Blade"
 						&& Number(args.DURATION) === 1
 						&& state.holdTimer
@@ -210,6 +218,14 @@ export async function checkRepairedScratchGame(frame, output, project) {
 					) {
 						state.picks++;
 						return state.seed;
+					}
+					if (
+						project === "348994271"
+						&& util.target.sprite.name === "Fruit"
+						&& Number(args.FROM) === -130
+						&& Number(args.TO) === 180
+					) {
+						return -110;
 					}
 					if (
 						project === "348994271"
@@ -487,12 +503,14 @@ export async function checkRepairedScratchGame(frame, output, project) {
 							bomb.lookupVariableById("classes-fruit-kind").value
 					});
 					progress.inProgress = "bomb ending";
+					state.freeze = false;
 					state.touching = bomb.id;
 					await wait(
 						() => actor("Sprite1").visible && active().length === 0,
 						"Bomb game over"
 					);
-					finish("bomb ending", { gameOver: true });
+					finish("bomb ending", { gameOver: true, fullAnimationTiming: true });
+					state.freeze = true;
 					progress.inProgress = "miss threshold";
 					await start(0);
 					variable(misses).value = 4;
