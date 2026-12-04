@@ -55,6 +55,111 @@ function gifts(rows) {
 	return `${best.join("\n")}\n`;
 }
 
+const practiceCases = {
+	dance: {
+		valid: [["2 2\n1 2\n1 2\n", "2\n2\n"], ["3 1\n1 3\n", "2\n1\n2\n"]],
+		invalid: "2 1\n2 1\n"
+	},
+	rut: {
+		valid: [["2\nE 0 1\nN 1 0\n", "0\n0\n"], ["2\nE 0 2\nN 1 0\n", "1\n0\n"]],
+		invalid: "2\nE 0 1\nN 0 2\n"
+	},
+	closest: {
+		valid: [["3 2 2\n2 7\n6 6\n7 5\n0\n10\n", "18\n"], ["3 1 1\n0 1000000000\n1 1000000000\n2 1000000000\n8\n", "3000000000\n"]],
+		invalid: "1 1 1\n3 9\n3\n"
+	},
+	"custom-keys": {
+		valid: [["2\nSIZE\nLOOKUP Mira 8\n", "0\nUNKNOWN\n"], ["3\nADD Jun A 8 First\nADD Jun B 8 Second\nLOOKUP Jun 8\n", "NEW\nUPDATED\nSecond\n"]],
+		invalid: "1\nADD Jun A 13 School\n"
+	},
+	subsets: {
+		valid: [
+			["ab\nba\n2\na\nab\n", "YN\n"],
+			["a\n\n2\na\nr\n", "NY\n"]
+		],
+		invalid: "ab\nba\n1\nba\n"
+	},
+	dfs: {
+		valid: [
+			["1 0 0\n", "0\n"],
+			["5 5 0\n0 0\n0 2\n0 1\n2 3\n3 0\n", "0 2 3 1\n"]
+		],
+		invalid: "2 1 0\n0 2\n"
+	},
+	bfs: {
+		valid: [
+			["1 0 0\n", "0\n"],
+			["5 5 0\n0 0\n0 2\n0 1\n2 3\n3 0\n", "0 1 1 2 -1\n"]
+		],
+		invalid: "2 1 0\n0 2\n"
+	},
+	stacks: {
+		valid: [
+			["0\n", ""],
+			["7\nPUSH -3\nPUSH -3\nPEEK\nPOP\nSIZE\nPOP\nEMPTY\n", "-3\n-3\n1\n-3\ntrue\n"]
+		],
+		invalid: "2\nPUSH\nPOP\n"
+	},
+	queues: {
+		valid: [
+			["0\n", ""],
+			["7\nADD -3\nADD 9\nPEEK\nPOLL\nSIZE\nPOLL\nEMPTY\n", "-3\n-3\n1\n9\ntrue\n"]
+		],
+		invalid: "2\nADD\nPOLL\n"
+	}
+};
+
+const trainingCases = {
+	hamming: {
+		changed: ["2 5 5\n", "0 31\n"],
+		invalid: "3 2 7\n"
+	},
+	berries: {
+		changed: ["1 8\n1\n", "0\n"],
+		invalid: "1 3\n4\n"
+	},
+	castle: {
+		changed: ["2 1\n15 15\n", "2\n1\n2\n1 1 E\n"],
+		invalid: "2 1\n15 14\n"
+	},
+	hps: {
+		changed: ["3\nH\nP\nS\n", "2\n"],
+		invalid: "2\nH\nX\n"
+	},
+	ariprog: {
+		changed: ["4\n1\n", "NONE\n"],
+		invalid: "3\n251\n"
+	},
+	helpcross: {
+		changed: ["2 2\n1\n2\n1 2\n1 1\n", "2\n"],
+		invalid: "1 1\n0\n5 2\n"
+	},
+	countcross: {
+		changed: ["2 2 1\n1 2 1 1\n1 2\n1 1\n", "0\n"],
+		invalid: "2 1 1\n1 1 2 2\n1 1\n"
+	},
+	pairup: {
+		changed: ["2\n2 1000000000\n0 1\n", "2000000000\n"],
+		invalid: "1\n3 1\n"
+	},
+	cownomics: {
+		changed: ["1 3\nTTT\nAAA\n", "1\n"],
+		invalid: "1 3\nAXA\nCCC\n"
+	},
+	sprime: {
+		changed: ["1\n", "2\n3\n5\n7\n"],
+		invalid: "9\n"
+	},
+	sort3: {
+		changed: ["3\n2\n3\n1\n", "2\n"],
+		invalid: "2\n1\n4\n"
+	},
+	holstein: {
+		changed: ["2\n2 2\n4\n2 0\n0 2\n2 1\n1 2\n", "2 1 2\n"],
+		invalid: "1\n3\n2\n0\n1\n"
+	}
+};
+
 export async function verifySilverJavaExport(
 	fixture,
 	files,
@@ -63,16 +168,27 @@ export async function verifySilverJavaExport(
 	record
 ) {
 	const slug = fixture.silverJavaPack;
-	assert.ok(["maxcross", "cowdance", "gifts"].includes(slug));
+	const practice = practiceCases[slug];
+	const training = trainingCases[slug];
+	assert.ok(practice || training || ["maxcross", "cowdance", "gifts"].includes(slug));
 	assert.doesNotMatch(files["README.md"], /\.\.\/README\.md/);
-	assert.match(files["README.md"], /Contract/);
-	assert.match(files["README.md"], /Independent/);
+	if (practice) {
+		assert.match(files["README.md"], /sample.in/);
+		assert.equal(files["sample.expected"], fixture.expected);
+	} else if (training) {
+		assert.ok(files["README.md"].includes(fixture.input));
+		assert.ok(files["README.md"].includes(fixture.output));
+		assert.equal(files["sample.expected"], fixture.expected);
+	} else {
+		assert.match(files["README.md"], /Contract/);
+		assert.match(files["README.md"], /Independent/);
+	}
 	assert.ok(Object.hasOwn(files, fixture.mainFile));
 	if (fixture.reference)
 		assert.ok(
 			Object.hasOwn(
 				files,
-				slug === "gifts" ? "sample.expected" : `${slug}.expected`
+				practice || training || slug === "gifts" ? "sample.expected" : `${slug}.expected`
 			)
 		);
 	if (slug === "gifts" && fixture.reference)
@@ -97,6 +213,82 @@ export async function verifySilverJavaExport(
 	);
 	assert.equal(compile.code, 0, compile.stderr);
 	const args = ["-ea", "-Xmx256m", "-cp", "target/classes", "Main"];
+	if (practice) {
+		const exactCases = [
+			[files[fixture.input], fixture.expected],
+			...practice.valid
+		];
+		for (const [input, expected] of exactCases) {
+			const run = await runNative(java, args, directory, {}, input);
+			assert.equal(run.code, fixture.reference ? 0 : 2, run.stderr);
+			assert.equal(run.stdout, fixture.reference ? expected : "");
+			if (!fixture.reference) assert.match(run.stderr, /^TASK:/);
+		}
+		const malformed = await runNative(java, args, directory, {}, practice.invalid);
+		assert.equal(malformed.code, 2);
+		assert.equal(malformed.stdout, "");
+		assert.ok(malformed.stderr);
+		assert.doesNotMatch(malformed.stderr, /^TASK:/);
+		for (const [name, content] of Object.entries(files))
+			assert.equal(await readFile(join(directory, name), "utf8"), content);
+		record("verified-silver-java-native-role", {
+			pack: slug,
+			variant: fixture.coreVariant ?? "practice",
+			role: fixture.reference ? "reference" : "learner",
+			nativeStdio: true,
+			sourceFilesUnchanged: true,
+			legalCases: exactCases.length,
+			malformedRejected: true
+		});
+		return;
+	}
+	if (training) {
+		const input = join(directory, fixture.input);
+		const output = join(directory, fixture.output);
+		await rm(output, { force: true });
+		const first = await runNative(java, args, directory);
+		assert.equal(first.code, fixture.reference ? 0 : 2, first.stderr);
+		assert.equal(first.stdout, "");
+		if (fixture.reference) {
+			assert.equal(await readFile(output, "utf8"), fixture.expected);
+		}
+		else {
+			assert.match(first.stderr, /^TASK:/);
+			assert.equal(existsSync(output), false);
+		}
+
+		const saved = "Earlier saved answer\n";
+		await writeFile(output, saved);
+		await writeFile(input, training.changed[0]);
+		const changed = await runNative(java, args, directory);
+		assert.equal(changed.code, fixture.reference ? 0 : 2, changed.stderr);
+		assert.equal(changed.stdout, "");
+		const previous = fixture.reference ? training.changed[1] : saved;
+		assert.equal(await readFile(output, "utf8"), previous);
+
+		await writeFile(input, training.invalid);
+		const refused = await runNative(java, args, directory);
+		assert.equal(refused.code, 2);
+		assert.equal(refused.stdout, "");
+		assert.doesNotMatch(refused.stderr, /^TASK:/);
+		assert.equal(await readFile(output, "utf8"), previous);
+
+		await writeFile(input, files[fixture.input]);
+		await rm(output);
+		for (const [name, content] of Object.entries(files)) {
+			assert.equal(await readFile(join(directory, name), "utf8"), content);
+		}
+		record("verified-silver-java-native-role", {
+			pack: slug,
+			variant: fixture.coreVariant,
+			role: fixture.reference ? "reference" : "learner",
+			nativeFileIo: true,
+			sourceFilesUnchanged: true,
+			legalCases: 2,
+			malformedRejected: true
+		});
+		return;
+	}
 	const cases = [
 		{
 			input: files[fixture.input],

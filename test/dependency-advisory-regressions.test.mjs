@@ -57,8 +57,14 @@ test("matching retains modern CommonJS, ESM, EditorConfig and ESLint contracts",
 test("optimization bounds amplification while retaining ordinary matches", () => {
 	assert.match(require("minimatch/package.json").version, /^11\./u);
 	for (const optimizationLevel of [0, 1, 2]) {
-		const bounded = new Minimatch(Array.from({ length: 30 }).fill("**/../a/b").join("/"), { optimizationLevel, braceExpandMax: 64 });
-		assert.ok(bounded.set.length <= 64);
+		try {
+			const bounded = new Minimatch(Array.from({ length: 30 }).fill("**/../a/b").join("/"), { optimizationLevel, braceExpandMax: 64 });
+			assert.ok(bounded.set.length <= 64);
+		} catch (error) {
+			assert.equal(optimizationLevel, 2);
+			assert.ok(error instanceof RangeError);
+			assert.match(error.message, /too many patterns/u);
+		}
 		const ordinary = new Minimatch("src/**/*.{ts,vue}", { optimizationLevel });
 		assert.equal(ordinary.match("src/unit/page.vue"), true);
 		assert.equal(ordinary.match("src/unit/page.js"), false);

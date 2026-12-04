@@ -1943,6 +1943,83 @@
 					"shadow": false,
 					"topLevel": false
 				}
+			},
+			{
+				"blockId": "m6%P._Kz@Bv;yjZy|4Kp",
+				"before": {
+					"opcode": "control_if_else",
+					"next": null,
+					"parent": "XnM!g(|)HNPU]G!u[$XM",
+					"inputs": {
+						"CONDITION": [2, ".vB7u?XW~EK4@H{Z]G|G"],
+						"SUBSTACK": [2, "w]7{.w*Jq^0b4?I?h#eK"],
+						"SUBSTACK2": [2, ",hP]Uh7PLS0Ri10W-Cq9"]
+					},
+					"fields": {},
+					"shadow": false,
+					"topLevel": false
+				},
+				"after": {
+					"opcode": "control_if_else",
+					"next": null,
+					"parent": "XnM!g(|)HNPU]G!u[$XM",
+					"inputs": {
+						"CONDITION": [2, ".vB7u?XW~EK4@H{Z]G|G"],
+						"SUBSTACK": [
+							2,
+							"classes-fruit-stop-falling-after-bomb-contact"
+						],
+						"SUBSTACK2": [2, ",hP]Uh7PLS0Ri10W-Cq9"]
+					},
+					"fields": {},
+					"shadow": false,
+					"topLevel": false
+				}
+			},
+			{
+				"blockId": "classes-fruit-stop-falling-after-bomb-contact",
+				"before": null,
+				"after": {
+					"opcode": "control_stop",
+					"next": "w]7{.w*Jq^0b4?I?h#eK",
+					"parent": "m6%P._Kz@Bv;yjZy|4Kp",
+					"inputs": {},
+					"fields": {
+						"STOP_OPTION": ["other scripts in sprite", null]
+					},
+					"shadow": false,
+					"topLevel": false,
+					"mutation": {
+						"tagName": "mutation",
+						"children": [],
+						"hasnext": "true"
+					}
+				}
+			},
+			{
+				"blockId": "w]7{.w*Jq^0b4?I?h#eK",
+				"before": {
+					"opcode": "sound_play",
+					"next": "L2zeX$p#AFma}Re0;%lq",
+					"parent": "m6%P._Kz@Bv;yjZy|4Kp",
+					"inputs": {
+						"SOUND_MENU": [1, "6nY)iT77;M/dGB/6qW~s"]
+					},
+					"fields": {},
+					"shadow": false,
+					"topLevel": false
+				},
+				"after": {
+					"opcode": "sound_play",
+					"next": "L2zeX$p#AFma}Re0;%lq",
+					"parent": "classes-fruit-stop-falling-after-bomb-contact",
+					"inputs": {
+						"SOUND_MENU": [1, "6nY)iT77;M/dGB/6qW~s"]
+					},
+					"fields": {},
+					"shadow": false,
+					"topLevel": false
+				}
 			}
 		],
 		"variables": [
@@ -1952,9 +2029,9 @@
 				"after": ["Fruit Kind", 0]
 			}
 		],
-		"summary": "Clone and round state: keep each fruit/bomb kind local, count down 60 seconds, and end for at least three misses.",
-		"displaySummary": "Reference correction: independent clone types, a 60-second round and reliable game over.",
-		"addedBlocks": 1,
+		"summary": "Clone and round state: keep each fruit/bomb kind local, count down 60 seconds, and end for at least three misses. On bomb contact, stop the clone's falling script so the explosion can finish before Game Over.",
+		"displaySummary": "Reference correction: independent clone types, a 60-second round and a complete bomb ending.",
+		"addedBlocks": 2,
 		"removedBlocks": 0,
 		"additionalTargets": [
 			{

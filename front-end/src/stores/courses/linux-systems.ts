@@ -138,23 +138,27 @@ const linuxSystemsSourceCourse: RawCourse = {
 			curriculum: [
 				{
 					title: "Terminal Basics, History, Pipes, Redirection, and Exit Codes",
+					preserveInstructions: true,
 					content:
-						"The shell is a command runner that connects small tools together. Command history reduces repeated typing, pipes move output from one tool into another, redirection captures output into files, and exit codes communicate success or failure even when a command prints nothing interesting."
+						'A command can produce ordinary output on stdout, diagnostics on stderr and a separate exit status. Run `bash -o pipefail -c \'printf "%s\\n" boot ready | grep ERROR | wc -l\'` in the lab, then immediately run `echo "$?"`. The count is zero and the status is 1 because `grep` found no match. Without Bash\'s `pipefail`, the successful `wc` hides that status. In a Bash session, the `history` command can help recover the exact prior command.\n\nA search with no matches and a search with an unreadable input require different handling. Redirect ordinary output with `> summary.txt` and diagnostics with `2> diagnostics.txt` inside a new workspace. Check both channels and the status.'
 				},
 				{
 					title: "Core Navigation and File Management Commands",
+					preserveInstructions: true,
 					content:
-						"Practice `pwd`, `ls`, `cd`, `mkdir`, `cp`, `mv`, `rm`, `cat`, `less`, `head`, and `tail` until directory traversal no longer depends on guessing. Tie every command back to a practical question: Where am I, what files are here, what changed, and how do I inspect something without damaging it."
+						"Start with `pwd` and `ls -la` to identify the working directory and its entries. Inside the lab workspace, make a `scratch` directory, copy `reports/app 1.log` to `scratch/app copy.log` using quoted paths, and compare both files with `cmp`. Use `head -n 3` or `tail -n 3` to inspect the copy without changing either file.\n\nPredict whether a relative path still resolves after `cd scratch`; use `pwd` to explain the result. Before moving or removing a lab-created file, identify its full path and verify its parent directory."
 				},
 				{
 					title: "Filtering and Searching in the Shell",
+					preserveInstructions: true,
 					content:
-						"`grep`, `find`, `rg`, `sort`, `uniq`, `wc`, and `xargs` work as a family of inspection tools rather than isolated commands. Linux work scales when a command sequence can search a tree, narrow results, count patterns, and pass findings into a follow-up command without manually copying file names around."
+						"Use an exact file filter and keep filename boundaries intact. In the supplied fixture, `find reports -type f -name '*.log' -exec grep -H -E 'ERROR|WARNING' {} +` searches the logs, including `app 1.log`, without reading `notes.txt`. The quotes prevent the shell expanding the pattern before `find` sees it. If installed, `rg -g '*.log' 'ERROR|WARNING' reports` also filters to the supplied log fixtures.\n\n`sort | uniq -c` groups equal adjacent lines after sorting, while `wc -l` counts lines. If a pipeline passes filenames into `xargs`, use a null-delimited producer and `xargs -0` where supported, or keep the `find -exec` form. Verify a path containing spaces."
 				},
 				{
 					title: "Build Small Pipelines Before Writing Scripts",
+					preserveInstructions: true,
 					content:
-						"Answer concrete questions with one pipeline at a time, such as counting log lines that contain a word or finding the largest directories in a project. This frames scripting as the next step after repeatable command-line thinking instead of as a separate skill."
+						"Write a predicted result for each stage before joining the commands. Start with the log-file filter, show the matches, then count the severity column or count individual severity matches. In the supplied sample, expect two ERROR lines and one WARNING line. Keep diagnostics separate so the summary contains only the requested counts.\n\nTry a known absent severity and an unreadable or missing fixture path as separate cases. **Completion evidence:** Record the status and diagnostics for both cases. A search with no matches can report zero; an unreadable input fails the job and keeps the earlier summary intact."
 				},
 				{
 					title: "Unit 1: Shell Foundations: Core Project",
@@ -213,18 +217,21 @@ const linuxSystemsSourceCourse: RawCourse = {
 			curriculum: [
 				{
 					title: "Read the Linux Filesystem as a Map of Intent",
+					preserveInstructions: true,
 					content:
-						'Trace `/`, `/home`, `/root`, `/etc`, `/var`, `/usr`, `/opt`, `/tmp`, `/srv`, and `/dev` with the question "what belongs here and why." Path choice signals meaning: configuration in one place, durable application state in another, temporary scratch data somewhere else, and service-owned content somewhere else again.'
+						"Read a small service layout by purpose. Its configuration can live under `/etc`, executable distribution files under `/usr`, durable application state under `/var/lib`, temporary runtime sockets under `/run`, and served content under `/srv`. User home directories normally live under `/home`, `/root` is the root account's home, and `/dev` exposes device interfaces.\n\nIn the supplied case, put the Nginx server block under `/etc/nginx` and the page it serves under `/srv/signal-garden`. Name the file owner, who reads it, and which changes require a configuration reload or a backup."
 				},
 				{
 					title: "Pseudo-Filesystems: /proc and /sys",
+					preserveInstructions: true,
 					content:
-						"`/proc` and `/sys` are live views into kernel and system state rather than ordinary persisted files. They can inspect process details, memory, mounted filesystems, or device information so Linux becomes a system that can be questioned directly."
+						"Linux makes live kernel information available through pseudo-filesystems. In a Bash session on the lab host, `cat \"/proc/$$/status\"` shows the shell process's identity and current state. `ls /sys/class/net` lists the kernel's network interfaces. Use these examples as read-only observations.\n\nFind the PID and user IDs in the first output and compare them with the shell PID and `id`. Explain why a snapshot of the output can be evidence even though rereading the same path can yield different values."
 				},
 				{
 					title: "Choosing Between /var, /srv, and /opt",
+					preserveInstructions: true,
 					content:
-						"Application layout is a judgment call. Content that a service is serving often fits under `/srv`, mutable state belongs under `/var`, and self-contained optional software can live under `/opt`. A defensible layout choice is stronger than files scattered arbitrarily across whichever directory was convenient."
+						"The Signal Garden site has three different kinds of data. Its published files fit under `/srv/signal-garden`, a database that changes fits under `/var/lib/signal-garden`, and an optional self-contained application could live under `/opt/signal-garden`. A writable database needs an explicit service owner and backup plan. Read-only releases and configuration have different owners and change schedules.\n\nFor each path, identify what changes during deployment, what must survive a restart, and what must be restored after a failure."
 				},
 				{
 					title: "Project: Deploy a Static Site from /srv",
@@ -281,23 +288,27 @@ const linuxSystemsSourceCourse: RawCourse = {
 			curriculum: [
 				{
 					title: "Read, Write, Execute, and Directory Permission Semantics",
+					preserveInstructions: true,
 					content:
-						"File permissions and directory permissions behave differently: execute on a directory governs traversal rather than program execution. A service may have permission to read a file and still fail if it cannot enter the directory path that contains it."
+						"On a regular file, read permits reading bytes, write permits modifying them and execute permits running it when the file is executable in the environment. On a directory, read lists names, execute searches or traverses the directory, and creating or removing entries normally needs write and execute on the containing directory. All ancestors must be traversable to reach an existing file.\n\nIn the supplied case, mode `0640` permits a shared-group member to read `index.html` only if the process can search the entire directory path. Predict the result for the `www-data` and `observer` identities, then compare each path component."
 				},
 				{
 					title: "Ownership Changes with chmod, chown, chgrp, and umask",
+					preserveInstructions: true,
 					content:
-						"Practice `chmod`, `chown`, `chgrp`, and `umask` as daily administrative tools rather than obscure syntax. The learning goal is to understand default file creation behavior, shared-group workflows, and the difference between changing permissions on existing content versus controlling how new files are born."
+						"`chmod` changes permissions, `chown` changes owner and optionally group, and `chgrp` changes group. The umask clears requested permission bits when a new entry is created. Under ordinary defaults without a directory default ACL, umask `027` turns file creation mode `0666` into `0640` and directory mode `0777` into `0750`.\n\nPredict both results, then try `(umask 027; touch private.txt; mkdir private-dir)` inside a fresh lab directory. On GNU/Linux, use `stat -c '%a %n' private.txt private-dir` to check the result. Changing umask does not alter either existing entry."
 				},
 				{
 					title: "sudo, Service Accounts, and Least Privilege",
+					preserveInstructions: true,
 					content:
-						"Explain why not everything runs as root and why long-lived services often need dedicated identities. Connect least privilege to practical decisions such as document-root ownership, writable log directories, and the account that owns deployed application code."
+						"Use `id` to confirm the active identity and `id www-data` to inspect the lab service account's expected groups. A service serving static data needs search permission on the directories and read access to the files. The build or deploy owner can retain write access while the service writes only to its designated state directory.\n\nTrace a page read and a state-file write separately. For each, identify which account runs the process and which permission is required. Administrative changes remain in the owned lab."
 				},
 				{
 					title: "Permission Debugging as a Systems Skill",
+					preserveInstructions: true,
 					content:
-						"Use realistic failures such as `Permission denied` during a deploy, an unreadable log file, or a web server that cannot open its content directory. Build the habit of checking user identity, group membership, file ownership, and mode bits before making random permission changes."
+						"Start with the path and the identity that actually failed. `namei -l /srv/signal-garden/releases/index.html` shows each component when the tool is available in the lab. Compare owner, group and mode with the running worker's identity and groups. The first directory that the worker cannot search explains why changing the final file alone has no effect.\n\nRecord a before/after prediction and repeat the same read as the service identity using the supplied lab procedure. Verify that the corrected identity can read the page and an unrelated identity still cannot."
 				},
 				{
 					title: "Unit 3: Users, Groups, and Permissions: Core Project",
@@ -356,23 +367,27 @@ const linuxSystemsSourceCourse: RawCourse = {
 			curriculum: [
 				{
 					title: "Terminal Editing with nano, vim, sed, and tee",
+					preserveInstructions: true,
 					content:
-						"Confident Linux editing matters more than editor identity. `nano` and `vim` handle interactive edits, while `sed` and `tee` support controlled replacements, scripted updates, and privilege-bound writes."
+						"Use `nano` or `vim` to edit a private candidate. Use `sed` to preview a predictable replacement and `tee` to write data while also printing it. For example, from a private lab directory, run `sed 's/^Restart=always$/Restart=on-failure/' baseline.service > candidate.service`, then inspect `diff -u baseline.service candidate.service`. An exit status of 1 from `diff` indicates differences.\n\nExplain why redirecting output to `baseline.service` in that same command would truncate the input. Compare and validate the separate candidate before changing the owned active configuration."
 				},
 				{
 					title: "Safe Configuration Editing Patterns",
+					preserveInstructions: true,
 					content:
-						"Model a careful workflow: inspect the current file, copy a backup, edit one focused section, run the service's validation command if available, and only then reload. This matters because many production outages are not caused by writing the config at all; they are caused by editing without a validation-and-rollback habit."
+						"In the supplied configuration case, the new `WorkingDirectory` points to a directory that does not exist. First keep a baseline and inspect which unit and drop-ins the manager reads. Change one setting at a time in an owned lab, compare the diff, verify the unit, and check the directory and service identity separately. Syntax validation alone cannot prove runtime access.\n\nAfter a unit-definition edit, reload the manager definitions, perform the service action the change requires, then use the same status, journal and health checks as the baseline. If those checks fail, restore the baseline and repeat the verification."
 				},
 				{
 					title: "Environment Files and Service-Specific Configuration",
+					preserveInstructions: true,
 					content:
-						"Applications often separate executable code from environment settings, secrets, or per-service overrides. Environment files are useful because they make configuration explicit, reusable, and traceable enough that another operator can reconstruct the service later."
+						"An environment file supplies named settings to the service manager or program. Example: `APP_PORT=8080` belongs in the lab configuration, while executable code stays in its read-only location. systemd's `EnvironmentFile=` has its own syntax; the file is not a general-purpose shell script. Use synthetic values in course work.\n\nCompare the configuration used by the service with the variables available in an interactive terminal. Record names, paths and the result of the loopback check. For the lab's service, a configuration change is observed by a new service invocation."
 				},
 				{
 					title: "Readable Configs Beat Clever Configs",
+					preserveInstructions: true,
 					content:
-						"Favor clear comments, stable indentation, and small focused changes over dense one-liners that are hard to audit later. A Linux operator returning to a file three weeks later can still identify what changed, why it changed, and how to verify it."
+						"Keep `User=`, `WorkingDirectory=` and `ExecStart=` visible in a lab unit so the process identity, current directory and command can be read separately. A short comment can explain why a non-default setting is required. Consistent naming and an explicit path let a reviewer compare the unit with the actual release tree.\n\nGiven the worksheet's two-line diff, identify the effect of each change independently. Validate and test the smallest correction first so a later failure still has a clear cause."
 				},
 				{
 					title: "Unit 4: Editing and Configuration: Core Project",
@@ -431,23 +446,27 @@ const linuxSystemsSourceCourse: RawCourse = {
 			curriculum: [
 				{
 					title: "Inspecting Processes with ps, top, and htop",
+					preserveInstructions: true,
 					content:
-						"Process inspection answers what is running, who owns it, how much CPU or memory it is using, and whether it still matches the expected command line. Snapshot tools like `ps` help with point-in-time questions, while live views like `top` or `htop` are better for active performance problems."
+						'In the disposable lab, start `sleep 30 &` and immediately save the PID with `lab_pid=$!`. Read it with `ps -o pid,ppid,user,stat,tty,args -p "$lab_pid"`. Predict its owner and parent before reading the output; a sleeping process normally has an `S` status, possibly followed by more flags. Use `top` or `htop` for changes over time.\n\nCompare the PID and TTY with the supplied worksheet. Use the exact owned PID for any later action and let the lab process complete or follow the project\'s cleanup.'
 				},
 				{
 					title: "Signals, kill, pkill, and Process Shutdown",
+					preserveInstructions: true,
 					content:
-						"`kill` sends signals rather than magically destroying processes. Compare graceful termination to forceful termination and inspect why a process is stuck before escalating to stronger signals."
+						'`kill -TERM "$lab_pid"` requests termination of a confirmed owned process. A process may handle TERM to clean up. Compare the process table before and after, then have the controlling shell `wait` for the child to collect its exit status. A forceful KILL cannot be handled by the process.\n\nIn the worksheet, explain why a name-wide `pkill` can affect unrelated workers and why only the recorded toy process is in scope. Use the process ID, owner and command together as evidence.'
 				},
 				{
 					title: "Foreground Jobs, Background Jobs, nohup, and Shell Sessions",
+					preserveInstructions: true,
 					content:
-						"Use a toy command to show how backgrounding works, what the jobs table tracks, and why `nohup` changes the survival story when a terminal closes. This bridges ad hoc command-line operation and real service management."
+						"Use an interactive Bash lab session. Run `sleep 30`, press Ctrl-Z to stop it, and inspect `jobs -l`. Use `bg` for that lab job to resume it in the background, then `fg` to bring it forward. Record which entries are shell job numbers and which are process IDs.\n\n`nohup` changes how a command handles hangup and can redirect output. It does not itself put the command in the background or supervise it. Compare a temporary shell job with a managed service before choosing how to run a long-lived lab task."
 				},
 				{
 					title: "Zombies, Orphans, and Process Ownership",
+					preserveInstructions: true,
 					content:
-						"Zombies and orphans are bookkeeping realities of process supervision rather than mysterious trivia. A parent process that fails to reap a child leaves evidence in the process table, and proper service management is safer than leaving long-lived application processes attached to random shells."
+						"A zombie is an exited child whose parent has not collected its status. In the process table it is shown with `Z`. An orphan is a child whose original parent exited; Linux reparents it to an appropriate reaper, such as a subreaper or PID 1 in its namespace. It may still be running.\n\nGiven a supplied `ps` snapshot, identify whether the child has exited, who currently owns the parent relationship, and what evidence would establish missing reaping. An exited child cannot perform cleanup in response to a signal."
 				},
 				{
 					title: "Unit 5: Processes and Job Control: Core Project",
@@ -506,23 +525,27 @@ const linuxSystemsSourceCourse: RawCourse = {
 			curriculum: [
 				{
 					title: "What a Service Is and Why systemd Matters",
+					preserveInstructions: true,
 					content:
-						"Frame services as named, supervised processes that survive shell exits, expose status, and restart predictably when something goes wrong. `systemd` matters because it gives Linux a common language for startup ordering, service lifecycle management, logging integration, and scheduled work."
+						"A systemd service defines how the manager starts and tracks a program. In the toy lab, the manager launches the process as `signal` and records its PID, result and logs. Compare a managed process with a command started in a terminal by checking the unit, process identity and journal together.\n\nUse `systemctl status signal-garden.service` inside the lab or read the supplied output. Find the load state, active state and last exit result. Which observation would establish that the application itself is ready to respond?"
 				},
 				{
 					title: "Reading Unit Files",
+					preserveInstructions: true,
 					content:
-						"A unit file has a visible structure: `[Unit]`, `[Service]`, and `[Install]` sections each have a role. Working directory, executable path, environment variables, user identity, and restart policy belong in the service definition instead of being left to memory."
+						"Read a service unit from identity to behavior. `[Unit]` describes it and relates it to other units. `[Service]` specifies command, account, working directory and restart policy. `[Install]` supplies rules used for enablement. For the toy unit, trace `User=signal`, `WorkingDirectory=`, and `ExecStart=` to predict the account and paths the process will use.\n\nThe supplied status shows `200/CHDIR`. Check the configured directory and the service account's ability to traverse it before debugging Python. After the directory is fixed, test the configured command and the local HTTP response independently."
 				},
 				{
 					title: "Daily Commands: status, start, stop, restart, reload, enable, disable",
+					preserveInstructions: true,
 					content:
-						"`systemctl status/start/stop/restart/reload/enable/disable` form a minimal operator toolkit. The important distinctions are when reload is safer than restart, when enable affects future boots instead of the current session, and how to verify state after each action."
+						"`start` and `stop` change runtime state. `restart` stops and starts again. `reload` asks a supported service to reread its application configuration. `daemon-reload` makes the systemd manager reread unit definitions. `enable` and `disable` change how a unit is linked into startup or activation and can be combined with `--now` when also changing runtime state.\n\nPredict the result of stopping an enabled lab service and of enabling an inactive one without `--now`. Check runtime and enablement separately with `systemctl is-active` and `systemctl is-enabled`."
 				},
 				{
 					title: "Dependencies, Startup Ordering, and Environment Overrides",
+					preserveInstructions: true,
 					content:
-						"Services often depend on networking, storage, or other daemons becoming ready first. Simple examples show why startup ordering, drop-in overrides, and environment files matter for predictable boots and maintainable operations."
+						"`After=` expresses ordering if both units are activated. `Wants=` or `Requires=` can pull a second unit into the transaction, with different failure behavior. An ordering rule alone is not an application health check. Use the toy application's loopback response to check readiness after the manager state changes.\n\nRead the active unit and drop-ins with `systemctl cat signal-garden.service`. Identify where an environment setting comes from and separate unit loading, service start and endpoint verification in the recorded sequence."
 				},
 				{
 					title: "Project: Create a systemd Service for a Toy App",
@@ -577,23 +600,27 @@ const linuxSystemsSourceCourse: RawCourse = {
 			curriculum: [
 				{
 					title: "journalctl as the First Stop for Service Debugging",
+					preserveInstructions: true,
 					content:
-						"`journalctl` is the central way to read systemd-managed service output, boot logs, and recent failures. Scope logs by unit, boot, and time window so the output answers targeted questions instead of dumping enormous unfiltered history."
+						"Start with the service and current boot instead of reading an unbounded machine log. For an owned lab, `journalctl -u signal-garden.service -b -n 25 --no-pager` shows up to 25 recent entries. Use `--since` and `--until` with the incident's actual timestamps when reconstructing a specific window.\n\nIn the supplied timeline, separate PID 2410's first `cannot read` message from the manager's exit record and PID 2414's retry. The earliest relevant application observation usually narrows the investigation better than the last restart notice."
 				},
 				{
 					title: "Application Logs vs System Logs",
+					preserveInstructions: true,
 					content:
-						"Differentiate between logs written by applications, logs written by services through the journal, and platform logs about the machine itself. This distinction separates code behavior, service supervision, and deeper machine problems."
+						"An application can report what request or file it was handling. The service manager records start, stop, exit and retry decisions. Kernel messages cover operating system behavior. The journal can collect messages from several layers, so identify the producer and invocation before interpreting an entry.\n\nIn the supplied incident, the file-access error belongs to the application and exit status to the manager. Compare timestamps and PIDs, then check the file owner and mode as a separate observation. Record only the fictional lines that establish the timeline."
 				},
 				{
 					title: "Log Rotation and Retention",
+					preserveInstructions: true,
 					content:
-						"Explain why logs cannot grow forever and why reliable systems choose explicit retention policies. Use simple examples of access logs, error logs, and archived logs to show how observability has to be balanced with disk usage and operational hygiene."
+						"Rotation starts a new active log and moves or compresses older material according to policy. Retention controls how long or how much history is kept. A plain-file writer may need to reopen its log after rotation, while journald has its own storage policy. Read the existing settings before designing a change.\n\nFor a supplied weekly rotation that keeps four rotated files, count the active file separately. Explain how file size or time-based rules affect what history is available, then identify one verification that checks the writer continues logging."
 				},
 				{
 					title: "Diagnosing Boot Failures and Service Crashes",
+					preserveInstructions: true,
 					content:
-						"Work through a break/fix story where a service fails after a bad config change or a wrong file path. Start with status, move to recent logs, identify the first trustworthy error, and only then decide whether the fix is a config repair, a path correction, or a permission change."
+						"Use `systemctl status` to distinguish a unit that failed from one that was never started. Inspect the matching boot and invocation; an earlier boot is visible only if its journal was retained. Trace the first service error before interpreting retry counts or worrying about the scheduler.\n\nIn the exercise, the file is `root:root` with mode `0600` and the service is `signal`. Predict whether `signal` can read it, verify the full file path, make the scoped lab correction, then compare the new invocation and successful health response with the original."
 				},
 				{
 					title: "Unit 7: Logging and Observability: Core Project",
@@ -652,23 +679,27 @@ const linuxSystemsSourceCourse: RawCourse = {
 			curriculum: [
 				{
 					title: "cron and Crontab Syntax",
+					preserveInstructions: true,
 					content:
-						"`cron` is the classic scheduling tool for repeatable command execution. The practical skills are reading the five timing fields, testing a command manually before scheduling it, and writing crontab commands with full paths and explicit assumptions."
+						"A per-user crontab entry starts with minute, hour, day of month, month and day of week, followed by the command. In the supplied example, `*/2 * * * *` matches minutes 0, 2, 4 and so on in each hour. Read the schedule first, then inspect how the command resolves its files and sends output to a log.\n\nRun the command manually with the expected identity and scheduled environment before observing the temporary lab schedule. Record the scheduled start and the observed result, then remove only the exercise's schedule."
 				},
 				{
 					title: "Cron Environment Gotchas",
+					preserveInstructions: true,
 					content:
-						"Scheduled jobs often run with a smaller environment than interactive shells. Missing PATH entries, relative paths, and unstated shell assumptions are routine sources of failure, so scheduled commands need to be self-sufficient and observable."
+						"The manual worksheet command finds `backup_home.sh` through `/home/learner/bin` and has `BACKUP_SOURCE` set. The scheduled example lacks both. Use the script's absolute path, the interpreter the script expects, an intentionally supplied input path and an absolute log path. Fix these assumptions explicitly instead of importing the whole interactive environment.\n\nReproduce the missing variable and reduced PATH in a private shell test, then supply both expected inputs and compare exit status and output."
 				},
 				{
 					title: "systemd Timers vs cron",
+					preserveInstructions: true,
 					content:
-						"Compare `systemd` timers to `cron` in terms of logging, service integration, missed-run behavior, and operational visibility. The aim is not to declare one winner forever, but to choose the right scheduling surface for the kind of system being operated."
+						"Cron interprets an entry and runs a command under the configured account. A systemd timer activates a corresponding unit, usually a same-named service. On a systemd lab, use `systemctl list-timers` to inspect timing and read the service's journal or result to verify actual work.\n\nThe supplied timer uses `OnCalendar=` and `Persistent=true`, which can trigger a missed calendar activation when the timer starts again. Predict what to check after a lab shutdown and identify the separate artifact that demonstrates a completed backup."
 				},
 				{
 					title: "Automating Cleanup and Backup Tasks",
+					preserveInstructions: true,
 					content:
-						"Cleanup and backup examples show how small shell scripts become maintainable operational tools when they are idempotent, logged, and scheduled deliberately. A reliable scheduled task includes verification, retention thinking, and a failure story instead of only a command that seems to work once."
+						"Begin with a no-change preview against course fixtures and an explicit destination. A backup job can write a temporary archive, verify it, then publish it. Schedule only after the manual run is repeatable. An overlap lock can prevent two cooperating runs from publishing at the same time.\n\nRecord a successful run, an unchanged repeat, and a deliberately rejected lab run. Compare both status and archive bytes. A failed run must preserve the last trusted archive and remain visible to the operator."
 				},
 				{
 					title: "Project: Write a Backup Script and Schedule It with cron and a Timer",
@@ -723,23 +754,28 @@ const linuxSystemsSourceCourse: RawCourse = {
 			curriculum: [
 				{
 					title: "Package Managers: apt, dnf, yum, and Related Tools",
+					preserveInstructions: true,
 					content:
-						"Package management is the operating system's official mechanism for installing, upgrading, and removing software with tracked dependencies. Command syntax differs across distributions, but the underlying administrative questions stay the same: what is installed, where did it come from, and how will it be updated safely later."
+						"Identify the distribution with `/etc/os-release` first. Ubuntu's `apt-cache policy nginx` can show the installed version, candidate and known sources. DNF-based distributions offer their own equivalent query tools. Read information for the current distribution instead of mixing package-manager syntax.\n\nIn the supplied apt output, the installed version ends in `2` and the candidate in `2.1`. Read the displayed repository and use `apt-get -s install nginx` as a simulation. Which other package would change in that case?"
 				},
 				{
 					title: "Package Install vs Source Build vs Tarball Drop",
+					contentKind: "reading",
+					preserveInstructions: true,
 					content:
-						"Compare system packages, source builds, and manually unpacked tarballs in terms of traceability, maintenance burden, and filesystem placement. Software that appears in production without a clear install method, owner, or upgrade path is operationally suspect."
+						"A distribution package has a recorded version, file ownership and update route. A source build needs a documented revision, dependencies and install prefix. A standalone vendor archive needs verified provenance, an install location and its own maintenance procedure. Name who removes and updates the files before choosing an approach.\n\nCompare a distribution Nginx package with a fictional read-only release placed under `/opt/signal-garden`. Point to the records that would identify the current version and show how to retire each installation."
 				},
 				{
 					title: "Understand Where Installed Software Lives",
+					preserveInstructions: true,
 					content:
-						"Package management connects directly to filesystem layout because binaries, libraries, config files, and service units can end up under different directories. Inspect the package view and filesystem view of software together instead of assuming that an installed app is a single folder."
+						"Read the package file list and identify executables, configuration, service units and documentation. In an Ubuntu lab with an installed package, `dpkg -L nginx-common` lists recorded file paths. `command -v nginx` answers a different question: which command the current shell can resolve.\n\nGiven an executable in `/usr/local/bin` and a package-owned executable elsewhere, determine which command is invoked in the lab and what evidence would establish package ownership."
 				},
 				{
 					title: "Keeping Systems Patched without Losing Control",
+					preserveInstructions: true,
 					content:
-						"Patching balances timeliness with operational confidence. Read what will change, understand whether a service restart is implied, and record what was upgraded so post-change debugging has an audit trail."
+						"Before changing the lab, record the installed version, candidate, affected dependencies, available space, expected service impact and rollback method. A simulation forecasts the proposed transaction. Record the same version and health checks after an authorized lab change.\n\nThe supplied apt simulation proposes upgrades to `nginx` and `nginx-common`. Decide what to capture before applying an owned-lab update and how to verify serving behavior after it."
 				},
 				{
 					title: "Unit 9: Package Management and Software Layout: Core Project",
@@ -801,23 +837,27 @@ const linuxSystemsSourceCourse: RawCourse = {
 			curriculum: [
 				{
 					title: "Inspect Interfaces and Routes with ip",
+					preserveInstructions: true,
 					content:
-						"`ip` is the modern way to inspect addresses, interfaces, and routes. It answers basic systems questions such as whether the machine has an address, which interface owns it, and where packets are expected to go next."
+						"Use `ip -brief address` to read interfaces and assigned addresses, and `ip route` to see where Linux sends traffic. In the supplied case, `ens3` has `192.0.2.10/24`, its connected route covers `192.0.2.0/24`, and the default route uses `192.0.2.1`. `lo` carries the local address used in the HTTP check.\n\nPredict whether a loopback health request needs the default gateway and explain which observation tells you. Use the documentation-range addresses as supplied evidence."
 				},
 				{
 					title: "Listening Services and Sockets with ss",
+					preserveInstructions: true,
 					content:
-						"Use `ss` to connect network thinking back to process thinking. Inspect which ports are listening, whether an expected service is actually bound, and whether a reverse proxy or app process is reachable on the port the rest of the configuration assumes."
+						"`ss -ltn` lists listening TCP sockets with numeric addresses and ports. `ss -ltnp` can add process details where the account is allowed to see them. Read the local-address column to tell which interface scope the socket serves.\n\nIn the case, Python PID 2410 listens on `127.0.0.1:8080`. Predict whether that socket answers a request to the VM's `ens3` address, then use the loopback result to keep the diagnosis within the lab."
 				},
 				{
 					title: "Testing Connectivity with ping, curl, and dig",
+					preserveInstructions: true,
 					content:
-						"`ping`, `curl`, and `dig` are distinct tools with distinct jobs: reachability, HTTP-level testing, and DNS inspection. Replace hand-wavy networking guesses with specific checks at the right layer."
+						"`ping` exercises ICMP reachability, `dig` queries DNS, and `curl -i` shows HTTP response headers and status when the HTTP conversation succeeds. Each answers a different question. A successful DNS query does not prove the application is ready.\n\nIn the supplied case, loopback `curl` receives HTTP 503. That response confirms an HTTP component answered the local request. Check its application readiness and logs before changing listeners or routes."
 				},
 				{
 					title: "Bridge to a Networking Course without Losing the Systems Lens",
+					preserveInstructions: true,
 					content:
-						"Keep the focus on the administrator's day-to-day needs: is the interface up, is the route present, is DNS returning what I expect, and is the service listening where the proxy thinks it is. That systems lens builds enough network competence to operate a host before a deeper networking course."
+						"Start with the nearest dependency. Read the socket, send one loopback request to the owned service, compare its status and body, then verify the intended name and interface where relevant. Use each observation to eliminate or confirm a specific cause.\n\nIn the worksheet, pair the 503 response with one journal observation and state what those two results establish. Use the smallest repeatable local request after the correction."
 				},
 				{
 					title: "Unit 10: Networking from a Systems View: Core Project",
@@ -876,23 +916,27 @@ const linuxSystemsSourceCourse: RawCourse = {
 			curriculum: [
 				{
 					title: "Nginx Fundamentals",
+					preserveInstructions: true,
 					content:
-						"Nginx can operate as both a static file server and a reverse proxy. Understand the role of a `server` block, a document root, a location block, and the difference between testing config syntax and actually reloading the service."
+						"For a local Nginx request, the listener chooses the address and port, the server block selects the site, and a location handles the path. A `root` directive lets the server read a matching file; a `proxy_pass` directive forwards the request to an upstream. Read the actual loaded lab configuration and validate it with `nginx -t` before applying a change.\n\nTrace `Host: app.lab.example` and path `/health` through the supplied server block. Predict the upstream address and compare the observed status and error log."
 				},
 				{
 					title: "Apache Fundamentals",
+					preserveInstructions: true,
 					content:
-						"Apache is another major hosting surface with a different configuration style but many of the same core ideas. The comparison identifies the Apache equivalents of document roots, virtual hosts, access and error logs, and configuration activation."
+						"Apache's `<VirtualHost>` groups site settings for a listener. `ServerName` identifies the expected host, and `DocumentRoot` supplies static content. Use `apachectl -S` or the distribution's equivalent to see which virtual hosts Apache parsed and which site is the default for a listener.\n\nFor the supplied comparison, use the same fictional host and a private lab listener. Check hostname selection and the returned page independently of the server process's active state."
 				},
 				{
 					title: "Reverse Proxy vs Static File Serving",
+					preserveInstructions: true,
 					content:
-						"Explain the operational difference between serving files directly from disk and forwarding requests to an upstream application. This distinction is central to real Linux work because it shapes the first outage checks: the content path, the web server config, the upstream process, or the network path between them."
+						"Static serving reads a file from a document root. Reverse proxying opens a connection to another service and sends it a request. Both can use the same client-facing port, but a proxied route also depends on its upstream listener and application response.\n\nIn the worksheet, Nginx receives `/health` on port 8088 and forwards it to port 8080. The 502 and absent 8080 listener identify the upstream connection as the first failing layer. Check the upstream directly, then repeat the original proxied request."
 				},
 				{
 					title: "TLS, Virtual Hosts, Server Blocks, Reload vs Restart",
+					preserveInstructions: true,
 					content:
-						"Even if the full TLS setup is saved for later, learn the vocabulary and the lifecycle commands. A careful operator validates config, reloads when possible, restarts only when necessary, and understands that multi-site hosting depends on explicit host-based routing whether the server is Nginx or Apache."
+						"A listener accepts a connection, the TLS handshake can select a certificate using the server name, and the HTTP request's host selects a site. Keep those layers separate when comparing plaintext and TLS. The core lab uses its own loopback HTTP endpoint. A certificate exercise can use the supplied trace without public issuance.\n\nValidate the lab configuration and choose the service's supported reload for application configuration, or restart when a new process is required. Repeat the same host, port and path after applying the change."
 				},
 				{
 					title: "Project: Run a Small App Behind Nginx",
@@ -956,23 +1000,27 @@ const linuxSystemsSourceCourse: RawCourse = {
 			curriculum: [
 				{
 					title: "Disks, Mounts, and Capacity with df, du, mount, and fstab",
+					preserveInstructions: true,
 					content:
-						'Storage management starts from operator questions that come up in real systems work: what is mounted, how full is it, and what will happen on the next boot. Distinguish device-level thinking from directory-level usage so a problem can be classified as "the filesystem is full" or "one path is unexpectedly large."'
+						"`df -h /mnt/backup` reports free space on the filesystem containing that path. `du -sh lab-data` summarizes usage in a directory tree. `findmnt --target /mnt/backup` identifies the actual mount backing the destination. `/etc/fstab` describes intended mounts and is read-only in this exercise.\n\nIn the example, the intended backup filesystem has 45 MB available and the run needs 80 MB. Explain why a different filesystem's free space or the size of one source file cannot decide whether the job can start."
 				},
 				{
 					title: "Backup Patterns for Small Linux Systems",
+					preserveInstructions: true,
 					content:
-						"Backups are a reliability practice rather than a checkbox. Think about what must be preserved, how often it changes, where archives belong, how retention works, and how to tell whether a backup succeeded beyond simply seeing that a file was created."
+						"Declare included files, exclusions, destination and retention first. Capture a manifest or checksums and restore into a new lab directory. Compare restored bytes and the required file attributes before accepting the backup. For live application data, establish how the capture obtains a coherent snapshot across files.\n\nUse the supplied three-file manifest and exclude the lock and active log. Describe evidence for a successful restore and explain why retaining an earlier verified archive matters during an interrupted run."
 				},
 				{
 					title: "log and tmp Cleanup as Operational Hygiene",
+					preserveInstructions: true,
 					content:
-						"Connect cleanup to both reliability and security by showing how leftover logs, temporary files, and stale archives can consume space or expose unnecessary data. Learn that predictable cleanup is part of stable system behavior, not an afterthought once the machine is already in trouble."
+						"Identify the producer and owner before applying a cleanup policy. An active log may be open after it is renamed, and a temporary file may belong to a live process. Preview a policy in the course workspace and mark which entries are owned, inactive and eligible.\n\nCompare a closed rotated log, an active log and an incomplete archive from a failed lab run. Record the evidence that makes each eligible or ineligible, and preserve the last verified backup."
 				},
 				{
 					title: "Recovery Workflow after a Bad Config Change",
+					preserveInstructions: true,
 					content:
-						"End the course with recovery discipline: find the most recent change, validate syntax, compare against backups, rollback narrowly, and document the incident. Leave knowing that reliable operations is not the absence of mistakes; it is the presence of a repeatable recovery workflow when a change goes wrong."
+						"Write down the last known-good configuration, release path and verified backup. Stop further changes in the owned lab, trace the failing dependency, restore the smallest validated baseline, and repeat the same service and HTTP checks. Preserve the first failure output so the correction can be explained.\n\nIn the supplied incident, an absent working directory prevents the service from starting, Nginx reports 502 and the newest archive is partial. Trace these observations separately and restore from the intact archive only if the data needs recovery."
 				},
 				{
 					title: "Unit 12: Storage, Backups, and Reliability: Core Project",
@@ -1780,6 +1828,14 @@ function buildOptionalLinuxStudioArchive(
 	const verificationLink = linuxVerificationLink(
 		"operations-capstone-incident-key"
 	);
+	const practiceSections: Record<string, string> = {
+		"Linux Systems Lab 14: Service Deployment Studio":
+			"web-server-and-reverse-proxy-case",
+		"Linux Systems Lab 15: Automation and Observability Studio":
+			"scheduler-and-automation-case",
+		"Linux Systems Lab 16: Backup Recovery Studio":
+			"backup-restore-and-capacity-case"
+	};
 
 	return {
 		kind: "appendix",
@@ -1797,7 +1853,11 @@ function buildOptionalLinuxStudioArchive(
 		curriculum: [
 			{
 				title: "Linux Integration Studio Archive Guide",
-				content: `**Course flow:** Linux Systems Lab 14: Service Deployment Studio, Linux Systems Lab 15: Automation and Observability Studio, and Linux Systems Lab 16: Backup Recovery Studio are optional integration practice after their matching required units. Select one studio to revisit a weak service, scheduler, journal, backup, or restore evidence target; completing all three is not required before Linux Systems Lab 17: Operations Capstone Studio.
+				content: `**Course flow:** Linux Systems Lab 14: Service Deployment Studio, Linux Systems Lab 15: Automation and Observability Studio, and Linux Systems Lab 16: Backup Recovery Studio are optional integration practice after their matching required units. Choose the studio that fits the skill being practiced. Completing all three is not required before Linux Systems Lab 17: Operations Capstone Studio.
+
+- Service Deployment checks the identity of the release actually served, then verifies rollback.
+- Automation and Observability connects a timer trigger and journal invocation to fresh output.
+- Backup Recovery checks whether a restored archive preserves a coherent application state and its file attributes.
 
 **Safe practice route:** Keep the selected studio inside the owned VM or use the [supplied capstone incident case](${practiceLink}). Preserve the original starter, use a snapshot or file-level rollback, and compare with the [verification guide](${verificationLink}) only after recording the attempted diagnosis.
 
@@ -1814,7 +1874,9 @@ function buildOptionalLinuxStudioArchive(
 				item => ({
 					...item,
 					learningPath: linuxSupplementalPath(item.title),
-					datasetLink: item.datasetLink ?? practiceLink,
+					datasetLink:
+						item.datasetLink ??
+						linuxPracticeLink(practiceSections[module.title]),
 					mediaLink:
 						item.mediaLink ??
 						"https://www.freedesktop.org/software/systemd/man/latest/systemd.html"

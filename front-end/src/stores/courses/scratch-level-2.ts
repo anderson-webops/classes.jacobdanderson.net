@@ -32,7 +32,7 @@ export const scratchLevel2Course: RawCourse = {
 					title: "Event listeners",
 					contentKind: "reading",
 					content:
-						'An event listener makes a sprite wait for a specific event and then react with a script. Common Scratch event blocks include "when green flag clicked" and "when arrow key pressed"; these blocks connect user actions or project startup to visible sprite behavior.'
+						'An event listener makes a sprite wait for a specific event and then react with a script. Common Scratch event blocks include "when green flag clicked" and "when arrow key pressed"; these blocks connect user actions or project startup to visible sprite behavior.\nFor a short trace, use a green-flag script to set x to 0 and a right-arrow script to change x by 20. Click the flag, tap the right arrow twice, then click the flag again. Predict x after each action, then compare the sprite\'s x position with 0, 20, 40, and 0.'
 				},
 				{
 					title: "GM1 Project 1: Dragonfly Events",
@@ -52,7 +52,7 @@ View CS Training's Code`,
 					title: "Loops",
 					contentKind: "reading",
 					content:
-						'A loop repeats code without copying the same blocks over and over. They make movement, animation, drawing, and forever-running game behavior easier to build and easier to revise.\nOpen the Control blocks and compare `repeat` with `forever`. Both blocks contain a "mouth" where other blocks can be placed and repeated.\nPractice by repeating `move __ steps` and `turn ___ degrees`. Start with a fixed `repeat` count, then try the same motion inside a `forever` loop.'
+						'A loop repeats code without copying the same blocks over and over. They make movement, animation, drawing, and forever-running game behavior easier to build and easier to revise.\nOpen the Control blocks and compare `repeat` with `forever`. Both blocks contain a "mouth" where other blocks can be placed and repeated.\nPractice by repeating `move __ steps` and `turn ___ degrees`. Start with a fixed `repeat` count, then try the same motion inside a `forever` loop.\nWith the pen down, repeat move 40 steps and turn 90 degrees four times. Trace the four sides and check that the sprite ends where it started, facing its original direction. Put the same two blocks in forever and predict what the sprite does after the fourth turn.'
 				},
 				{
 					title: "GM1 Project 2: Drawing Mouse",
@@ -69,7 +69,7 @@ View CS Training's Code`,
 					title: "Conditionals",
 					contentKind: "reading",
 					content:
-						'An if block lets a program choose what happens based on whether something is true. A real-life conditional looks like "if it is cold, wear a jacket." In Scratch, an `if` block runs code only when its condition is true.\nAn `if...then...else` block adds a second path: one set of blocks runs when the condition is true, and another set runs when it is false. Practice with sensing blocks, comparison blocks, and user input so the program can respond to different answers or game states.'
+						'An if block lets a program choose what happens based on whether something is true. A real-life conditional looks like "if it is cold, wear a jacket." In Scratch, an `if` block runs code only when its condition is true.\nAn `if...then...else` block adds a second path: one set of blocks runs when the condition is true, and another set runs when it is false. Practice with sensing blocks, comparison blocks, and user input so the program can respond to different answers or game states.\nAsk 9 minus 7 and wait for the reply. When answer equals 2, show the correct response. In the else branch, show the retry response. Test with 2 and 3. Each reply triggers one branch. To ask again after a wrong answer, put the question and check inside a repeat until loop.'
 				},
 				{
 					title: "GM1 Project 3: Math Facts",
@@ -84,7 +84,7 @@ View CS Training's Code`,
 					title: "Variables",
 					contentKind: "reading",
 					content:
-						"A variable stores information that can change, such as a score, timer, answer, or level number. In Scratch, the `set __ to __` block replaces a variable's value, while `change __ by __` increases or decreases the current value.\nPractice by making the cat count from 1 to 10 with a loop. Then modify the same idea so the cat counts backward from 10 to 0 and backward from 100 to 0 by 10s."
+						"A variable stores information that can change, such as a score, timer, answer, or level number. In Scratch, the `set __ to __` block replaces a variable's value, while `change __ by __` increases or decreases the current value.\nPractice by making the cat count from 1 to 10 with a loop. Then modify the same idea so the cat counts backward from 10 to 0 and backward from 100 to 0 by 10s.\nAt the start of a click counter, set Score to 0. On each click, change Score by 1. After two clicks, the displayed score should be 2. Click the flag and confirm the score returns to 0, then click once more to check it becomes 1."
 				},
 				{
 					title: "GM1 Project 4: Speed Click",
@@ -246,7 +246,7 @@ Finally, share the project!`,
 					title: "Complex conditionals",
 					contentKind: "reading",
 					content:
-						"A complex conditional combines more than one condition. The `and` block requires both conditions to be true, the `or` block requires at least one condition to be true, and the `not` block reverses true and false.\nPractice by making a sprite respond differently when it touches multiple colors, either one of two colors, or none of the target colors."
+						"A complex conditional combines more than one condition. The `and` block requires both conditions to be true, the `or` block requires at least one condition to be true, and the `not` block reverses true and false.\nPractice by making a sprite respond differently when it touches multiple colors, either one of two colors, or none of the target colors.\nIn Color Spotter, check for all three colors first, then each pair, then any one color, and finally no colors. Use an if/else chain so only the first matching response runs. Try red only, red with blue, all three colors, and none. Red with blue satisfies both the pair test and the any-color test, so the order determines the message."
 				},
 				{
 					title: "GM3 Project 1: Color Spotter",
@@ -326,7 +326,7 @@ Finally, share the project!`,
 					title: "Cloning",
 					contentKind: "reading",
 					content:
-						"A clone is a temporary copy of a sprite while the project runs. This is useful when many similar objects appear on screen, such as raindrops, paint marks, enemies, stars, or collectibles.\nThe main Scratch blocks are `create clone of myself`, `when I start as a clone`, and `delete this clone`. Most clone-based projects hide the original parent sprite and show only the clones, because the clones are the objects that move, collide, and disappear."
+						"A clone is a temporary copy of a sprite while the project runs. This is useful when many similar objects appear on screen, such as raindrops, paint marks, enemies, stars, or collectibles.\nThe main Scratch blocks are `create clone of myself`, `when I start as a clone`, and `delete this clone`. Most clone-based projects hide the original parent sprite and show only the clones, because the clones are the objects that move, collide, and disappear.\nTrace one raindrop from start to finish. The hidden original creates a clone. The clone moves to a spawn point, shows itself, falls, then deletes itself when it reaches the ground or finishes its collision response. Test two drops spawned on different beats. Their movement should overlap, and deleting the first should leave the second falling."
 				},
 				{
 					title: "GM4 Project 1: Jackson Pollock Clones",
@@ -486,7 +486,7 @@ Add a conditional so that if the mouse pointer is on the owl, it gets shy and do
 					title: "Strings",
 					contentKind: "reading",
 					content:
-						"Programs can store different kinds of data. Earlier variables mainly held numbers for scores, timers, movement, and comparisons. Strings store text: words, letters, spaces, punctuation, and other characters.\nA string can be thought of as characters connected in order. Scratch string blocks make it possible to join text, read a specific character, and measure text length. Practice with `join __ __`, `letter __ of __`, and `length of __`. String length includes spaces and punctuation, not just letters. Good string reasoning always checks position and length: the first character, last character, an input that is too short, and an input with a space can all change the result."
+						"Programs can store different kinds of data. Earlier variables mainly held numbers for scores, timers, movement, and comparisons. Strings store text: words, letters, spaces, punctuation, and other characters.\nA string can be thought of as characters connected in order. Scratch string blocks make it possible to join text, read a specific character, and measure text length. Practice with `join __ __`, `letter __ of __`, and `length of __`. String length includes spaces and punctuation, not just letters. Good string reasoning always checks position and length: the first character, last character, an input that is too short, and an input with a space can all change the result.\nTry red fox as input. Its length is 7, letter 1 is r, letter 4 is a space, and letter 7 is x. To check the last character of an answer, first check that its length is greater than 0, then use that length as the letter position. Try a one-character reply and a blank reply to check both paths."
 				},
 				{
 					title: "GM5 Project 1: Security Bot",

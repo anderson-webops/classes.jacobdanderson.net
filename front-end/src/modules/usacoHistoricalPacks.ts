@@ -5,8 +5,93 @@ import {
 import { goldRequiredCoreAssignment } from "./usacoRequiredCorePacks";
 import { goldSpanningIntervalPack } from "./usacoSpanningIntervalPacks";
 
-// Immutable native source accepted independently on JDK 17 and 21.
+// Immutable native source qualified against each pack’s input and output contract.
 export const goldHistoricalPacks = [
+	{
+		slug: "circular-barn",
+		title: "Circular Barn",
+		folder: "UG37-Circular-Barn",
+		revision: "bcb84cfb0edf3c060f38af3e4467432ebe9ea474",
+		purpose:
+			"Optional ordering practice after prefix sums and queues. Identify where a ring can be cut into a linear traversal, then use queue order to minimize squared walking costs. [February 2016 USACO Gold problem](https://usaco.org/index.php?page=viewproblem2&cpid=621).",
+		contract:
+			"Read cbarn.in. N is 3 through 100000, followed by N nonnegative counts in clockwise order. The counts sum to N. Assign each cow a distinct room by moving clockwise. A cow crossing d doors consumes d² energy. Write the minimum total as one integer followed by a newline to cbarn.out.",
+		prediction:
+			"The practice input has three rooms containing 0, 3 and 0 cows. Begin at the second room, where one cow stays. The remaining cows walk one and two doors, so the total is 0 + 1 + 4 = 5. The expected value is stored in sample.expected.",
+		tasks: "Complete minimumEnergy in Main.java. Trace the running surplus and identify a valid first room. In the second pass, enqueue each cow's arrival offset, assign the earliest waiting cow, and add the squared distance. Trace one wrap back to the first physical room. Use long arithmetic before multiplying the distance.",
+		model: "From a minimum prefix of arrivals minus assignments, every rotated prefix has nonnegative surplus. The queue therefore has a cow whenever a room needs one and is empty after the final assignment. For arrival offsets a ≤ b and destination offsets c ≤ d where both assignments are feasible, swapping a→d and b→c to a→c and b→d reduces squared cost by 2(b−a)(d−c). Serving the earliest waiting cow follows that ordering. The two passes take O(N) time and O(N) space.",
+		checks: "For a small count vector, enumerate all assignments of cows to distinct rooms and compute each clockwise distance directly. Check a rotation of the practice input, one cow already in each room, and all cows starting at one door. At 100000 rooms with all cows at one door, the total is 333328333350000.",
+		input: "cbarn.in",
+		output: "cbarn.out"
+	},
+	{
+		slug: "bovine-genomics",
+		title: "Bovine Genomics",
+		folder: "UG38-Bovine-Genomics",
+		revision: "bcb84cfb0edf3c060f38af3e4467432ebe9ea474",
+		purpose:
+			"Optional untimed window-design practice for the capstone unit. Compare one common contiguous window across two labeled groups and use exact longest-match lengths to avoid repeated substring comparisons. [2017 US Open Gold problem](https://usaco.org/index.php?page=viewproblem2&cpid=741).",
+		contract:
+			"Read cownomics.in. N is 1 through 500 and M is 3 through 500. Read N spotted rows and then N plain rows, each with M letters from A, C, G and T. Rows may repeat within a group. The groups share no complete row. Choose the shortest contiguous window at the same columns in every row whose spotted substrings and plain substrings are disjoint. Write its length and a newline to cownomics.out.",
+		prediction:
+			"The spotted rows are AAAT and CCCT, and the plain rows are AAAG and CCCG. The groups share substrings in every earlier single column. Column 4 has T for both spotted rows and G for both plain rows. The answer is 1, as shown in sample.expected.",
+		tasks: "Complete shortestWindow in Main.java. Trace each cross-group pair from right to left and record the longest run that matches at each start. Predict how a mismatch resets a run. For each start, compute one plus the longest run and retain it only if the window fits. Test the last possible starting column.",
+		model: "A pair that matches for k consecutive positions beginning at column s cannot be distinguished by any window of length k or less at s. For each s, take the longest matching run across all cross-group pairs, then add one. At least one answer fits because complete rows never match across groups. The pair scan uses O(N²M) time and O(M) auxiliary space beyond the input rows.",
+		checks: "For tiny inputs, enumerate every length and start and compare the literal substrings for the two groups. Include an input where only the last column separates the groups, and one where the entire row is required. With two spotted AAA rows and plain CAA and AAC rows, every shorter window has a collision, so the answer is 3.",
+		input: "cownomics.in",
+		output: "cownomics.out"
+	},
+	{
+		slug: "visit-fj",
+		title: "Why Did the Cow Cross the Road",
+		folder: "UG12-Why-Did-the-Cow-Cross-the-Road",
+		revision: "4710da2efef7f27193c0122f8d86bb620d46be58",
+		purpose:
+			"Optional shortest-path practice that adds a move counter to a weighted grid. [February 2017 USACO Gold problem 1](https://usaco.org/index.php?page=viewproblem2&cpid=717).",
+		contract:
+			"Read visitfj.in. N is 3 through 100 and T is 0 through 1000000. Read N rows of N meal costs from 1 through 100000. Travel from the northwest to the southeast corner by moving to cardinal neighbors. Pay T for every move and the destination field's meal cost after every third move. A meal may be due on the final move. Write the least total time and a newline to visitfj.out.",
+		prediction:
+			"The practice grid is 3 × 3, with T=2 and all meal costs equal to 1. A shortest route makes four moves and pays one meal. Its cost is 9, as shown in sample.expected. Trace a four-move route and mark the field where it pays.",
+		tasks: "Complete minimumTime in Main.java. Start with phase zero at the northwest corner. For each legal neighboring field, advance the phase, calculate the edge cost and relax the matching state. Skip stale queue entries. Accept any phase when the goal state is settled.",
+		model: "A field alone cannot determine what the next move costs. Use the field and the number of completed moves modulo three as a state. A move always pays T, and a move whose new phase is zero pays the destination meal too. All edge weights are nonnegative, so Dijkstra can settle each state once. There are O(N²) states and edges. Use O(N² log N) time and O(N²) space.",
+		checks: "For tiny grids, independently repeat complete sweeps over all state edges and check the best goal cost. Include T=0 and a 4 × 4 unit-cost grid whose sixth move pays at the goal. Compare a short route through costly meal cells with a longer route through cheaper cells.",
+		input: "visitfj.in",
+		output: "visitfj.out"
+	},
+	{
+		slug: "no-cross",
+		title: "Why Did the Cow Cross the Road II",
+		folder: "UG31-Why-Did-the-Cow-Cross-the-Road-II",
+		revision: "4710da2efef7f27193c0122f8d86bb620d46be58",
+		purpose:
+			"Optional prefix dynamic-programming practice for order-preserving matching. [February 2017 USACO Gold problem 2](https://usaco.org/index.php?page=viewproblem2&cpid=718).",
+		contract:
+			"Read nocross.in. N is 1 through 1000, followed by two permutations of breed IDs 1 through N. Connect pairs of opposite entries with breed IDs differing by at most four. Each entry can belong to one pair. The paired entries must occur in the same relative order on both sides so their crosswalks do not intersect. Write the maximum pair count followed by a newline to nocross.out.",
+		prediction:
+			"The practice orders are 1,2,3,4,5,6 and 6,1,2,3,4,5. Pair the identical IDs 1 through 5. Matching all six entries would require pairing each with the entry in its opposite position, so the first pair would differ by five. The maximum is 5, as shown in sample.expected.",
+		tasks: "Complete maximumCrosswalks in Main.java. Fill a small table with an empty prefix row and column. Compare skipping either final entry with pairing the final entries when allowed. Then roll the table down to one row and explicitly preserve the previous diagonal.",
+		model: "If the last two entries are paired, the rest of the pairs must come from both shorter prefixes. If they are not paired to one another, one of the last entries is unused. Taking the best of these choices accounts for every matching. In a rolling array, best[j] before updating is the row above, best[j−1] is the new left value, and the saved diagonal comes from the old row. Time is O(N²) and auxiliary space is O(N).",
+		checks: "For tiny inputs, enumerate increasing choices of positions on both sides and compare the IDs at paired positions. Include N=1, a boundary difference of four, a rejected difference of five and a choice where matching greedily loses. Identical orders of 1000 breeds permit 1000 pairs.",
+		input: "nocross.in",
+		output: "nocross.out"
+	},
+	{
+		slug: "cow-checklist",
+		title: "Cow Checklist",
+		folder: "UG4-Cow-Checklist",
+		revision: "30e3fc241601c83a1c5c6af7f388d4c737c69dde",
+		purpose:
+			"Optional practice after prefix dynamic programming. Combine two ordered lists and track which list supplied the most recent visit. [December 2016 USACO Gold problem](https://usaco.org/index.php?page=viewproblem2&cpid=670).",
+		contract:
+			"Read `checklist.in`: H G, then H Holstein coordinates followed by G Guernsey coordinates. Each coordinate is an integer from 0 through 1000. This practice uses H from 2 through 1000 and G from 1 through 1000, so the required starting and finishing Holsteins are distinct visits. Different cows may share coordinates. The route begins at the first Holstein and ends at the last. Visit each cow once, preserving each breed's order. Moving from (x, y) to (a, b) costs (x−a)² + (y−b)². Write the minimum total as a single integer followed by a newline to `checklist.out`.",
+		prediction:
+			"The included case has Holsteins at (0, 0), (2, 0), (4, 0) and one Guernsey at (2, 1). Visiting the Guernsey before the middle Holstein costs 5 + 1 + 4. Visiting it after the middle Holstein costs 4 + 1 + 5. Both routes cost 10, the value in `sample.expected`.",
+		tasks: "Complete minimumEnergy in Main.java. Trace both sample routes, then fill a small table by hand. Mark unreachable states, initialize the first Holstein visit, compare the legal predecessor breeds for each endpoint and choose the state that finishes at the last Holstein. Keep the supplied file driver.",
+		model: "For i Holsteins and j Guernseys visited, store the minimum energy for each possible last breed. A state ending at Holstein i comes from (i−1, j); one ending at Guernsey j comes from (i, j−1). Compute each predecessor's cost plus the squared distance to the next cow. The initial Holstein state (1, 0) costs zero. The answer is the Holstein state (H, G). Use long for totals and an unreachable sentinel with room for addition. The two tables take O(H × G) time and space.",
+		checks: "For small herds, enumerate interleavings of the interior Holsteins and all Guernseys, keep both endpoint visits fixed, then add the squared distances along every legal route. Compare the minimum with the table's answer. Try two Holsteins, coincident coordinates and a case where the cheapest route alternates breeds. With 1000 cows of each breed at the same coordinate, the answer is zero.",
+		input: "checklist.in",
+		output: "checklist.out"
+	},
 	{
 		slug: "hoof-paper-scissors",
 		title: "Hoof Paper Scissors",
@@ -105,6 +190,54 @@ export const goldHistoricalTopics = [
 	}
 ];
 export const goldHistoricalAssignments = [
+	{
+		id: "usaco-gold-unit-4-fenwick-and-segment-trees-ordering-and-range-structure-supplemental-circular-barn",
+		slug: "circular-barn",
+		variant: "first",
+		title: "Circular Barn",
+		previousFolder: "UG37-Circular-Barn"
+	},
+	{
+		id: "usaco-gold-unit-7-protected-gold-sets-postmortems-and-platinum-readiness-supplemental-bovine-genomics",
+		slug: "bovine-genomics",
+		variant: "first",
+		title: "Bovine Genomics",
+		previousFolder: "UG38-Bovine-Genomics"
+	},
+	{
+		id: "usaco-gold-optional-historical-and-applied-gold-studios-supplemental-core-project-why-did-the-cow-cross-the-road",
+		slug: "visit-fj",
+		variant: "first",
+		title: "Visit FJ: Shortest Paths with a Move Phase",
+		previousFolder: "UG12-Why-Did-the-Cow-Cross-the-Road",
+		previousTitle: "Core Project",
+		previousModuleId:
+			"usaco-gold-optional-historical-and-applied-gold-studios"
+	},
+	{
+		id: "usaco-gold-optional-historical-and-applied-gold-studios-supplemental-extension-challenge-why-did-the-cow-cross-the-road",
+		slug: "visit-fj",
+		variant: "retry",
+		title: "Visit FJ: Changed-Cost Retry",
+		previousFolder: "UG12-Why-Did-the-Cow-Cross-the-Road",
+		previousTitle: "Extension Challenge"
+	},
+	{
+		id: "usaco-gold-unit-2-shortest-paths-dags-and-weighted-graphs-supplemental-why-did-the-cow-cross-the-road-ii",
+		slug: "no-cross",
+		variant: "first",
+		title: "No Cross: Order-Preserving Matching",
+		previousFolder: "UG31-Why-Did-the-Cow-Cross-the-Road-II",
+		previousModuleId:
+			"usaco-gold-unit-2-shortest-paths-dags-and-weighted-graphs"
+	},
+	{
+		id: "usaco-gold-optional-historical-and-applied-gold-studios-supplemental-cow-checklist",
+		slug: "cow-checklist",
+		variant: "first",
+		title: "Cow Checklist",
+		previousFolder: "UG4-Cow-Checklist"
+	},
 	{
 		id: "usaco-gold-optional-historical-and-applied-gold-studios-supplemental-core-project-hoof-paper-scissors",
 		slug: "hoof-paper-scissors",
@@ -296,6 +429,14 @@ const variantTasks: Partial<
 	}
 };
 
+export function goldHistoricalLegacyItemId(anchor: string) {
+	return goldHistoricalAssignments.find(
+		assignment =>
+			"previousModuleId" in assignment &&
+			`${assignment.previousModuleId}-${assignment.id}` === anchor
+	)?.id;
+}
+
 export function goldHistoricalAssignment(itemId: string) {
 	const assignment = goldHistoricalAssignments.find(
 		entry => entry.id === itemId
@@ -307,7 +448,7 @@ export function goldHistoricalAssignment(itemId: string) {
 	return { ...assignment, pack };
 }
 
-// A previous C++ attempt keeps its three-part identity. Never overwrite it on migration.
+// Keep the three-part identity of previously saved attempts.
 export function goldHistoricalProjectKey(
 	courseId: string,
 	itemId: string,
@@ -351,7 +492,7 @@ export function historicalNativeInstructions(
 		pack.checks,
 		historicalVariantTask(assignment),
 		...historicalVerifierInstructions(assignment),
-		"New Java assignments have separate saved identities from older C++ attempts. Select a previous attempt from saved projects to resume it. Existing saved attempts reopen with their edits. Learner and reference imports remain separate; confirm the import before any source is fetched. Protected mocks and active contests start from empty files."
+		"New Java imports have separate identities from earlier saved attempts. Select a previous attempt from saved projects to resume it. Existing saved attempts reopen with their edits. Learner and reference imports remain separate; confirm the import before any source is fetched. Protected mocks and active contests start from empty files."
 	];
 }
 
@@ -359,7 +500,9 @@ function historicalVariantTask(
 	assignment: NonNullable<ReturnType<typeof goldHistoricalAssignment>>
 ) {
 	if (assignment.variant === "first")
-		return "This optional practice is a first implementation after the matching unit. Predict the sample and one transition, implement the four marked tasks, save the attempt, and compare two changed cases with an independent model before consulting the reference.";
+		return "This optional practice is a first implementation after the matching unit. Predict the sample and one transition, complete the marked tasks, save the attempt, and compare two changed cases with an independent model before consulting the reference.";
+	if (assignment.variant === "retry" && assignment.slug === "visit-fj")
+		return "This optional retry follows a saved first implementation. After at least two days, close the reference and reconstruct the move-phase states with different data. Use a zero crossing cost and a grid where a longer route can avoid an expensive meal. Compare against full edge-relaxation sweeps on a tiny grid before revisiting the reference.";
 	if (assignment.variant === "retry")
 		return "This optional practice is a changed-case retry. Preserve the first implementation, wait at least two days, close the reference and reconstruct the four tasks using different data. Include a boundary case and an independently checked mismatch. Repeating the identical sample does not complete this retry.";
 	const tasks = variantTasks[assignment.slug];
@@ -386,7 +529,7 @@ export function historicalCourseBrief(
 		pack.tasks,
 		"## Check and explain",
 		pack.checks,
-		"For an independent read or an instructor walkthrough, interpret the contract, record a prediction, trace the state, implement, compare independent results and explain a discrepancy. Keep the prediction, source attempt, two changed inputs and a later reflection. The supplied driver checks basic result shape; it does not grade algorithm optimality.",
+		"For an independent read or an instructor walkthrough, interpret the contract, record a prediction, trace the state, implement, compare independent results and explain a discrepancy. Keep the prediction, source attempt, two changed inputs and a later reflection. Use the independent comparison to check whether the result is optimal.",
 		"## Open, save and run",
 		directions[0],
 		"```sh\njavac --release 17 -encoding UTF-8 -Xlint:all -Werror Main.java\njava -ea -Xmx256m Main\n```",

@@ -60,7 +60,7 @@
 		"picomatch": "file:../vendor/classes-picomatch-4.0.7-classes.1.tgz"
 	},
 	"overrides": {
-		"minimatch": "11.0.2",
+		"minimatch": "11.0.8",
 		"body-parser": "$body-parser",
 		"brace-expansion": "5.0.12",
 		"esbuild": "$esbuild",
@@ -72,6 +72,7 @@
 		"proxy-addr": "2.0.8",
 		"source-map-js": "1.2.2",
 		"vite": "8.1.6",
-		"picomatch": "$picomatch"
+		"picomatch": "$picomatch",
+		"cross-spawn@7": "7.1.0"
 	}
 }

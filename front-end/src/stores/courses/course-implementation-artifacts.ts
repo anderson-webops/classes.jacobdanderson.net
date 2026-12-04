@@ -4061,6 +4061,13 @@ function ensureSupplementalProjectFloor(courseId: string, course: RawCourse) {
 
 	for (const module of course.modules) {
 		if (module.kind === "appendix") continue;
+		// The Silver setup module has one authored transition log.
+		if (
+			courseId === "usaco-silver" &&
+			module.title === "USS0 Setup and Silver Transition"
+		) {
+			continue;
+		}
 		if (courseId === "c-level-1" && /^CPPF[1-8] /.test(module.title)) {
 			// These authored modules already contain every required original
 			// project. Complete examples are lesson references, not quota tasks.

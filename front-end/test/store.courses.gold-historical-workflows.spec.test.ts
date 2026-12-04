@@ -12,12 +12,12 @@ import { useCoursesStore } from "@/stores/courses";
 describe("historical Gold assignment migration", () => {
 	beforeEach(() => setActivePinia(createPinia()));
 
-	it("keeps twenty lesson identities and distinct optional learning purposes", async () => {
+	it("keeps existing lesson identities and distinct optional learning purposes", async () => {
 		const course = (await useCoursesStore().loadCourseById("usaco-gold"))!;
 		const appendix = course.modules.find(module =>
 			module.title.includes("Historical and Applied Gold Studios")
 		)!;
-		expect(goldHistoricalAssignments).toHaveLength(20);
+		expect(goldHistoricalAssignments).toHaveLength(26);
 		const items = course.modules.flatMap(module => [
 			...module.curriculum,
 			...module.supplementalProjects
@@ -27,7 +27,24 @@ describe("historical Gold assignment migration", () => {
 			const matches = items.filter(item => item.id === definition.id);
 			expect(matches).toHaveLength(1);
 			const item = matches[0]!;
-			expect(appendix.supplementalProjects).toContain(item);
+			const destinationIds: Partial<Record<string, string>> = {
+				"circular-barn":
+					"usaco-gold-unit-4-fenwick-and-segment-trees-ordering-and-range-structure",
+				"bovine-genomics":
+					"usaco-gold-unit-7-protected-gold-sets-postmortems-and-platinum-readiness",
+				"no-cross": "usaco-gold-unit-1-dynamic-programming-knapsack-and-state-design",
+				"visit-fj": "usaco-gold-unit-2-shortest-paths-dags-and-weighted-graphs"
+			};
+			const destinationId = definition.variant === "first"
+				? destinationIds[definition.slug]
+				: undefined;
+			const destination = destinationId
+				? course.modules.find(module => module.id === destinationId)
+				: appendix;
+			expect(destination?.supplementalProjects).toContain(item);
+			if (definition.slug === "no-cross") {
+				expect(item.aliases).toContain("usaco-gold-unit-1-dynamic-programming-knapsack-and-state-design-supplemental-no-cross-order-preserving-matching");
+			}
 			expect(item.title).toBe(definition.title);
 			expect(item.ideImport).toBe(true);
 			expect(item.learningPath).toBe(
@@ -43,7 +60,7 @@ describe("historical Gold assignment migration", () => {
 				assignment.pack.output,
 				"JDK 17",
 				"does not execute this native Java exercise",
-				"older C++ attempts",
+				"earlier saved attempts",
 				"Protected mocks and active contests"
 			])
 				expect(item.content).toContain(detail);

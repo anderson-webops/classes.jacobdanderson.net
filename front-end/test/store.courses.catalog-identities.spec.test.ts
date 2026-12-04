@@ -3,6 +3,8 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { createPinia, setActivePinia } from "pinia";
 import { expect, it } from "vitest";
+import { goldHistoricalLegacyItemId } from "@/modules/usacoHistoricalPacks";
+import { silverJavaLegacyItemId } from "@/modules/usacoSilverJavaPacks";
 import { useAppStore } from "@/stores/app";
 import { useCoursesStore } from "@/stores/courses";
 import { courseCatalog } from "@/stores/courses/index";
@@ -45,6 +47,41 @@ const publishedAPModuleOrder = JSON.parse(
 		"utf8"
 	)
 ) as { moduleIds: string[] };
+
+const goldShortestPaths =
+	"usaco-gold-unit-2-shortest-paths-dags-and-weighted-graphs";
+const goldHistoricalStudios =
+	"usaco-gold-optional-historical-and-applied-gold-studios";
+const movedGoldLessons = [
+	{
+		id: goldShortestPaths + "-supplemental-why-did-the-cow-cross-the-road-ii",
+		previousModuleId: goldShortestPaths,
+		moduleId: "usaco-gold-unit-1-dynamic-programming-knapsack-and-state-design",
+		previousIndex: 3
+	},
+	{
+		id: goldHistoricalStudios + "-supplemental-core-project-why-did-the-cow-cross-the-road",
+		previousModuleId: goldHistoricalStudios,
+		moduleId: goldShortestPaths,
+		previousIndex: 14
+	}
+];
+
+const silverSetup = "usaco-silver-uss0-setup-and-silver-transition";
+const movedSilverLessons = [
+	{
+		id: silverSetup + "-supplemental-why-did-the-cow-cross-the-road-iii",
+		previousModuleId: silverSetup,
+		moduleId: "usaco-silver-unit-2-dfs-bfs-flood-fill-trees-and-functional-graphs",
+		previousIndex: 1
+	},
+	{
+		id: silverSetup + "-supplemental-paired-up",
+		previousModuleId: silverSetup,
+		moduleId: "usaco-silver-unit-3-sorting-two-pointers-compression-and-binary-search",
+		previousIndex: 2
+	}
+];
 
 const scratchCapstoneModule = "scratch-level-1-gs13-master-project";
 const scratchTypingId =
@@ -159,8 +196,73 @@ it("preserves published assignment identities across the complete catalog", asyn
 				id
 			).toHaveLength(1);
 		}
-		expect(actual.length, id).toBe(identities.items + additions.length);
+		const tier = id === "usaco-silver" || id === "usaco-gold" ? id.slice(6) : "";
+		const bankId = `${id}-optional-${tier}-problem-bank`;
+		const consolidatedBankCards = tier
+			? [
+					`${bankId}-supplemental-core-project-optional-${tier}-problem-bank`,
+					`${bankId}-supplemental-problem-bank-full-${tier}-repo`
+				]
+			: [];
+		expect(actual.length, id).toBe(
+			identities.items + additions.length - consolidatedBankCards.length
+		);
 		const originalIdentities = actual.filter(item => !isAddition(item));
+
+		if (consolidatedBankCards.length) {
+			const guide = staff.modules
+				.find(module => module.id === bankId)
+				?.curriculum.find(
+					item => item.id === `${bankId}-curriculum-problem-bank-scope-guide`
+				);
+			expect(guide?.contentKind, id).toBe("reading");
+			expect(guide?.aliases, id).toEqual(
+				expect.arrayContaining(consolidatedBankCards)
+			);
+			expect(actual.some(item => consolidatedBankCards.includes(item.id))).toBe(
+				false
+			);
+			const firstPractice = originalIdentities.findIndex(
+				item => item.moduleId === bankId && item.section === "optional"
+			);
+			expect(firstPractice, id).toBeGreaterThanOrEqual(0);
+			// Both older aliases follow the four bank overview entries.
+			originalIdentities.splice(
+				firstPractice + 4,
+				0,
+				...consolidatedBankCards.map(id => ({
+					moduleId: bankId,
+					id,
+					section: "optional"
+				}))
+			);
+		}
+
+		// Check the new placement and old link, then restore the published order.
+		if (id === "usaco-gold" || id === "usaco-silver") {
+			const movedLessons = id === "usaco-gold" ? movedGoldLessons : movedSilverLessons;
+			const legacyItemId = id === "usaco-gold" ? goldHistoricalLegacyItemId : silverJavaLegacyItemId;
+			const movedIds = new Set(movedLessons.map(lesson => lesson.id));
+			for (const lesson of movedLessons) {
+				expect(actual.filter(item => item.id === lesson.id)).toEqual([
+					{ moduleId: lesson.moduleId, id: lesson.id, section: "optional" }
+				]);
+				expect(legacyItemId(lesson.previousModuleId + "-" + lesson.id)).toBe(lesson.id);
+			}
+			const unmoved = originalIdentities.filter(item => !movedIds.has(item.id));
+			for (const lesson of movedLessons) {
+				const firstOptional = unmoved.findIndex(
+					item => item.moduleId === lesson.previousModuleId && item.section === "optional"
+				);
+				expect(firstOptional).toBeGreaterThanOrEqual(0);
+				unmoved.splice(firstOptional + lesson.previousIndex, 0, {
+					moduleId: lesson.previousModuleId,
+					id: lesson.id,
+					section: "optional"
+				});
+			}
+			originalIdentities.splice(0, originalIdentities.length, ...unmoved);
+		}
 
 		// Typing moved from the last core slot to the first optional slot.
 		// Verify its current placement and normalize that one historical field.

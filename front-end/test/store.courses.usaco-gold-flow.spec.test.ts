@@ -65,8 +65,9 @@ describe("USACO Gold learner flow", () => {
 				title: "Optional Historical and Applied Gold Studios"
 			},
 			{
+				id: "usaco-gold-pending-static-assets",
 				kind: "appendix",
-				title: "Pending Static Assets"
+				title: "Treasure Chest Worked Example"
 			}
 		]);
 	});
@@ -103,20 +104,24 @@ describe("USACO Gold learner flow", () => {
 		);
 
 		expect(curriculumTitles).toHaveLength(61);
-		expect(optionTitles).toHaveLength(96);
+		expect(optionTitles).toHaveLength(94);
+		expect(moduleText("Optional Gold Problem Bank")).toContain(
+			"[full Gold problem library]"
+		);
 		for (const title of [
 			"Native Input/Output Retry",
 			"MooTube: Offline Connectivity Practice",
 			"MooTube: Changed-Case Retry",
 			"Snow Boots: Offline Sweep Extension",
-			"Problem Bank: Full Gold Repo",
 			"Problem: Roadblock",
 			"Superbull: Maximum Elimination Score",
 			"Fenced In: Minimum Fence Removal",
 			"Problem: Sleepy Cow Sorting",
 			"Dynamic Programming Practice: Core Project",
 			"Hoof, Paper, Scissors: First Implementation",
-			"Why Did the Cow Cross the Road: Core Project",
+			"Visit FJ: Shortest Paths with a Move Phase",
+			"Visit FJ: Changed-Cost Retry",
+			"No Cross: Order-Preserving Matching",
 			"Cow Routing: First Implementation",
 			"MST II: Core Project",
 			"Watering the Fields: First Implementation",
@@ -128,7 +133,9 @@ describe("USACO Gold learner flow", () => {
 		expect(
 			moduleText("Optional Historical and Applied Gold Studios")
 		).toContain("complete guided practice collection");
-		expect(moduleText("Pending Static Assets")).toContain("treasure.txt");
+		expect(moduleText("Treasure Chest Worked Example")).toContain(
+			"Taking 15 gives a total of 22"
+		);
 	});
 
 	it("covers the current Gold algorithm and implementation map", () => {
