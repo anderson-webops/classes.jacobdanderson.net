@@ -6,6 +6,7 @@ from pathlib import Path
 
 from swift_simulator_launch_recovery import (
     CANONICAL_TEST,
+    NETWORKING_TEST,
     WELCOME_TEST,
     is_app_launch_timeout,
     run_with_launch_recovery,
@@ -19,6 +20,9 @@ class LaunchRecoveryTests(unittest.TestCase):
         )
         self.observed += json.loads(
             (Path(__file__).parent / "fixtures/swift-welcome-gallery-launch-failures.json").read_text()
+        )
+        self.observed += json.loads(
+            (Path(__file__).parent / "fixtures/swift-networking-launch-failures.json").read_text()
         )
         self.passed = {"status": 0, "summary": {
             "totalTestCount": 1, "passedTests": 1, "failedTests": 0,
@@ -53,6 +57,18 @@ class LaunchRecoveryTests(unittest.TestCase):
         self.assertEqual(result["status"], 65)
         self.assertEqual(len(retained), 2)
         self.assertEqual(trace, [("execute", 0), ("recover",), ("execute", 1)])
+
+    def test_networking_retry_requires_its_own_bundle_and_test(self):
+        failure = next(item for item in self.observed if item.get("course") == "networking")
+        bundle = failure["bundleIdentifier"]
+        self.assertFalse(is_app_launch_timeout(failure, bundle, CANONICAL_TEST))
+        self.assertFalse(is_app_launch_timeout(failure, bundle.replace(".solution", ".starter"), NETWORKING_TEST))
+        failed_assertion = copy.deepcopy(failure)
+        failed_assertion["summary"]["testFailures"][0]["failureText"] = "XCTAssertTrue failed: Reference list is missing"
+        result, trace, retained = self.exercise([failed_assertion], bundle, NETWORKING_TEST)
+        self.assertEqual(result, failed_assertion)
+        self.assertEqual(trace, [("execute", 0)])
+        self.assertEqual(retained, [])
 
     def test_passed_test_is_not_repeated(self):
         result, trace, retained = self.exercise([self.passed], self.observed[0]["bundleIdentifier"])

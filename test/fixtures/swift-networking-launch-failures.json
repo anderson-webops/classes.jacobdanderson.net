@@ -1,0 +1,22 @@
+[
+  {
+    "sourceJob": "https://github.com/anderson-webops/classes.jacobdanderson.net/actions/runs/47246791388/job/144755464731",
+    "course": "networking",
+    "case": "solution-large-standard",
+    "bundleIdentifier": "org.example.classes.swiftnetworking.solution",
+    "status": 65,
+    "expectedTestIdentifier": "NetworkingUITests/testReferenceFlow()",
+    "summary": {
+      "totalTestCount": 1,
+      "passedTests": 0,
+      "failedTests": 1,
+      "skippedTests": 0,
+      "testFailures": [
+        {
+          "failureText": "Failed to launch <XCUIApplicationImpl: 0x10485d440 org.example.classes.swiftnetworking.solution at /Users/runner/work/_temp/swift-networking-ios/work/derived/standard/Build/Products/Debug-iphonesimulator/NetworkingSolution.app> via Xcode: Timed out while launching application via Xcode.",
+          "testIdentifierString": "NetworkingUITests/testReferenceFlow()"
+        }
+      ]
+    }
+  }
+]

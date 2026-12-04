@@ -12,7 +12,12 @@ import subprocess
 import sys
 import zipfile
 
-from swift_simulator_launch_recovery import run_with_launch_recovery
+from swift_simulator_launch_recovery import (
+    CANONICAL_TEST,
+    NETWORKING_TEST,
+    WELCOME_TEST,
+    run_with_launch_recovery,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser(description=__doc__)
@@ -324,14 +329,20 @@ for size, model in devices:
                 recovery["deviceRestartReadyAt"] = now()
                 args.proof.write_text(json.dumps(record, indent=2) + "\n")
 
-            outcome = (
-                run_with_launch_recovery(
-                    execute_ui, recover_owned_device, retain_recovery, profile["bundleIdentifier"],
-                    "WelcomeProfileUITests/testProfileNavigationAndState()"
-                    if args.extended_welcome else "CanonicalCourseUITests/testCourseWorkflow()"
+            recovery_test = {
+                "capstone": CANONICAL_TEST,
+                "gallery": CANONICAL_TEST,
+                "networking": NETWORKING_TEST,
+            }.get(args.course)
+            if args.extended_welcome:
+                recovery_test = WELCOME_TEST
+            if recovery_test is None:
+                outcome = execute_ui(0)
+            else:
+                outcome = run_with_launch_recovery(
+                    execute_ui, recover_owned_device, retain_recovery,
+                    profile["bundleIdentifier"], recovery_test,
                 )
-                if args.course in ("capstone", "gallery") or args.extended_welcome else execute_ui(0)
-            )
             status, summary, result = outcome["status"], outcome["summary"], Path(outcome["resultBundle"])
             passed = status == 0 and summary.get("totalTestCount") == summary.get("passedTests") == 1 \
                 and summary.get("failedTests") == summary.get("skippedTests") == 0
