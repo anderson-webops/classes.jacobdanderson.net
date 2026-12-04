@@ -145,7 +145,7 @@ export const dsaOptionalStudioActivities = studios.flatMap(
 			},
 			{
 				title: `${title}: Core Project`,
-				content: `${studio.task}\n\nOpen the starter, then export the project to compile it locally. From the extracted folder run \`c++ -std=c++20 -Wall -Wextra -Wpedantic main.cpp -o app\` and then \`./app\`. Complete the marked function and run the supplied cases.\n\nOpen older studio attempts from the IDE project list. Compare the reference after the supplied checks and one new case pass.\n\n**Completion checks:** ${studio.review}`,
+				content: `${studio.task}\n\nOpen the starter, then export the project to compile it locally. From the extracted folder run \`c++ -std=c++20 -Wall -Wextra -Wpedantic main.cpp -o app\` and then \`./app\`. Complete the marked function and run the supplied cases.\n\nOpen older studio attempts from the IDE project list. Compare the reference after the supplied checks and one new case pass.\n\n${studio.review}`,
 				contentKind: "assignment",
 				learningPath: "choice",
 				preserveInstructions: true,
@@ -155,7 +155,7 @@ export const dsaOptionalStudioActivities = studios.flatMap(
 			},
 			{
 				title: `${title}: Review and Reflection`,
-				content: `**Completion checks:** ${studio.review}`,
+				content: `${studio.review}`,
 				contentKind: "assignment",
 				learningPath: "choice",
 				preserveInstructions: true

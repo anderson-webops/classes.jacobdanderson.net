@@ -2822,10 +2822,9 @@ function writeStoredValue(key: string, value: string) {
 									>
 										<p>
 											Media unavailable:
-											<strong>{{
+											{{
 												staticAssetName(item.mediaLink)
-											}}</strong
-											>.
+											}}.
 										</p>
 									</div>
 								</article>
