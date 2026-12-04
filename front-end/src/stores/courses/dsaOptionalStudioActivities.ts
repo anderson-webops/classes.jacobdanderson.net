@@ -16,9 +16,9 @@ const studios = [
 		challenge:
 			"Measure how many adjacent comparisons the implementation makes for a list of 100 values. Explain why the data order cannot increase that count.",
 		transfer:
-			"Continue the same project. Predict the first longest strictly decreasing run of `[9, 6, 2, 2, 1]`, then write a decreasing-run variant and compare the trace.",
+			"Predict the first longest strictly decreasing run of `[9, 6, 2, 2, 1]`, then write a decreasing-run variant and compare the trace.",
 		extension:
-			"Continue the same project. Return the first longest nondecreasing run when equal neighbors can extend it. Verify that `[2, 2, 1]` starts at 0 with length 2 and that the increasing function still returns length 1."
+			"Return the first longest nondecreasing run when equal neighbors can extend it. Verify that `[2, 2, 1]` starts at 0 with length 2 and that the increasing function still returns length 1."
 	},
 	{
 		focus: "Graph Route",
@@ -31,9 +31,9 @@ const studios = [
 		challenge:
 			"Use the same project to return the number of hops alongside the route. Check that a route containing only the starting vertex has zero hops.",
 		transfer:
-			"Continue the same project. Reverse the neighbor order at node 0 and predict which equally short route is now chosen. Compare the number of hops before and after.",
+			"Reverse the neighbor order at node 0 and predict which equally short route is now chosen. Compare the number of hops before and after.",
 		extension:
-			"Continue the same project. Count queue insertions for a cyclic graph and verify that the count is bounded by the number of vertices."
+			"Count queue insertions for a cyclic graph and verify that the count is bounded by the number of vertices."
 	},
 	{
 		focus: "Recursive Search",
@@ -46,9 +46,9 @@ const studios = [
 		challenge:
 			"Return the selected positions as an optional result. Check that target 0 yields a present, empty subset and an impossible target yields no subset.",
 		transfer:
-			"Continue the same project. Count recursive calls for `[5, -2, 8]` and target 3, then reverse the values and compare both the result and the call count.",
+			"Count recursive calls for `[5, -2, 8]` and target 3, then reverse the values and compare both the result and the call count.",
 		extension:
-			"Continue the same project. Store results for repeated states keyed by both index and remaining target. Compare the number of recursive states visited on repeated values."
+			"Store results for repeated states keyed by both index and remaining target. Compare the number of recursive states visited on repeated values."
 	},
 	{
 		focus: "Partition Sorting",
@@ -61,9 +61,9 @@ const studios = [
 		challenge:
 			"Add a case where the pivot is absent, so the equal range has length 0. Confirm that the two sides still meet the partition contract.",
 		transfer:
-			"Continue the same project. Predict the equal bounds when partitioning `[3, 1, 3, 4, 0, 3]` around 4. Check the lower region even if its internal order changes.",
+			"Predict the equal bounds when partitioning `[3, 1, 3, 4, 0, 3]` around 4. Check the lower region even if its internal order changes.",
 		extension:
-			"Continue the same project. Use the two returned bounds in quicksort to skip the equal region. Count how many recursive calls occur on an all-equal vector."
+			"Use the two returned bounds in quicksort to skip the equal region. Count how many recursive calls occur on an all-equal vector."
 	},
 	{
 		focus: "Template Linked Structure",
@@ -76,9 +76,9 @@ const studios = [
 		challenge:
 			"Extend this stack with a const peek that borrows the top value. Document when the borrow expires and show that peek does not change the next pop.",
 		transfer:
-			"Continue the same project. Push three integers onto one stack and two onto a second. Alternate pops and verify that both sequences stay independent.",
+			"Push three integers onto one stack and two onto a second. Alternate pops and verify that both sequences stay independent.",
 		extension:
-			"Continue the same project. Add a size function and compare the size with the number of values returned when draining a fresh stack populated with the same values."
+			"Add a size function and compare the size with the number of values returned when draining a fresh stack populated with the same values."
 	},
 	{
 		focus: "Tree Invariant",
@@ -91,9 +91,9 @@ const studios = [
 		challenge:
 			"Return the first invalid node as well as the validity result. Test a deeper violation and state the traversal order used to choose the reported node.",
 		transfer:
-			"Continue the same project. Construct a mirror of the inherited-bound error on the right: root 10, right child 15, and that child's left key 8. Check which lower bound rejects it.",
+			"Construct a mirror of the inherited-bound error on the right: root 10, right child 15, and that child's left key 8. Check which lower bound rejects it.",
 		extension:
-			"Continue the same project. Implement a second validator using an in-order traversal. Compare both validators on duplicates, valid extrema and a deep violation."
+			"Implement a second validator using an in-order traversal. Compare both validators on duplicates, valid extrema and a deep violation."
 	},
 	{
 		focus: "Benchmarking Capstone",
@@ -106,9 +106,9 @@ const studios = [
 		challenge:
 			"Count visits for every target in a fixed sorted input. Report the distribution of counts as well as the total and explain the difference.",
 		transfer:
-			"Continue the same project. Repeat the first-item-only workload with the last item instead. Predict the visits for each search before running the comparison.",
+			"Repeat the first-item-only workload with the last item instead. Predict the visits for each search before running the comparison.",
 		extension:
-			"Continue the same project. Compare tripled sorted inputs using one documented deterministic workload with both hits and misses. Record the sizes, counts and observed growth without making a timing claim."
+			"Compare tripled sorted inputs using one documented deterministic workload with both hits and misses. Record the sizes, counts and observed growth without making a timing claim."
 	}
 ];
 
@@ -119,14 +119,21 @@ export const dsaOptionalStudioActivities = studios.flatMap(
 		const folder = `DSA-${String(index + 1).padStart(2, "0")}-cpp-algorithm-lab-${lab}`;
 		const roleUrl = `${source}/${folder}`;
 		const projectLink = `${roleUrl}/starter`;
+		const projectKey = `${course}:optional-studio-${lab}:current-v1`;
 		const params = new URLSearchParams({
 			course,
 			mode: "cpp",
-			projectKey: `${course}:optional-studio-${lab}:current-v1`,
+			projectKey,
 			starterUrl: projectLink,
 			starterTitle: `${title}: Core Project`,
 			starterLabel: "Learner starter"
 		});
+		const continuation = new URLSearchParams({
+			course,
+			mode: "cpp",
+			projectKey
+		});
+		const resume = `[Continue this studio project](/ide?${continuation}). If the project is missing, open the current starter from the Core Project card.`;
 
 		return [
 			{
@@ -145,7 +152,7 @@ export const dsaOptionalStudioActivities = studios.flatMap(
 			},
 			{
 				title: `${title}: Core Project`,
-				content: `${studio.task}\n\nOpen the starter, then export the project to compile it locally. From the extracted folder run \`c++ -std=c++17 -Wall -Wextra -Wpedantic main.cpp -o app\` and then \`./app\`. Complete the marked function and run the supplied cases.\n\n[Open current starter separately](/ide?${params}) to keep a previous attempt available. Compare the reference after the supplied checks and one new case pass.\n\n**Completion checks:** ${studio.review}`,
+				content: `${studio.task}\n\nOpen the starter, then export the project to compile it locally. From the extracted folder run \`c++ -std=c++20 -Wall -Wextra -Wpedantic main.cpp -o app\` and then \`./app\`. Complete the marked function and run the supplied cases.\n\n[Open current starter separately](/ide?${params}) to keep a previous attempt available. Compare the reference after the supplied checks and one new case pass.\n\n**Completion checks:** ${studio.review}`,
 				contentKind: "assignment",
 				learningPath: "choice",
 				preserveInstructions: true,
@@ -162,21 +169,21 @@ export const dsaOptionalStudioActivities = studios.flatMap(
 			},
 			{
 				title: `${title}: Extension Challenge`,
-				content: `Continue the saved studio project.\n\n**Extension:** ${studio.challenge}`,
+				content: `${resume}\n\n**Extension:** ${studio.challenge}`,
 				contentKind: "assignment",
 				learningPath: "challenge",
 				preserveInstructions: true
 			},
 			{
 				title: `${studio.focus} Transfer Practice`,
-				content: `${studio.transfer}\n\n**Completion evidence:** Record the changed input, the predicted result and the output from the native run.`,
+				content: `${resume}\n\n${studio.transfer}\n\n**Completion evidence:** Record the changed input, the predicted result and the output from the native run.`,
 				contentKind: "assignment",
 				learningPath: "choice",
 				preserveInstructions: true
 			},
 			{
 				title: `${studio.focus} Extension Practice`,
-				content: `${studio.extension}\n\n**Completion evidence:** Record the changed behavior and rerun the original cases.`,
+				content: `${resume}\n\n${studio.extension}\n\n**Completion evidence:** Record the changed behavior and rerun the original cases.`,
 				contentKind: "assignment",
 				learningPath: "challenge",
 				preserveInstructions: true
