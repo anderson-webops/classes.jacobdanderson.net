@@ -34,7 +34,7 @@ export const pythonLevel1Course: RawCourse = {
 				{
 					title: "Quick Start Project 2: Picasso Keyboard Painter",
 					content:
-						"Open the prepared keyboard-art starter. It supplies the `Screen` and `Turtle` imports, `choice`, the color list, black canvas, Turtle setup, `screen.onkey()`, and `screen.listen()`. Replace the `draw_square()` placeholder with the complete drawing function. Keep the name `draw_square`, or change both the function definition and the name passed to `screen.onkey()` so they match. Inside the function, choose the pen size and outline/fill colors, begin the fill, draw and turn four times, and end the fill. Run the project, click the canvas, and press or hold S to paint overlapping squares. After it works, remix one feature at a time: change the side length, add a clear function on Space, bind another shape to a new key, add arrow-key movement, or expand the color list. Finish by tracing the S key from `screen.onkey()` to the student-created function and then to the visible drawing.",
+						"Open the prepared keyboard-art starter. It supplies the `Screen` and `Turtle` imports, `choice`, the color list, black canvas, Turtle setup, `screen.onkey()`, and `screen.listen()`. Replace the `draw_square()` placeholder with the complete drawing function. Keep the name `draw_square`, or change both the function definition and the name passed to `screen.onkey()` so they match. Inside the function, choose the pen size and outline/fill colors, begin the fill, draw and turn four times, and end the fill. Run the project, click the canvas, and press and release S to draw a square. Press and release it again to add another. After it works, remix one feature at a time: change the side length, add a clear function on Space, bind another shape to a new key, add arrow-key movement, or expand the color list. Finish by tracing the S key from `screen.onkey()` to the student-created function and then to the visible drawing.",
 					projectLink: "/ide?mode=turtle&template=picasso"
 				},
 				{
@@ -58,7 +58,7 @@ Try each change on a fresh copy of the working loop:
 | Move \`print(turn)\` to the left edge. | Python expects an indented block immediately after the loop header. | Indent the print line by four spaces. |
 | Change \`print(turn)\` to \`print(trun)\`. | Python starts the loop, then reports that \`trun\` is undefined. | Use the name \`turn\`, which the loop assigns. |
 
-Next, run the completed keyboard painter. Focus the canvas and press S to confirm that it draws a square. Change the binding to \`screen.onkey(draw_square(), "s")\` and run again. The parentheses call the drawing function during setup, so the square appears before a key press and S has no drawing callback. Restore \`screen.onkey(draw_square, "s")\` to pass the function itself. After running again, verify that the canvas stays blank until S is pressed.
+Next, run the completed keyboard painter. Focus the canvas and press and release S to confirm that it draws a square. Change the binding to \`screen.onkey(draw_square(), "s")\` and run again. The parentheses call the drawing function during setup, so the square appears before a key press and S has no drawing callback. Restore \`screen.onkey(draw_square, "s")\` to pass the function itself. After running again, verify that the canvas stays blank until S is released.
 
 For one repair, record the symptom, the first useful clue, the single edit, and the result of the rerun.`
 				},
