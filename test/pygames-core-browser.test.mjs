@@ -898,7 +898,7 @@ nodeTest(
 			const origin = server.resolvedUrls.local[0].replace(/\/$/, "");
 			const executablePath = [
 				process.env.PUPPETEER_EXECUTABLE_PATH,
-				puppeteer.executablePath(),
+				await puppeteer.executablePath(),
 				"/usr/bin/google-chrome",
 				"/usr/bin/chromium"
 			].find(path => path && existsSync(path));
