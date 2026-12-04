@@ -666,13 +666,16 @@ View CS Training's Code`,
 				},
 				{
 					title: "GM7 Project 3: Music Memory",
-					content: `How good is your memory? The keyboard will play a series of notes, and you have to repeat them back correctly!
-1. Make the keyboard introduce the game and say “Ready... Set... Go!”
-2. Program the keyboard to say and play 3 random notes, adding these notes to a "solution" list.
-3. Ask the user to type in their note guesses, one note at a time, adding these notes to a "guess" list.
-4. If an incorrect note is typed in, game over!
-5. If the user types in all the correct notes, make the game start over with the keyboard playing one more note than last time.
-Finally, share the project!`,
+					content: `Build a memory game that plays a sequence of notes and asks the player to repeat it. Use the Scratch Music extension. Label the notes **1 for C (60)**, **2 for D (62)**, and **3 for E (64)**. The player types the labels one at a time.
+
+1. On the green flag, set the round length to 3. At the start of each round, clear the Solution and Guess lists and count down “Ready... Set... Go!”
+2. Repeat once for each note in the round. Pick a random label from 1 to 3, say the label, play its matching note for half a beat, and add the label to Solution.
+3. Start the list position at 1. Ask for one label, add it to Guess, and compare that entry with Solution at the same position. Stop the game on the first mismatch. Advance the position after each match.
+4. After a complete match, play a success sound, increase the round length by 1, and start the next round.
+
+**Check the game:** Temporarily use the sequence 1, 3, 2. Entering 1, 3, 2 should start a four-note round with both lists reset. Entering 1, 2 should stop at the second guess. Restore the random note choice and use the green flag to check that a new game starts at three notes.
+
+Share the finished project.`,
 					projectLink: "https://scratch.mit.edu/projects/309658040/",
 					solutionLink: "https://scratch.mit.edu/projects/309653930/"
 				}
