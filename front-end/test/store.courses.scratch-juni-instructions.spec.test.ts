@@ -1,10 +1,3 @@
-import { createHash } from "node:crypto";
-import sourceFixture from "./fixtures/juni-scratch-project-fidelity.json";
-import conceptReadings from "./fixtures/scratch-concept-readings.json";
-import {
-	isLessonLearningItem,
-	lessonContentSections
-} from "@/modules/courseLessonPresentation";
 import type {
 	CourseDefinition,
 	CourseModule,
@@ -13,8 +6,13 @@ import type {
 	RawCourseModule,
 	RawCourseModuleItem
 } from "@/stores/courses/types";
+import { createHash } from "node:crypto";
 import { createPinia, setActivePinia } from "pinia";
 import { beforeEach, describe, expect, it } from "vitest";
+import {
+	isLessonLearningItem,
+	lessonContentSections
+} from "@/modules/courseLessonPresentation";
 import { useAppStore } from "@/stores/app";
 import { useCoursesStore } from "@/stores/courses";
 import {
@@ -25,6 +23,8 @@ import { isJuniScratchProjectTitle } from "@/stores/courses/juniScratchProjects"
 import { normalizeRawCourse } from "@/stores/courses/normalization";
 import { scratchLevel1Course } from "@/stores/courses/scratch-level-1";
 import { scratchLevel2Course } from "@/stores/courses/scratch-level-2";
+import sourceFixture from "./fixtures/juni-scratch-project-fidelity.json";
+import conceptReadings from "./fixtures/scratch-concept-readings.json";
 
 function matchingModule(
 	course: CourseDefinition,
@@ -151,7 +151,7 @@ describe("original Juni Scratch project instructions", () => {
 				text
 					.toLowerCase()
 					.normalize("NFKD")
-					.replace(/[\u0300-\u036f]/g, "")
+					.replace(/[\u0300-\u036F]/g, "")
 					.replace(/[^a-z0-9]+/g, "-")
 					.replace(/^-+|-+$/g, "");
 			const originals = sourceFixture.projects.filter(
@@ -226,7 +226,7 @@ describe("original Juni Scratch project instructions", () => {
 	it.each(["learner", "instructor"])(
 		"retains the six-petal source task and reference for %s",
 		async role => {
-			if (role === "instructor")
+			if (role === "instructor") {
 				useAppStore().setCurrentTutor({
 					_id: "nested-review-tutor",
 					name: "Tutor",
@@ -238,6 +238,7 @@ describe("original Juni Scratch project instructions", () => {
 					editTutors: false,
 					saveEdit: "Save"
 				});
+			}
 			const course =
 				(await useCoursesStore().loadCourseById("scratch-level-2"))!;
 			const module = course.modules.find(
@@ -261,9 +262,9 @@ describe("original Juni Scratch project instructions", () => {
 
 	for (const courseId of ["scratch-level-1", "scratch-level-2"]) {
 		it.each(["learner", "instructor"])(
-			courseId + " explanations stay in Learn for %s",
+			`${courseId} explanations stay in Learn for %s`,
 			async role => {
-				if (role === "instructor")
+				if (role === "instructor") {
 					useAppStore().setCurrentTutor({
 						_id: "reading-placement-tutor",
 						name: "Tutor",
@@ -275,6 +276,7 @@ describe("original Juni Scratch project instructions", () => {
 						editTutors: false,
 						saveEdit: "Save"
 					});
+				}
 				const course =
 					(await useCoursesStore().loadCourseById(courseId))!;
 				for (const expected of conceptReadings.filter(
@@ -290,10 +292,11 @@ describe("original Juni Scratch project instructions", () => {
 					expect(item.title).toBe(expected.title);
 					expect(item.contentKind).toBe("reading");
 					expect(isLessonLearningItem(item)).toBe(true);
-					for (const originalId of expected.sourceItemIds)
+					for (const originalId of expected.sourceItemIds) {
 						expect([item.id, ...(item.aliases ?? [])]).toContain(
 							originalId
 						);
+					}
 					for (const text of expected.requiredText)
 						expect(item.content).toContain(text);
 					expect(item.content).not.toMatch(
@@ -333,7 +336,7 @@ describe("original Juni Scratch project instructions", () => {
 	it.each(["learner", "instructor"])(
 		"keeps all nine complete checkpoint assignments for %s",
 		async role => {
-			if (role === "instructor")
+			if (role === "instructor") {
 				useAppStore().setCurrentTutor({
 					_id: "checkpoint-tutor",
 					name: "Tutor",
@@ -345,6 +348,7 @@ describe("original Juni Scratch project instructions", () => {
 					editTutors: false,
 					saveEdit: "Save"
 				});
+			}
 			const course =
 				(await useCoursesStore().loadCourseById("scratch-level-2"))!;
 			let count = 0;
@@ -367,13 +371,13 @@ describe("original Juni Scratch project instructions", () => {
 		}
 	);
 
-	it("limits corrections to nineteen uniquely identified published starters", () => {
-		expect(juniScratchInstructionCorrections).toHaveLength(19);
+	it("limits corrections to twenty-two uniquely identified published starters", () => {
+		expect(juniScratchInstructionCorrections).toHaveLength(22);
 		expect(
 			new Set(
 				juniScratchInstructionCorrections.map(item => item.projectId)
 			).size
-		).toBe(19);
+		).toBe(22);
 		for (const correction of juniScratchInstructionCorrections) {
 			expect(correction.publishedInstructionsSha256).toMatch(
 				/^[a-f0-9]{64}$/
@@ -384,7 +388,7 @@ describe("original Juni Scratch project instructions", () => {
 	it.each(["learner", "instructor"])(
 		"retains published input and coordinate tasks and links for %s",
 		async role => {
-			if (role === "instructor")
+			if (role === "instructor") {
 				useAppStore().setCurrentTutor({
 					_id: "task-review-tutor",
 					name: "Tutor",
@@ -396,6 +400,7 @@ describe("original Juni Scratch project instructions", () => {
 					editTutors: false,
 					saveEdit: "Save"
 				});
+			}
 			const course =
 				(await useCoursesStore().loadCourseById("scratch-level-1"))!;
 			const items = course.modules.flatMap(module => [
@@ -649,12 +654,13 @@ describe("original Juni Scratch project instructions", () => {
 		it(`displays the published starter requirements for ${title}`, async () => {
 			const course =
 				await useCoursesStore().loadCourseById("scratch-level-1");
-			const content = course!.modules
+			const project = course!.modules
 				.flatMap(module => [
 					...module.curriculum,
 					...module.supplementalProjects
 				])
-				.find(item => item.title === title)!.content;
+				.find(item => item.title === title);
+			const content = project!.content;
 			for (const requirement of required)
 				expect(content).toContain(requirement);
 			for (const staleRequirement of excluded)

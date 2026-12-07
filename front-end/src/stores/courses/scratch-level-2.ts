@@ -330,32 +330,19 @@ Finally, share the project!`,
 				},
 				{
 					title: "GM4 Project 1: Jackson Pollock Clones",
-					content: `Use the Scratch Pen extension to paint with overlapping pencil clones.
-
-1. On the green flag, hide the original Pencil, clear the stage, and lift the pen. Create a clone about every tenth of a second.
-2. When a clone starts, move to a random position before lowering the pen. Show the clone, set its numeric pen color and size to random values, and glide to another random position in half a second.
-3. Delete the clone after the glide. The stroke stays on the stage after the clone disappears.
-
-Check that two or more pencils can draw at once, and their strokes vary in color and width. A new green flag clears the previous painting.
-
-For a challenge, replace the straight glide with short moves and small changes in direction, color, and width. The reference has a loose stack for this variation. To try it, attach that stack beneath the clone-start block in place of the basic stroke stack. Keep clone deletion at the end.
-
-Share the finished project.`,
+					content: correctedJuniScratchInstructions(
+						"GM4 Project 1: Jackson Pollock Clones",
+						"scratch-level-2"
+					),
 					projectLink: "https://scratch.mit.edu/projects/307580100/",
 					solutionLink: "https://scratch.mit.edu/projects/307575111/"
 				},
 				{
 					title: "GM4 Project 2: Rainy Day",
-					content: `Move an umbrella to keep a walking chick dry for 60 seconds. Use the Missed counter to track the raindrops that reach the chick.
-
-1. On the green flag, return the umbrella and chick to their starting positions, set Missed to 0, and set Time to 60. Move the umbrella left or right when the matching arrow key is held. Make the chick walk, bounce at the edge, and sometimes turn around.
-2. Hide the original Rain drop sprite and have it create clones continuously. Each clone starts at a random horizontal position at the top, shows itself, and falls.
-3. In the falling loop, check whether the clone reached the umbrella or ground. Delete it without changing Missed. If it instead touches the chick, add 1 to Missed, play the chirp, and delete that clone.
-4. Decrease Time by 1 after each one-second wait. Stop the game when Time reaches 0.
-
-**Check the game:** Test one drop that hits the umbrella, one that reaches the chick, and one that reaches the ground. Only the drop that reaches the chick increases Missed. Start a new game and check that the counters return to 0 and 60.
-
-Share the finished project.`,
+					content: correctedJuniScratchInstructions(
+						"GM4 Project 2: Rainy Day",
+						"scratch-level-2"
+					),
 					projectLink: "https://scratch.mit.edu/projects/307634451/",
 					solutionLink: "https://scratch.mit.edu/projects/307629921/"
 				},
@@ -676,16 +663,10 @@ View CS Training's Code`,
 				},
 				{
 					title: "GM7 Project 3: Music Memory",
-					content: `Build a memory game that plays a sequence of notes and asks the player to repeat it. Use the Scratch Music extension. Label the notes **1 for C (60)**, **2 for D (62)**, and **3 for E (64)**. The player types the labels one at a time.
-
-1. On the green flag, set the round length to 3. At the start of each round, clear the Solution and Guess lists and count down “Ready... Set... Go!”
-2. Repeat once for each note in the round. Pick a random label from 1 to 3, say the label, play its matching note for half a beat, and add the label to Solution.
-3. Start the list position at 1. Ask for one label, add it to Guess, and compare that entry with Solution at the same position. Stop the game on the first mismatch. Advance the position after each match.
-4. After a complete match, play a success sound, increase the round length by 1, and start the next round.
-
-**Check the game:** Temporarily use the sequence 1, 3, 2. Entering 1, 3, 2 should start a four-note round with both lists reset. Entering 1, 2 should stop at the second guess. Restore the random note choice and use the green flag to check that a new game starts at three notes.
-
-Share the finished project.`,
+					content: correctedJuniScratchInstructions(
+						"GM7 Project 3: Music Memory",
+						"scratch-level-2"
+					),
 					projectLink: "https://scratch.mit.edu/projects/309658040/",
 					solutionLink: "https://scratch.mit.edu/projects/309653930/"
 				}

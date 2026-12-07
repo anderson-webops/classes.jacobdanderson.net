@@ -299,6 +299,47 @@ Optional: ask for coordinates so the user can choose points, or draw initials.`
 	},
 	{
 		courseId: "scratch-level-2",
+		title: "GM4 Project 1: Jackson Pollock Clones",
+		projectId: "307580100",
+		solutionId: "307575111",
+		baselineContentSha256:
+			"69761e0d472f0dc4bcc60097c1baf7b58b95d6731adc103c6b1431beb038464b",
+		publishedInstructionsSha256:
+			"41e1daa2336911b701f9220ad9577a6828cc77a2c30286a68054e87cbc218d80",
+		content: `Use the Scratch Pen extension to paint with overlapping pencil clones.
+
+1. On the green flag, hide the original Pencil, clear the stage, and lift the pen. Create a clone about every tenth of a second.
+2. When a clone starts, move to a random position before lowering the pen. Show the clone, set its numeric pen color and size to random values, and glide to another random position in half a second.
+3. Delete the clone after the glide. The stroke stays on the stage after the clone disappears.
+
+Check that two or more pencils can draw at once, and their strokes vary in color and width. A new green flag clears the previous painting.
+
+For a challenge, replace the straight glide with short moves and small changes in direction, color, and width. The reference has a loose stack for this variation. To try it, attach that stack beneath the clone-start block in place of the basic stroke stack. Keep clone deletion at the end.
+
+Share the finished project.`
+	},
+	{
+		courseId: "scratch-level-2",
+		title: "GM4 Project 2: Rainy Day",
+		projectId: "307634451",
+		solutionId: "307629921",
+		baselineContentSha256:
+			"4700335b2172289a036f21dc516414c99145d4a21824f2f33ab784bc00d6d92f",
+		publishedInstructionsSha256:
+			"ca29909beac7b7ab8374db0b8fd6fdd1c1a62e4bc4be417c0a03720ff046b952",
+		content: `Move an umbrella to keep a walking chick dry for 60 seconds. Use the Missed counter to track the raindrops that reach the chick.
+
+1. On the green flag, return the umbrella and chick to their starting positions, set Missed to 0, and set Time to 60. Move the umbrella left or right when the matching arrow key is held. Make the chick walk, bounce at the edge, and sometimes turn around.
+2. Hide the original Rain drop sprite and have it create clones continuously. Each clone starts at a random horizontal position at the top, shows itself, and falls.
+3. In the falling loop, check whether the clone reached the umbrella or ground. Delete it without changing Missed. If it instead touches the chick, add 1 to Missed, play the chirp, and delete that clone.
+4. Decrease Time by 1 after each one-second wait. Stop the game when Time reaches 0.
+
+**Check the game:** Test one drop that hits the umbrella, one that reaches the chick, and one that reaches the ground. Only the drop that reaches the chick increases Missed. Start a new game and check that the counters return to 0 and 60.
+
+Share the finished project.`
+	},
+	{
+		courseId: "scratch-level-2",
 		title: "GM7 Project 2: List Practice",
 		projectId: "315090026",
 		solutionId: "315051160",
@@ -317,6 +358,26 @@ Optional:
 - Say every other number in the list.
 - Say every number in the list, multiplied by 10.
 - Say each number and then turn that many degrees to the right.`
+	},
+	{
+		courseId: "scratch-level-2",
+		title: "GM7 Project 3: Music Memory",
+		projectId: "309658040",
+		solutionId: "309653930",
+		baselineContentSha256:
+			"35f2352e7a53d62c7f531a157a7a02135f66f6deef4d564022d3b41dcbed6523",
+		publishedInstructionsSha256:
+			"2f7b638efed12ac1ea81801e0cdc952c7ad34524158705b60f88ec517ad36b7c",
+		content: `Build a memory game that plays a sequence of notes and asks the player to repeat it. Use the Scratch Music extension. Label the notes **1 for C (60)**, **2 for D (62)**, and **3 for E (64)**. The player types the labels one at a time.
+
+1. On the green flag, set the round length to 3. At the start of each round, clear the Solution and Guess lists and count down “Ready... Set... Go!”
+2. Repeat once for each note in the round. Pick a random label from 1 to 3, say the label, play its matching note for half a beat, and add the label to Solution.
+3. Start the list position at 1. Ask for one label, add it to Guess, and compare that entry with Solution at the same position. Stop the game on the first mismatch. Advance the position after each match.
+4. After a complete match, play a success sound, increase the round length by 1, and start the next round.
+
+**Check the game:** Temporarily use the sequence 1, 3, 2. Entering 1, 3, 2 should start a four-note round with both lists reset. Entering 1, 2 should stop at the second guess. Restore the random note choice and use the green flag to check that a new game starts at three notes.
+
+Share the finished project.`
 	},
 	{
 		courseId: "scratch-level-2",
