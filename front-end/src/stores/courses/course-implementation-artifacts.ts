@@ -2871,8 +2871,10 @@ function addJavaBridgeModernModule(courseId: string, course: RawCourse) {
 			curriculum: [
 				{
 					title: "Design Gate",
+					contentKind: "reading",
+					preserveInstructions: true,
 					content:
-						"**Readiness check:** Java Level 2 assumes loops and basic classes are already comfortable. The next jump is object collaboration: interfaces, abstract classes, inheritance tradeoffs, wrapper classes, generics, ArrayLists, and predictable method contracts.\n\n**Design questions:** What data does each object own? Which behavior varies across implementations? Which methods need to be public? What happens for invalid, empty, duplicate, or missing data? Use inheritance only when the subtype relationship is real; use interfaces for replaceable behavior, records for simple data carriers, and composition when one object uses another.\n\n**Evidence target:** A complete design explains why a type is a class, record, interface, abstract class, or collection instead of using inheritance by habit."
+						"Start with a list of two books and an operation that finds a title by its stable key. The Book describes one item, the collection owns insertion order, and the lookup method decides what it returns on a miss. Insert a second copy with the same key and predict whether the chosen contract rejects it or accepts another entry.\n\nDraw the two responsibilities before coding. Use an interface when callers can substitute genuinely different lookup or display behavior. Use composition to give the catalog its collection. Verify one accepted lookup, one missing key, and one duplicate attempt against the public contract."
 				},
 				{
 					title: "Collections and Contracts",
@@ -2881,8 +2883,10 @@ function addJavaBridgeModernModule(courseId: string, course: RawCourse) {
 				},
 				{
 					title: "AP and Beyond",
+					contentKind: "reading",
+					preserveInstructions: true,
 					content:
-						"**Concept path:** Keep AP CSA class/inheritance expectations visible, then add more realistic collection-backed design. Use records for transparent data carriers and interfaces for replaceable behavior when the project has a real extension point. The design choice distinguishes exam-essential inheritance from production-style composition instead of copying a pattern name.\n\n**Bridge examples:** An AP-style `Animal` inheritance problem can become an interface-backed simulation when behavior varies independently from data. A card or transaction record can become a Java record when it is immutable data. A collection-backed service can hide `ArrayList` details behind method contracts.\n\n**Evidence target:** The same project can be extended without rewriting the core loop or exposing unnecessary internal state."
+						"For an inheritance trace, assign a Dog object to an Animal variable and call an overridden speak method. Predict the result from the actual Dog implementation. Next model a library entry as a record with title and year so its fields can travel together without a subclass hierarchy.\n\nChoose composition when a catalog uses a search policy. Give the same two entries to two policies and compare which entries they return. The catalog keeps the same collection and control flow. Use the trace to explain what belongs to inheritance, a record, or replaceable behavior."
 				}
 			],
 			supplementalProjects: [

@@ -1,7 +1,6 @@
 import type { RawCourse, RawCourseModuleItem } from "./types";
 import { javaObjectWorkbookURL } from "@/modules/javaSearchResources";
 import { isCoreProjectTitle } from "./projectGrouping";
-import { buildSupportSectionGuidance } from "./supportSectionGuidance";
 
 const javaLevel2SourceCourse: RawCourse = {
 	name: "Java Level 2",
@@ -214,12 +213,10 @@ const javaLevel2SourceCourse: RawCourse = {
 				},
 				{
 					title: "Overloaded Constructors & Comparison Methods: Verification and Reflection",
-					content: buildSupportSectionGuidance({
-						courseFamily: "Java Level 2",
-						moduleTitle:
-							"Overloaded Constructors & Comparison Methods",
-						section: "verification"
-					})
+					contentKind: "reading",
+					preserveInstructions: true,
+					content:
+						"Construct Jack with age 12 and grade text 6. Confirm the stored grade is the integer 6. Compare that object with the two-argument version, which starts at grade 0. A birthday on a second person leaves Jack's age unchanged, and a grade of six written as a word is rejected during conversion.\n\nFor Book, compare two copies with the same title and author but bookmarks 0 and 20. They are equal and have the same hash. Move one bookmark and repeat the lookup. Then compare with a different title by the same author: the author check succeeds while equality is false. Compare the trace with the supplied ContractTests."
 				}
 			],
 			supplementalProjects: [
@@ -1848,6 +1845,8 @@ const javaLevel2SourceCourse: RawCourse = {
 				},
 				{
 					title: "Maze Runner: Planning and Architecture",
+					contentKind: "reading",
+					preserveInstructions: true,
 					content: [
 						"The board owns wall and exit cells. The player owns a position. The controller owns input and applies moves. Draw those three responsibilities before editing the controller.",
 						"",
@@ -1856,6 +1855,8 @@ const javaLevel2SourceCourse: RawCourse = {
 				},
 				{
 					title: "Maze Runner: Verification and Reflection",
+					contentKind: "reading",
+					preserveInstructions: true,
 					content: [
 						"Run the reader check for a row with the wrong width and for a board with no exit. Run the game with W, D, D, then repeat with just Q. Compare the last printed message from each run.",
 						"",
