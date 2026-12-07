@@ -147,7 +147,7 @@ Active: failed (Result: exit-code)
 Process: 2311 ExecStart=/usr/bin/python3 app.py (code=exited, status=200/CHDIR)
 ```
 
-Diagnose the first failure, identify a second risk in the relative `ExecStart`, distinguish `daemon-reload`, reload, restart, and enablement, and write a disable-stop-remove-reset rollback. The repaired service runs as `signal`, binds only to loopback, and logs to the journal.
+Diagnose the first failure, explain where Python looks for `app.py` after the working directory is repaired, distinguish `daemon-reload`, reload, restart, and enablement, and write a disable-stop-remove-reset rollback. The repaired service runs as `signal`, binds only to loopback, and logs to the journal.
 
 ## Journal and Observability Case
 

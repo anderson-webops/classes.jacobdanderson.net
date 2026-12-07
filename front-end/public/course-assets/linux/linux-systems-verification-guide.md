@@ -53,7 +53,7 @@ Compare this guide only after recording an independent command trace or supplied
 ## Systemd Service and Failure Key
 
 - `status=200/CHDIR` points to the missing or inaccessible `WorkingDirectory`.
-- Relative `ExecStart` depends on working-directory behavior and is less explicit than the absolute script path used by the course solution.
+- In `ExecStart=/usr/bin/python3 app.py`, systemd starts the absolute executable `/usr/bin/python3`. Python resolves its relative script argument `app.py` from `WorkingDirectory`. The solution gives the script an absolute path. For the first token of `ExecStart`, use an absolute executable path or a bare executable name that systemd can find in its executable search path. [systemd.service manual](https://www.freedesktop.org/software/systemd/man/latest/systemd.service.html#Command%20lines)
 - `daemon-reload` rereads unit definitions; reload asks a running service to reread supported configuration; restart creates a new service process; enablement configures activation relationships and does not prove the service is currently running.
 - Verification covers unit syntax, path existence and traversal, service identity, loopback binding, status, main PID, journal, and local health.
 - Rollback disables and stops the unit, removes only the course unit or drop-in, reloads the manager, resets the failure state, restores files, and rechecks absence.
