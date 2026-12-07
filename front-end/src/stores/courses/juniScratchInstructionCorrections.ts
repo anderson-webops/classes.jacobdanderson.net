@@ -332,11 +332,11 @@ Share the finished project.`
 			"e314feb5e91d61c4226984a5b5f4bb6e842e556f49346725a6e7fb0a58debf20",
 		publishedInstructionsSha256:
 			"797e579b2a0656ab3c0584624d09f3132b1f71b7c50ca5bf99ab50cc9f1316d9",
-		content: `Move the Chick with the arrow keys to find the Hen and Rooster.
+		content: `Use the arrow keys to help the baby chick find its parents!
 
 1. On the Chick, put four key checks inside a forever loop. Right and left change x by 10 and -10. Up and down change y by 10 and -10.
 2. On the Hen and Rooster, start by pointing right. Use left-right rotation, move and bounce at the edge, and occasionally turn around at random. Change costumes as they walk.
-3. In a separate Chick loop, use one if/else chain. Check for contact with both parents first and say “I love my parents!” If that check fails, check for the Hen (“Hi, Mom!”), then the Rooster (“Hi, Dad!”). Use “Where are my parents?” as the final else.
+3. In a separate Chick loop, use one if/else chain. Check for contact with both parents first and say “I love my parents!” Otherwise, if it's just touching its mom, make it say “Hi, Mom!” If it is touching only the Rooster, say “Hi, Dad!” Use “Where are my parents?” as the final else.
 
 **Check the project:** Try all four arrow keys. Then test all four contact cases: neither parent, each parent alone, and both together. The message should change as contact changes while the Chick keeps moving.`
 	},
