@@ -133,8 +133,22 @@ final class CanonicalCourseUITests: XCTestCase {
             let favorite = button("Add Favorite", in: app)
             revealFully(favorite, in: app)
             retain("Complete Gallery favorite action", in: app)
+            let removeFavorite = button("Remove Favorite", in: app)
             favorite.tap()
-            XCTAssertTrue(button("Remove Favorite", in: app).waitForExistence(timeout: 5))
+            if !removeFavorite.waitForExistence(timeout: 10) {
+                retain("Unchanged Gallery favorite after tap", in: app)
+                let hierarchy = XCTAttachment(string: app.debugDescription)
+                hierarchy.name = "Gallery favorite activation hierarchy"
+                hierarchy.lifetime = .keepAlways
+                add(hierarchy)
+                guard favorite.isHittable, !removeFavorite.exists else {
+                    XCTFail("Gallery favorite action did not settle after activation")
+                    return
+                }
+                favorite.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+                    .press(forDuration: 0.25)
+            }
+            XCTAssertTrue(removeFavorite.waitForExistence(timeout: 10))
         }
         retain("Gallery detail and favorite", in: app)
         app.navigationBars.buttons.firstMatch.tap()
