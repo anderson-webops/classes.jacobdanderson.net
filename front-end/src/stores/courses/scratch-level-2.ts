@@ -340,12 +340,16 @@ View CS Training's Code`,
 				},
 				{
 					title: "GM4 Project 2: Rainy Day",
-					content: `1. Program the umbrella so that it can be moved with the left and right arrow keys.
-2. Program the chick to continuously move forward in little steps and bounce if it hits a wall. Also make the chick switch directions randomly, once every few steps.
-3. Program the rain drop to create clones of itself continuously.
-4. When a clone is created, it should fall from the sky. Think about what should happen when it touches the chick and when the clone should be deleted, and add these scenarios into your code.
-5. Keep track of the number of times the chick got wet, and give the player 60 seconds to protect the chick as much as possible!
-Finally, share the project!`,
+					content: `Move an umbrella to keep a walking chick dry for 60 seconds. Use the Missed counter to track the raindrops that reach the chick.
+
+1. On the green flag, return the umbrella and chick to their starting positions, set Missed to 0, and set Time to 60. Move the umbrella left or right when the matching arrow key is held. Make the chick walk, bounce at the edge, and sometimes turn around.
+2. Hide the original Rain drop sprite and have it create clones continuously. Each clone starts at a random horizontal position at the top, shows itself, and falls.
+3. In the falling loop, check whether the clone reached the umbrella or ground. Delete it without changing Missed. If it instead touches the chick, add 1 to Missed, play the chirp, and delete that clone.
+4. Decrease Time by 1 after each one-second wait. Stop the game when Time reaches 0.
+
+**Check the game:** Test one drop that hits the umbrella, one that reaches the chick, and one that reaches the ground. Only the drop that reaches the chick increases Missed. Start a new game and check that the counters return to 0 and 60.
+
+Share the finished project.`,
 					projectLink: "https://scratch.mit.edu/projects/307634451/",
 					solutionLink: "https://scratch.mit.edu/projects/307629921/"
 				},
