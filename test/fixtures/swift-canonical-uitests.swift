@@ -234,6 +234,19 @@ final class CanonicalCourseUITests: XCTestCase {
             task.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5))
                 .tap()
             let checked = NSPredicate(format: "value == %@", "1")
+            let activation = XCTNSPredicateExpectation(predicate: checked, object: task)
+            if XCTWaiter.wait(for: [activation], timeout: 3) != .completed,
+               (task.value as? String) == "0" {
+                retain("Capstone switch unchanged after tap", in: app)
+                revealFully(task, in: app)
+                // The accessibility element spans the whole row. Drag the
+                // thumb across the trailing switch after an unchanged tap.
+                let trailingCenter = task.coordinate(withNormalizedOffset: CGVector(dx: 1, dy: 0.5))
+                let thumb = trailingCenter.withOffset(CGVector(dx: -43, dy: 0))
+                let onPosition = trailingCenter.withOffset(CGVector(dx: -10, dy: 0))
+                thumb.press(forDuration: 0.1, thenDragTo: onPosition,
+                            withVelocity: .slow, thenHoldForDuration: 0.1)
+            }
             expectation(for: checked, evaluatedWith: task)
             waitForExpectations(timeout: 5)
             XCTAssertEqual(task.value as? String, "1")
