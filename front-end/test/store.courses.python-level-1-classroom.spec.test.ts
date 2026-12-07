@@ -5,6 +5,7 @@ import type {
 } from "@/stores/courses/types";
 import { createPinia, setActivePinia } from "pinia";
 import { beforeEach, describe, expect, it } from "vitest";
+import { turtlePicassoStarterCode } from "@/modules/pythonIde";
 import { useCoursesStore } from "@/stores/courses";
 import { loadRawCourse } from "@/stores/courses/index";
 
@@ -227,6 +228,19 @@ describe("python Level 1 classroom edition", () => {
 			module =>
 				module.title === "Classroom Launch: Normal and Hard Projects"
 		);
+		const picasso = launchModule?.curriculum.find(
+			item => item.title === "Launch Project 2: Picasso Keyboard Painter"
+		);
+		const paletteName =
+			turtlePicassoStarterCode.match(/^([A-Z_]+) = \[$/m)?.[1];
+
+		expect(paletteName).toBeDefined();
+		expect(picasso?.content).toContain(`choice(${paletteName})`);
+		expect(picasso?.content).toContain("pressing and releasing B");
+		expect(turtlePicassoStarterCode).toContain(
+			'screen.onkey(draw_bonus_shape, "b")'
+		);
+
 		const triangle = launchModule?.curriculum.find(
 			item => item.title === "Launch Project 3: Triangle Motion"
 		);
