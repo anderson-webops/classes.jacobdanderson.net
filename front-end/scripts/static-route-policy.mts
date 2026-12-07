@@ -40,3 +40,17 @@ export function renderFriendlyNotFoundHead(
 		'<meta content="noindex,nofollow" name="robots">'
 	);
 }
+
+export function renderStaticRouteHead(route: string, renderedHTML: string) {
+	if (route !== "/ide" && route !== "/ide/")
+		return renderFriendlyNotFoundHead(route, renderedHTML);
+
+	// The static workspace is shared by several languages. Java loads its
+	// worker on demand, so an SSR module preload would fetch it for every mode.
+	return renderedHTML.replace(/<link\b[^>]*>/giu, link => {
+		const isModulePreload = /\srel=["']modulepreload["']/iu.test(link);
+		const isJavaWorker =
+			/\shref=["'][^"']*\/javaIde\.worker-[\w-]+\.js["']/u.test(link);
+		return isModulePreload && isJavaWorker ? "" : link;
+	});
+}

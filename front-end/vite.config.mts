@@ -19,7 +19,7 @@ import { scratchEditorPlugin } from "./scripts/scratch/plugin.mts";
 import { generateProductionSitemap } from "./scripts/sitemap.mts";
 import {
 	includedStaticRoutes,
-	renderFriendlyNotFoundHead
+	renderStaticRouteHead
 } from "./scripts/static-route-policy.mts";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -125,7 +125,7 @@ export default defineConfig(({ command }) => ({
 		script: "defer",
 		formatting: "minify",
 		includedRoutes: includedStaticRoutes,
-		onPageRendered: renderFriendlyNotFoundHead,
+		onPageRendered: renderStaticRouteHead,
 		beastiesOptions: {
 			reduceInlineStyles: false
 		},
