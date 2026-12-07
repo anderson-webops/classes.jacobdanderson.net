@@ -58,9 +58,7 @@ describe("learner flow in Python Level 2", () => {
 		);
 		expect(presentation?.content).toContain("Run a short demo");
 		expect(presentation?.projectLink).toBeUndefined();
-		expect(recap?.content).toContain(
-			"which still need deliberate practice"
-		);
+		expect(recap?.content).toContain("Compare approaches");
 		expect(recap?.projectLink).toBeUndefined();
 		expect(
 			items?.find(item => item.title === "PS15 Project 1: Master Project")

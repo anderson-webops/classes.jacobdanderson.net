@@ -142,6 +142,8 @@ During a class share, show one representative input, one boundary or invalid inp
 			preserveInstructions: true,
 			content: `When a change fails, stop at the first useful error or incorrect output. Record the input, expected result, actual result, and named line or state involved. Make one repair and rerun the same case before trying a different case.
 
+For example, enter a blank task name in the To-Do List Manager. If an empty task is saved, validate the name before appending it and rerun the blank case. Then enter one valid task and check that it appears once.
+
 For a showcase, demonstrate the working Normal result first. If Hard is complete, show it second and identify the reused function, collection, or control-flow rule. End with one test that originally failed and the specific repair that made it pass.`
 		}
 	],
@@ -618,17 +620,40 @@ const classroomProjectExtensions: Record<string, string> = {
 **Success criteria:** A punctuation-only paragraph produces zero words and a clear empty result. Punctuation can separate adjacent words without entering either word.`
 };
 
+const classroomCapstoneReviews: Record<string, string> = {
+	"Master Project Presentation": `## Demonstration
+
+Run a short demo from a fresh start. Show one ordinary input and one boundary or invalid input. Trace each from the main loop through the helper function and collection that controls the output.
+
+## Review
+
+Explain how a design choice changed the result. Compare an earlier attempt with the current behavior using the same input. If the project includes a Hard extension, demonstrate it after the core behavior and identify the code it reuses.
+
+## Completion evidence
+
+Record expected and actual output for both runs. A reviewer should be able to repeat each case from the saved project and locate the code that explains the result.`,
+	"Course Recap": `## Compare approaches
+
+Revisit a shared launch project and the capstone. Trace one input through a loop, a helper and a collection in each program. Explain why a list, dictionary or set fits the job it performs. Compare with a different approach shown during the class and explain what would change in the output or the code.
+
+## Plan the next practice
+
+Choose one case that still needs deliberate practice. Record the input, expected result and next change. A working Normal result is sufficient evidence. Use a Hard extension as a separate experiment when the same case can test what changed.`
+};
+
 const classroomModules = copyClassroomCourseModules(pythonLevel2Course.modules);
 for (const module of classroomModules) {
 	for (const item of [...module.curriculum, ...module.supplementalProjects]) {
-		if (
-			module.title === "PS15 Master Project" &&
-			(item.title === "Master Project Presentation" ||
-				item.title === "Course Recap")
-		) {
+		const capstoneReview =
+			module.title === "PS15 Master Project"
+				? classroomCapstoneReviews[item.title]
+				: undefined;
+		if (capstoneReview) {
+			item.content = capstoneReview;
 			item.ideImport = false;
 			item.preserveAssignment = true;
 			item.preserveInstructions = true;
+			continue;
 		}
 		const folder = item.solutionLink?.match(
 			/\/tree\/[^/]+\/(.+)\/solution$/
