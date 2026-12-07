@@ -1139,6 +1139,18 @@ const dsaProfile: ResearchExpansionProfile = {
 	family: "C/C++ DS&A",
 	priority: "soon",
 	sources: ["ISO C++ Core Guidelines", "USACO Guide"],
+	guideReadings: {
+		"Data Structures and Algorithms in C++ Boundaries":
+			"Start after C++ Level 2. Use C++ Level 3 first when recursion, STL containers, ownership or file-backed programs still need practice. This course uses small programs to prove what an algorithm returns, trace its state, and compare the cost of container operations. The capstone compares standard sets with linked, binary-search-tree and AVL sets. Design Patterns in C++ focuses on how application code changes when responsibilities or policies change.",
+		"Data Structures and Algorithms in C++ Prerequisite Check":
+			"Before DSCPP0, build a small C++20 program that passes a vector by const reference. Predict how an empty vector changes what the function may read. Then trace the first search comparison by hand and state which indices are valid. If class ownership, recursion, or standard containers are unfamiliar, revisit the corresponding Level 2 or Level 3 lesson before proceeding.",
+		"Data Structures and Algorithms in C++ Pathway Map":
+			"DSCPP0 compares first-match searches. The task-manager and text-generation labs practise choosing representations before the recursion and quicksort units. The linked and tree units make invariants explicit before the shortest-path and benchmarking projects. The optional studio archive offers further work on one technique at a time.",
+		"Data Structures and Algorithms in C++ Reference Map":
+			"Reopen DSCPP0 for search bounds and the exact comparison count. Use the quicksort lab for shrinking intervals, the AVL lab for rotations after updates, and the graph lab for reconstructing a predecessor path. Use the matching starter and reference pack to inspect each contract. Record a prediction from the lesson before comparing with the reference.",
+		"Data Structures and Algorithms in C++ Capstone Gate":
+			"Run the benchmark project's correctness mode before collecting timings. The five set implementations should agree on membership, insertion and removal for the same fixture. Include one duplicate insertion and one missing removal. Compare random and ordered workloads at sizes 128, 512 and 2048 in the same optimized build. Keep the raw samples and median for each case, and explain one result using the structure's operation count or traversal behavior."
+	},
 	gaps: [
 		"Distinguish DS&A from C++ Level 3 by focusing on correctness, complexity, and implementation tradeoffs.",
 		"Add test harnesses and benchmark-style reflections.",
