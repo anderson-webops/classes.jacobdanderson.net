@@ -2306,6 +2306,7 @@ function addSecurityPolicyModule(courseId: string, course: RawCourse) {
 	}
 	const courseLabel = course.name.trim() || courseId;
 	const policy = systemsSecurityPolicy(courseLabel);
+	const linux = courseId === "linux-systems";
 
 	appendModule(course, {
 		kind: "appendix",
@@ -2329,7 +2330,11 @@ function addSecurityPolicyModule(courseId: string, course: RawCourse) {
 			},
 			{
 				title: `${courseLabel} Tooling Setup and Recovery`,
-				content: `**Concept path:** ${courseLabel} prefers VMs, containers, local toy services, sample captures, compiler sanitizers, and reversible configuration. Recovery is not a footnote; it is the difference between a controlled lab and accidental host damage. Record the starting state, the reset command or snapshot, and which files or services can be safely changed before the lab begins.\n\n**Evidence target:** The ${courseLabel} work demonstrates the ability to restore the lab to a known state and explain which evidence came from the controlled environment.`
+				contentKind: linux ? "reading" : undefined,
+				preserveInstructions: linux ? true : undefined,
+				content: linux
+					? "Start in the owned Linux lab and keep an unprivileged account for ordinary work. Record the guest name, current directory, active user, and the lab files or services the exercise can change. Before editing a configuration, save an untouched copy or use the VM snapshot procedure in the setup lesson.\n\nAfter a failed change, restore the saved configuration or use the owned VM reset procedure. Compare the restored file with the original and rerun the same readiness check. When no compatible VM is available, use the supplied setup transcript to predict the failure and trace the recovery. Record the transcript as the evidence source."
+					: `**Concept path:** ${courseLabel} prefers VMs, containers, local toy services, sample captures, compiler sanitizers, and reversible configuration. Recovery is not a footnote; it is the difference between a controlled lab and accidental host damage. Record the starting state, the reset command or snapshot, and which files or services can be safely changed before the lab begins.\n\n**Evidence target:** The ${courseLabel} work demonstrates the ability to restore the lab to a known state and explain which evidence came from the controlled environment.`
 			}
 		],
 		supplementalProjects: [
@@ -2352,6 +2357,7 @@ function addToolchainAssumptionsModule(courseId: string, course: RawCourse) {
 	const profile = profileFor(courseId);
 	const familyLabel = profile?.family ?? courseLabel;
 	const cpp = cppToolchainGuidance[courseId];
+	const linux = courseId === "linux-systems";
 
 	appendModule(course, {
 		kind: "appendix",
@@ -2394,14 +2400,15 @@ function addToolchainAssumptionsModule(courseId: string, course: RawCourse) {
 			},
 			{
 				title: `${courseLabel} Reproducibility Notes`,
-				contentKind: cpp ? "reading" : undefined,
-				preserveInstructions: cpp ? true : undefined,
-				content:
-					cpp?.reproduce ??
-					[
-						`**Concept path:** Reusable ${courseLabel} projects include enough setup notes that a fresh checkout or fresh browser session can reproduce the assignment. Record package versions, compiler flags, data paths, Unity/Xcode/editor versions, or lab VM assumptions when they affect the work. The notes identify what is required, what is optional, and what can be substituted without changing the core concept.`,
-						`**Evidence target:** Re-running the ${courseLabel} project does not depend on hidden local state.`
-					].join("\n\n")
+				contentKind: cpp || linux ? "reading" : undefined,
+				preserveInstructions: cpp || linux ? true : undefined,
+				content: linux
+					? "From inside the Linux lab, capture the output of cat /etc/os-release, uname -m, uname -r, ps -p 1 -o comm=, and id. Record whether the shell is in a VM or WSL2, the starting workspace, and the version of any tool used by the lab. Confirm a working systemd manager before relying on its services or timers. If the lab can only be traced from the supplied transcript, label that evidence accordingly.\n\nRecord the exact command, the fixture, and the expected result. Make one reversible change in the guest, then record the observed result and the restoration check. When comparing distributions, keep a separate record for each and name the concrete difference in package, manager, or command behavior."
+					: (cpp?.reproduce ??
+						[
+							`**Concept path:** Reusable ${courseLabel} projects include enough setup notes that a fresh checkout or fresh browser session can reproduce the assignment. Record package versions, compiler flags, data paths, Unity/Xcode/editor versions, or lab VM assumptions when they affect the work. The notes identify what is required, what is optional, and what can be substituted without changing the core concept.`,
+							`**Evidence target:** Re-running the ${courseLabel} project does not depend on hidden local state.`
+						].join("\n\n"))
 			}
 		],
 		supplementalProjects: [
