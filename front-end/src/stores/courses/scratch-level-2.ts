@@ -553,12 +553,10 @@ Finally, share the project!`,
 				},
 				{
 					title: "GM6 Project 1: Calculator",
-					content: `1. Ask the user for the first number, the second number, and the operation (+, -, *, or /). Store each of them in variables.
-2. Using conditionals, depending on what the user entered, have the calculator say the answer!
-Challenge: Add "remainder" as an operation option. For example, the remainder when 10 is divided by 3 is 1.
-Challenge #2: Add exponent (^) as operation option. For example, 2^3 = 8.
-Finally, share the project!
-View CS Training's Code`,
+					content: correctedJuniScratchInstructions(
+						"GM6 Project 1: Calculator",
+						"scratch-level-2"
+					),
 					projectLink: "https://scratch.mit.edu/projects/357453092/",
 					solutionLink: "https://scratch.mit.edu/projects/357453067/"
 				},

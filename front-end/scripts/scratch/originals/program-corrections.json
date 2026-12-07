@@ -5864,5 +5864,202 @@
 				}
 			}
 		]
+	},
+	{
+		"id": "357453067",
+		"sourceSHA256": "5082b9286dbca0faaf980eed9e45237da27faa51298c7c44a38b8f97bec01fd5",
+		"target": "Calculator",
+		"summary": "Division guard: report a zero divisor before using the division reporter.",
+		"displaySummary": "Reference correction: division by zero gives a clear message.",
+		"addedBlocks": 3,
+		"changes": [
+			{
+				"blockId": "b_gPvI7N!t2%eP*(6e*7",
+				"before": {
+					"opcode": "control_if_else",
+					"next": null,
+					"parent": "YhCRa}yDt71jheeyAB7V",
+					"inputs": {
+						"CONDITION": [
+							2,
+							"+xqYfFoZo=PLsAO*CA^6"
+						],
+						"SUBSTACK": [
+							2,
+							"cyrlvB3VULQ,v[I!,{By"
+						],
+						"SUBSTACK2": [
+							2,
+							"{.xfAiy6TWww@kK_[F=?"
+						]
+					},
+					"fields": {},
+					"shadow": false,
+					"topLevel": false
+				},
+				"after": {
+					"opcode": "control_if_else",
+					"next": null,
+					"parent": "YhCRa}yDt71jheeyAB7V",
+					"inputs": {
+						"CONDITION": [
+							2,
+							"+xqYfFoZo=PLsAO*CA^6"
+						],
+						"SUBSTACK": [
+							2,
+							"classes-calculator-division-check"
+						],
+						"SUBSTACK2": [
+							2,
+							"{.xfAiy6TWww@kK_[F=?"
+						]
+					},
+					"fields": {},
+					"shadow": false,
+					"topLevel": false
+				}
+			},
+			{
+				"blockId": "cyrlvB3VULQ,v[I!,{By",
+				"before": {
+					"opcode": "looks_sayforsecs",
+					"next": null,
+					"parent": "b_gPvI7N!t2%eP*(6e*7",
+					"inputs": {
+						"MESSAGE": [
+							3,
+							"/qVDzcJGpe#+?QPy|eN]",
+							[
+								10,
+								""
+							]
+						],
+						"SECS": [
+							1,
+							[
+								4,
+								2
+							]
+						]
+					},
+					"fields": {},
+					"shadow": false,
+					"topLevel": false
+				},
+				"after": {
+					"opcode": "looks_sayforsecs",
+					"next": null,
+					"parent": "classes-calculator-division-check",
+					"inputs": {
+						"MESSAGE": [
+							3,
+							"/qVDzcJGpe#+?QPy|eN]",
+							[
+								10,
+								""
+							]
+						],
+						"SECS": [
+							1,
+							[
+								4,
+								2
+							]
+						]
+					},
+					"fields": {},
+					"shadow": false,
+					"topLevel": false
+				}
+			},
+			{
+				"blockId": "classes-calculator-division-check",
+				"before": null,
+				"after": {
+					"opcode": "control_if_else",
+					"next": null,
+					"parent": "b_gPvI7N!t2%eP*(6e*7",
+					"inputs": {
+						"CONDITION": [
+							2,
+							"classes-calculator-divisor-is-zero"
+						],
+						"SUBSTACK": [
+							2,
+							"classes-calculator-division-error"
+						],
+						"SUBSTACK2": [
+							2,
+							"cyrlvB3VULQ,v[I!,{By"
+						]
+					},
+					"fields": {},
+					"shadow": false,
+					"topLevel": false
+				}
+			},
+			{
+				"blockId": "classes-calculator-divisor-is-zero",
+				"before": null,
+				"after": {
+					"opcode": "operator_equals",
+					"next": null,
+					"parent": "classes-calculator-division-check",
+					"inputs": {
+						"OPERAND1": [
+							3,
+							[
+								12,
+								"Num2",
+								"VtAE{[)?%[V(q~f!{Dfq-Num2-"
+							],
+							[
+								4,
+								10
+							]
+						],
+						"OPERAND2": [
+							1,
+							[
+								10,
+								"0"
+							]
+						]
+					},
+					"fields": {},
+					"shadow": false,
+					"topLevel": false
+				}
+			},
+			{
+				"blockId": "classes-calculator-division-error",
+				"before": null,
+				"after": {
+					"opcode": "looks_sayforsecs",
+					"next": null,
+					"parent": "classes-calculator-division-check",
+					"inputs": {
+						"MESSAGE": [
+							1,
+							[
+								10,
+								"Cannot divide by zero."
+							]
+						],
+						"SECS": [
+							1,
+							[
+								4,
+								"2"
+							]
+						]
+					},
+					"fields": {},
+					"shadow": false,
+					"topLevel": false
+				}
+			}
+		]
 	}
 ]

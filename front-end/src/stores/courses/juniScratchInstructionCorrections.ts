@@ -429,6 +429,30 @@ Share the finished project.`
 	},
 	{
 		courseId: "scratch-level-2",
+		title: "GM6 Project 1: Calculator",
+		projectId: "357453092",
+		solutionId: "357453067",
+		referenceSourceSha256:
+			"5082b9286dbca0faaf980eed9e45237da27faa51298c7c44a38b8f97bec01fd5",
+		reason: "The division operation needs a zero check before the arithmetic reporter runs.",
+		baselineContentSha256:
+			"7386402efd0b71d9c355a0c0de35ef1179999d1aeafb7a4fbfde7dcae655fc63",
+		publishedInstructionsSha256:
+			"c3274e9064bc358211f9e751f4c804a7bf639b8ca55086f221e0cb5fc7bf7a0c",
+		content: `Build a calculator for two numbers.
+
+1. Use **ask and wait** for the first number, the second number, and the operation (+, -, *, or /). Store each reply in its own variable before asking the next question.
+2. Use an if/else chain to match the operation. Place the matching arithmetic reporter inside a **say** block. Use a final else to give feedback if the operation is unknown.
+3. In the division branch, check whether the second number is 0 before using the division reporter. If it is, say “Cannot divide by zero.” Otherwise, say the quotient.
+
+**Check the calculator:** With 8 and 2, check all four operations. The results should be 10, 6, 16, and 4. Test 8 divided by 0 and an unknown operation. Both should show feedback.
+
+**Challenges:** Add a remainder operation with **mod**, and add whole-number powers using repeated multiplication.
+
+Share the finished project.`
+	},
+	{
+		courseId: "scratch-level-2",
 		title: "GM4 Project 1: Jackson Pollock Clones",
 		projectId: "307580100",
 		solutionId: "307575111",
