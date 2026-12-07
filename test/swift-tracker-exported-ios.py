@@ -13,6 +13,8 @@ import subprocess
 import sys
 import zipfile
 
+from swift_simulator_launch_recovery import TRACKER_TEST, run_with_launch_recovery
+
 ROOT = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--browser", type=Path, required=True)
@@ -118,7 +120,7 @@ record = dict(at=now(), accepted=False, sourceRevision=fixture["revision"],
               exports=[], simulatorTests=[], ownedSimulatorsCreated=[], ownedSimulatorsDeleted=[],
               resourcePolicy=dict(sharedLockOwner=owner, entryLoadGuardEnabled=True,
                                   buildsAndSimulatorsRunSequentially=True))
-record["harnessSourceHashes"] = {name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest() for name in ["test/swift-tracker-exported-ios.py", "test/swift-tracker-xcode.py", "test/swift-welcome-xcode.py", "test/fixtures/swift-tracker-uitests.swift", "test/fixtures/swift-tracker-storage-uitests.swift", "test/fixtures/swift-tracker-readonly-app.swift"]}
+record["harnessSourceHashes"] = {name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest() for name in ["test/swift-tracker-exported-ios.py", "test/swift_simulator_launch_recovery.py", "test/swift-tracker-xcode.py", "test/swift-welcome-xcode.py", "test/fixtures/swift-tracker-uitests.swift", "test/fixtures/swift-tracker-storage-uitests.swift", "test/fixtures/swift-tracker-readonly-app.swift"]}
 args.proof.write_text(json.dumps(record, indent=2) + "\n")
 sdk = run("sdk-path", ["/usr/bin/xcrun", "--sdk", "iphonesimulator", "--show-sdk-path"]).decode().strip()
 sdk_version = run("sdk-version", ["/usr/bin/xcrun", "--sdk", "iphonesimulator", "--show-sdk-version"]).decode().strip()
@@ -216,50 +218,82 @@ for size, model in [("small", small), ("large", large)]:
         record_booted_host(size)
         for profile in inputs["profiles"]:
             label = profile["role"] + "-" + size + ("-" + profile["variant"])
-            if args.course in ("tracker", "swiftdata"):
+            def prepare_profile(attempt_label):
                 content_size = profile["contentSize"]
-                run("set-content-size-" + label, ["/usr/bin/xcrun", "simctl", "ui", device, "content_size", content_size])
-                observed = run("get-content-size-" + label, ["/usr/bin/xcrun", "simctl", "ui", device, "content_size"]).decode().strip()
+                run("set-content-size-" + attempt_label, ["/usr/bin/xcrun", "simctl", "ui", device, "content_size", content_size])
+                observed = run("get-content-size-" + attempt_label, ["/usr/bin/xcrun", "simctl", "ui", device, "content_size"]).decode().strip()
                 assert observed == content_size, (label, observed, content_size)
-            result = RESULTS / (label + ".xcresult")
-            product = Path(profile["derivedData"]) / "Build/Products/Debug-iphonesimulator" / (profile["scheme"] + ".app")
-            bundle_id = profile["bundleIdentifier"]
-            info = plistlib.loads((product / "Info.plist").read_bytes())
-            assert info["CFBundleIdentifier"] == bundle_id
-            run("install-" + label, ["/usr/bin/xcrun", "simctl", "install", device, str(product)])
-            installed = Path(run("installed-app-" + label, [
-                "/usr/bin/xcrun", "simctl", "get_app_container", device, bundle_id, "app"
-            ]).decode().strip())
-            assert plistlib.loads((installed / "Info.plist").read_bytes())["CFBundleIdentifier"] == bundle_id
-            binary_names = [info["CFBundleExecutable"]]
-            debug_library = profile["scheme"] + ".debug.dylib"
-            if (product / debug_library).is_file():
-                binary_names.append(debug_library)
-            binary_hashes = {}
-            for name in binary_names:
-                expected = hashlib.sha256((product / name).read_bytes()).hexdigest()
-                actual = hashlib.sha256((installed / name).read_bytes()).hexdigest()
-                assert actual == expected, (label, name, expected, actual)
-                binary_hashes[name] = actual
-            record["installedApps"].append(dict(
-                case=label, device=device, bundleIdentifier=bundle_id,
-                builtApp=str(product), installedApp=str(installed),
-                binaryHashes=binary_hashes, builtAndInstalledBytesMatch=True
-            ))
+                product = Path(profile["derivedData"]) / "Build/Products/Debug-iphonesimulator" / (profile["scheme"] + ".app")
+                bundle_id = profile["bundleIdentifier"]
+                info = plistlib.loads((product / "Info.plist").read_bytes())
+                assert info["CFBundleIdentifier"] == bundle_id
+                run("install-" + attempt_label, ["/usr/bin/xcrun", "simctl", "install", device, str(product)])
+                installed = Path(run("installed-app-" + attempt_label, [
+                    "/usr/bin/xcrun", "simctl", "get_app_container", device, bundle_id, "app"
+                ]).decode().strip())
+                assert plistlib.loads((installed / "Info.plist").read_bytes())["CFBundleIdentifier"] == bundle_id
+                binary_names = [info["CFBundleExecutable"]]
+                debug_library = profile["scheme"] + ".debug.dylib"
+                if (product / debug_library).is_file():
+                    binary_names.append(debug_library)
+                binary_hashes = {}
+                for name in binary_names:
+                    expected = hashlib.sha256((product / name).read_bytes()).hexdigest()
+                    actual = hashlib.sha256((installed / name).read_bytes()).hexdigest()
+                    assert actual == expected, (attempt_label, name, expected, actual)
+                    binary_hashes[name] = actual
+                return dict(
+                    case=label, device=device, bundleIdentifier=bundle_id,
+                    builtApp=str(product), installedApp=str(installed),
+                    binaryHashes=binary_hashes, builtAndInstalledBytesMatch=True
+                )
+
+            record["installedApps"].append(prepare_profile(label))
             args.proof.write_text(json.dumps(record, indent=2) + "\n")
-            status, stdout, stderr = run("ui-" + label, [
-                "/usr/bin/xcrun", "xcodebuild", "test-without-building", "-project", profile["project"],
-                "-scheme", profile["scheme"], "-configuration", "Debug", "-jobs", "1",
-                "-destination", "platform=iOS Simulator,id=" + device, "-destination-timeout", "60",
-                "-parallel-testing-enabled", "NO", "-maximum-concurrent-test-simulator-destinations", "1",
-                "-derivedDataPath", profile["derivedData"], "-resultBundlePath", str(result),
-                "SWIFT_VERSION=6.0", "IPHONEOS_DEPLOYMENT_TARGET=17.0", "CODE_SIGNING_ALLOWED=NO"
-            ], timeout=600, check=False)
-            assert result.exists(), (label, status, stdout.decode(errors="replace")[-6000:],
-                                     stderr.decode(errors="replace")[-4000:])
-            summary = json.loads(run("summary-" + label, [
-                "/usr/bin/xcrun", "xcresulttool", "get", "test-results", "summary", "--path", str(result)
-            ]))
+
+            def execute_ui(attempt):
+                case_label = label + ("-launch-retry" if attempt else "")
+                result = RESULTS / (case_label + ".xcresult")
+                status, stdout, stderr = run("ui-" + case_label, [
+                    "/usr/bin/xcrun", "xcodebuild", "test-without-building", "-project", profile["project"],
+                    "-scheme", profile["scheme"], "-configuration", "Debug", "-jobs", "1",
+                    "-destination", "platform=iOS Simulator,id=" + device, "-destination-timeout", "60",
+                    "-parallel-testing-enabled", "NO", "-maximum-concurrent-test-simulator-destinations", "1",
+                    "-derivedDataPath", profile["derivedData"], "-resultBundlePath", str(result),
+                    "SWIFT_VERSION=6.0", "IPHONEOS_DEPLOYMENT_TARGET=17.0", "CODE_SIGNING_ALLOWED=NO"
+                ], timeout=600, check=False)
+                assert result.exists(), (case_label, status, stdout.decode(errors="replace")[-6000:],
+                                         stderr.decode(errors="replace")[-4000:])
+                summary = json.loads(run("summary-" + case_label, [
+                    "/usr/bin/xcrun", "xcresulttool", "get", "test-results", "summary", "--path", str(result)
+                ]))
+                return dict(status=status, summary=summary, resultBundle=str(result))
+
+            recovery = dict(case=label, device=device)
+
+            def retain_recovery(stage, outcome):
+                if stage == "beforeRecovery":
+                    record.setdefault("simulatorLaunchRecoveries", []).append(recovery)
+                recovery[stage] = outcome
+                args.proof.write_text(json.dumps(record, indent=2) + "\n")
+
+            def recover_owned_device():
+                recovery["deviceRestartStartedAt"] = now()
+                run("launch-recovery-shutdown-" + label, ["/usr/bin/xcrun", "simctl", "shutdown", device])
+                run("launch-recovery-boot-" + label, ["/usr/bin/xcrun", "simctl", "boot", device])
+                run("launch-recovery-ready-" + label, ["/usr/bin/xcrun", "simctl", "bootstatus", device, "-b"], timeout=300)
+                record_booted_host(size + "-launch-recovery")
+                recovery["reinstalledApp"] = prepare_profile(label + "-launch-retry")
+                recovery["deviceRestartReadyAt"] = now()
+                args.proof.write_text(json.dumps(record, indent=2) + "\n")
+
+            if args.course == "tracker":
+                outcome = run_with_launch_recovery(
+                    execute_ui, recover_owned_device, retain_recovery, profile["bundleIdentifier"], TRACKER_TEST,
+                )
+            else:
+                outcome = execute_ui(0)
+            status, summary, result = outcome["status"], outcome["summary"], Path(outcome["resultBundle"])
             passed = status == 0 and summary.get("totalTestCount") == summary.get("passedTests") == 1 \
                 and summary.get("failedTests") == summary.get("skippedTests") == 0
             record["simulatorTests"].append(dict(role=profile["role"], size=size, model=model["name"],

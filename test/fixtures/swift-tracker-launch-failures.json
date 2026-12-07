@@ -1,0 +1,21 @@
+[
+  {
+    "sourceJob": 146449484672,
+    "bundleIdentifier": "org.example.classes.swifttracker.starter.standard",
+    "status": 65,
+    "course": "tracker",
+    "expectedTestIdentifier": "TrackerUITests/testTrackerWorkflow()",
+    "summary": {
+      "totalTestCount": 1,
+      "failedTests": 1,
+      "passedTests": 0,
+      "skippedTests": 0,
+      "testFailures": [
+        {
+          "failureText": "Failed to launch <XCUIApplicationImpl: 0x0 org.example.classes.swifttracker.starter.standard> via Xcode: Timed out while launching application via Xcode.",
+          "testIdentifierString": "TrackerUITests/testTrackerWorkflow()"
+        }
+      ]
+    }
+  }
+]

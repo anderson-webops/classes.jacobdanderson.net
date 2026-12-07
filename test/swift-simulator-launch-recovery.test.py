@@ -7,6 +7,7 @@ from pathlib import Path
 from swift_simulator_launch_recovery import (
     CANONICAL_TEST,
     NETWORKING_TEST,
+    TRACKER_TEST,
     WELCOME_TEST,
     is_app_launch_timeout,
     run_with_launch_recovery,
@@ -23,6 +24,9 @@ class LaunchRecoveryTests(unittest.TestCase):
         )
         self.observed += json.loads(
             (Path(__file__).parent / "fixtures/swift-networking-launch-failures.json").read_text()
+        )
+        self.observed += json.loads(
+            (Path(__file__).parent / "fixtures/swift-tracker-launch-failures.json").read_text()
         )
         self.passed = {"status": 0, "summary": {
             "totalTestCount": 1, "passedTests": 1, "failedTests": 0,
@@ -66,6 +70,18 @@ class LaunchRecoveryTests(unittest.TestCase):
         failed_assertion = copy.deepcopy(failure)
         failed_assertion["summary"]["testFailures"][0]["failureText"] = "XCTAssertTrue failed: Reference list is missing"
         result, trace, retained = self.exercise([failed_assertion], bundle, NETWORKING_TEST)
+        self.assertEqual(result, failed_assertion)
+        self.assertEqual(trace, [("execute", 0)])
+        self.assertEqual(retained, [])
+
+    def test_tracker_recovery_preserves_deletion_assertion_failure(self):
+        failure = next(item for item in self.observed if item.get("course") == "tracker")
+        bundle = failure["bundleIdentifier"]
+        self.assertFalse(is_app_launch_timeout(failure, bundle, CANONICAL_TEST))
+        self.assertFalse(is_app_launch_timeout(failure, bundle.replace(".starter", ".solution"), TRACKER_TEST))
+        failed_assertion = copy.deepcopy(failure)
+        failed_assertion["summary"]["testFailures"][0]["failureText"] = "XCTAssertFalse failed: Deleted row is still visible"
+        result, trace, retained = self.exercise([failed_assertion], bundle, TRACKER_TEST)
         self.assertEqual(result, failed_assertion)
         self.assertEqual(trace, [("execute", 0)])
         self.assertEqual(retained, [])
