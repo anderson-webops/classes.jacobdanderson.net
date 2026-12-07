@@ -110,8 +110,11 @@ interface JavaScannerInput {
 }
 
 interface JavaRandomState {
-	seed: number | null;
+	seed: bigint;
 }
+
+const JAVA_RANDOM_MULTIPLIER = 0x5deece66dn;
+const JAVA_RANDOM_MASK = (1n << 48n) - 1n;
 
 interface JavaConsoleOutputState {
 	lineTruncated: boolean;
@@ -2039,7 +2042,9 @@ function javaRandomValue(
 	return {
 		type: "random",
 		value: {
-			seed: seedValue ? normalizeJavaRandomSeed(seedValue) : null
+			seed: seedValue
+				? normalizeJavaRandomSeed(javaValueToNumber(seedValue))
+				: normalizeJavaRandomSeed(Math.floor(Math.random() * 2 ** 48))
 		}
 	};
 }
@@ -2240,29 +2245,38 @@ function evaluateJavaRandomMethodExpression(
 	const method = match[2].toLowerCase();
 	if (method === "setseed") {
 		random.value.seed = normalizeJavaRandomSeed(
-			evaluateJavaExpression(args[0] ?? "0", context, output)
+			javaValueToNumber(
+				evaluateJavaExpression(args[0] ?? "0", context, output)
+			)
 		);
 		return { type: "null", value: null };
 	}
 
-	const unit = nextJavaRandomUnit(random.value);
 	if (method === "nextboolean") {
-		return { type: "boolean", value: unit >= 0.5 };
-	}
-	if (method === "nextdouble" || method === "nextfloat")
-		return javaNumber(unit, true);
-	if (method === "nextlong") {
 		return {
-			type: "number",
-			value: Math.trunc((unit * 2 - 1) * Number.MAX_SAFE_INTEGER)
+			type: "boolean",
+			value: nextJavaRandomBits(random.value, 1) !== 0
 		};
+	}
+	if (method === "nextfloat") {
+		return javaNumber(nextJavaRandomBits(random.value, 24) / 2 ** 24, true);
+	}
+	if (method === "nextdouble") {
+		const high = nextJavaRandomBits(random.value, 26);
+		const low = nextJavaRandomBits(random.value, 27);
+		return javaNumber((high * 2 ** 27 + low) / 2 ** 53, true);
+	}
+	if (method === "nextlong") {
+		const high = BigInt(nextJavaRandomBits(random.value, 32) | 0);
+		const low = BigInt(nextJavaRandomBits(random.value, 32) | 0);
+		return { type: "number", value: Number((high << 32n) + low) };
 	}
 
 	const boundExpression = args[0]?.trim();
 	if (!boundExpression) {
 		return {
 			type: "number",
-			value: Math.trunc(unit * 0x100000000) - 0x80000000
+			value: nextJavaRandomBits(random.value, 32) | 0
 		};
 	}
 	const bound = Math.trunc(
@@ -2270,21 +2284,39 @@ function evaluateJavaRandomMethodExpression(
 			evaluateJavaExpression(boundExpression, context, output)
 		)
 	);
-	if (bound <= 0) {
-		context.stderr.push("Random.nextInt(bound) requires a positive bound.");
+	if (!Number.isFinite(bound) || bound <= 0 || bound >= 2 ** 31) {
+		context.stderr.push(
+			"Random.nextInt(bound) requires a positive int bound."
+		);
 		return { type: "number", value: 0 };
 	}
-	return { type: "number", value: Math.floor(unit * bound) };
+	return {
+		type: "number",
+		value: nextBoundedJavaRandomInt(random.value, bound)
+	};
 }
 
-function nextJavaRandomUnit(random: JavaRandomState) {
-	if (random.seed === null) return Math.random();
-	random.seed = (Math.imul(random.seed, 1664525) + 1013904223) >>> 0;
-	return random.seed / 0x100000000;
+function nextBoundedJavaRandomInt(random: JavaRandomState, bound: number) {
+	let bits = nextJavaRandomBits(random, 31);
+	if ((bound & (bound - 1)) === 0) {
+		return Math.floor((bits / 2 ** 31) * bound);
+	}
+	// Reject the incomplete range at the top so every result is equally likely.
+	while (bits - (bits % bound) + bound > 2 ** 31) {
+		bits = nextJavaRandomBits(random, 31);
+	}
+	return bits % bound;
 }
 
-function normalizeJavaRandomSeed(value: JavaConsoleValue) {
-	return Math.trunc(javaValueToNumber(value)) >>> 0;
+function nextJavaRandomBits(random: JavaRandomState, bits: number) {
+	random.seed =
+		(random.seed * JAVA_RANDOM_MULTIPLIER + 11n) & JAVA_RANDOM_MASK;
+	return Number(random.seed >> BigInt(48 - bits));
+}
+
+function normalizeJavaRandomSeed(value: number) {
+	const seed = Number.isFinite(value) ? BigInt(Math.trunc(value)) : 0n;
+	return (seed ^ JAVA_RANDOM_MULTIPLIER) & JAVA_RANDOM_MASK;
 }
 
 function evaluateJavaMathMethodExpression(

@@ -3,6 +3,7 @@ import type { RawCourse, RawCourseModuleItem } from "./types";
 import { buildImplementationLabGuidance } from "./implementationLabGuidance";
 import { javaLevel1GraphicsExtensionModules } from "./java-graphics-extensions";
 import {
+	javaJs5PracticeSource,
 	javaLoopPracticeSource,
 	javaMadLibsSource,
 	javaPracticeSource,
@@ -555,24 +556,24 @@ const javaLevel1SourceCourse: RawCourse = {
 					title: "JS5 Project 1: Letter Guesser",
 					preserveInstructions: true,
 					content:
-						"Select a random lowercase letter from a through z, read guesses and count attempts until it matches. Use one fixed seed to replay the guesses. Ignore blank lines.\n\n**Checkpoints:** Draw the secret once before the loop. Keep one seeded Random instance and count only guesses accepted as input. Try a valid wrong guess, an empty line, the correct answer, and an extra valid guess afterward. The result reports two accepted attempts and ends before the extra guess. Repeat with the same seed and confirm the original secret returns.",
-					projectLink: `${javaPracticeSource}/JS5-Letter-Guesser/starter`,
-					solutionLink: `${javaPracticeSource}/JS5-Letter-Guesser/solution`
+						"Select a random lowercase letter from a through z, read guesses and count attempts until it matches. Use one fixed seed to replay the guesses. Ignore blank lines.\n\n**Checkpoints:** Draw the secret once before the loop. Keep one seeded Random instance and count only guesses accepted as input. The reference uses seed 12345, which draws j. Enter b, an empty line, j, and z on separate lines in the console input. The result reports two attempts and ends before z. Replay the same input with the same seed, then try a fresh seed for ordinary play. Ignore input with anything other than one lowercase letter after trimming.",
+					projectLink: `${javaJs5PracticeSource}/JS5-Letter-Guesser/starter`,
+					solutionLink: `${javaJs5PracticeSource}/JS5-Letter-Guesser/solution`
 				},
 				{
 					title: "JS5 Project 2: Mathematical Challenges",
 					preserveInstructions: true,
 					content:
 						"Print FizzBuzz for 1 through 50 (3: Fizz, 5: Buzz, 15: FizzBuzz). List every positive factor of a number up to 1000; for 12 expect 1, 2, 3, 4, 6, 12. Reverse a word such as loop to pool.\n\n**Checkpoints:** Put the divisible-by-both check before either single divisor check. Confirm 1 prints itself and 15 prints FizzBuzz exactly once. In the factor loop, test the smallest positive input 1 and a prime such as 13. For reversing, trace the source index moving backward while the answer grows. Try a word like level to verify it stays the same.",
-					projectLink: `${javaPracticeSource}/JS5-Mathematical-Challenges/starter`,
-					solutionLink: `${javaPracticeSource}/JS5-Mathematical-Challenges/solution`
+					projectLink: `${javaJs5PracticeSource}/JS5-Mathematical-Challenges/starter`,
+					solutionLink: `${javaJs5PracticeSource}/JS5-Mathematical-Challenges/solution`
 				},
 				{
 					title: "Practice with Loops & Conditionals: Verification and Reflection",
 					contentKind: "reading",
 					preserveInstructions: true,
 					content:
-						"Run Letter Guesser with a fixed seed. Submit a wrong letter, an empty line, the correct letter, and another input after the correct guess. The empty line adds no attempt. The correct letter is attempt two, and the game ends before processing the extra input.\n\nFor Mathematical Challenges, check that 1 prints 1, 3 prints Fizz, 5 prints Buzz, and 15 prints FizzBuzz once. If 15 prints only Fizz, the first branch is too broad. Move the combined divisibility check ahead of the single-divisor checks."
+						"Run Letter Guesser with seed 12345. Submit b, an empty line, j, and z on separate lines. The empty line adds no attempt. The correct letter is attempt two, and the game ends before processing the extra input.\n\nFor Mathematical Challenges, check that 1 prints 1, 3 prints Fizz, 5 prints Buzz, and 15 prints FizzBuzz once. If 15 prints only Fizz, the first branch is too broad. Move the combined divisibility check ahead of the single-divisor checks."
 				}
 			],
 			supplementalProjects: [
@@ -589,8 +590,8 @@ const javaLevel1SourceCourse: RawCourse = {
 					preserveInstructions: true,
 					content:
 						"Run a seeded round twice with the same guesses. Add a blank line to the second run. Count only nonblank guesses and explain why the target repeats.\n\n**Checkpoints:** Record the initial seed, three guesses, and the count after each read. Reuse the same seed and the same three guesses, adding a blank line before the last one. The selected letter and the final count agree. Look at the position of the increment if the extra blank line changes the count.",
-					projectLink: `${javaPracticeSource}/JS5-Letter-Guesser/starter`,
-					solutionLink: `${javaPracticeSource}/JS5-Letter-Guesser/solution`
+					projectLink: `${javaJs5PracticeSource}/JS5-Letter-Guesser/starter`,
+					solutionLink: `${javaJs5PracticeSource}/JS5-Letter-Guesser/solution`
 				},
 				{
 					title: "Practice with Loops & Conditionals Extension Practice",
