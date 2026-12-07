@@ -346,11 +346,10 @@ const javaLevel1SourceCourse: RawCourse = {
 				},
 				{
 					title: "Casting and Operators: Verification and Reflection",
-					content: buildSupportSectionGuidance({
-						courseFamily: "Java Level 1",
-						moduleTitle: "Casting and Operators",
-						section: "verification"
-					})
+					contentKind: "reading",
+					preserveInstructions: true,
+					content:
+						"Enter 31 F and -40 C in Temperature Converter. The decimal results are approximately -0.56 C and exactly -40 F. The nearest whole degrees are -1 C and -40 F. Repeat at 32 F and 0 C to check both conversion directions at freezing.\n\nIf 33 F gives 0 C before rounding, trace the type of each intermediate value. Dividing the integer literals 5 and 9 first gives zero. The required formula uses decimal arithmetic before rounding."
 				}
 			],
 			supplementalProjects: [
@@ -424,11 +423,10 @@ const javaLevel1SourceCourse: RawCourse = {
 				},
 				{
 					title: "Conditionals: Verification and Reflection",
-					content: buildSupportSectionGuidance({
-						courseFamily: "Java Level 1",
-						moduleTitle: "Conditionals",
-						section: "verification"
-					})
+					contentKind: "reading",
+					preserveInstructions: true,
+					content:
+						"For the sample adventure, try cave then light, cave then dark, and river. The two cave paths lead to different endings. The river path ends after its first choice. An unknown command at either decision point receives a clear response and produces no valid ending.\n\nFor optional Color Mixer practice, swap red and blue and verify both orders give purple. Two blues still give blue. Green used as an input is rejected even though green can be a valid result."
 				}
 			],
 			supplementalProjects: [
@@ -570,11 +568,10 @@ const javaLevel1SourceCourse: RawCourse = {
 				},
 				{
 					title: "Practice with Loops & Conditionals: Verification and Reflection",
-					content: buildSupportSectionGuidance({
-						courseFamily: "Java Level 1",
-						moduleTitle: "Practice with Loops & Conditionals",
-						section: "verification"
-					})
+					contentKind: "reading",
+					preserveInstructions: true,
+					content:
+						"Run Letter Guesser with a fixed seed. Submit a wrong letter, an empty line, the correct letter, and another input after the correct guess. The empty line adds no attempt. The correct letter is attempt two, and the game ends before processing the extra input.\n\nFor Mathematical Challenges, check that 1 prints 1, 3 prints Fizz, 5 prints Buzz, and 15 prints FizzBuzz once. If 15 prints only Fizz, the first branch is too broad. Move the combined divisibility check ahead of the single-divisor checks."
 				}
 			],
 			supplementalProjects: [
@@ -871,11 +868,10 @@ const javaLevel1SourceCourse: RawCourse = {
 				},
 				{
 					title: "Two Dimensional Arrays: Verification and Reflection",
-					content: buildSupportSectionGuidance({
-						courseFamily: "Java Level 1",
-						moduleTitle: "Two Dimensional Arrays",
-						section: "verification"
-					})
+					contentKind: "reading",
+					preserveInstructions: true,
+					content:
+						"For rows [1, 2, 3] and [4, 5, 6], confirm a sum of 21, a minimum of 1, and row averages of 2.0 and 5.0. The outer loop visits two rows, and the inner loop visits three cells per row. For the single cell [7], all three computations reflect that one value.\n\nIf working on Grid Drawer, mark row 0, column 9 and row 9, column 0. Both marks remain after the second edit. An invalid row of 10 adds no mark, and entering -1 at a valid column prompt exits without modifying the grid."
 				}
 			],
 			supplementalProjects: [
@@ -998,11 +994,10 @@ const javaLevel1SourceCourse: RawCourse = {
 				},
 				{
 					title: "Master Project: Battleship: Verification and Reflection",
-					content: buildSupportSectionGuidance({
-						courseFamily: "Java Level 1",
-						moduleTitle: "Master Project: Battleship",
-						section: "verification"
-					})
+					contentKind: "reading",
+					preserveInstructions: true,
+					content:
+						"Use a fixed board and write the expected state before playing. Fire one valid miss, one hit, and then the same hit again. The miss and first hit each mark one cell, and the repeated shot cannot increase the number of unique hits.\n\nTry an out-of-range coordinate and confirm that it changes no cell. Then hit each remaining target and verify that only the final new hit ends the game. Start a fresh game and confirm the previous marks and counters are clear."
 				}
 			],
 			supplementalProjects: [

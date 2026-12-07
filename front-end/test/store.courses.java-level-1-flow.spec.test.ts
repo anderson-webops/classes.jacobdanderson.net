@@ -52,7 +52,7 @@ function requireModule(title: string) {
 	return module;
 }
 
-describe("Java Level 1 learner flow", () => {
+describe("learner flow for Java Level 1", () => {
 	it("recognizes saved IDs from the original Java modules and lessons", async () => {
 		setActivePinia(createPinia());
 		const course = await useCoursesStore().loadCourseById("java-level-1");
@@ -112,8 +112,9 @@ describe("Java Level 1 learner flow", () => {
 			]
 		]);
 		expect(javaLevel1Course.modules[17]).toMatchObject({
+			id: "java-level-1-pending-demo-media",
 			kind: "appendix",
-			title: "Pending Demo Media"
+			title: "Project Walkthroughs"
 		});
 	});
 
