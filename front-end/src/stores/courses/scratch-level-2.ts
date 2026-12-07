@@ -481,14 +481,10 @@ Add a conditional so that if the mouse pointer is on the owl, it gets shy and do
 				},
 				{
 					title: "GM5 Project 1: Security Bot",
-					content: `The robot is protecting the city! Make his ask three questions (using the string blocks) to help him keep out intruders.
-1. Program the robot to ask for the user's name, and make him reply, "Nice to meet you, _____"
-2. Program the robot to ask for a word that starts with "q" and tell the user if they answered correctly.
-3. Program the robot to ask for a 7-letter word and tell the user if they answered correctly.
-4. Program the robot to ask for a word that ends in "y" and tell the user if they answered correctly.
-Challenge: Program the robot to ask for a 6-letter word that starts with "a" and tell the user if they answered correctly.
-Finally, share the project!
-View CS Training's Code`,
+					content: correctedJuniScratchInstructions(
+						"GM5 Project 1: Security Bot",
+						"scratch-level-2"
+					),
 					projectLink: "https://scratch.mit.edu/projects/308722400/",
 					solutionLink: "https://scratch.mit.edu/projects/308717171/"
 				},
@@ -516,23 +512,21 @@ Finally, share the project!`,
 			supplementalProjects: [
 				{
 					title: "GM5 Supplemental Project 1: Crazy Country",
-					content: `Create your own fictional crazy country, with its own leader and activity its citizens are known for!
-1. Ask the user for the name of the country and save it.
-2. Similarly, ask and save the leader of the country and the primary activity the country is known for.
-3. Report this information back to the user using the "say" and "join" blocks.
-Challenge: Try to accomplish step 3 using one "say" block with many "join" blocks.`,
-					projectLink: "https://scratch.mit.edu/projects/338824789",
+					content: correctedJuniScratchInstructions(
+						"GM5 Supplemental Project 1: Crazy Country",
+						"scratch-level-2"
+					),
+					projectLink: "https://scratch.mit.edu/projects/338824789/",
 					solutionLink: "https://scratch.mit.edu/projects/338828947/"
 				},
 				{
 					title: "GM5 Supplemental Project 2: Beary Spelly",
-					content: `Build a spelling test for yourself to practice your spelling!
-1. The starter code already has a secret word picked out and saved in the Secret Word variable for you.
-2. Add the Text to Speech extension and speak the secret word to the user.
-3. Ask the user to enter each letter of the word one by one. If the letter is correct, speak "Correct!" Otherwise end the game. (Hint: think about how to repeat through the word letter by letter.)
-4. If the user has spelled the entire word correctly, speak "You spelled [secret word] correctly! Great work!"`,
-					projectLink: "https://scratch.mit.edu/projects/338829500",
-					solutionLink: "https://scratch.mit.edu/projects/338832976"
+					content: correctedJuniScratchInstructions(
+						"GM5 Supplemental Project 2: Beary Spelly",
+						"scratch-level-2"
+					),
+					projectLink: "https://scratch.mit.edu/projects/338829500/",
+					solutionLink: "https://scratch.mit.edu/projects/338832976/"
 				},
 				{
 					title: "Strings: Open-Ended Variant",

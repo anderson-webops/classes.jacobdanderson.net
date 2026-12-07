@@ -363,6 +363,72 @@ Share the finished project.`
 	},
 	{
 		courseId: "scratch-level-2",
+		title: "GM5 Project 1: Security Bot",
+		projectId: "308722400",
+		solutionId: "308717171",
+		referenceSourceSha256:
+			"1c6ac2e1f0e0ee047f883c7294d89a8e1b30e8afc4ee218401e357a6f64ee6cc",
+		reason: "The reference checks character positions and string length directly after each answer.",
+		baselineContentSha256:
+			"cdd0ca0bce5d682df4d7bc91644e6272a7c8d65e37dae3275a1f3f31f2bbcd16",
+		publishedInstructionsSha256:
+			"96a1bf66ff28db753b6205b4d4ad68b840d66e25234b6aa9630a77d0f9e4da96",
+		content: `Build a robot quiz that greets the player and checks three text answers.
+
+1. Ask for the player's name. Use **join** to say “Nice to meet you, ” followed by **answer**.
+2. Ask for a word that starts with q. Compare **letter 1 of answer** with q and give feedback in an if/else block.
+3. Ask for a seven-letter word. Compare **length of answer** with 7. Scratch counts spaces and punctuation as characters, so this check measures length.
+4. Ask for a word ending in y. Use **length of answer** as the position in **letter __ of answer**. An empty answer has no last letter and should receive the incorrect response.
+
+**Check the quiz:** Try queen, orchard, and cherry. Then try a word starting with another letter, a short word, and a blank reply. Each question should evaluate its own answer.
+
+**Challenge:** Ask for a six-letter word that starts with a. Use **and** to require both checks.
+
+Share the finished project.`
+	},
+	{
+		courseId: "scratch-level-2",
+		title: "GM5 Supplemental Project 1: Crazy Country",
+		projectId: "338824789",
+		solutionId: "338828947",
+		referenceSourceSha256:
+			"9213e72e321623e6ef4abd855b35cf1ccc632ffa74e57edd444a83c76cfb379a",
+		reason: "The reference stores each answer before asking the next question and leaves the one-sentence variation detached.",
+		baselineContentSha256:
+			"bdd2ba98963fb90d767b9df03734e876fa8c5a6ada2c1de614ac4c52a920b69e",
+		publishedInstructionsSha256:
+			"154508a8f6e9228b3d41729568cd97e23fa2633cb8f4b890c431f0d53df110bd",
+		content: `Invent a fictional country, its leader, and an activity its people are known for.
+
+1. Create three variables for the country, leader, and activity. Use **ask and wait** for each question. Copy **answer** into the matching variable before asking the next question, because each reply replaces the previous answer.
+2. Use **say** and **join** to report each detail. Include a space where words meet, such as between “Welcome to ” and the country name.
+3. Test with “Cedar Vale,” “Avery Park,” and “paper folding.” Check that all three replies appear with their internal spaces intact.
+
+**Challenge:** Nest several **join** blocks inside one **say** block to report everything in one sentence. In the reference, the one-sentence stack is shown separately. Attach it in place of the three original **say** blocks to try that version.`
+	},
+	{
+		courseId: "scratch-level-2",
+		title: "GM5 Supplemental Project 2: Beary Spelly",
+		projectId: "338829500",
+		solutionId: "338832976",
+		referenceSourceSha256:
+			"6ae8f43d783a42ebbedc4bfe9903cabf5378070cf47936de76b0c2201791d76c",
+		reason: "The supplied word bank includes a phrase with a space, and the reference checks that space as one character.",
+		baselineContentSha256:
+			"484482199ba5e281acf0c0781e5f51d1fb178d49af5445daeae9fd24d06b2319",
+		publishedInstructionsSha256:
+			"9a2efb0755763423735bd08ffdaa997dc8d8cd3d740971127c32efbc9d2d94cf",
+		content: `Build a spelling quiz that checks one character at a time.
+
+1. The starter chooses a Secret Word from the Word Bank on the green flag. Add Text to Speech and use **speak and wait** to announce the chosen word before asking for input.
+2. Set Letter Number to 1 and clear Guess. Repeat **length of Secret Word** times. Ask for one character and compare **answer** with **letter (Letter Number) of (Secret Word)**.
+3. For a correct answer, speak “Correct!”, join the character to Guess, and move to the next position. For an incorrect answer, give feedback and stop the round. After the loop finishes, announce that the word was spelled correctly.
+4. The list includes “computer science.” At the space, press Space once, then Enter. A blank reply and a space are different answers.
+
+**Check the quiz:** Temporarily choose “coding” and try a correct run and a wrong second character. Verify that only the correct run reaches the success message. Then try “computer science” and restore random selection.`
+	},
+	{
+		courseId: "scratch-level-2",
 		title: "GM4 Project 1: Jackson Pollock Clones",
 		projectId: "307580100",
 		solutionId: "307575111",
