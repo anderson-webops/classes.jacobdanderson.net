@@ -1910,27 +1910,24 @@ Accept the selected role in the site IDE. README.md contains the complete assign
 				},
 				{
 					title: "Message Board: Debugging and Failure Modes",
-					content: buildSupportSectionGuidance({
-						courseFamily: "JavaScript",
-						moduleTitle: "Message Board",
-						section: "debugging"
-					})
+					contentKind: "reading",
+					preserveInstructions: true,
+					content:
+						"Start with two topics, then add a third with a valid title and a disallowed site address. Inspect the validation result before checking rendering. A rejected address must leave both the displayed topics and stored document unchanged.\n\nNext add a valid topic and make only its approved image fail to load. The topic remains visible and the text fallback appears. If neither happens, inspect the image error handler. If the topic disappears after reload, inspect the save result and stored document before changing the renderer."
 				},
 				{
 					title: "Message Board: Planning and Architecture",
-					content: buildSupportSectionGuidance({
-						courseFamily: "JavaScript",
-						moduleTitle: "Message Board",
-						section: "planning"
-					})
+					contentKind: "reading",
+					preserveInstructions: true,
+					content:
+						"Trace a single topic from form submission to the article on the page. The handler reads the fields, validation prepares the proposed topic, and the transaction commits its draft only after saving succeeds. Rendering reads the committed topics and sorts a copy by order.\n\nGive topics A and B different IDs and order values 1 and 2. B appears first. In the optional comments project, a reply targeted at A still belongs to A after adding C with order 3. Match by ID and keep the displayed index out of the update function."
 				},
 				{
 					title: "Message Board: Verification and Reflection",
-					content: buildSupportSectionGuidance({
-						courseFamily: "JavaScript",
-						moduleTitle: "Message Board",
-						section: "verification"
-					})
+					contentKind: "reading",
+					preserveInstructions: true,
+					content:
+						"Record the topic count and order before each case. Add a valid topic with a blank image field, then reload and confirm that the topic stays first and shows the supplied illustration. Add a title containing angle brackets and confirm that it appears as literal text.\n\nReject a duplicate ID, a disallowed URL, and one topic beyond the limit. For a failed storage write, compare the visible list and saved document with their previous state. In the optional comments task, add a newer topic before replying to an older one and verify the reply after reload."
 				}
 			],
 			supplementalProjects: [
@@ -2025,27 +2022,24 @@ Check correct, wrong, blank, repeated and final answers with keyboard and pointe
 				},
 				{
 					title: "Quiz Game: Debugging and Failure Modes",
-					content: buildSupportSectionGuidance({
-						courseFamily: "JavaScript",
-						moduleTitle: "Quiz Game",
-						section: "debugging"
-					})
+					contentKind: "reading",
+					preserveInstructions: true,
+					content:
+						"Reduce the quiz to three supplied records and supply a random function that always returns zero. Alabama appears first. Enter a blank answer, then Montgomery, then submit again without advancing. The answer count stays at zero, becomes one, and stays at one across those actions.\n\nIf the count increases on the second submit, check the phase guard in the model. If the count is correct and the map still shows the wrong state, compare the current record ID, the recorded answer ID, and the ID used by the renderer. Check the text result independently of the canvas."
 				},
 				{
 					title: "Quiz Game: Planning and Architecture",
-					content: buildSupportSectionGuidance({
-						courseFamily: "JavaScript",
-						moduleTitle: "Quiz Game",
-						section: "planning"
-					})
+					contentKind: "reading",
+					preserveInstructions: true,
+					content:
+						"Trace the quiz across ready, asking, feedback, and complete. The model chooses from unanswered state IDs, accepts an answer during asking, and records one result before entering feedback. Advancing after feedback selects the next unanswered state or finishes the run.\n\nThe event handler calls the model and then renders the returned state. The renderer reads the answers to set the text result and map color. It leaves scoring and question selection to the model. Draw the transition from a correct answer to feedback and mark where a repeated submit is rejected."
 				},
 				{
 					title: "Quiz Game: Verification and Reflection",
-					content: buildSupportSectionGuidance({
-						courseFamily: "JavaScript",
-						moduleTitle: "Quiz Game",
-						section: "verification"
-					})
+					contentKind: "reading",
+					preserveInstructions: true,
+					content:
+						"With three records, answer the first correctly, the second incorrectly, and the third correctly. Verify three distinct IDs, a score of two out of three, and a result for each answer in both map and text. Use Enter once and a pointer click once to exercise the form.\n\nRepeat the final submit before advancing and verify that the count stays at three. After completion, load a malformed dataset and check that the valid result stays visible. Reset with the supplied data and confirm that the previous results clear before starting a fresh round."
 				}
 			],
 			supplementalProjects: [
@@ -2111,16 +2105,17 @@ Check correct, wrong, blank, repeated and final answers with keyboard and pointe
 				},
 				{
 					title: "Course Recap",
+					contentKind: "reading",
+					preserveInstructions: true,
 					content:
-						"Review the main JavaScript Level 2 skills: helper functions, events, canvas drawing, collision logic, arrays, objects, API requests, SQL and NoSQL data models, CRUD flows, and full project planning. Choose one project that best demonstrates interactive browser logic and one project that best demonstrates data flow or persistence."
+						"Trace a topic added in Message Board from the input event through validation, persistence and rendering. Then trace a Quiz Game answer from the event through the model transition, score and map. Identify the array or object each step reads and which step may change it.\n\nChoose one failure from each trace and replay it. A Message Board write failure leaves the old topic list intact. A repeated quiz submit during feedback leaves the answer count unchanged. Use the two traces to pick the first interaction and failure case for the capstone."
 				},
 				{
 					title: "JSM15 Master Project: Verification and Reflection",
-					content: buildSupportSectionGuidance({
-						courseFamily: "JavaScript",
-						moduleTitle: "JSM15 Master Project",
-						section: "verification"
-					})
+					contentKind: "reading",
+					preserveInstructions: true,
+					content:
+						"In the club fixture, Sketch has one seat and Build has two. Reserve Sketch twice, reserve Build once, then cancel Sketch. The available counts for Sketch and Build after each event are (0, 2), (0, 2), (0, 1), and (1, 1). The repeated request cannot take a second seat. For a different capstone, choose an equivalent state boundary.\n\nRepeat the main interaction with the keyboard and pointer. Make the fixture request fail and confirm that the page shows an error and preserves the last valid state. Save and reopen the project, then start a fresh copy and replay the same cases from the beginning. Record the input, expected result, actual result and any fix."
 				},
 				{
 					title: "JSM15 Master Project: Core Project",
