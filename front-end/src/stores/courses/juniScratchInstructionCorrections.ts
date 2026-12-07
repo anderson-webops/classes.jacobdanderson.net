@@ -563,12 +563,13 @@ Share the finished project.`
 			"f2daadb8c7479a4903d48ef6bde2e2303703d27cebf8d0e0fe949f62ceaa6e17",
 		publishedInstructionsSha256:
 			"ca4c9a471688e038afb17720423abd907a7256cef778c90b33dc3e4cdf95b801",
-		content: `Build a game for yourself to test how quickly you can calculate multiples of a number!
-1. When the green flag is pressed, create a variable and set it to a random number between 1 and 10. This will be the number we want multiples of.
-2. Make a list to keep track of which multiples the player has entered, and a variable to keep track of their score.
-3. Have the wizard introduce the game and then start asking for multiples of your number continuously.
-4. Accept only a numeric answer that is divisible by the number and has not already been entered. In Scratch, check whether the answer equals the answer plus zero before checking the remainder. This rejects blank and nonnumeric text that arithmetic would otherwise treat as zero. Play a sound for each answer, and update the score and list only for a valid guess.
-5. It would be more challenging if this game were timed! Create a timer variable and give the user 30 seconds to play the game.`
+		content: `Build a timed game about finding multiples of a number.
+
+1. When the green flag is clicked, choose an integer from 1 through 10 as the target.
+2. Create a list of accepted guesses and a score variable. Clear the list and set the score to zero at the start of each game.
+3. Make the wizard introduce the game and repeatedly ask for a multiple of the target.
+4. Accept only a numeric answer that is divisible by the target and is absent from the list. In Scratch, compare the answer with the answer plus zero before checking the remainder. This rejects blank and nonnumeric input. Play a sound for each guess. Add the guess to the list and increase the score only when the answer is valid.
+5. Allow 30 seconds for each game. Check one valid multiple, a repeated answer, a nonmultiple, a blank answer, and a word. Only the first answer should increase the score.`
 	},
 	{
 		courseId: "scratch-level-2",
