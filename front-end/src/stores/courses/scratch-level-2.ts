@@ -358,9 +358,10 @@ Finally, share the project!`,
 			supplementalProjects: [
 				{
 					title: "GM4 Supplemental Project 1: Fruity Fest",
-					content: `1. Set up the parrot to move around with the up/down/left/right arrow keys.
-2. Set up the fruit so that a clone is created every second. Each clone should be a random piece of fruit, and it should show up in a random location!
-3. Keep track of the total amount of fruit the parrot collects, and end the game and display the fruit platter once the parrot collects 10 pieces.`,
+					content: correctedJuniScratchInstructions(
+						"GM4 Supplemental Project 1: Fruity Fest",
+						"scratch-level-2"
+					),
 					projectLink: "https://scratch.mit.edu/projects/336915372/",
 					solutionLink: "https://scratch.mit.edu/projects/336928836/"
 				},
