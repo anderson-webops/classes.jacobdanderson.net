@@ -1149,7 +1149,7 @@ const dsaProfile: ResearchExpansionProfile = {
 		"Data Structures and Algorithms in C++ Reference Map":
 			"Reopen DSCPP0 for search bounds and the exact comparison count. Use the quicksort lab for shrinking intervals, the AVL lab for rotations after updates, and the graph lab for reconstructing a predecessor path. Use the matching starter and reference pack to inspect each contract. Record a prediction from the lesson before comparing with the reference.",
 		"Data Structures and Algorithms in C++ Capstone Gate":
-			"Run the benchmark project's correctness mode before collecting timings. The five set implementations should agree on membership, insertion and removal for the same fixture. Include one duplicate insertion and one missing removal. Compare random and ordered workloads at sizes 128, 512 and 2048 in the same optimized build. Keep the raw samples and median for each case, and explain one result using the structure's operation count or traversal behavior."
+			"Run the benchmark project's correctness mode before collecting timings. Verify that all five set implementations agree on membership, insertion and removal for the same fixture. Include one duplicate insertion and one missing removal. Compare random and ordered workloads at sizes 128, 512 and 2048 in the same optimized build. Keep the raw samples and median for each case, and explain one result using the structure's operation count or traversal behavior."
 	},
 	gaps: [
 		"Distinguish DS&A from C++ Level 3 by focusing on correctness, complexity, and implementation tradeoffs.",
