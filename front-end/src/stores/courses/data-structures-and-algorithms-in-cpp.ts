@@ -646,9 +646,13 @@ const dataStructuresAndAlgorithmsInCppSourceCourse: RawCourse = {
 			],
 			supplementalProjects: [
 				{
-					title: "Project: Performance Benchmarks",
+					title: "Benchmark Repeatability Challenge",
+					id: "data-structures-and-algorithms-in-cpp-dscpp9-benchmarking-and-data-structure-tradeoffs-supplemental-project-performance-benchmarks",
+					aliases: ["Project: Performance Benchmarks"],
+					contentKind: "assignment",
+					preserveInstructions: true,
 					content:
-						"Benchmark standard containers and custom linked or tree structures on a controlled insertion workload, then explain the timing differences in terms of structure, lookup behavior, and balancing. This is the reflective capstone to the whole sequence.",
+						"Use the completed benchmark from the core project. Pick two implementations and one matching operation, size, and insertion order. Run the same optimized executable twice with the same seed and save both CSV files. Keep the workload and compiler flags fixed.\n\nFor each run, record the median and the range from the smallest to the largest of the five raw samples. Compare the two implementations’ median gap with the change in each implementation’s median between runs. Explain whether the result was consistent enough to repeat as a claim about this workload. Use the linked files if a separate workspace is needed.",
 					projectLink:
 						"https://github.com/instruction-material/Data-Structures-and-Algorithms-in-CPP/tree/e62534134ac58e69e18d92bd12d2ce4647719ca9/DSCPP9-Performance-Benchmarks/starter",
 					solutionLink:
@@ -992,6 +996,8 @@ function decorateDataStructuresCppModule(
 		project.content += `\n\n[Open current starter separately](/ide?${params}) opens a separate consented import and keeps an existing benchmark attempt available.`;
 		curriculum.push({
 			title: "DSCPP9 Capstone Completion Contract",
+			contentKind: "reading",
+			preserveInstructions: true,
 			content: [
 				"**Completion evidence:**",
 				"- Correctness suite shared across every compared container or custom structure.",
