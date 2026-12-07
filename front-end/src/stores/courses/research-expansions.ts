@@ -1904,6 +1904,10 @@ const linuxProfile: ResearchExpansionProfile = {
 	family: "Linux",
 	priority: "soon",
 	sources: ["systemd Documentation"],
+	guideReadings: {
+		"Linux Systems Boundaries":
+			"Linux Systems teaches administration in an owned guest. Use Ubuntu Server in a VM for the primary labs. Use WSL2 for labs whose Linux and service requirements the instance meets, and Debian for the comparison work. Confirm the active service manager before relying on a systemd lab.\n\nThe sequence moves from files, permissions and processes to package updates, logs, service recovery and backups. Record the environment and verify recovery in the same guest. C Systems Engineering covers writing and verifying native C programs. Linux Systems focuses on operating the environment in which those programs run."
+	},
 	gaps: [
 		"Define target environment: VM, container, WSL, remote VPS, or local terminal compatibility.",
 		"Add system-administration outcomes, not just command lists.",
