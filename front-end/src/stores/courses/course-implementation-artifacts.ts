@@ -2350,6 +2350,13 @@ function addSecurityPolicyModule(courseId: string, course: RawCourse) {
 	});
 }
 
+const systemsPlatformFallbacks: Partial<Record<string, string>> = {
+	assembly:
+		"Build and run the exported pack in a Linux x86-64 shell for the course's ELF and System V AMD64 labs. On Windows, select an x86-64 WSL2 distribution. On macOS, use an x86-64 Linux guest or a remote x86-64 lab. Apple Silicon needs an emulated guest or a remote x86-64 machine for this course target. In the build shell, verify that `uname -s` prints `Linux` and `uname -m` prints `x86_64`.\n\nIf native execution is temporarily unavailable, edit source in the site IDE and record a manual trace of the input, register changes and result. Use the same input later in the Linux shell to check the trace against the executable. For a disassembly exercise, use the exported pack's documented build and disassembly commands in that shell.",
+	"c-systems-engineering":
+		"Use a C17-capable Clang or GCC, CMake 3.20 or newer, and a debugger in the terminal that builds the exported pack. On macOS, use Clang and LLDB. On Linux, use Clang or GCC with the debugger available in the lab. On Windows, open a WSL2 Linux distribution and run all configure, build and test commands there. Use the lab's Linux environment for tasks that specify Linux process or filesystem behavior.\n\nAfter changing platforms, extract the same source role into a fresh folder. From that role directory, configure with `cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug`, build with `cmake --build build`, and run `ctest --test-dir build --output-on-failure`. For the opening classifier, verify that 0 and 100 are both within range and 101 is above it. If a checker fails, compare that input and expected output before changing the build settings."
+};
+
 function addToolchainAssumptionsModule(courseId: string, course: RawCourse) {
 	const assumptions = courseToolchainAssumptions[courseId];
 	if (!assumptions) return;
@@ -2357,6 +2364,7 @@ function addToolchainAssumptionsModule(courseId: string, course: RawCourse) {
 	const profile = profileFor(courseId);
 	const familyLabel = profile?.family ?? courseLabel;
 	const cpp = cppToolchainGuidance[courseId];
+	const fallback = cpp?.fallback ?? systemsPlatformFallbacks[courseId];
 	const linux = courseId === "linux-systems";
 	const assembly = courseId === "assembly";
 
@@ -2390,10 +2398,10 @@ function addToolchainAssumptionsModule(courseId: string, course: RawCourse) {
 			},
 			{
 				title: `${courseLabel} Platform Fallbacks`,
-				contentKind: cpp ? "reading" : undefined,
-				preserveInstructions: cpp ? true : undefined,
+				contentKind: fallback ? "reading" : undefined,
+				preserveInstructions: fallback ? true : undefined,
 				content:
-					cpp?.fallback ??
+					fallback ??
 					[
 						`**Concept path:** If ${courseLabel} can run on multiple operating systems, name the primary path and at least one fallback. If it cannot, say so directly and explain the prerequisite. A fallback preserves the learning objective even when the exact editor, compiler, simulator, operating system, or package version differs.`,
 						`**Evidence target:** The ${courseLabel} setup notes identify whether the work requires macOS, Windows, Linux, a VM/container, browser-only tools, or an online simulation.`
