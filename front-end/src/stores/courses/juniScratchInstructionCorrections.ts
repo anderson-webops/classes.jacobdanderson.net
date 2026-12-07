@@ -322,6 +322,47 @@ Share the finished project.`
 	},
 	{
 		courseId: "scratch-level-2",
+		title: "GM3 Supplemental Project 1: Baby Chick",
+		projectId: "335794156",
+		solutionId: "335790153",
+		referenceSourceSha256:
+			"e2ac152a6318af3b2d439ea2cca91ec2814e19ad226db5197a17c37152422b3d",
+		reason: "The reference distinguishes all four combinations of contact and keeps that check running alongside movement.",
+		baselineContentSha256:
+			"e314feb5e91d61c4226984a5b5f4bb6e842e556f49346725a6e7fb0a58debf20",
+		publishedInstructionsSha256:
+			"797e579b2a0656ab3c0584624d09f3132b1f71b7c50ca5bf99ab50cc9f1316d9",
+		content: `Move the Chick with the arrow keys to find the Hen and Rooster.
+
+1. On the Chick, put four key checks inside a forever loop. Right and left change x by 10 and -10. Up and down change y by 10 and -10.
+2. On the Hen and Rooster, start by pointing right. Use left-right rotation, move and bounce at the edge, and occasionally turn around at random. Change costumes as they walk.
+3. In a separate Chick loop, use one if/else chain. Check for contact with both parents first and say “I love my parents!” If that check fails, check for the Hen (“Hi, Mom!”), then the Rooster (“Hi, Dad!”). Use “Where are my parents?” as the final else.
+
+**Check the project:** Try all four arrow keys. Then test all four contact cases: neither parent, each parent alone, and both together. The message should change as contact changes while the Chick keeps moving.`
+	},
+	{
+		courseId: "scratch-level-2",
+		title: "GM3 Supplemental Project 2: Save the Butterfly",
+		projectId: "335798048",
+		solutionId: "335794365",
+		referenceSourceSha256:
+			"db909a6403e6d9127ff71b5d4246e47fde124ab363432d93678876246a564533",
+		reason: "The working reference waits for exactly one key at a time and separates movement from collision checks.",
+		baselineContentSha256:
+			"0ec5d3a3941afd879ac06a2ad1cab76f929d76bb28a785c11b953a7f61f0c5f6",
+		publishedInstructionsSha256:
+			"7bef63219a3508257758605a903ce82cd0143f5cafdcee6d849d62b9fd40de5c",
+		content: `Alternate the arrow keys to help the Butterfly reach the dark purple tree before the Frog catches it.
+
+1. On the green flag, show the Butterfly and send it to (-60, 0). Send the Frog to (-170, 0). The Frog says three lines for two seconds each, then broadcasts **Start Game** and repeatedly moves a random number of steps from 0 through 3.
+2. When the Butterfly receives **Start Game**, wait until the right arrow is down **and** the left arrow is up. Change costume and move five steps. Then wait until the left arrow is down **and** the right arrow is up, change costume and move five more steps. Repeat the two waits in that order.
+3. In a separate **Start Game** script, check for the dark purple tree with a touching-color block. Stop the Butterfly's other scripts, broadcast **Win**, glide off the stage, and hide. If the Frog reaches the Butterfly, stop the movement, broadcast **Lose**, and hide.
+4. Give the Frog a script for each outcome. Stop its chase and show the message for the outcome. Play a chomp on a loss.
+
+**Check the game:** Hold both keys, then press right and left in turn. Watch for no movement with both held and five steps for each valid press. Test a catch and an escape. Start again after an outcome and confirm that the Butterfly reappears at the starting point.`
+	},
+	{
+		courseId: "scratch-level-2",
 		title: "GM4 Project 1: Jackson Pollock Clones",
 		projectId: "307580100",
 		solutionId: "307575111",
