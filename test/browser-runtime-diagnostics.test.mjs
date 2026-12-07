@@ -10,6 +10,7 @@ import { waitForChildExitWithin } from "../scripts/wait-for-child-exit.mjs";
 import {
 	browserPageFailure,
 	captureBrowserDiagnostics,
+	confirmedRendererCrash,
 	recordBrowserPageFailure
 } from "./browser-runtime-diagnostics.mjs";
 
@@ -128,6 +129,19 @@ test(
 				failure
 			);
 			assert.ok(record.rendererCrashes.length > 0);
+			const diagnosticsForPage = [
+				{ type: "renderer-error", detail: failure.message }
+			];
+			assert.equal(
+				confirmedRendererCrash(failure, diagnosticsForPage, record.rendererCrashes),
+				record.rendererCrashes[0]
+			);
+			assert.equal(
+				confirmedRendererCrash(new Error("Later control timeout"), diagnosticsForPage, record.rendererCrashes),
+				null
+			);
+			assert.equal(confirmedRendererCrash(failure, [], record.rendererCrashes), null);
+			assert.equal(confirmedRendererCrash(failure, diagnosticsForPage, []), null);
 			assert.ok(
 				record.rendererCrashes.every(
 					event =>

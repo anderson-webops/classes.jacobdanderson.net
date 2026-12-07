@@ -12,6 +12,7 @@ import { fileURLToPath } from "node:url";
 import { strFromU8, unzipSync } from "fflate";
 import puppeteer from "puppeteer";
 import { preview } from "vite";
+import { confirmedRendererCrash } from "./browser-runtime-diagnostics.mjs";
 import {
 	confirmProjectImport,
 	downloadProjectZip
@@ -310,7 +311,7 @@ async function retainRuntimeFailure(
 	browserDiagnostics
 ) {
 	const label
-		= `runtime-failure-${identity.classroom ? "classroom" : "original"}-${identity.name}`.replace(
+		= `runtime-failure-${identity.classroom ? "classroom" : "original"}-${identity.name}${identity.attempt ? "-retry" : ""}`.replace(
 			/[^a-z0-9.-]/gi,
 			"_"
 		);
@@ -956,17 +957,23 @@ nodeTest(
 					].includes(name)
 			);
 			assert.equal(gameNames.length, 43);
-			for (const name of gameNames) {
-				for (const classroom of [false, true]) {
-					// These runtime profiles already use independent contexts.
+			const gameCases = gameNames.flatMap(name =>
+				[false, true].map(classroom => ({ name, classroom }))
+			);
+			const rendererRecoveries = [];
+			for (const { name, classroom } of gameCases) {
+				for (let attempt = 0; attempt < 2; attempt++) {
 					// Bound repeated Pyodide generations in each browser process.
-					if (runtimeProfiles.length % 8 === 0) {
+					if (attempt === 0 && runtimeProfiles.length % 8 === 0) {
 						await closeBrowser("runtime batch complete");
 						await launchBrowser();
 					}
 					const course = classroom ? "pygames-classroom" : "pygames";
 					const { page, state } = await openPage(course, false, 1280);
 					state.catalog = false;
+					const crashCount = currentBrowserSession.targetCrashes.length;
+					let retainedCrash;
+					let rendererCrashed = false;
 					const key = `${course}:runtime-${name}:starter`;
 					const params = new URLSearchParams({
 						course,
@@ -1015,12 +1022,12 @@ nodeTest(
 						const frame = await pythonFrame(page);
 						try {
 							checkpoint("await-rendered-canvas");
-							const rendererCrashed = new Promise((resolve, reject) => {
+							const rendererCrashSignal = new Promise((resolve, reject) => {
 								page.once("error", reject);
 							});
 							const paintHandle = await Promise.race([
 								frame.waitForFunction(readPygamesFirstPaint, { polling: 200, timeout: 90000 }),
-								rendererCrashed
+								rendererCrashSignal
 							]);
 							const firstPaint = await paintHandle.jsonValue();
 							await paintHandle.dispose();
@@ -1101,7 +1108,8 @@ nodeTest(
 									name,
 									classroom,
 									source: sourceUrl(name),
-									key
+									key,
+									attempt
 								},
 								runtimePhase,
 								error,
@@ -1109,19 +1117,46 @@ nodeTest(
 								runtimeProfiles,
 								{ sessions: browserSessions, current: await browserResources(browser), pageEvents: state.diagnostics }
 							);
-							throw new Error(
-								`${name} classroom=${classroom} phase=${runtimePhase}: ${error.message}; retained ${evidence}`,
-								{ cause: error }
+							const crash = confirmedRendererCrash(
+								error,
+								state.diagnostics,
+								currentBrowserSession.targetCrashes.slice(crashCount)
 							);
+							rendererCrashed = Boolean(crash);
+							if (attempt !== 0 || !crash) {
+								throw new Error(
+									`${name} classroom=${classroom} phase=${runtimePhase}: ${error.message}; retained ${evidence}`,
+									{ cause: error }
+								);
+							}
+							retainedCrash = {
+								name,
+								classroom,
+								phase: runtimePhase,
+								evidence,
+								crash,
+								browserSession: currentBrowserSession.id
+							};
+							rendererRecoveries.push(retainedCrash);
 						}
 						currentBrowserSession.resources.push({ profile: runtimeProfiles.length, ...await browserResources(browser) });
 						assert.equal(state.remoteWrites, 0);
 					}
 					finally {
-						await page.close();
-						await context.close();
-						context = null;
+						try {
+							if (!rendererCrashed) await page.close();
+						}
+						finally {
+							if (rendererCrashed) await boundedRuntimeDiagnostic(() => context.close());
+							else await context.close();
+							context = null;
+						}
 					}
+					if (!retainedCrash) break;
+					await closeBrowser("confirmed renderer crash before profile completion");
+					await launchBrowser();
+					retainedCrash.restartedBrowserSession = currentBrowserSession.id;
+					console.log(JSON.stringify({ event: "runtime-renderer-recovery", taskId, ...retainedCrash }));
 				}
 			}
 			await closeBrowser("all runtime profiles complete");
@@ -1137,6 +1172,7 @@ nodeTest(
 						firstPaintControls,
 						assetEvidence,
 						browserSessions,
+						rendererRecoveries,
 						mediaRequests: [...mediaRequests],
 						sourceRevision: fixtures.revision,
 						nonRuntimeSources: fixtures.provenanceNotes,

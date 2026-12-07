@@ -12,6 +12,16 @@ export function browserPageFailure(page, observedError) {
 	return pageFailures.get(page) ?? observedError;
 }
 
+export function confirmedRendererCrash(error, pageDiagnostics, rendererCrashes) {
+	if (error?.message !== "Page crashed!" || rendererCrashes.length !== 1)
+		return null;
+	const [crash] = rendererCrashes;
+	const pageCrashed = pageDiagnostics.some(
+		event => event.type === "renderer-error" && event.detail === error.message
+	);
+	return pageCrashed && crash.status === "crashed" ? crash : null;
+}
+
 function resourceFile(path) {
 	try {
 		return readFileSync(path, "utf8").trim();
