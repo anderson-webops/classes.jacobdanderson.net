@@ -107,7 +107,7 @@ function resourceText() {
 		.join("\n");
 }
 
-describe("USACO Bronze: On Demand learner flow", () => {
+describe("learner flow for USACO Bronze: On Demand", () => {
 	it("uses an eight-stage self-paced spine and five explicit appendices", () => {
 		expect(
 			usacoBronzeOnDemandCourse.modules
@@ -209,6 +209,14 @@ describe("USACO Bronze: On Demand learner flow", () => {
 		expect(setup).toContain("later independent rewrite");
 		expect(simulation).toContain("Stage 1 Mastery Gate");
 		expect(modern).toContain("Stage 5 Mastery Gate");
+		const gate = requireModule(
+			"Stage 5: Modern Bronze Patterns and Construction"
+		).curriculum.find(item => item.title === "Stage 5 Mastery Gate");
+		expect(gate).toMatchObject({
+			contentKind: "reading",
+			preserveInstructions: true,
+			learningPath: "core"
+		});
 		expect(modern).toContain(
 			"repeat a related problem after at least two days"
 		);
