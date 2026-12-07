@@ -249,17 +249,17 @@ const rustSystemsSecuritySourceCourse: RawCourse = {
 				{
 					title: "Option instead of Null-like Conventions",
 					content:
-						"Use `Option` to replace sentinel returns and nullable conventions. Feel why absence modeled in the type system is safer than absence hidden in documentation or magic values."
+						"Use `Option<T>` when a value may be absent for an ordinary reason. For example, a search for a separator in `tag:blue` returns `Some(3)`. The same search in `blue` returns `None`. A separator at the beginning gives `Some(0)`, so zero cannot safely serve as an absence marker. Trace these three cases before choosing what the caller does when the separator is missing."
 				},
 				{
 					title: "Result, Match, and the Question-Mark Operator",
 					content:
-						"`Result` is a typed alternative to error-code conventions. Pattern matching and `?` create a disciplined error-propagation style, not just new syntax."
+						"Use `Result<T, E>` when an operation can fail and the caller needs a reason. A label parser can return `Ok(label)` or `Err(LabelError::UnknownKind)`. Match both variants at the caller when their actions differ. Inside a function returning a compatible `Result`, `?` takes the value out of `Ok` and returns early on an error, converting the error type if needed. Trace which statements run when parsing returns the error."
 				},
 				{
 					title: "Error Handling and Security Posture",
 					content:
-						"Connect Rust's typed failure paths to safer parsing and validation. A system is easier to secure when failure states are explicit and hard to ignore."
+						"Give each failure a stable meaning at the boundary. An absent optional comment can remain `None`. An empty required label produces a validation error. Display a short reason such as “required label is empty” without echoing raw input. Compare valid, absent, malformed, and boundary-length fixtures and verify that each follows its documented return path without panicking."
 				},
 				{
 					title: "Option, Result, and Typed Error Paths: Verification and Reflection",
@@ -330,17 +330,17 @@ const rustSystemsSecuritySourceCourse: RawCourse = {
 				{
 					title: "String, str, Vec, and Slice Differences",
 					content:
-						"Owned strings, borrowed string slices, vectors, arrays, and slices are distinct tools rather than one generic container idea. The important distinction is which operations are cheap views and which allocate or move ownership."
+						"A `String` owns growable UTF-8 text and `&str` borrows a text range. A `Vec<T>` owns growable elements and `&[T]` borrows a range of consecutive elements. The text `café` has five bytes and four Unicode scalar values. Predict why the range `..4` cannot produce a valid string slice, then check what `s.get(..4)` returns."
 				},
 				{
 					title: "Indexing, Iteration, and Safer Access Patterns",
 					content:
-						"Compare unchecked indexing habits from C/C++ with safer iteration and checked access in Rust. This is one of the clearest places where the language meaningfully narrows common memory-safety mistakes."
+						"In a three-byte slice, `bytes[3]` panics, while `bytes.get(3)` returns `None`. Use iteration when all elements need the same operation, and `get` when a requested position may be absent. Use `enumerate` when the result also needs the index. Trace both patterns on an empty slice and a one-element slice to identify where the caller handles absence."
 				},
 				{
 					title: "Parser-Facing Safety",
 					content:
-						"Use small parser examples so bounds safety feels like a real systems concern rather than a toy rule."
+						"For a classroom record whose first byte declares the payload length, read the header with `first`, reject lengths above the documented cap, and check that the declared length matches the remaining slice. Decode UTF-8 only after the length check. Compare the byte fixtures `[2, 111, 107]` and `[3, 111, 107]`: the first contains “ok” and the second is truncated. Check exactly which validation step rejects the second fixture."
 				},
 				{
 					title: "Strings, Slices, Collections, and Bounds Safety: Verification and Reflection",
@@ -412,17 +412,17 @@ const rustSystemsSecuritySourceCourse: RawCourse = {
 				{
 					title: "Structs for Explicit Data Modeling",
 					content:
-						"Use structs to make ownership, state, and transitions visible. Good modeling reduces security bugs because it narrows the number of half-valid states code can represent."
+						"A struct groups data that belongs together. An import job can own its label and keep its status private. A constructor can trim the label and return an error for an empty result before building the job. Compare the resulting state for a title of ` blue ` and for a title containing only spaces. The second case produces an error and no usable job."
 				},
 				{
 					title: "Enums and Impossible States",
 					content:
-						"Compare tagged enums and pattern matching to ad hoc integer codes, booleans, or loosely coordinated fields. Rust shines when a type can make impossible states unrepresentable."
+						"An enum can store the data specific to each state. A fictional job might be `Pending`, `Running`, or `Finished { imported: usize }`. A pending job cannot carry a finished count in this model. Sketch the same job with independent flags and an optional count, then identify a combination the enum removes. Transition rules still belong in the functions that change state."
 				},
 				{
 					title: "Pattern Matching as Validation",
 					content:
-						"`match` is more than syntax; it forces complete reasoning across every state the program can inhabit."
+						"Match on the current state and requested event together. A start event in `Pending` yields `Running`. A finish event in `Pending` yields a transition error and leaves the job unchanged. List the remaining state and event combinations before coding. A match with explicit arms lets the compiler point out a newly added variant that needs a decision."
 				},
 				{
 					title: "Structs, Enums, and Safer State Models: Verification and Reflection",
@@ -493,17 +493,17 @@ const rustSystemsSecuritySourceCourse: RawCourse = {
 				{
 					title: "Traits as Behavior Contracts",
 					content:
-						"Traits are explicit contracts for reusable behavior. Compare them with interfaces, abstract classes, or virtual methods without losing the Rust-specific emphasis on disciplined composition."
+						"A trait names behavior that multiple types can supply. A label validation rule might provide `check(&self, label: &str) -> Result<(), LabelError>`. The borrowed input lets rules inspect the same label without taking ownership. Compare a rule that checks length with one that checks emptiness. Both can use the same interface, and the caller can report the reason each rule returns."
 				},
 				{
 					title: "Iterator Safety vs. Invalidation Risk",
 					content:
-						"Use iterators and collection transforms to explain why Rust makes it harder to mutate collections in unsafe ways while traversing them."
+						"For a vector of scores, `iter` borrows each element, `iter_mut` grants mutable access to each element in turn, and `into_iter` consumes the vector when called on the owned value. A loop using `iter` cannot also push onto that vector while the borrow is active. Collect pending additions separately, then append after traversal. Trace which vector owns the elements at each step."
 				},
 				{
 					title: "Secure API Boundaries",
 					content:
-						"Good trait and iterator design can reduce misuse by forcing callers into safer shapes. This matters for security-sensitive code because APIs are part of the attack surface."
+						"Have a validation function return a type that represents an accepted label. Keep its fields private and construct it only after validation. The next stage can require that type and avoid rechecking raw strings. Decide whether a batch will stop at the first invalid label or retain a result for every label. Compare those policies with the three inputs `red`, an empty string, and `blue`."
 				},
 				{
 					title: "Traits, Iterators, and API Contracts: Verification and Reflection",
@@ -574,17 +574,17 @@ const rustSystemsSecuritySourceCourse: RawCourse = {
 				{
 					title: "File I/O and Parser Discipline",
 					content:
-						"Parsing is a systems task where small unchecked assumptions cause real bugs. Rust's file APIs and typed error model support safer parse-and-validate workflows."
+						"Separate reading bytes, decoding text, and parsing records. For a small bounded fixture, read at most the limit plus one byte so an oversized file can be detected without loading it all. Reject an oversized or invalid UTF-8 input before parsing lines. Compare an unreadable file, invalid text, and a malformed record so each produces a distinct outcome."
 				},
 				{
 					title: "Input Validation and Trust Boundaries",
 					content:
-						"Make untrusted input a first-class theme. Identify where the CLI receives external data and what validation or normalization happens before it is trusted."
+						"Validate text when it crosses into the program. For a fixture containing `blue:3`, check the delimiter, allowed label, numeric conversion, and count range before adding a parsed record to the result. Trace `blue:3`, `blue:three`, and `blue:0` under a rule that accepts counts from 1 to 10. Build the output only from records that satisfy the contract."
 				},
 				{
 					title: "Security Logging and Failure Visibility",
 					content:
-						"Structured errors and explicit validation failures make later debugging and auditing easier."
+						"For a rejected record, report its line number and a stable reason such as `invalid_count`. Keep the raw line out of diagnostic output. For a CLI that rejects the whole fixture on error, use standard error for the message and a nonzero exit status. Verify that successful output remains machine-readable and the error case emits no partial success data."
 				},
 				{
 					title: "Files, Parsers, and Secure CLI Design: Verification and Reflection",
@@ -655,17 +655,17 @@ const rustSystemsSecuritySourceCourse: RawCourse = {
 				{
 					title: "Threads, Channels, and Shared State",
 					content:
-						"Rust concurrency uses the same comparative posture as earlier units. Visible pattern: Where Rust's ownership and trait rules make it harder to create unsafe shared-state patterns."
+						"Give each worker ownership of its input and send completed results on a channel. For two classroom jobs with IDs 1 and 2, the main thread can collect both results and sort by ID before reporting them. Join every worker and account for a missing result or worker error. Compare which values are owned by the workers and which belong to the collector."
 				},
 				{
 					title: "Data Races vs. Logic Races",
 					content:
-						"Be honest about the boundary: Rust removes many memory-safety race problems, but it does not eliminate higher-level logic races or bad protocol design."
+						"A data race involves conflicting unsynchronized access to the same memory, with at least one write. A logic race can occur even with a mutex. Two workers can each check that one job slot is available, release the lock, and later claim that same slot. Put the check and update in one critical section or route both through one owner. Trace both operation orders to see why the job count stays within its limit."
 				},
 				{
 					title: "Choosing Channels or Shared Structures",
 					content:
-						"Compare message-passing and shared-state approaches to make concurrency design tradeoffs explicit instead of applying concurrency tools blindly."
+						"Choose a channel when one component can own results and the others can send it messages. A bounded queue limits pending work. Choose shared state when tasks need a small common value, then keep its lock held only for the related operation. Compare both designs for two readers and one counter update. State how the collector knows all work has finished."
 				},
 				{
 					title: "Concurrency and Race Reduction: Verification and Reflection",
@@ -733,17 +733,17 @@ const rustSystemsSecuritySourceCourse: RawCourse = {
 				{
 					title: "What Unsafe Actually Means",
 					content:
-						"`unsafe` is a narrow escape hatch, not a forbidden magic zone. The key question is which guarantees the compiler stops checking and why that creates a smaller trusted computing boundary that must be justified carefully."
+						"An unsafe block permits specific operations whose preconditions Rust cannot verify, such as dereferencing a raw pointer. The key question is which guarantees the compiler stops checking for the unsafe operation. Ownership and type checks still apply to ordinary code in the block. Review the supplied local boundary and identify the operation requiring unsafe, the preconditions the wrapper establishes, and the guarantee provided by the caller. Prefer a safe slice operation when it expresses the same work."
 				},
 				{
 					title: "FFI as a Real-World Boundary",
 					content:
-						"Use FFI examples to show where Rust still depends on external correctness and where unsafety can re-enter the system through other languages or libraries."
+						"A foreign-function call depends on agreement about types, calling conventions, and how long data stays valid. For the supplied local fixture, draw the handoff from a borrowed Rust slice to the foreign function and back. Identify who owns the buffer, how its length is communicated, when the borrow ends, and how a failure becomes a Rust error."
 				},
 				{
 					title: "Auditing Unsafe Blocks",
 					content:
-						"Include comments and reasoning around every unsafe block so each one is treated as an audit target."
+						"A `SAFETY` comment connects each required invariant to a specific earlier check or an explicit caller guarantee. Review the local classroom wrapper using three cases: an empty slice, an ordinary slice, and an input outside the documented range. Record what each test observes and which boundary assumptions still require code review."
 				},
 				{
 					title: "Unsafe, FFI, and Trusted Boundaries: Verification and Reflection",
@@ -811,17 +811,17 @@ const rustSystemsSecuritySourceCourse: RawCourse = {
 				{
 					title: "Port or Harden with a Clear Threat Model",
 					content:
-						"Choose a small legacy C or C++-style tool and define what can go wrong: parsing bugs, unchecked buffers, confusing state, weak error handling, or brittle ownership. The capstone explicitly compares the old design with the Rust rewrite or hardening pass."
+						"Start with the supplied fictional record tool. Write the expected result for one valid fixture before changing the implementation. Then list the input boundary, the largest accepted record, and what a rejection must return. Trace empty, truncated, and valid fixtures through the proposed parser, and select the smallest change that preserves valid behavior while making each failure explicit."
 				},
 				{
 					title: "Document What Rust Improved and What It Did Not",
 					content:
-						"The final reflection stays technically honest. Rust meaningfully reduces memory-safety and API-misuse risk in many cases, but logic flaws, insecure protocol assumptions, and weak threat models can still survive the port."
+						"Tie each improvement to a test or a language guarantee. A checked slice can turn an out-of-range request into a typed result, while a unit test can show that the program rejects a truncated record. A wrong declared limit can still accept too much data. Record one property established by the language, one observed in a test, and one assumption that still needs review."
 				},
 				{
 					title: "Prepare for Systems, Security, or Compiler Follow-On Work",
 					content:
-						"Close by positioning the course as a launch point for deeper systems, networking, low-level security, or language tooling work with a sharper mental model of safe systems design."
+						"Finish with a short reproduction handoff. Record the Rust version, the fixture location, the build and test commands, the expected output for one success and one rejection, and the remaining limitation. Ask a partner to reproduce both runs with the same supplied workspace, then compare the outputs and correct any instructions that needed verbal explanation."
 				},
 				{
 					title: "Capstone: Harden a Legacy Tool: Verification and Reflection",
