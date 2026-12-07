@@ -258,7 +258,12 @@ function reviewedJavaScriptProjectReadme(
 		file!.sha256
 	);
 	expect(content.split("\n")[0], item.title).toBe(`# ${source.title}`);
-	expect(content, item.title).toContain("index.html");
+	if (source.files.some(file => file.name === "lab.sql")) {
+		expect(content, item.title).toContain(".read lab.sql");
+		expect(content, item.title).toContain("sqlite3 -bail");
+	} else {
+		expect(content, item.title).toContain("index.html");
+	}
 	expect(wordCount(content), item.title).toBeGreaterThanOrEqual(40);
 	return content;
 }
@@ -3454,7 +3459,9 @@ describe("course text quality normalization", () => {
 		expect(corpus).not.toMatch(
 			/Draw a staircase pattern that spirals outward\./
 		);
-		expect(corpus).toContain("query examples");
+		expect(corpus).toContain("returns Orbit");
+		expect(corpus).toContain("IS NULL");
+		expect(corpus).toContain("returns Loose");
 		const spiral = courses[2]?.modules
 			.flatMap(module => module.supplementalProjects)
 			.find(item => item.title.endsWith("Into the Void"));
@@ -4150,7 +4157,12 @@ describe("course text quality normalization", () => {
 		expect(loadedCorpus).not.toMatch(/\bImplementation Lab\b/);
 		expect(loadedCorpus).not.toMatch(/\bSupplemental [23]\b/);
 		expect(loadedCorpus).toContain("The score changes only on collision");
-		expect(loadedCorpus).toContain("Both projectile lists update safely");
+		expect(loadedCorpus).toContain(
+			"a shallow copy of each projectile list"
+		);
+		expect(loadedCorpus).toContain(
+			"verify that both are removed in one update"
+		);
 		expect(loadedCorpus).toContain("Images and Sprites: Practice Studio");
 		expect(loadedCorpus).toContain(
 			"Transfer Practice: Setup, Editors, and Asset Workflow"
