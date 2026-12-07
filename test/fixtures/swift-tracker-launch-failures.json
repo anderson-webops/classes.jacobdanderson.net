@@ -17,5 +17,27 @@
         }
       ]
     }
+  },
+  {
+    "sourceRun": 47856782042,
+    "sourceJob": 146803293352,
+    "sourceArtifact": 16085857441,
+    "sourceHead": "4876e099c4d4e5944a9a37d65cd18d765f068279",
+    "course": "swiftdata",
+    "bundleIdentifier": "org.example.classes.swiftswiftdata.starter.standard",
+    "expectedTestIdentifier": "TrackerUITests/testTrackerWorkflow()",
+    "status": 65,
+    "summary": {
+      "totalTestCount": 1,
+      "failedTests": 1,
+      "passedTests": 0,
+      "skippedTests": 0,
+      "testFailures": [
+        {
+          "failureText": "Failed to launch <XCUIApplicationImpl: 0x105d79ac0 org.example.classes.swiftswiftdata.starter.standard at /Users/runner/work/_temp/swift-tracker-ui/swiftdata/work/derived/standard/Build/Products/Debug-iphonesimulator/SwiftDataTrackerStarter.app> via Xcode: Timed out while launching application via Xcode.",
+          "testIdentifierString": "TrackerUITests/testTrackerWorkflow()"
+        }
+      ]
+    }
   }
 ]

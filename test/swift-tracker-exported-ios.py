@@ -287,12 +287,9 @@ for size, model in [("small", small), ("large", large)]:
                 recovery["deviceRestartReadyAt"] = now()
                 args.proof.write_text(json.dumps(record, indent=2) + "\n")
 
-            if args.course == "tracker":
-                outcome = run_with_launch_recovery(
-                    execute_ui, recover_owned_device, retain_recovery, profile["bundleIdentifier"], TRACKER_TEST,
-                )
-            else:
-                outcome = execute_ui(0)
+            outcome = run_with_launch_recovery(
+                execute_ui, recover_owned_device, retain_recovery, profile["bundleIdentifier"], TRACKER_TEST,
+            )
             status, summary, result = outcome["status"], outcome["summary"], Path(outcome["resultBundle"])
             passed = status == 0 and summary.get("totalTestCount") == summary.get("passedTests") == 1 \
                 and summary.get("failedTests") == summary.get("skippedTests") == 0
