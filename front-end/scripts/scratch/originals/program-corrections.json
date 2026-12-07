@@ -5731,6 +5731,70 @@
 		]
 	},
 	{
+		"id": "334073245",
+		"sourceSHA256": "b773ef775f9808364294181d85792544d8cc17ff25103566f5c93f0c2b4ab117",
+		"target": "Batter",
+		"summary": "Connect the detached Goal Cheer block to the batter's animation so each pitch waits for the sound to finish.",
+		"displaySummary": "Batter's cheer plays after each swing",
+		"addedBlocks": 0,
+		"changes": [
+			{
+				"blockId": "{AZ,chKgpYF;])E_)y?f",
+				"before": {
+					"opcode": "control_repeat",
+					"next": null,
+					"parent": "I1t9,fi=n7^Be4dc{0Qw",
+					"inputs": {
+						"TIMES": [1, [6, "4"]],
+						"SUBSTACK": [2, "CL5n_9CL}%aO;U42ryt-"]
+					},
+					"fields": {},
+					"shadow": false,
+					"topLevel": false
+				},
+				"after": {
+					"opcode": "control_repeat",
+					"next": "82TiMSkN@Zn9,Z8uRUsJ",
+					"parent": "I1t9,fi=n7^Be4dc{0Qw",
+					"inputs": {
+						"TIMES": [1, [6, "4"]],
+						"SUBSTACK": [2, "CL5n_9CL}%aO;U42ryt-"]
+					},
+					"fields": {},
+					"shadow": false,
+					"topLevel": false
+				}
+			},
+			{
+				"blockId": "82TiMSkN@Zn9,Z8uRUsJ",
+				"before": {
+					"opcode": "sound_playuntildone",
+					"next": null,
+					"parent": null,
+					"inputs": {
+						"SOUND_MENU": [1, "Nl=q#]h;hV1*q2pb76[$"]
+					},
+					"fields": {},
+					"shadow": false,
+					"topLevel": true,
+					"x": 357,
+					"y": 389
+				},
+				"after": {
+					"opcode": "sound_playuntildone",
+					"next": null,
+					"parent": "{AZ,chKgpYF;])E_)y?f",
+					"inputs": {
+						"SOUND_MENU": [1, "Nl=q#]h;hV1*q2pb76[$"]
+					},
+					"fields": {},
+					"shadow": false,
+					"topLevel": false
+				}
+			}
+		]
+	},
+	{
 		"id": "336928836",
 		"sourceSHA256": "84b4ab7453195748149e09bc66bba3fd503872fe7313f9e25ff8a5169087db87",
 		"target": "Fruit",
