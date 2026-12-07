@@ -98,7 +98,7 @@ const cases = [
 	{
 		id: "python-level-3",
 		source: pythonLevel3Course,
-		readings: 29,
+		readings: 31,
 		additions: []
 	},
 	{
@@ -1011,7 +1011,16 @@ it.each(
 				...module.projects,
 				...module.optional
 			]);
-			expect(assignments).toHaveLength(105);
+			expect(assignments).toHaveLength(103);
+			const studioReadings = modules.flatMap(module => module.readings);
+			expect(
+				studioReadings.find(reading => reading.title === "Studio Sequence")
+					?.expectedText
+			).toContain("The query tree finds both");
+			expect(
+				studioReadings.find(reading => reading.title === "Capstone Defense")
+					?.expectedText
+			).toContain("scan and index agree");
 			expect(
 				assignments.every(item => item.assignmentTextScope === "complete")
 			).toBe(true);
