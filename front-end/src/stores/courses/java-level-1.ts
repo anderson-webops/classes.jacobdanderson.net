@@ -589,7 +589,7 @@ const javaLevel1SourceCourse: RawCourse = {
 					title: "Practice with Loops & Conditionals Transfer Practice",
 					preserveInstructions: true,
 					content:
-						"Run a seeded round twice with the same guesses. Add a blank line to the second run. Count only nonblank guesses and explain why the target repeats.\n\n**Checkpoints:** Record the initial seed, three guesses, and the count after each read. Reuse the same seed and the same three guesses, adding a blank line before the last one. The selected letter and the final count agree. Look at the position of the increment if the extra blank line changes the count.",
+						"Run two Letter Guesser rounds with seed 12345. Enter b, q, and j on separate lines in the first round. Repeat in the second round, inserting a blank line and ABC before j. Count only inputs that are one lowercase letter after trimming.\n\n**Checkpoints:** Record the seed, the input, and the count after each read. Both rounds draw j once, and both finish after three accepted guesses. In the second round the count stays at two after the blank line and after ABC. If either input changes the count, check whether validation runs before the increment.",
 					projectLink: `${javaJs5PracticeSource}/JS5-Letter-Guesser/starter`,
 					solutionLink: `${javaJs5PracticeSource}/JS5-Letter-Guesser/solution`
 				},
@@ -1575,7 +1575,7 @@ function strengthenJavaLevel1Item(
 			...item,
 			preserveInstructions: true,
 			content:
-				"Create and reuse one `java.util.Random` object. Pass a fixed seed such as `new Random(12345)` during tests so a run can be reproduced, then use `new Random()` only for ordinary play. Derive integer ranges with `nextInt(bound)` and verify the smallest and largest possible values before using numeric character ranges.\n\nFor a lowercase letter, use (char) ('a' + random.nextInt(26)). The offsets 0 and 25 produce a and z. Construct two Random objects with the same seed and compare three successive draws from each."
+				"Create and reuse one `java.util.Random` object. Pass a fixed seed such as `new Random(12345)` during tests so a run can be reproduced, then use `new Random()` only for ordinary play. Derive integer ranges with `nextInt(bound)` and verify the smallest and largest possible values before using numeric character ranges.\n\nFor a lowercase letter, use `(char) ('a' + random.nextInt(26))`. The offsets 0 and 25 produce a and z. With seed 12345, the first `nextInt(26)` returns 9, so the first letter is j. Construct two Random objects with the same seed and compare three successive draws from each. Draw the target before reading guesses so retries do not change the letter."
 		};
 	}
 
