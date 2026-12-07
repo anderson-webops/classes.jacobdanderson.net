@@ -3,6 +3,7 @@ import type { RawCourse, RawCourseModuleItem } from "./types";
 import { buildImplementationLabGuidance } from "./implementationLabGuidance";
 import { javaLevel1GraphicsExtensionModules } from "./java-graphics-extensions";
 import {
+	javaLoopPracticeSource,
 	javaMadLibsSource,
 	javaPracticeSource,
 	legacyJavaSource
@@ -519,17 +520,17 @@ const javaLevel1SourceCourse: RawCourse = {
 					title: "JS4 Supplemental Project 1: Letter Square",
 					preserveInstructions: true,
 					content:
-						"For H and 3 print three rows of HHH. Produce the same square using nested for loops and nested while loops. Compare at size 1.\n\n**Checkpoints:** Start every new row with the inner counter reset to zero. Print characters with print and end each row with println. For size 3, count three lines with three characters each. For size 1, expect one line and one character. Run the same cases in both loop versions and compare their output character by character.",
-					projectLink: `${javaPracticeSource}/JS4-Letter-Square/starter`,
-					solutionLink: `${legacyJavaSource}/JS4-Letter-Square`
+						"Enter a letter and a size, such as H and 3. Print three rows of HHH under For loops and the same three rows under While loops. Compare at size 1.\n\n**Checkpoints:** Start every new row with the inner counter reset to zero. Print characters with print and end each row with println. For size 3, count three lines with three characters each. For size 1, expect one line and one character. Run the same cases in both loop versions and compare their output character by character.",
+					projectLink: `${javaLoopPracticeSource}/JS4-Letter-Square/starter`,
+					solutionLink: `${javaLoopPracticeSource}/JS4-Letter-Square/solution`
 				},
 				{
 					title: "JS4 Supplemental Project 2: Checkout Calculator",
 					preserveInstructions: true,
 					content:
 						"Read prices until the first zero. For 1.25, 2.50, 0 the total is 3.75. Starting with zero gives zero.\n\n**Checkpoints:** Keep a running total that starts at zero. Each read either ends the loop or adds one more price. Record the total after each input. Try 0.10, 0.20, 0 and format the final total with two decimal places. Then enter 1, 0, 9 and check that the 9 never enters the total. The sentinel itself adds nothing.",
-					projectLink: `${javaPracticeSource}/JS4-Checkout-Calculator/starter`,
-					solutionLink: `${legacyJavaSource}/JS4-Checkout-Calculator`
+					projectLink: `${javaLoopPracticeSource}/JS4-Checkout-Calculator/starter`,
+					solutionLink: `${javaLoopPracticeSource}/JS4-Checkout-Calculator/solution`
 				},
 				{
 					title: "JS4 Supplemental Project 3: Pyramid",
