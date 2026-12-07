@@ -419,8 +419,9 @@ Use the README example to compare an accepted message with a bodySize error at 8
 			supplementalProjects: [
 				{
 					title: "Security Notebook: Input Validation on the Network Boundary",
+					preserveInstructions: true,
 					content:
-						"Keep a running security notebook for input validation on the network boundary that records one packet or service diagram, the commands or traces inspected, the trust boundary being discussed, and one concise conclusion about which requests are rejected early, how limits are enforced, and what evidence is kept for incident review. The habit is evidence first, assumptions second.",
+						"Use the same saved Request Schema Validation Gateway exercise. Draw three boxes labeled HTTP adapter, request validator, and application logic. Mark the adapter as the place to measure request bytes before parsing. In this local exercise, the validator receives a decoded object and a supplied byte count. Mark channel access as a separate authorization decision.\n\nChoose one accepted fixture and one rejection from the workspace. Record the fixture label, measured or supplied byte count, result, and error field. Keep the full message body and authentication values out of the record. Explain which evidence comes from the local check and which adapter behavior the diagram describes.",
 					projectLink:
 						"https://github.com/instruction-material/Network-Security/tree/main/NSEC2-Request-Schema-Validation-Gateway/starter",
 					solutionLink:
