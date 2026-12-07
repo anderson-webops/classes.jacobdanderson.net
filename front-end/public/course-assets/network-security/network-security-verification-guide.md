@@ -52,7 +52,7 @@ Compare this guide only after recording an independent decision or diagnosis. Eq
 
 ## Security Logging and Incident Timeline Key
 
-- Three related failures from `synthetic-a` cross the threshold and produce a rate-limit event; the later `synthetic-b` success is independent.
+- Two authentication failures from `synthetic-a` precede the rate-limit event. The later `synthetic-b` success is independent.
 - Observations are the event fields; the intent of the actor remains an inference.
 - Correlation identifiers connect requests without storing tokens or bodies.
 - A valid event schema excludes passwords, cookies, session IDs, token values, message bodies, and personal data.

@@ -1,6 +1,18 @@
 import type { RawCourse } from "./types";
+import assemblyArchiveComparisonReading from "../../assets/course-guides/assembly-archive-architecture.md?raw";
+import assemblyArchivePackedReading from "../../assets/course-guides/assembly-archive-packed-lanes.md?raw";
+import assemblyArchiveRelocationReading from "../../assets/course-guides/assembly-archive-relocation.md?raw";
 import setupPreprocessReading from "../../assets/course-guides/assembly-setup-preprocess.md?raw";
 import setupSymbolsReading from "../../assets/course-guides/assembly-setup-symbols.md?raw";
+import assemblyStudioAbiReading from "../../assets/course-guides/assembly-studio-abi-integration.md?raw";
+import assemblyPracticeCallback from "../../assets/course-guides/assembly-studio-practice-callback.md?raw";
+import assemblyPracticeDigitScore from "../../assets/course-guides/assembly-studio-practice-digit-score.md?raw";
+import assemblyPracticeMixedWidth from "../../assets/course-guides/assembly-studio-practice-mixed-width.md?raw";
+import assemblyPracticeModeDispatch from "../../assets/course-guides/assembly-studio-practice-mode-dispatch.md?raw";
+import assemblyPracticeRecursiveSum from "../../assets/course-guides/assembly-studio-practice-recursive-sum.md?raw";
+import assemblyPracticeStackLocals from "../../assets/course-guides/assembly-studio-practice-stack-locals.md?raw";
+import assemblyStudioReverseReading from "../../assets/course-guides/assembly-studio-reverse-trace.md?raw";
+import assemblyStudioStackReading from "../../assets/course-guides/assembly-studio-stack-trace.md?raw";
 import {
 	assemblySeventhArgumentReading,
 	assemblySixArgumentReading
@@ -69,8 +81,6 @@ import {
 	assemblySyscallWriteReading,
 	assemblySyscallWriteTraceReading
 } from "./assemblySyscallProjectReading";
-import { buildImplementationLabGuidance } from "./implementationLabGuidance";
-import { buildProjectGuidance } from "./projectGuidance";
 
 const assemblySourceCourse: RawCourse = {
 	name: "Assembly",
@@ -80,23 +90,35 @@ const assemblySourceCourse: RawCourse = {
 			curriculum: [
 				{
 					title: "Preferred IDEs and Core Toolchain",
-					content:
-						"Standardize the executable course on an `x86-64 Linux` environment using the System V AMD64 ABI, GNU/Clang `.S` files with `.intel_syntax noprefix`, and a consistent C compiler, assembler, linker, debugger, `objdump`, and `CMake`/`CTest` workflow. `CLion` or `VS Code` may edit the files, but the exact target triple, ABI, syntax, build command, and disassembly syntax stay fixed so traces are comparable."
+					preserveInstructions: true,
+					content: [
+						"Use the course IDE, VS Code, CLion, or a text editor to edit the same files. Build and debug the project in a Linux x86-64 terminal with a C compiler, CMake, CTest, GDB, and binutils.",
+						"In that terminal, record `uname -s`, `uname -m`, `cc --version`, `cmake --version`, `gdb --version`, and `objdump --version`. Expect `Linux` and `x86_64` from the first two commands. Save those results with the opening project’s first build and trace."
+					].join("\n\n")
 				},
 				{
 					title: "macOS and Windows Walkthroughs",
-					content:
-						"On Windows, use an x86-64 WSL2 Linux distribution. On macOS—especially Apple Silicon—use a supported x86-64 Linux VM or remote lab environment for the required path rather than mixing native ARM64 instructions, Mach-O conventions, or the Apple ABI into Linux examples. Native ARM64 comparison belongs in the optional archive after the baseline traces are stable."
+					preserveInstructions: true,
+					content: [
+						"On Windows, run `wsl --list --verbose` in PowerShell and open an x86-64 distribution listed as version 2. Run the toolchain checks inside that Linux shell. If WSL is missing, follow the [Microsoft WSL setup guide](https://learn.microsoft.com/windows/wsl/install).",
+						"On macOS, open an x86-64 Linux lab or guest. On Apple Silicon, use an emulated x86-64 guest or a remote x86-64 lab. Check `uname -s` and `uname -m` in the guest terminal before building. If they report `Darwin` or `aarch64`, switch to the course’s Linux x86-64 terminal."
+					].join("\n\n")
 				},
 				{
 					title: "Architecture Choice and Syntax Policy",
-					content:
-						"Use `x86-64 assembly` first because the debugger support, desktop relevance, and reverse-engineering value are strong for a first course. The required path writes GNU/Clang `.S` source with `.intel_syntax noprefix` and follows the System V AMD64 ABI on Linux. AT&T syntax, NASM syntax, Windows x64 conventions, Mach-O, and ARM64 are recognized as distinct variants rather than silently mixed into active code."
+					preserveInstructions: true,
+					content: [
+						"The course builds Linux x86-64 ELF executables using the System V AMD64 ABI. GNU or Clang processes `.S` files before assembly. `.intel_syntax noprefix` means operands are written destination first and register names have no `%` prefix.",
+						"Compare `mov eax, edi` in course source with `movl %edi, %eax` in AT&T output. Both copy the low 32-bit argument to EAX. Use `objdump -d -Mintel` on a linked course build to keep the disassembly in the same syntax as the lessons."
+					].join("\n\n")
 				},
 				{
 					title: "Audience, Prerequisites, and Core Outcomes",
-					content:
-						"Position the course after `C Systems Engineering` or equivalent low-level C work. Already be comfortable with pointers, structs, stack versus heap, compilation, and debugger basics before the course asks them to read registers, trace stack frames, and explain calling conventions at the instruction level."
+					preserveInstructions: true,
+					content: [
+						"Start after C Systems Engineering or equivalent practice with pointers, struct layout, local storage, native compilation, and debugger breakpoints. As a readiness check, explain how a C caller passes a pointer to writable output and where that output lives until the function returns.",
+						"In this course, follow the same contract at instruction level. Record the input registers, confirm the relevant memory addresses and branch decisions, and compare the returned value with the C test driver."
+					].join("\n\n")
 				},
 				{
 					title: "Core Project: Build and Trace a Linux x86-64 Function",
@@ -206,18 +228,36 @@ const assemblySourceCourse: RawCourse = {
 			curriculum: [
 				{
 					title: "General-Purpose Registers and Partial Register Views",
-					content:
-						"`rax`, `rbx`, `rcx`, `rdx`, pointer registers, and index registers are the working storage for many early examples. The 64-bit, 32-bit, 16-bit, and 8-bit views of a register are connected, so partial-register writes must be traced carefully because some destinations clear upper bits while others preserve them."
+					preserveInstructions: true,
+					content: [
+						"In x86-64, `rax` is the full 64-bit register. `eax` names its low 32 bits, `ax` its low 16 bits and `al` its low eight bits. Writing `al` or `ax` preserves the higher bits. A write to `eax` clears the upper half of `rax`.",
+						"",
+						"Reset `rax` to `0x1122334455667788` before each instruction. Predict the full register, then compare with the trace.",
+						"",
+						"| Instruction | RAX afterward |",
+						"| --- | --- |",
+						"| `mov al, 0xaa` | `0x11223344556677aa` |",
+						"| `mov ax, 0xaabb` | `0x112233445566aabb` |",
+						"| `mov eax, 0xaabbccdd` | `0x00000000aabbccdd` |"
+					].join("\n")
 				},
 				{
 					title: "mov, Zero Extension, and Sign Extension",
-					content:
-						"`mov` represents data transfer rather than hidden computation. Zero-extension and sign-extension instructions show how a smaller value becomes a wider value safely, which matters immediately when mixing bytes, ints, pointers, and return values."
+					preserveInstructions: true,
+					content: [
+						"`mov` copies bits. When a narrower source must become wider, choose the extension that matches its interpretation. `movzx` pads the source with zeros. `movsx` copies the source's sign bit into the added positions. Use `movsxd` to widen a signed 32-bit value to 64 bits.",
+						"Start each case with `al = 0xf4`. `movzx eax, al` leaves `rax` at `0x00000000000000f4`, or 244. `movsx rax, al` leaves `rax` at `0xfffffffffffffff4`, or −12 as a signed 64-bit value.",
+						"Predict the two results for `al = 0x74`. Both represent 116 because this byte's sign bit is clear."
+					].join("\n\n")
 				},
 				{
 					title: "Immediate, Register, and Memory Operands",
-					content:
-						"Trace the three core operand categories deliberately: immediate constants, register-to-register moves, and memory loads or stores. The recurring question is: where is the value coming from, and where is it going?"
+					preserveInstructions: true,
+					content: [
+						"Read Intel syntax as `mov destination, source`. In `mov ecx, 12`, the source is the immediate constant 12. In `mov edx, ecx`, it is the current value of a register. Square brackets name a memory access.",
+						"With `rdi` pointing to a readable eight-byte buffer, `mov edx, DWORD PTR [rdi + 4]` loads four bytes starting at offset four. If those bytes are `01 02 03 04` in ascending address order, `edx` becomes `0x04030201` because x86-64 uses little-endian byte order.",
+						"`mov DWORD PTR [rdi], edx` stores those four bytes at offsets zero through three when the buffer is writable. Predict which bytes change and which stay the same. Ordinary `mov` uses a register between a memory load and a memory store."
+					].join("\n\n")
 				},
 				{
 					title: "Project: Integer Calculator in Assembly",
@@ -327,18 +367,27 @@ const assemblySourceCourse: RawCourse = {
 			curriculum: [
 				{
 					title: "cmp, jmp, and Conditional Jumps",
-					content:
-						"Branching becomes clearer when the compare-and-branch relationship is explicit: `cmp` prepares flags, unconditional jumps move control directly, and `jcc` instructions read the current flag state. Conditional jumps are easier to predict when they are tied back to the instruction that last set the relevant flags."
+					preserveInstructions: true,
+					content: [
+						"`cmp eax, 3` sets flags as if it subtracted 3 from `eax`, while leaving `eax` unchanged. `je` branches on equality. `jl` branches on signed less-than, and `jb` branches on unsigned below. `jmp` always transfers control.",
+						"If EAX holds `0xffffffff`, signed comparison treats it as −1, so `jl` branches. Unsigned comparison treats the same bits as 4294967295, so `jb` falls through. Trace each branch immediately after its own `cmp`. Instructions such as `add` and `test` can change the flags between a comparison and a jump."
+					].join("\n\n")
 				},
 				{
 					title: "Loop Construction and State Tracing",
-					content:
-						"Loops are built from labels, compares, and jumps instead of hiding iteration in higher-level syntax. The key prediction targets are the loop counter, current address, and exit condition before the next instruction runs."
+					preserveInstructions: true,
+					content: [
+						"In an indexed scan, let `i` mean the number of elements already examined. Start at zero and compare `i` with `count` before loading memory. For a nonnegative count, an unsigned at-or-above branch (`jae`) can exit when `i >= count`. If the function accepts a signed count, handle zero and negative counts before this scan.",
+						"For `count = 2`, the comparisons at `i = 0` and `i = 1` permit a load. At `i = 2`, exit before loading. With four-byte elements the two load addresses are `base` and `base + 4`. Predict how many loads occur when `count = 0`."
+					].join("\n\n")
 				},
 				{
 					title: "Search and Accumulation Patterns",
-					content:
-						"Use array summation, scanning, and threshold checks as the recurring examples because they produce visible state changes without introducing too much scaffolding. These patterns also transfer directly into later performance and compiler-output discussions."
+					preserveInstructions: true,
+					content: [
+						"For signed values `[4, -2, 7]`, the running sum starts at zero and becomes 4, 2 and 9. An early-exit search for the first value at least 5 returns index 2. With threshold 4 it returns index 0, and with threshold 8 it returns the project’s no-match value, −1.",
+						"Trace the index, loaded value and decision in separate columns. For summation, add the value and continue. For search, return as soon as the predicate holds. Test equality at the threshold as well as a value on each side."
+					].join("\n\n")
 				},
 				{
 					title: "Project: Array Sum and Search Routines",
@@ -390,23 +439,35 @@ const assemblySourceCourse: RawCourse = {
 			curriculum: [
 				{
 					title: "call, ret, and Return Addresses",
-					content:
-						"`call` and `ret` are stack operations as well as control-flow operations. A call places the return address on the stack, so call depth, frame layout, and corruption bugs become visible as concrete data movement rather than abstract function behavior."
+					preserveInstructions: true,
+					content: [
+						"A near `call` on x86-64 subtracts eight from `rsp`, stores the address of the instruction after the call at `[rsp]`, and transfers to the callee. A plain `ret` reads that address, adds eight to `rsp`, and resumes the caller there.",
+						"If `rsp` is `0x1000` before `call`, entry `rsp` is `0x0ff8`. At the callee’s `ret`, after restoring its stack, `rsp` is again `0x0ff8`. After returning it is `0x1000`. The return address belongs to the caller’s instruction stream and is separate from the function result in `rax`."
+					].join("\n\n")
 				},
 				{
 					title: "Stack Frames and Local Storage",
-					content:
-						"Stack frames are a bookkeeping convention rather than a law of nature. The important patterns are the prologue, the epilogue, when local stack space is reserved, and why optimized code may partially remove the frame that a beginner expects to see."
+					preserveInstructions: true,
+					content: [
+						"At the start of a conventional frame, `push rbp` saves the caller’s frame pointer and `mov rbp, rsp` establishes the new one. `sub rsp, 16` reserves space below it. In this frame `[rbp]` holds the saved pointer, `[rbp + 8]` holds the return address, and `[rbp - 8]` can hold one eight-byte local.",
+						"To close this frame, `mov rsp, rbp` discards the local space, then `pop rbp` restores the caller’s frame pointer before `ret`. A compiler can omit `rbp` as a frame pointer. Follow the actual offsets and register lifetimes in its output."
+					].join("\n\n")
 				},
 				{
 					title: "Saved Registers and Stack Alignment",
-					content:
-						"Explain why some registers must be preserved across calls and why stack alignment matters before calling into another function. This is the point where calls become ABI obligations, not just jumps with a convenient return."
+					preserveInstructions: true,
+					content: [
+						"For the ordinary System V AMD64 calls in this course, `rsp` is a multiple of 16 just before `call` and 8 modulo 16 at the callee’s entry. At entry, one push makes it aligned for a nested call. A second push changes the remainder back to 8, so account for every save and local allocation.",
+						"If you use `rbx`, `rbp`, or `r12` through `r15`, return their incoming values. A caller that needs a live value in a caller-saved register must keep it somewhere safe before the call. Predict the stack remainder at both nested calls in the core project and verify it in the trace."
+					].join("\n\n")
 				},
 				{
 					title: "C-to-Assembly Compare: Stack Frame Walkthrough",
-					content:
-						"Use a tiny C function with one local variable and one nested call to make the stack frame concrete. Map each assembly frame adjustment back to the source-level intent before changing the code."
+					preserveInstructions: true,
+					content: [
+						"In a file named `frame.c`, declare `int helper(int);` above `int frame(int x) { int saved = x; return helper(x) ^ saved; }`. The original `x` is still needed after the nested call. The XOR makes that lifetime visible in compiler output.",
+						"In the Linux x86-64 lab, run `cc -S -O0 -fno-omit-frame-pointer -masm=intel frame.c -o frame-O0.s`. Repeat with `-O2` and output `frame-O2.s`. Find the call, the location that preserves `x`, the XOR, and the return in both listings. A stack slot and a saved register are two ways to preserve the same value."
+					].join("\n\n")
 				},
 				{
 					title: "Unit 5: The Stack and Function Calls: Core Project",
@@ -458,18 +519,27 @@ const assemblySourceCourse: RawCourse = {
 			curriculum: [
 				{
 					title: "Parameter Passing and Return Values",
-					content:
-						"The System V AMD64 calling convention defines where the first arguments live, where integer return values come back, and when extra values spill to the stack. Before stepping through a call, the expected argument registers and return register are predictable from the function signature."
+					preserveInstructions: true,
+					content: [
+						"For ordinary scalar integer or pointer arguments in System V AMD64, the first six go in `rdi`, `rsi`, `rdx`, `rcx`, `r8` and `r9`, in order. For seven 64-bit integer arguments, the seventh is at `[rsp + 8]` at callee entry before any stack adjustment. `[rsp]` holds the return address. An integer result of up to 64 bits returns in the matching width of `rax`.",
+						"For `clamp_to_range(48, -20, 40)` with three `int64_t` arguments, predict `rdi = 48`, `rsi = -20`, `rdx = 40` at entry and `rax = 40` on return. Floating-point values and aggregates have separate rules."
+					].join("\n\n")
 				},
 				{
 					title: "Caller-Saved versus Callee-Saved Registers",
-					content:
-						"Frame register-saving rules as part of a contract between functions. The point is not rote memorization alone; it is understanding why a function that forgets to preserve the wrong register can silently corrupt its caller."
+					preserveInstructions: true,
+					content: [
+						"A caller can expect `rbx`, `rbp` and `r12` through `r15` to retain their values across an ordinary System V AMD64 call. The callee also restores the stack pointer for return. The callee may overwrite `rax`, `rcx`, `rdx`, `rsi`, `rdi` and `r8` through `r11`.",
+						"If a running total sits in `rcx` before a helper call, store it in a stack local or a properly saved callee-saved register when it is still needed afterward. `rax` now holds the helper’s return value. Trace the running total and the return value as two separate pieces of state."
+					].join("\n\n")
 				},
 				{
 					title: "Interacting with C Cleanly",
-					content:
-						"Use mixed C and assembly examples to show how prototypes, symbol names, argument widths, and return values must line up across languages. This keeps ABI work grounded in practical interoperability rather than only in diagrams."
+					preserveInstructions: true,
+					content: [
+						"Start with the declared C signature. In the core project, `const int32_t *values` arrives as a full pointer in `rdi`, while each element occupies four bytes. The C helper takes three `int64_t` arguments. Move all 64 bits of each signed value into the right argument register when preparing that call.",
+						"Build the C and assembly files together through the provided project so the linker resolves the named C symbol and the test caller uses the declared interface. At the helper entry, compare the incoming argument registers with the predicted values. At return, compare the 64-bit result in `rax` with the C driver’s result."
+					].join("\n\n")
 				},
 				{
 					title: "Project: Call a C Helper from Assembly",
@@ -521,18 +591,27 @@ const assemblySourceCourse: RawCourse = {
 			curriculum: [
 				{
 					title: "Base Plus Index Plus Scale Addressing",
-					content:
-						"Complex addressing is a readable formula, not a syntax trick. Decode the base register, scaled index, and displacement into a statement such as 'array base plus element index times element size plus field offset,' then verify that the resulting address matches the data being loaded or stored."
+					preserveInstructions: true,
+					content: [
+						"An x86-64 memory operand can combine a base, an index multiplied by 1, 2, 4, or 8, and a constant displacement. For `DWORD PTR [rdi + rcx*4 + 8]` with `rdi = 0x1000` and `rcx = 3`, the address is `0x1014` and a load reads four bytes. The scale changes the address; the operand size determines the number of bytes accessed.",
+						"`lea rax, [rdi + rcx*4 + 8]` computes the same address and places it in `rax` without reading those four bytes. Predict the address when `rcx` increases to 4."
+					].join("\n\n")
 				},
 				{
 					title: "Arrays, Strings, and Sequential Memory Walks",
-					content:
-						"Use arrays and strings to reinforce that iteration in assembly is really address arithmetic and stop conditions. The key habit is explaining which address gets read next and why the loop exits when it does."
+					preserveInstructions: true,
+					content: [
+						"For a length-delimited array, test the index against the element count before each load. For a NUL-terminated byte string, the first zero byte ends the scan. A bounded scan checks its remaining capacity before inspecting the next byte, even when it expects a terminator.",
+						"Given bytes `41 42 00 43` and capacity four, inspect offsets 0, 1, and 2. Length is two, and the byte at offset 3 is outside the string. Capacity two permits reading only the first two bytes, so report that no terminator was found within the bound."
+					].join("\n\n")
 				},
 				{
 					title: "Struct Field Offsets and Data Layout Thinking",
-					content:
-						"Bring back struct offsets from C so assembly code that addresses a field becomes layout reasoning made explicit. This helps transfer earlier layout work into reverse engineering and compiler-output reading later in the course."
+					preserveInstructions: true,
+					content: [
+						"For `struct sample { char tag; int value; };` under the course’s Linux x86-64 ABI, `tag` begins at byte 0 and `value` at byte 4. The intervening bytes are padding. Confirm the offsets with C’s `offsetof` from `<stddef.h>` and confirm the array stride with `sizeof` before writing an assembly load.",
+						"If the stride is eight and the array starts at `0x1000`, the `value` field of record 2 begins at `0x1014`. Changing a field type or target can change both the offset and the stride. Predict which numbers to recheck after adding a field."
+					].join("\n\n")
 				},
 				{
 					title: "Project: String Length and Copy Routines",
@@ -623,8 +702,11 @@ const assemblySourceCourse: RawCourse = {
 			supplementalProjects: [
 				{
 					title: "Register-Trace Worksheet: System Calls and Runtime Interaction",
-					content:
-						"Use a focused trace worksheet for system calls and runtime interaction that records the key registers, flag changes, memory addresses, and one plain-language explanation of why the control flow moved the way it did. Focus especially on argument pointers, parse-state changes, and the exact point where invalid input stops the flow so the worksheet narrates instruction flow rather than only skimming mnemonics. A complete entry records the instruction address, the value before the instruction, the value after the instruction, and the evidence that explains the next branch, call, or return.",
+					preserveInstructions: true,
+					content: [
+						"Use the Tiny Command-Line Parser attempt for this worksheet. Trace `+00042` and `42x` in `asm_parse_i64`. At entry, identify the text pointer in RDI and the output pointer in RSI. Follow the character index and magnitude through the digit loop.",
+						"Before each return, record the success flag in EAX and whether the output slot changed. The first input stores 42 and returns 1. The trailing `x` makes the second input return 0 and preserve the caller’s earlier output. Identify the instruction where the two paths diverge. For each selected step, record the instruction address, the value before the instruction, and the value after the instruction. Mark whether a branch, call, or return changed control flow."
+					].join("\n\n"),
 					projectLink:
 						"https://github.com/instruction-material/Assembly/blob/b87661c22a4bc08245cac18a0d6b8d672723eec8/ASM5-Tiny-Command-Line-Parser/README.md"
 				},
@@ -647,23 +729,35 @@ const assemblySourceCourse: RawCourse = {
 			curriculum: [
 				{
 					title: "Compile C to Assembly on Purpose",
-					content:
-						"Make compiler output a first-class learning tool. Repeatedly compile small C helpers to assembly so manual code shape can be compared to the compiler's choices instead of imagining the compiler as an opaque black box."
+					preserveInstructions: true,
+					content: [
+						"In the Linux x86-64 lab, save `unsigned bump(unsigned x) { return x + 1u; }` as `bump.c`. Run `cc -S -O0 -masm=intel bump.c -o bump-O0.s`. `-S` stops at the assembly listing. An executable still needs assembly and linking, plus an entry point such as a test driver.",
+						"Find `bump` and mark where the input reaches the calculation and where the result is placed before `ret`. Run the same command with `-O2` and a different output filename. Record the compiler version and options with each listing."
+					].join("\n\n")
 				},
 				{
 					title: "Map Source Lines to Instructions",
-					content:
-						"Align a source-level branch, loop, or local variable with its instruction-level representation. This becomes the bridge between high-level reasoning and low-level debugging when stepping instruction by instruction."
+					preserveInstructions: true,
+					content: [
+						"In a Linux build with debug information (`-g`), stop inside a function and use GDB’s `disassemble /s` to view instructions alongside source. Read the address ranges around a decision and identify the instruction that produces its condition and the instruction that consumes it.",
+						"One source line can produce several instructions or no instructions of its own. Start with an input on either side of a condition. Trace both paths to their returned values even if the debugger shows the same source line for more than one step."
+					].join("\n\n")
 				},
 				{
 					title: "Optimization Changes the Shape, Not the Goal",
-					content:
-						"Unoptimized code favors readability and stack-heavy layouts, while optimized code may remove frames, reuse registers aggressively, or replace obvious source structure with tighter control flow. The point is to understand what changed and what semantic goal stayed the same."
+					preserveInstructions: true,
+					content: [
+						"`-O0` usually keeps a closer correspondence with source operations. An optimized build may keep a local in a register, combine operations, or remove a branch. Both builds preserve the same observable behavior for operations defined by C.",
+						"For the unsigned `bump` example, input `0xffffffffu` produces zero on the course target because unsigned addition wraps. Compare the returned value across builds. The listing can explain the implementation, while the test establishes the result for that input."
+					].join("\n\n")
 				},
 				{
 					title: "C-to-Assembly Compare: Loop at O0 and O2",
-					content:
-						"Compile the same small loop with two optimization levels and compare the resulting assembly. Identify which parts got shorter, which values moved into registers, and which source-level intent remained unchanged."
+					preserveInstructions: true,
+					content: [
+						"Save `unsigned sum3(const unsigned *p) { unsigned sum = 0; for (unsigned i = 0; i < 3; ++i) sum += p[i]; return sum; }` as `sum3.c`. The caller provides three readable values. Compile it with the preceding `-S -masm=intel` commands at `-O0` and `-O2`, using separate output files.",
+						"For `[2, 4, 8]`, predict loads from offsets 0, 4, and 8 and a result of 14. Trace the counter in the first listing when it appears, then locate the three loads in the second. The compiler may unroll or combine them. Check the result before comparing the generated code."
+					].join("\n\n")
 				},
 				{
 					title: "Unit 9: Reading Compiler Output: Core Project",
@@ -715,23 +809,35 @@ const assemblySourceCourse: RawCourse = {
 			curriculum: [
 				{
 					title: "Step Instructions, Not Just Source Lines",
-					content:
-						"Instruction-level debugging treats a single machine instruction as the smallest meaningful step. One compare, move, load, store, or conditional jump can change the state that the next instruction depends on, so the trace records the machine state before and after each step."
+					preserveInstructions: true,
+					content: [
+						"In GDB, `x/i $pc` shows the next instruction and `stepi` executes one machine instruction. At a `cmp`, first predict the flags, run `stepi`, then record the flags at the following instruction. Step the conditional jump and compare the next program counter with the predicted target or fall-through address.",
+						"Repeat for an equal and a non-equal input. A debugger stop before a branch still has the pending branch at the program counter."
+					].join("\n\n")
 				},
 				{
 					title: "Watching Registers and Memory Together",
-					content:
-						"Use the debugger to watch the register file and selected memory ranges at the same time. The important habit is correlating the pointer values with the bytes they reference instead of treating registers and memory as separate worlds."
+					preserveInstructions: true,
+					content: [
+						"At entry to the Unit 4 array search with input `[4, -2, 7]`, use `info registers rdi rsi edx` to read the pointer, count, and 32-bit threshold. To inspect the first three signed four-byte elements, use `x/3wd $rdi` only after confirming the count is at least three and the input storage is valid.",
+						"Compare the address expression at the current load with the next element you expect. `info registers` shows the pointer value; the `x` command shows bytes interpreted at that address."
+					].join("\n\n")
 				},
 				{
 					title: "Breakpoints on Functions and Addresses",
-					content:
-						"Symbolic breakpoints and raw address breakpoints both matter: symbols are convenient when source context exists, while address breakpoints still work for stripped-down instruction sequences. This becomes especially useful once optimization or reverse-engineering exercises make source-line stepping unreliable."
+					preserveInstructions: true,
+					content: [
+						"A breakpoint named `break asm_find_first_ge` targets the function by symbol and may stop after its prologue. Use `break *asm_find_first_ge` to stop at its first instruction and inspect the incoming registers.",
+						"Once the process has started, use `disassemble asm_find_first_ge` to find the address displayed beside a particular branch, then set `break *ADDRESS` with that address. Obtain it from the current run since layout can change between launches."
+					].join("\n\n")
 				},
 				{
 					title: "Instruction-Level Debug Pass on an Existing Lab",
-					content:
-						"Re-open an earlier lab and debug it from the assembly side only, without immediately jumping back to the C harness. Prove they can explain the bug or behavior from the instruction stream and machine state directly."
+					preserveInstructions: true,
+					content: [
+						"Reopen the completed Unit 4 lab and use a case with `[4, -2, 7]` and threshold 5. At the search entry, record base address, count, and threshold. Predict the first comparison that succeeds before stepping.",
+						"Capture the two fall-through decisions, the successful comparison, and the return index 2. Repeat with threshold 8 and explain how the loop exits with −1 before a fourth load. Use the instruction trace to explain both results.\n\n**Completion evidence:** Pair each instruction address with the comparison input, the branch result, and the updated index. Save one corrected prediction and explain what the bounds check proves before the load."
+					].join("\n\n")
 				},
 				{
 					title: "Unit 10: Debugging at Instruction Level: Core Project",
@@ -783,23 +889,35 @@ const assemblySourceCourse: RawCourse = {
 			curriculum: [
 				{
 					title: "Branch Cost and Predictability",
-					content:
-						"Branches can affect performance, but this unit is about evidence rather than premature micro-optimization. Predictable straight-line code often behaves differently from branch-heavy code even when the instruction count looks similar on paper, so measurements and traces matter more than guesses."
+					preserveInstructions: true,
+					content: [
+						"A processor can predict the direction of a branch. A wrong prediction may delay useful work even if the program still executes the same number of branch instructions. As a controlled comparison, use the same signed values in grouped and shuffled order and count the outcomes of the same branch.",
+						"Check that the two orders keep the same number of each outcome. Measure several runs with the same binary and harness. Outcome counts describe the branch input, while elapsed time or supported hardware counters describe the observed performance."
+					].join("\n\n")
 				},
 				{
 					title: "Memory Locality and Access Patterns",
-					content:
-						"Use array walks and pointer-chasing examples to connect performance back to layout and locality. The key lesson is that where data lives in memory can matter as much as the arithmetic instructions operating on it."
+					preserveInstructions: true,
+					content: [
+						"Compare visiting `values[0]`, `values[1]`, and `values[2]` with visiting the same elements through `values[order[i]]`. In the indexed version each iteration reads an index before it can compute the value address. With a larger shuffled order, consecutive iterations may visit widely separated parts of the array.",
+						"Use each index exactly once and check the same unsigned sum for both traversals. Keep data size and binary fixed while varying the order. Record which load belongs to the index array and which belongs to the data array."
+					].join("\n\n")
 				},
 				{
 					title: "Instruction Count versus Real Performance",
-					content:
-						"Distrust simplistic 'fewer instructions always wins' thinking. Some instructions are more expensive than others, memory access matters, and compiler optimizations often reshape the cost model in ways that require observation rather than assumption."
+					preserveInstructions: true,
+					content: [
+						"Count instructions on the executed path, then consider the work those instructions perform. A load that waits for memory, a load that depends on a previous index, and arithmetic on values already in registers have different costs.",
+						"Time repeated measurements with matching inputs and build options. Record run variation and a checksum so each variant’s result is checked. If the differences are smaller than ordinary run variation, report that the measurement does not distinguish them."
+					].join("\n\n")
 				},
 				{
 					title: "C-to-Assembly Compare: Loop Shape versus Loop Cost",
-					content:
-						"Compare two small assembly listings from alternate versions of an array routine. Decide whether visible instruction count alone tells the whole performance story, then name the missing evidence such as memory access, branching, or cache behavior."
+					preserveInstructions: true,
+					content: [
+						"Compare the sequential and indexed routines in the core project. For each loop, mark the loop-control instructions, the data load, and any extra index load. Write the effective address computed by the first two iterations for each routine.",
+						"Compare the output totals before using any timing data. Then compare grouped and shuffled indices in the same indexed routine. The instructions can stay the same while the order of effective addresses changes."
+					].join("\n\n")
 				},
 				{
 					title: "Unit 11: Performance and Code Shape: Core Project",
@@ -851,18 +969,27 @@ const assemblySourceCourse: RawCourse = {
 			curriculum: [
 				{
 					title: "Stack Canaries, PIE, and Binary Hardening Signals",
-					content:
-						"Stack canaries, PIE, and related hardening features appear as visible patterns around familiar function, call, and process-layout code. This is not exhaustive exploit-mitigation coverage; the useful skill is recognizing how security features show up in ordinary disassembly and runtime layout evidence."
+					preserveInstructions: true,
+					content: [
+						"A compiler-instrumented stack guard saves a value on entry and checks it on return. In the course-owned hardening lab, compare the same function before and after enabling the guard. Mark the added save, comparison, and failure branch in the linked disassembly while using the ordinary passing fixture.",
+						"Use `readelf -h` on the baseline and guarded PIE executables. Record the ELF type and the known build options together. Position-independent linking supports relocation. An ELF type on its own cannot show whether the operating system randomized any particular run."
+					].join("\n\n")
 				},
 				{
 					title: "How Assembly Explains Low-Level Bugs",
-					content:
-						"Buffer mistakes, stale pointers, and bad control-flow assumptions become easier to explain once the actual loads, stores, and branch decisions are visible. Use assembly as a clarity tool for reliability work, not only as a language to write by hand."
+					preserveInstructions: true,
+					content: [
+						"In an array routine, the guard and the load answer separate questions. For two four-byte elements at base address B, legal element starts are B and B + 4. At index two the guard must exit before the load at B + 8. Compare the branch and the effective address on the last valid iteration and the first rejected one.",
+						"Record the input count, the index at the branch, and whether the next instruction reads memory. A failing result tells you what the caller observed. The trace can show which comparison or address calculation caused it."
+					].join("\n\n")
 				},
 				{
 					title: "Reverse Engineering as a Reliability and Security Skill",
-					content:
-						"Position reverse engineering as a way to recover intent from compiled artifacts, inspect unfamiliar binaries, and validate assumptions about generated code. This makes the course useful not only for authorship, but for inspection and debugging work later in security or systems courses."
+					preserveInstructions: true,
+					content: [
+						"Use a course-owned toy binary with a known signature and deterministic fixtures. Find its function entry and return, map the inputs to argument registers, then trace the instructions that set each result or decision. Record arithmetic width and whether each comparison is signed.",
+						"For `mystery_score`, trace a small even input and a small odd input separately, then locate the final threshold comparison. Write C or pseudocode for the observed behavior and compare it with the toy routine’s output at the threshold and on both sides."
+					].join("\n\n")
 				},
 				{
 					title: "Project: Reverse-Engineer a Toy Program Back into Pseudocode",
@@ -910,73 +1037,71 @@ const assemblySourceCourse: RawCourse = {
 			curriculum: [
 				{
 					title: "ARM64 Comparison Module",
+					preserveInstructions: true,
 					content:
-						"Offer an ARM64 comparison module once x86-64 tracing is stable. The useful lesson is not memorizing a second ISA immediately, but seeing which concepts transfer cleanly across register sets, calling conventions, and instruction encodings."
+						"Use Next Steps Transfer Practice to generate x86-64 and ARM64 listings from the same freestanding C function. Map the two input registers, the XOR and addition, and the result register on each target. The exercise runs the x86-64 implementation and reads the ARM64 listing."
 				},
 				{
 					title: "SIMD and Wider Data Paths",
+					preserveInstructions: true,
 					content:
-						"Treat SIMD as a later specialization rather than a prerequisite. First be fluent in scalar register tracing and calling conventions, then move into packed-data operations once the underlying mental model is stable."
+						"Use Next Steps Extension Practice to add four 32-bit lanes with SSE2. Predict individual lane results, including a wrap to zero, and verify that the store changes only the four requested values. The exercise follows scalar arithmetic and the memory layout units."
 				},
 				{
 					title: "Reverse-Engineering Elective",
+					preserveInstructions: true,
 					content:
-						"Extend the course into a reverse-engineering elective with more disassembly-only exercises, function identification, and pseudocode recovery. This is a natural direction for deeper low-level security, tooling, or binary-analysis work."
+						"Choose Reverse Trace Studio to reconstruct the supplied toy classifier and verify its C model. The transfer exercise follows a small mode dispatch, and the extension traces a bounded loop. Choose the task that matches the control flow you want to practice."
 				},
 				{
 					title: "Linker, Relocation, and Symbol Deep Dives",
+					preserveInstructions: true,
 					content:
-						"A final expansion path can go deeper into object files, relocation, static versus dynamic linking, and symbol resolution. Those topics make more sense after the core course has already made functions, calls, and build artifacts concrete."
+						"Use the archive’s relocation project to follow a named C helper from an unresolved symbol in an Assembly object to a resolved call in the linked executable. The accompanying trace worksheet records the caller and callee state for the same saved attempt."
 				},
 				{
 					title: "ASM13 Expansion Ideas and Next Steps: Core Project",
-					content: buildProjectGuidance({
-						courseFamily: "assembly",
-						moduleTitle: "ASM13 Expansion Ideas and Next Steps",
-						projectKind: "core",
-						hasReference: true
-					}),
+					preserveInstructions: true,
+					ideImport: true,
+					content: assemblyArchiveRelocationReading.trim(),
 					projectLink:
-						"https://github.com/instruction-material/Assembly/tree/main/ASM-11-asm13-expansion-ideas-and-next-steps/starter",
+						"https://github.com/instruction-material/Assembly/tree/3421f982e690a3baaea9cf597d847ef8326c5f72/ASM-11-asm13-expansion-ideas-and-next-steps/starter",
 					solutionLink:
-						"https://github.com/instruction-material/Assembly/tree/main/ASM-11-asm13-expansion-ideas-and-next-steps/solution"
+						"https://github.com/instruction-material/Assembly/tree/3421f982e690a3baaea9cf597d847ef8326c5f72/ASM-11-asm13-expansion-ideas-and-next-steps/solution"
 				}
 			],
 			supplementalProjects: [
 				{
 					title: "Register-Trace Worksheet: Expansion Ideas and Next Steps",
+					id: "assembly-optional-assembly-pathways-and-studio-archive-supplemental-register-trace-worksheet-expansion-ideas-and-next-steps",
+					ideImport: true,
+					preserveInstructions: true,
 					content:
-						"Use a focused trace worksheet for expansion ideas and next steps that records the key registers, flag changes, memory addresses, and one plain-language explanation of why the control flow moved the way it did. Focus especially on which next specialization fits the current strengths and why; the worksheet narrates instruction flow rather than only skimming mnemonics. A complete entry records the instruction address, the value before the instruction, the value after the instruction, and the evidence that explains the next branch, call, or return. The final note connects the chosen specialization to a concrete trace skill already demonstrated.",
+						"Use the completed relocation project in this archive. Record the helper symbol in the assembly object, its relocation entry and the resolved call in the linked executable. Trace the incoming EDI, the stack remainder immediately before the call, the helper's EAX and the final returned value for input 4. Explain which evidence came from the object file and which required a linked program. Continue the same saved relocation attempt. For each selected step, record the instruction address, the value before the instruction, and the value after the instruction. Note whether a branch, call, or return moved execution to a different address.",
 					projectLink:
-						"https://github.com/instruction-material/Assembly/tree/main/ASM-11-asm13-expansion-ideas-and-next-steps/starter",
+						"https://github.com/instruction-material/Assembly/tree/3421f982e690a3baaea9cf597d847ef8326c5f72/ASM-11-asm13-expansion-ideas-and-next-steps/starter",
 					solutionLink:
-						"https://github.com/instruction-material/Assembly/tree/main/ASM-11-asm13-expansion-ideas-and-next-steps/solution"
+						"https://github.com/instruction-material/Assembly/tree/3421f982e690a3baaea9cf597d847ef8326c5f72/ASM-11-asm13-expansion-ideas-and-next-steps/solution"
 				},
 				{
 					title: "Next Steps Transfer Practice",
-					content: buildProjectGuidance({
-						courseFamily: "assembly",
-						moduleTitle: "ASM13 Expansion Ideas and Next Steps",
-						projectKind: "extension",
-						hasReference: true
-					}),
+					preserveInstructions: true,
+					ideImport: true,
+					content: assemblyArchiveComparisonReading.trim(),
 					projectLink:
-						"https://github.com/instruction-material/Assembly/tree/main/ASM-27-asm13-expansion-ideas-and-next-steps-supplemental-2/starter",
+						"https://github.com/instruction-material/Assembly/tree/3421f982e690a3baaea9cf597d847ef8326c5f72/ASM-27-asm13-expansion-ideas-and-next-steps-supplemental-2/starter",
 					solutionLink:
-						"https://github.com/instruction-material/Assembly/tree/main/ASM-27-asm13-expansion-ideas-and-next-steps-supplemental-2/solution"
+						"https://github.com/instruction-material/Assembly/tree/3421f982e690a3baaea9cf597d847ef8326c5f72/ASM-27-asm13-expansion-ideas-and-next-steps-supplemental-2/solution"
 				},
 				{
 					title: "Next Steps Extension Practice",
-					content: buildProjectGuidance({
-						courseFamily: "assembly",
-						moduleTitle: "ASM13 Expansion Ideas and Next Steps",
-						projectKind: "extension",
-						hasReference: true
-					}),
+					preserveInstructions: true,
+					ideImport: true,
+					content: assemblyArchivePackedReading.trim(),
 					projectLink:
-						"https://github.com/instruction-material/Assembly/tree/main/ASM-28-asm13-expansion-ideas-and-next-steps-supplemental-3/starter",
+						"https://github.com/instruction-material/Assembly/tree/3421f982e690a3baaea9cf597d847ef8326c5f72/ASM-28-asm13-expansion-ideas-and-next-steps-supplemental-3/starter",
 					solutionLink:
-						"https://github.com/instruction-material/Assembly/tree/main/ASM-28-asm13-expansion-ideas-and-next-steps-supplemental-3/solution"
+						"https://github.com/instruction-material/Assembly/tree/3421f982e690a3baaea9cf597d847ef8326c5f72/ASM-28-asm13-expansion-ideas-and-next-steps-supplemental-3/solution"
 				}
 			]
 		},
@@ -985,79 +1110,69 @@ const assemblySourceCourse: RawCourse = {
 			curriculum: [
 				{
 					title: "Stack Trace Studio: Core Concepts",
-					content: buildImplementationLabGuidance({
-						courseFamily: "assembly",
-						moduleTitle: "Assembly Lab 15: Stack Trace Studio",
-						section: "concepts"
-					})
+					preserveInstructions: true,
+					contentKind: "reading",
+					content:
+						"Use distances from the parent’s entry stack pointer to compare frames across debugger runs. Track both the stack depth and the alignment remainder. A call adds one eight-byte return address before the child begins."
 				},
 				{
 					title: "Stack Trace Studio: Guided Example",
-					content: buildImplementationLabGuidance({
-						courseFamily: "assembly",
-						moduleTitle: "Assembly Lab 15: Stack Trace Studio",
-						section: "example"
-					})
+					preserveInstructions: true,
+					contentKind: "reading",
+					content:
+						"If the entry stack pointer is 0x1008, one saved register and a 16-byte local allocation put it at 0x0ff0 before the nested call. The child enters at 0x0fe8. Record both distances from the parent entry and each address modulo 16."
 				},
 				{
 					title: "Stack Trace Studio: Core Project",
-					content: buildImplementationLabGuidance({
-						courseFamily: "assembly",
-						moduleTitle: "Assembly Lab 15: Stack Trace Studio",
-						section: "coreProject"
-					}),
+					preserveInstructions: true,
+					ideImport: true,
+					content: assemblyStudioStackReading.trim(),
 					projectLink:
-						"https://github.com/instruction-material/Assembly/tree/main/ASM-01-assembly-lab-15/starter",
+						"https://github.com/instruction-material/Assembly/tree/49e3c8b868481a8ac18181d62120a119934950d5/ASM-01-assembly-lab-15/starter",
 					solutionLink:
-						"https://github.com/instruction-material/Assembly/tree/main/ASM-01-assembly-lab-15/solution"
+						"https://github.com/instruction-material/Assembly/tree/49e3c8b868481a8ac18181d62120a119934950d5/ASM-01-assembly-lab-15/solution"
 				},
 				{
 					title: "Stack Trace Studio: Review",
-					content: buildImplementationLabGuidance({
-						courseFamily: "assembly",
-						moduleTitle: "Assembly Lab 15: Stack Trace Studio",
-						section: "review"
-					})
+					preserveInstructions: true,
+					contentKind: "reading",
+					content:
+						"Compare the recorded parent entry and restored stack remainder. Explain where the original output pointer is stored and why it has to be recovered after the child overwrites RDI."
 				}
 			],
 			supplementalProjects: [
 				{
 					title: "Stack Trace Studio: Extension Challenge",
-					content: buildImplementationLabGuidance({
-						courseFamily: "assembly",
-						moduleTitle: "Assembly Lab 15: Stack Trace Studio",
-						section: "extension"
-					}),
+					id: "assembly-optional-assembly-pathways-and-studio-archive-supplemental-extension-challenge-stack-trace-studio",
+					ideImport: true,
+					preserveInstructions: true,
+					contentKind: "assignment",
+					content:
+						"Continue the same saved stack project. Reserve 32 local bytes in a separate run. Predict the new downward distances before changing the expected values, and verify that both call-site and child-entry alignment stay valid.\n\n**Completion evidence:** Compare the two runs in a table of caller baseline, stack pointer before the nested call, child entry and restored caller state. Express each address as a distance from that run’s baseline, since absolute addresses can differ. Verify that the distance across the call accounts for its pushed return address.",
 					projectLink:
-						"https://github.com/instruction-material/Assembly/tree/main/ASM-01-assembly-lab-15/starter",
+						"https://github.com/instruction-material/Assembly/tree/49e3c8b868481a8ac18181d62120a119934950d5/ASM-01-assembly-lab-15/starter",
 					solutionLink:
-						"https://github.com/instruction-material/Assembly/tree/main/ASM-01-assembly-lab-15/solution"
+						"https://github.com/instruction-material/Assembly/tree/49e3c8b868481a8ac18181d62120a119934950d5/ASM-01-assembly-lab-15/solution"
 				},
 				{
 					title: "Stack Trace Transfer Practice",
-					content: buildProjectGuidance({
-						courseFamily: "assembly",
-						moduleTitle: "Assembly Lab 15: Stack Trace Studio",
-						projectKind: "extension",
-						hasReference: true
-					}),
+					preserveInstructions: true,
+					ideImport: true,
+					content: assemblyPracticeStackLocals.trim(),
 					projectLink:
-						"https://github.com/instruction-material/Assembly/tree/main/ASM-29-applied-studio-15-assembly-lab-15-supplemental-2/starter",
+						"https://github.com/instruction-material/Assembly/tree/038a1a5fb69178938368c3e57cbf3bde704b275d/ASM-29-applied-studio-15-assembly-lab-15-supplemental-2/starter",
 					solutionLink:
-						"https://github.com/instruction-material/Assembly/tree/main/ASM-29-applied-studio-15-assembly-lab-15-supplemental-2/solution"
+						"https://github.com/instruction-material/Assembly/tree/038a1a5fb69178938368c3e57cbf3bde704b275d/ASM-29-applied-studio-15-assembly-lab-15-supplemental-2/solution"
 				},
 				{
 					title: "Stack Trace Extension Practice",
-					content: buildProjectGuidance({
-						courseFamily: "assembly",
-						moduleTitle: "Assembly Lab 15: Stack Trace Studio",
-						projectKind: "extension",
-						hasReference: true
-					}),
+					preserveInstructions: true,
+					ideImport: true,
+					content: assemblyPracticeRecursiveSum.trim(),
 					projectLink:
-						"https://github.com/instruction-material/Assembly/tree/main/ASM-30-applied-studio-15-assembly-lab-15-supplemental-3/starter",
+						"https://github.com/instruction-material/Assembly/tree/038a1a5fb69178938368c3e57cbf3bde704b275d/ASM-30-applied-studio-15-assembly-lab-15-supplemental-3/starter",
 					solutionLink:
-						"https://github.com/instruction-material/Assembly/tree/main/ASM-30-applied-studio-15-assembly-lab-15-supplemental-3/solution"
+						"https://github.com/instruction-material/Assembly/tree/038a1a5fb69178938368c3e57cbf3bde704b275d/ASM-30-applied-studio-15-assembly-lab-15-supplemental-3/solution"
 				}
 			]
 		},
@@ -1066,79 +1181,69 @@ const assemblySourceCourse: RawCourse = {
 			curriculum: [
 				{
 					title: "ABI Integration Studio: Core Concepts",
-					content: buildImplementationLabGuidance({
-						courseFamily: "assembly",
-						moduleTitle: "Assembly Lab 16: ABI Integration Studio",
-						section: "concepts"
-					})
+					preserveInstructions: true,
+					contentKind: "reading",
+					content:
+						"A function can return multiple values through a pointer supplied by its caller. Use the C declaration and confirmed layout to decide which argument register holds the pointer and which store width each field needs."
 				},
 				{
 					title: "ABI Integration Studio: Guided Example",
-					content: buildImplementationLabGuidance({
-						courseFamily: "assembly",
-						moduleTitle: "Assembly Lab 16: ABI Integration Studio",
-						section: "example"
-					})
+					preserveInstructions: true,
+					contentKind: "reading",
+					content:
+						"When left is −10 and right is 7, widening produces two signed 64-bit values. Write −3 at offset 0 and −17 at offset 8. Trace the register used for the pointer separately from the two temporary values."
 				},
 				{
 					title: "ABI Integration Studio: Core Project",
-					content: buildImplementationLabGuidance({
-						courseFamily: "assembly",
-						moduleTitle: "Assembly Lab 16: ABI Integration Studio",
-						section: "coreProject"
-					}),
+					preserveInstructions: true,
+					ideImport: true,
+					content: assemblyStudioAbiReading.trim(),
 					projectLink:
-						"https://github.com/instruction-material/Assembly/tree/main/ASM-02-assembly-lab-16/starter",
+						"https://github.com/instruction-material/Assembly/tree/49e3c8b868481a8ac18181d62120a119934950d5/ASM-02-assembly-lab-16/starter",
 					solutionLink:
-						"https://github.com/instruction-material/Assembly/tree/main/ASM-02-assembly-lab-16/solution"
+						"https://github.com/instruction-material/Assembly/tree/49e3c8b868481a8ac18181d62120a119934950d5/ASM-02-assembly-lab-16/solution"
 				},
 				{
 					title: "ABI Integration Studio: Review",
-					content: buildImplementationLabGuidance({
-						courseFamily: "assembly",
-						moduleTitle: "Assembly Lab 16: ABI Integration Studio",
-						section: "review"
-					})
+					preserveInstructions: true,
+					contentKind: "reading",
+					content:
+						"Compare the C model and the Assembly stores at offsets 0 and 8. Explain why subtracting two signed 32-bit extremes requires a 64-bit result and why the pointer must remain full-width."
 				}
 			],
 			supplementalProjects: [
 				{
 					title: "ABI Integration Studio: Extension Challenge",
-					content: buildImplementationLabGuidance({
-						courseFamily: "assembly",
-						moduleTitle: "Assembly Lab 16: ABI Integration Studio",
-						section: "extension"
-					}),
+					id: "assembly-optional-assembly-pathways-and-studio-archive-supplemental-extension-challenge-abi-integration-studio",
+					ideImport: true,
+					preserveInstructions: true,
+					contentKind: "assignment",
+					content:
+						"Continue the same saved result-structure project. Add a case with two negative inputs and a case with equal inputs. Predict the pair of stored values before running and verify that each field matches the separate C calculation.\n\n**Completion evidence:** Record the C field names, the predicted and observed value of each field, and which store wrote it. Include a mixed-sign comparison case so the record distinguishes an incorrect signed comparison from a store to the wrong field. Check the same cases against the C model.",
 					projectLink:
-						"https://github.com/instruction-material/Assembly/tree/main/ASM-02-assembly-lab-16/starter",
+						"https://github.com/instruction-material/Assembly/tree/49e3c8b868481a8ac18181d62120a119934950d5/ASM-02-assembly-lab-16/starter",
 					solutionLink:
-						"https://github.com/instruction-material/Assembly/tree/main/ASM-02-assembly-lab-16/solution"
+						"https://github.com/instruction-material/Assembly/tree/49e3c8b868481a8ac18181d62120a119934950d5/ASM-02-assembly-lab-16/solution"
 				},
 				{
 					title: "ABI Integration Transfer Practice",
-					content: buildProjectGuidance({
-						courseFamily: "assembly",
-						moduleTitle: "Assembly Lab 16: ABI Integration Studio",
-						projectKind: "extension",
-						hasReference: true
-					}),
+					preserveInstructions: true,
+					ideImport: true,
+					content: assemblyPracticeMixedWidth.trim(),
 					projectLink:
-						"https://github.com/instruction-material/Assembly/tree/main/ASM-31-applied-studio-16-assembly-lab-16-supplemental-2/starter",
+						"https://github.com/instruction-material/Assembly/tree/038a1a5fb69178938368c3e57cbf3bde704b275d/ASM-31-applied-studio-16-assembly-lab-16-supplemental-2/starter",
 					solutionLink:
-						"https://github.com/instruction-material/Assembly/tree/main/ASM-31-applied-studio-16-assembly-lab-16-supplemental-2/solution"
+						"https://github.com/instruction-material/Assembly/tree/038a1a5fb69178938368c3e57cbf3bde704b275d/ASM-31-applied-studio-16-assembly-lab-16-supplemental-2/solution"
 				},
 				{
 					title: "ABI Integration Extension Practice",
-					content: buildProjectGuidance({
-						courseFamily: "assembly",
-						moduleTitle: "Assembly Lab 16: ABI Integration Studio",
-						projectKind: "extension",
-						hasReference: true
-					}),
+					preserveInstructions: true,
+					ideImport: true,
+					content: assemblyPracticeCallback.trim(),
 					projectLink:
-						"https://github.com/instruction-material/Assembly/tree/main/ASM-32-applied-studio-16-assembly-lab-16-supplemental-3/starter",
+						"https://github.com/instruction-material/Assembly/tree/038a1a5fb69178938368c3e57cbf3bde704b275d/ASM-32-applied-studio-16-assembly-lab-16-supplemental-3/starter",
 					solutionLink:
-						"https://github.com/instruction-material/Assembly/tree/main/ASM-32-applied-studio-16-assembly-lab-16-supplemental-3/solution"
+						"https://github.com/instruction-material/Assembly/tree/038a1a5fb69178938368c3e57cbf3bde704b275d/ASM-32-applied-studio-16-assembly-lab-16-supplemental-3/solution"
 				}
 			]
 		},
@@ -1147,79 +1252,69 @@ const assemblySourceCourse: RawCourse = {
 			curriculum: [
 				{
 					title: "Reverse Trace Studio: Core Concepts",
-					content: buildImplementationLabGuidance({
-						courseFamily: "assembly",
-						moduleTitle: "Assembly Lab 17: Reverse Trace Studio",
-						section: "concepts"
-					})
+					preserveInstructions: true,
+					contentKind: "reading",
+					content:
+						"Treat the supplied toy classifier as a small decision table. Record which input register feeds each condition and which result can reach the return. Signed and unsigned comparisons can make different decisions on the same bits."
 				},
 				{
 					title: "Reverse Trace Studio: Guided Example",
-					content: buildImplementationLabGuidance({
-						courseFamily: "assembly",
-						moduleTitle: "Assembly Lab 17: Reverse Trace Studio",
-						section: "example"
-					})
+					preserveInstructions: true,
+					contentKind: "reading",
+					content:
+						"Trace one input with the low flag bit clear. Start at the entry instruction, identify the first condition, and record the result at the shared return. Repeat with the low flag bit set while keeping the count the same."
 				},
 				{
 					title: "Reverse Trace Studio: Core Project",
-					content: buildImplementationLabGuidance({
-						courseFamily: "assembly",
-						moduleTitle: "Assembly Lab 17: Reverse Trace Studio",
-						section: "coreProject"
-					}),
+					preserveInstructions: true,
+					ideImport: true,
+					content: assemblyStudioReverseReading.trim(),
 					projectLink:
-						"https://github.com/instruction-material/Assembly/tree/main/ASM-03-assembly-lab-17/starter",
+						"https://github.com/instruction-material/Assembly/tree/49e3c8b868481a8ac18181d62120a119934950d5/ASM-03-assembly-lab-17/starter",
 					solutionLink:
-						"https://github.com/instruction-material/Assembly/tree/main/ASM-03-assembly-lab-17/solution"
+						"https://github.com/instruction-material/Assembly/tree/49e3c8b868481a8ac18181d62120a119934950d5/ASM-03-assembly-lab-17/solution"
 				},
 				{
 					title: "Reverse Trace Studio: Review",
-					content: buildImplementationLabGuidance({
-						courseFamily: "assembly",
-						moduleTitle: "Assembly Lab 17: Reverse Trace Studio",
-						section: "review"
-					})
+					preserveInstructions: true,
+					contentKind: "reading",
+					content:
+						"Check the reconstructed C decision table against the original toy routine and compare cases immediately below and at each boundary. Explain the category returned for the largest unsigned count."
 				}
 			],
 			supplementalProjects: [
 				{
 					title: "Reverse Trace Studio: Extension Challenge",
-					content: buildImplementationLabGuidance({
-						courseFamily: "assembly",
-						moduleTitle: "Assembly Lab 17: Reverse Trace Studio",
-						section: "extension"
-					}),
+					id: "assembly-optional-assembly-pathways-and-studio-archive-supplemental-extension-challenge-reverse-trace-studio",
+					ideImport: true,
+					preserveInstructions: true,
+					contentKind: "assignment",
+					content:
+						"Continue the same saved toy classifier project. Add two flag values with the same low bit and different higher bits. Predict which categories can change and justify the result using the actual flag test.\n\n**Completion evidence:** Pair the same numeric input with both flags. Record the tested mask, the branch destination and the returned category for each. Then change only the low bit at an input that reaches the flag check, and compare with the corresponding C model result.",
 					projectLink:
-						"https://github.com/instruction-material/Assembly/tree/main/ASM-03-assembly-lab-17/starter",
+						"https://github.com/instruction-material/Assembly/tree/49e3c8b868481a8ac18181d62120a119934950d5/ASM-03-assembly-lab-17/starter",
 					solutionLink:
-						"https://github.com/instruction-material/Assembly/tree/main/ASM-03-assembly-lab-17/solution"
+						"https://github.com/instruction-material/Assembly/tree/49e3c8b868481a8ac18181d62120a119934950d5/ASM-03-assembly-lab-17/solution"
 				},
 				{
 					title: "Reverse Trace Transfer Practice",
-					content: buildProjectGuidance({
-						courseFamily: "assembly",
-						moduleTitle: "Assembly Lab 17: Reverse Trace Studio",
-						projectKind: "extension",
-						hasReference: true
-					}),
+					preserveInstructions: true,
+					ideImport: true,
+					content: assemblyPracticeModeDispatch.trim(),
 					projectLink:
-						"https://github.com/instruction-material/Assembly/tree/main/ASM-33-applied-studio-17-assembly-lab-17-supplemental-2/starter",
+						"https://github.com/instruction-material/Assembly/tree/038a1a5fb69178938368c3e57cbf3bde704b275d/ASM-33-applied-studio-17-assembly-lab-17-supplemental-2/starter",
 					solutionLink:
-						"https://github.com/instruction-material/Assembly/tree/main/ASM-33-applied-studio-17-assembly-lab-17-supplemental-2/solution"
+						"https://github.com/instruction-material/Assembly/tree/038a1a5fb69178938368c3e57cbf3bde704b275d/ASM-33-applied-studio-17-assembly-lab-17-supplemental-2/solution"
 				},
 				{
 					title: "Reverse Trace Extension Practice",
-					content: buildProjectGuidance({
-						courseFamily: "assembly",
-						moduleTitle: "Assembly Lab 17: Reverse Trace Studio",
-						projectKind: "extension",
-						hasReference: true
-					}),
+					preserveInstructions: true,
+					ideImport: true,
+					content: assemblyPracticeDigitScore.trim(),
 					projectLink:
-						"https://github.com/instruction-material/Assembly/tree/main/ASM-34-applied-studio-17-assembly-lab-17-supplemental-3/starter",
+						"https://github.com/instruction-material/Assembly/tree/038a1a5fb69178938368c3e57cbf3bde704b275d/ASM-34-applied-studio-17-assembly-lab-17-supplemental-3/starter",
 					solutionLink:
-						"https://github.com/instruction-material/Assembly/tree/main/ASM-34-applied-studio-17-assembly-lab-17-supplemental-3/solution"
+						"https://github.com/instruction-material/Assembly/tree/038a1a5fb69178938368c3e57cbf3bde704b275d/ASM-34-applied-studio-17-assembly-lab-17-supplemental-3/solution"
 				}
 			]
 		}

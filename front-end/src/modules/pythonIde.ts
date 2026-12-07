@@ -515,8 +515,18 @@ export function pythonIdeModeForCourseResource(courseId: string, url: string) {
 	if (!resource || isKnownCourseWorksheetResource(url)) return null;
 	if (courseId === "intro-to-swift-app-development")
 		return swiftCourseResource(url) ? "swift" : null;
-	if (courseId === "web-development-foundations")
-		return webCourseResource(url) ? "web" : null;
+	if (courseId === "web-development-foundations") {
+		const selected = webCourseResource(url);
+		return selected && selected.definition.workflow !== "offline-typescript"
+			? "web"
+			: null;
+	}
+	if (courseId === "network-security") {
+		return webCourseResource(url)?.definition.workflow ===
+			"offline-typescript"
+			? "web"
+			: null;
+	}
 	if (resource.mode === "blob" && !CODE_EXTENSION_RE.test(resource.path))
 		return null;
 	if (
@@ -3191,6 +3201,7 @@ export function getPythonIdeFileKindLabel(value: string) {
 	const extension = value.match(FILE_EXTENSION_RE)?.[0]?.toLowerCase();
 	if (extension === ".s") return "Assembly";
 	if (extension === ".css") return "CSS";
+	if (extension === ".ts") return "TypeScript";
 	if ([".js", ".mjs", ".cjs"].includes(extension ?? "")) return "JavaScript";
 	if (extension === ".sh") return "Shell";
 	if (extension === ".log") return "Log";

@@ -27,18 +27,16 @@ import { confirmProjectImport, downloadProjectZip, openProjectSidebar } from "./
 
 const root = fileURLToPath(new URL("../front-end/", import.meta.url));
 const taskId = process.env.CLASSES_FAMILY_TASK_ID ?? "usaco-course-import-browser-ci";
-// Sequential imports include native boundary checks and both viewport captures.
-// The accepted 164-import suite took 17 minutes; 36 new imports also execute
-// named-file Python workers, completed tasks and changed cases.
-// Keep the full run bounded with room for slower runners and cleanup.
-const browserWorkflowTimeoutMs = 40 * 60 * 1000;
+// The full 272-import suite took 49 minutes on a hosted runner, including
+// native exports and named-file Python cases. Leave room for runner variation.
+const browserWorkflowTimeoutMs = 60 * 60 * 1000;
 const focusedBronze = process.env.COURSE_IMPORT_SCOPE === "bronze-required";
 assert.ok(!process.env.COURSE_IMPORT_SCOPE || focusedBronze, "Unknown local acceptance scope");
 assert.ok(!focusedBronze || !process.env.CI, "Hosted CI must verify every USACO fixture");
 const selectedFixtures = focusedBronze ? usacoFixtures.filter(fixture => fixture.bronzeRequiredPack) : usacoFixtures;
 const selectedPackCount = new Set(selectedFixtures.map(fixture => `${fixture.repository}/${fixture.folder.split("/")[0]}`)).size;
-assert.equal(usacoFixtures.length, 200);
-assert.equal(new Set(usacoFixtures.map(fixture => `${fixture.repository}/${fixture.folder.split("/")[0]}`)).size, 58);
+assert.equal(usacoFixtures.length, 272);
+assert.equal(new Set(usacoFixtures.map(fixture => `${fixture.repository}/${fixture.folder.split("/")[0]}`)).size, 84);
 // Cache only immutable, hash-verified test-source bytes. Every browser action,
 // request-count assertion, native role check and saved-attempt check still runs.
 const sourceCache = new Map();
@@ -1335,11 +1333,11 @@ nodeTest(
 					await page.waitForSelector(`.lesson-view-toggle button:nth-child(${position})[aria-pressed='true']`);
 					if (await page.$(selector)) break;
 				}
-				if (fixture.spanningIntervalPack) {
+				if (fixture.legacyAnchor) {
 					await page.goto(`${origin}/courses#${fixture.legacyAnchor}`, { waitUntil: "domcontentloaded" });
 					await page.waitForSelector(selector);
 					assert.equal(sourceRequests, before, "Legacy lesson links must not fetch source");
-					record("verified-spanning-interval-legacy-anchor", { itemId: fixture.itemId, reference: fixture.reference, legacyAnchor: fixture.legacyAnchor, module: fixture.anchor });
+					record(fixture.spanningIntervalPack ? "verified-spanning-interval-legacy-anchor" : "verified-legacy-lesson-anchor", { itemId: fixture.itemId, reference: fixture.reference, legacyAnchor: fixture.legacyAnchor, module: fixture.anchor });
 				}
 				if (fixture.silverFoundationPack) {
 					assert.ok(await page.$(`#${fixture.anchor}-${fixture.itemId}`));
@@ -1369,7 +1367,20 @@ nodeTest(
 						assert.match(card.text, /java -ea -Xmx256m Main/);
 						assert.doesNotMatch(card.text, /sample.in|rm -f dijkstra.out|file-I\/O\/ordering program/);
 					}
-					assert.match(card.text, fixture.bronzeRequiredPack ? fixture.lessonView === 1 ? /Required implementation checkpoint/ : /Optional changed-case reconstruction/ : fixture.lessonView === 1 ? /Required implementation checkpoint/ : /optional practice/);
+					if (fixture.historicalPack === "visit-fj" && fixture.identityLabel === "retry") {
+						assert.match(card.text, /This optional retry follows a saved first implementation/);
+						assert.match(card.text, /zero crossing cost/);
+					} else if (fixture.silverJavaPack && fixture.coreVariant === "retry") {
+						assert.match(card.text, /\boptional (?:changed-case reconstruction|practice)\b/i);
+						assert.match(card.text, /\bclose the reference\b/i);
+					} else {
+						const activityGuidance = fixture.lessonView === 1
+							? /Required implementation checkpoint/
+							: fixture.bronzeRequiredPack
+								? /Optional changed-case reconstruction/
+								: /\boptional practice\b/i;
+						assert.match(card.text, activityGuidance);
+					}
 				}
 
                 if (fixture.treeTimePack) {
@@ -1517,6 +1528,10 @@ nodeTest(
 					else if (fixture.demonstration) {
 						assert.match(output, /reads no input file or standard input/);
 						assert.doesNotMatch(output, /sample.in|java Main </);
+					}
+					else if (fixture.silverJavaPack && fixture.input === "sample.in") {
+						assert.match(output, /java -ea -cp target\/classes Main < sample.in/);
+						assert.match(output, /sample.expected/);
 					}
 					else if (fixture.silverJavaPack && fixture.stdio) {
                         assert.match(output,/java -ea -cp target\/classes Main < input.txt/);

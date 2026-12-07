@@ -37,6 +37,7 @@ import {
 } from "@/modules/courseLessonPresentation";
 import { unmatchedCourseProgress } from "@/modules/courseProgressHistory";
 import { visibleCourseModules } from "@/modules/courseVisibility";
+import { cppOptionalStudioProjectKey } from "@/modules/cppOptionalStudioResources";
 import { dataScienceChartProjectKey } from "@/modules/dataScienceChartResources";
 import { dataScienceCleaningProjectKey } from "@/modules/dataScienceCleaningResources";
 import { dataScienceCsvProjectKey } from "@/modules/dataScienceCsvResources";
@@ -81,8 +82,14 @@ import {
 	swiftCourseResourceUrl
 } from "@/modules/swiftProjectResources";
 import { bronzeRequiredProjectKey } from "@/modules/usacoBronzeRequiredPacks";
-import { goldHistoricalProjectKey } from "@/modules/usacoHistoricalPacks";
-import { silverJavaProjectKey } from "@/modules/usacoSilverJavaPacks";
+import {
+	goldHistoricalLegacyItemId,
+	goldHistoricalProjectKey
+} from "@/modules/usacoHistoricalPacks";
+import {
+	silverJavaLegacyItemId,
+	silverJavaProjectKey
+} from "@/modules/usacoSilverJavaPacks";
 import { goldSpanningIntervalLegacyItemId } from "@/modules/usacoSpanningIntervalPacks";
 import {
 	webCourseProjectKey,
@@ -898,12 +905,16 @@ watch(
 					: "projects";
 		}
 		if (module && (moduleChanged || anchor !== previous?.[2])) {
+			const legacyItemId =
+				silverJavaLegacyItemId(anchor) ??
+				goldHistoricalLegacyItemId(anchor) ??
+				goldSpanningIntervalLegacyItemId(anchor);
 			const matchingView = lessonViews.find(view =>
 				lessonItemsByView.value[view.id].some(item =>
 					progressIds(item).some(
 						id =>
 							itemAnchorId(module.id, id) === anchor ||
-							goldSpanningIntervalLegacyItemId(anchor) === id
+							legacyItemId === id
 					)
 				)
 			);
@@ -1038,6 +1049,10 @@ function learnerOptionLabel(learner: User, index: number) {
 function moduleIdFromHash(modules: VisibleModule[]) {
 	const anchor = currentHashAnchor.value;
 	if (!anchor) return "";
+	const legacyItemId =
+		silverJavaLegacyItemId(anchor) ??
+		goldHistoricalLegacyItemId(anchor) ??
+		goldSpanningIntervalLegacyItemId(anchor);
 
 	for (const module of modules) {
 		const allItems = [...module.curriculum, ...module.supplementalProjects];
@@ -1045,7 +1060,7 @@ function moduleIdFromHash(modules: VisibleModule[]) {
 			allItems.some(
 				item =>
 					itemAnchorId(module.id, item.id) === anchor ||
-					goldSpanningIntervalLegacyItemId(anchor) === item.id
+					legacyItemId === item.id
 			)
 		) {
 			return module.id;
@@ -1941,6 +1956,10 @@ function ideStarterHref(item: CourseModuleItem, resource: ResourceLink) {
 		starterLabel: resource.label,
 		lesson: itemAnchorId(activeModuleId.value, item.id)
 	});
+	if (selectedCourse.value.id === "data-structures-and-algorithms-in-cpp") {
+		const studioKey = cppOptionalStudioProjectKey(starterUrl);
+		if (studioKey) params.set("projectKey", studioKey);
+	}
 	if (selectedCourse.value.id === "java-level-1" && mode === "java") {
 		// Keep saved Karel imports accessible when opening the corrected Java workspace.
 		params.set("projectKey", `${params.get("projectKey")}:java`);
@@ -2803,9 +2822,9 @@ function writeStoredValue(key: string, value: string) {
 									>
 										<p>
 											Media unavailable:
-											<strong>{{
+											{{
 												staticAssetName(item.mediaLink)
-											}}</strong>.
+											}}.
 										</p>
 									</div>
 								</article>

@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { cppOptionalStudioProjectKey } from "@/modules/cppOptionalStudioResources";
+import { loadRawCourse } from "@/stores/courses/index";
 import { dataStructuresAndAlgorithmsInCppCourse } from "@/stores/courses/data-structures-and-algorithms-in-cpp";
 
 const EXPECTED_PRIMARY_SEQUENCE = [
@@ -95,6 +97,54 @@ describe("Data Structures and Algorithms in C++ learner flow", () => {
 			"C++ Algorithm Lab 17: Core Project"
 		]) {
 			expect(archivedTitles).toContain(title);
+		}
+	});
+
+	it("offers one pinned starter and separate reference per optional studio", async () => {
+		const id = "data-structures-and-algorithms-in-cpp";
+		const course = await loadRawCourse(id);
+		const archive = course?.modules.find(
+			module =>
+				module.title ===
+				"Optional Algorithm Studios and Transfer Archive"
+		);
+		const projects =
+			archive?.supplementalProjects.filter(item => item.projectLink) ??
+			[];
+		expect(projects).toHaveLength(7);
+		expect(new Set(projects.map(item => item.projectLink)).size).toBe(7);
+		for (const [index, project] of projects.entries()) {
+			const lab = index + 11;
+			expect(project.title).toBe(
+				`Core Project: C++ Algorithm Lab ${lab}`
+			);
+			expect(project.learningPath).toBe("choice");
+			expect(project.ideImport).toBe(true);
+			expect(project.projectLink).toMatch(
+				/\/tree\/[a-f0-9]{40}\/DSA-0[1-7]-cpp-algorithm-lab-1[1-7]\/starter$/
+			);
+			expect(project.solutionLink).toBe(
+				project.projectLink?.replace(/starter$/, "solution")
+			);
+			const key = cppOptionalStudioProjectKey(project.projectLink!);
+			expect(key).toBe(`${id}:optional-studio-${lab}:current-v1`);
+			expect(cppOptionalStudioProjectKey(project.solutionLink!)).toBe(
+				`${id}:optional-studio-${lab}:reference-v1`
+			);
+			const continuations = archive?.supplementalProjects
+				.flatMap(item => [
+					...item.content.matchAll(/\]\((\/ide\?[^)]+)\)/g)
+				])
+				.map(
+					match =>
+						new URL(match[1], "https://classes.example")
+							.searchParams
+				)
+				.filter(params => params.get("projectKey") === key);
+			expect(continuations).toHaveLength(3);
+			expect(
+				continuations?.every(params => !params.has("starterUrl"))
+			).toBe(true);
 		}
 	});
 

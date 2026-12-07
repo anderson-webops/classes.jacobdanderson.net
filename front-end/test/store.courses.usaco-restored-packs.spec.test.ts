@@ -19,6 +19,7 @@ import {
 	timeMooneySavedItemId,
 	usacoRestoredResources
 } from "@/modules/usacoProjectResources";
+import { silverJavaAssignment } from "@/modules/usacoSilverJavaPacks";
 import { useAppStore } from "@/stores/app";
 import { useCoursesStore } from "@/stores/courses";
 import { marathonSavedItemId } from "@/stores/courses/usacoRestoredProjectBriefs";
@@ -571,8 +572,8 @@ describe("restored USACO project workflows", () => {
 		}
 		for (const [id, repo, folder] of [
 			["usaco-bronze", "USACO-Bronze", "UB1-Square-Pasture-Java"],
-			["usaco-silver", "USACO-Silver", "US8-Arithmetic-Progressions"],
-			["usaco-gold", "USACO-Gold", "UG4-Cow-Checklist"]
+			["usaco-silver", "USACO-Silver", "US20-Moocast"],
+			["usaco-gold", "USACO-Gold", "UG29-Cowpatibility"]
 		]) {
 			expect(
 				pythonIdeModeForCourseResource(
@@ -604,6 +605,11 @@ describe("restored USACO project workflows", () => {
 				);
 			expect(matches.length, pack.folder).toBeGreaterThan(0);
 			for (const item of matches) {
+				const silverJava =
+					pack.course === "usaco-silver"
+						? silverJavaAssignment(item.id)
+						: undefined;
+				const silverPractice = silverJava?.pack.input === "sample.in";
 				expect(item.ideImport).toBe(true);
 				expect(item.solutionLink).toBeUndefined();
 				expect(item.content).not.toContain("/solution");
@@ -617,7 +623,13 @@ describe("restored USACO project workflows", () => {
 					"Protected mocks"
 				])
 					expect(item.content, pack.folder).toContain(contract);
-				expect(item.content.length).toBeGreaterThan(2200);
+				if (silverPractice) {
+					expect(item.content).toContain("Main < sample.in");
+					expect(item.content).toContain("sample.expected");
+					expect(item.content).toContain("no standard output");
+				} else {
+					expect(item.content.length).toBeGreaterThan(2200);
+				}
 				expect(item.content).not.toContain("**Studio focus:**");
 				expect(item.content).not.toContain("**Build steps:**");
 				const visibleProjectContent = lessonContentSections(
@@ -641,9 +653,11 @@ describe("restored USACO project workflows", () => {
 					pack.folder === "UB63-Feeding-the-Cows" ||
 					pack.folder === "UG0-Contest-Contract" ||
 					pack.folder === "UG22-Binary-Indexed-Tree-Fenwick-Tree";
-				expect(item.content).toContain(
-					stdio ? "prints no answer" : "no answer file"
-				);
+				if (!silverPractice) {
+					expect(item.content).toContain(
+						stdio ? "prints no answer" : "no answer file"
+					);
+				}
 				if (stdio) {
 					expect(item.content).toContain("Input panel");
 					expect(item.content).toContain(
@@ -662,11 +676,16 @@ describe("restored USACO project workflows", () => {
 						pack.folder ===
 							"UB-22-Why-Did-the-Cow-Cross-the-Road-Java") &&
 						pack.mode === "java"
-						? `javac --release 17 -encoding UTF-8 -Xlint:all -Werror -d target/classes ${pack.folder === "US38-Redistributing-Gifts" ? "src/main/java/Main.java" : "Main.java"}`
+						? `javac --release 17 -encoding UTF-8 -Xlint:all -Werror -d target/classes ${silverJava?.pack.mainFile ?? "Main.java"}`
 						: pack.mode === "cpp"
 							? "-std=c++20"
 							: pack.mode === "java"
 								? [
+										"UG4-Cow-Checklist",
+										"UG12-Why-Did-the-Cow-Cross-the-Road",
+										"UG31-Why-Did-the-Cow-Cross-the-Road-II",
+										"UG37-Circular-Barn",
+										"UG38-Bovine-Genomics",
 										"UG1-Hoof-Paper-Scissors",
 										"UG13-Cow-Routing",
 										"UG16-Watering-the-Fields",

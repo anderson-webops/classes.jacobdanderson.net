@@ -40,7 +40,20 @@ export default base
 		},
 
 		{
-			files: ["vite.config.{js,ts,mts}", "cypress.config.{ts,mts}", "uno.config.ts"],
+			files: ["test/**/*.ts"],
+			languageOptions: {
+				parserOptions: {
+					project: "./tsconfig.test.json"
+				}
+			}
+		},
+
+		{
+			files: [
+				"vite.config.{js,ts,mts}",
+				"cypress.config.{ts,mts}",
+				"uno.config.ts"
+			],
 			languageOptions: {
 				parser: ts.parser,
 				parserOptions: {
@@ -67,7 +80,11 @@ export default base
 
 		// build / config scripts
 		{
-			files: ["**/*.{js,cjs,mjs}", "*.config.js", "vite.config.{js,ts,mts}"],
+			files: [
+				"**/*.{js,cjs,mjs}",
+				"*.config.js",
+				"vite.config.{js,ts,mts}"
+			],
 			languageOptions: { sourceType: "module" }
 		}
 	)

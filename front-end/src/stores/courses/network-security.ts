@@ -458,27 +458,27 @@ const networkSecuritySourceCourse: RawCourse = {
 				{
 					title: "Access Logs and Structured Logs",
 					content:
-						"Generic access logs and structured application logs answer different security questions. Access logs show request patterns and edge behavior; structured logs can explain application decisions during routine monitoring and incident reconstruction."
+						"An access log records what crossed the service boundary, such as a POST to the sign-in route followed by HTTP 401. A structured application log records the decision inside the service, such as an authentication failure with a reason code. When the same request appears in both streams, match it by request identifier. Record the time, route, and result. Keep credentials and request bodies out of the log."
 				},
 				{
 					title: "Suspicious Activity Indicators",
 					content:
-						"Use repeated 401 or 403 responses, path scanning, bursty clients, oversized bodies, odd user agents, and authentication churn as concrete indicators of suspicious activity. Define signals before an incident happens."
+						"An indicator tells an investigator where to look. Two HTTP 401 responses from the same fictional source in three seconds show repeated authentication failures. An automated user-agent string could also belong to a scheduled check. Record the two observations separately and identify what additional evidence would distinguish those explanations."
 				},
 				{
 					title: "Rate-Limit and Abuse Telemetry",
 					content:
-						"Rate limiting is both a control and a source of evidence. Log throttle decisions, track source identity carefully, and distinguish a strict limit, a challenge, and a hard block so later review can explain why the service reacted."
+						"A rate-limit event records a control decision. If it follows two authentication failures, the timeline contains two failures and one rate-limit event. Count each event by its recorded type. A window-threshold reason code explains the control response, while the log alone gives limited evidence about intent."
 				},
 				{
 					title: "Reading Logs After Simulated Bad Requests",
 					content:
-						"Include a lab that sends malformed or suspicious requests to a safe local service and then reconstructs what happened from the logs. This turns monitoring into an investigative skill instead of a passive dashboard habit."
+						"Open the [Security Logging and Incident Timeline Case](/course-assets/network-security/network-security-practice-pack.md#security-logging-and-incident-timeline-case). Place the four supplied events in time order and group them by actor. Record the earliest failure, the control response, and the independent successful request. For each conclusion, identify the field in the synthetic record that supports it. Keep observations and possible explanations in separate columns."
 				},
 				{
 					title: "Project: Suspicious Request Log Parser",
 					content:
-						"Build a parser that turns raw request logs into a short anomaly report with top sources, failure clusters, and suspicious request patterns. The output helps a human operator decide what to inspect next.",
+						"Use the pipe-delimited sample rows in `logParser.ts`. The starter parses each row and returns a placeholder reason for each failed request. Update `summarizeSuspiciousActivity` to group rows by source address and return one summary per address. Flag two or more responses with status 400 or higher, a recorded admin-style path, and a user agent that looks scripted. The three sample rows produce two summaries. The first source has repeated failures and a scripted user agent. The second has an admin-style path and a scripted user agent. Add a synthetic successful browser request and check that its summary has an empty reason list. Use the summary to identify follow-up questions about the records.",
 					projectLink:
 						"https://github.com/instruction-material/Network-Security/tree/main/NSEC3-Suspicious-Request-Log-Parser/starter",
 					solutionLink:

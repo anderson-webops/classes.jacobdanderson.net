@@ -299,6 +299,10 @@ describe("implemented course development artifacts", () => {
 					module =>
 						module.supplementalProjects.length < 2 &&
 						!(
+							id === "usaco-silver" &&
+							module.title === "USS0 Setup and Silver Transition"
+						) &&
+						!(
 							id === "c-level-1" &&
 							/^CPPF[12345678] /.test(module.title)
 						) &&
@@ -316,6 +320,14 @@ describe("implemented course development artifacts", () => {
 						/^CPPF[123456] /.test(module.title)
 					))
 						expect(module.supplementalProjects).toEqual([]);
+				}
+				if (id === "usaco-silver") {
+					const setup = coreModules(course).find(
+						module => module.title === "USS0 Setup and Silver Transition"
+					);
+					expect(
+						setup?.supplementalProjects.map(project => project.title)
+					).toEqual(["Silver Log: Setup and Window Reasoning"]);
 				}
 
 				expect(underfilled, id).toHaveLength(0);

@@ -638,6 +638,26 @@ export function applyRestoredUsacoProjects(
 	const graphUnit = course.modules.find(module =>
 		module.title.startsWith("Unit 2:")
 	);
+	const dpUnit = course.modules.find(module =>
+		module.title.startsWith("Unit 1:")
+	);
+	for (const [origin, destination, suffix] of [
+		[graphUnit, dpUnit, "-supplemental-why-did-the-cow-cross-the-road-ii"],
+		[
+			previous,
+			graphUnit,
+			"-supplemental-core-project-why-did-the-cow-cross-the-road"
+		]
+	] as const) {
+		if (!origin || !destination) continue;
+		const index = origin.supplementalProjects.findIndex(item =>
+			item.id?.endsWith(suffix)
+		);
+		if (index >= 0) {
+			const [item] = origin.supplementalProjects.splice(index, 1);
+			destination.supplementalProjects.push(item!);
+		}
+	}
 	const matrixIndex =
 		previous?.supplementalProjects.findIndex(item =>
 			item.projectLink?.includes("/UG9-Dijkstras-Algorithm-II/starter")

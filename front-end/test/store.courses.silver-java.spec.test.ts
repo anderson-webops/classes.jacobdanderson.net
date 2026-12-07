@@ -30,7 +30,7 @@ describe("Silver native Java lessons", () => {
 			).toHaveLength(42);
 			expect(
 				course.modules.flatMap(module => module.supplementalProjects)
-			).toHaveLength(106);
+			).toHaveLength(104);
 			for (const pack of silverJavaPacks)
 				for (const assignment of pack.assignments) {
 					const module = course.modules.find(
@@ -70,14 +70,22 @@ describe("Silver native Java lessons", () => {
 							"Required implementation checkpoint"
 						);
 					else {
-						expect(item.content).toContain(pack.retry);
+						if (assignment.variant === "practice" && "expectedFile" in pack) {
+							expect(item.content).toContain("Save the first attempt");
+							expect(item.content).toContain("sample.expected");
+						}
+						else {
+							expect(item.content).toContain(pack.retry);
+						}
 						expect(item.content).not.toContain(
 							"Required implementation checkpoint"
 						);
 						expect(item.content).toContain(
 							assignment.variant === "log"
 								? "Optional transition log"
-								: "Optional changed-case reconstruction"
+								: assignment.variant === "practice"
+									? "Optional practice"
+									: "Optional changed-case reconstruction"
 						);
 					}
 					if (assignment.variant === "log")
@@ -139,6 +147,17 @@ describe("Silver native Java lessons", () => {
 						expect(instructions).toContain(
 							"Direct > answer.txt truncates"
 						);
+					}
+					if (pack.input === "sample.in") {
+						expect(instructions).toContain("Main < sample.in");
+						expect(instructions).toContain("sample.expected");
+						expect(javaNativeBuildInstructions(base)).toBeNull();
+					} else if ("expectedFile" in pack) {
+						expect(instructions).toContain(pack.input);
+						expect(instructions).toContain(pack.output);
+						expect(instructions).toContain("sample.expected");
+						expect(instructions).not.toContain("Main <");
+						expect(javaNativeBuildInstructions(base)).toBeNull();
 					}
 				}
 		expect(

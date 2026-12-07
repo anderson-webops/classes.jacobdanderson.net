@@ -3,6 +3,7 @@
 
 CANONICAL_TEST = "CanonicalCourseUITests/testCourseWorkflow()"
 WELCOME_TEST = "WelcomeProfileUITests/testProfileNavigationAndState()"
+NETWORKING_TEST = "NetworkingUITests/testReferenceFlow()"
 
 
 def is_app_launch_timeout(outcome, bundle_identifier, test_identifier=CANONICAL_TEST):
@@ -13,7 +14,7 @@ def is_app_launch_timeout(outcome, bundle_identifier, test_identifier=CANONICAL_
         and summary.get("totalTestCount") == summary.get("failedTests") == 1
         and summary.get("passedTests") == summary.get("skippedTests") == 0
         and len(failures) == 1
-        and test_identifier in (CANONICAL_TEST, WELCOME_TEST)
+        and test_identifier in (CANONICAL_TEST, WELCOME_TEST, NETWORKING_TEST)
     ):
         return False
     failure = failures[0]
