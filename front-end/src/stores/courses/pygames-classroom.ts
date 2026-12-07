@@ -1,18 +1,20 @@
 import type { RawCourse, RawCourseModuleItem } from "./types";
+import { pyGamesPinnedSourceUrl } from "@/modules/pyGamesProjectResources";
 import {
 	copyClassroomCourseModules,
 	createClassroomLaunchModule
 } from "./classroom-course";
 import { pyGamesCourse } from "./pygames";
 
-const PYGAMES_SOURCE =
-	"https://github.com/instruction-material/PyGames/blob/main";
+const LAUNCH_REFERENCES =
+	"https://github.com/instruction-material/PyGames/blob/e9d3dc75eec644d174d93c2fb5d9f49e3f5d5069/PG-CLASSROOM-Launch-References";
 
 function launchProject(
 	title: string,
 	content: string,
 	sourceFile: string,
-	learningPath: "choice" | "challenge"
+	learningPath: "choice" | "challenge",
+	referenceName = sourceFile.replace(/\.py$/, "")
 ): RawCourseModuleItem {
 	return {
 		title,
@@ -20,7 +22,8 @@ function launchProject(
 		contentKind: "assignment",
 		learningPath,
 		preserveInstructions: true,
-		solutionLink: `${PYGAMES_SOURCE}/${sourceFile}`
+		projectLink: pyGamesPinnedSourceUrl(sourceFile),
+		solutionLink: `${LAUNCH_REFERENCES}/${referenceName}-Solution.py`
 	};
 }
 
@@ -186,7 +189,8 @@ For a showcase, play the Normal version first and explain the changed function o
 
 **Success criteria:** Confirm Ready at the start, In flight after launch, and Ready after a hit or reset. An extra press while a projectile is moving leaves the player with the same projectile.`,
 			"PyG8-Target-Shoot.py",
-			"choice"
+			"choice",
+			"Remix-Controls-and-Feedback"
 		),
 		launchProject(
 			"Launch Remix: Difficulty and Replay",
@@ -198,7 +202,8 @@ For a showcase, play the Normal version first and explain the changed function o
 
 **Success criteria:** Record the opening position, three lives, and zero score for each round. The two opening crossings take the same time at the same update rate. After the Hard threshold, the next crossing is faster and a fresh round restores the original pace.`,
 			"PyG7-Alien-Catch.py",
-			"challenge"
+			"challenge",
+			"Remix-Difficulty-and-Replay"
 		)
 	]
 });

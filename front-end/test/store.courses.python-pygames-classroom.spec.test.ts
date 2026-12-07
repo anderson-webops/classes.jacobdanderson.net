@@ -97,6 +97,31 @@ async function requireCourse(courseId: string) {
 }
 
 describe("python Level 2 and PyGames classroom editions", () => {
+	it("opens each PyGames launch framework separately from its worked reference", async () => {
+		const course = await requireCourse("pygames-classroom");
+		const launch = course.modules[0];
+		const items = [
+			...launch.curriculum,
+			...launch.supplementalProjects
+		].filter(item => /^Launch (?:Project |Remix:)/.test(item.title));
+		expect(items).toHaveLength(12);
+		const references = new Set<string>();
+		for (const item of items) {
+			const params = new URL(item.projectLink!, "https://classes.local")
+				.searchParams;
+			expect(params.get("classroom")).toBe("1");
+			expect(params.get("mode")).toBe("pgzero");
+			expect(params.get("starterUrl")).toMatch(
+				/\/PyGames\/blob\/[a-f0-9]{40}\/PyG[^/]+\.py$/
+			);
+			expect(item.solutionLink).toMatch(
+				/\/PyGames\/blob\/[a-f0-9]{40}\/PG-CLASSROOM-Launch-References\/[^/]+-Solution\.py$/
+			);
+			references.add(item.solutionLink!);
+		}
+		expect(references.size).toBe(items.length);
+	});
+
 	it("registers new editions without replacing the original catalog courses", () => {
 		const catalogNames = new Map(
 			courseCatalog.map(course => [course.id, course.name])

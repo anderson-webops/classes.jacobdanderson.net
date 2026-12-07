@@ -9038,6 +9038,15 @@ function classroomSourceUrl(
 		return undefined;
 	}
 
+	if (
+		courseId === "pygames-classroom" &&
+		module.id ===
+			"pygames-classroom-classroom-launch-play-extend-explain" &&
+		originalProjectLink
+	) {
+		return originalProjectLink;
+	}
+
 	return (
 		item.solutionLink ??
 		originalProjectLink ??
