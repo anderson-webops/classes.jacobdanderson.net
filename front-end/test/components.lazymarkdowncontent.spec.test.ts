@@ -2,8 +2,9 @@ import { flushPromises, mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import LazyMarkdownContent from "@/components/LazyMarkdownContent.vue";
 import { dsaQuicksortLessons } from "@/stores/courses/dsaQuicksortLessons";
+import { linuxProjectGuides } from "@/stores/courses/linuxProjectReading";
 
-describe("LazyMarkdownContent.vue", () => {
+describe("lazy markdown content", () => {
 	it("renders markdown tables as structured table elements", async () => {
 		const wrapper = mount(LazyMarkdownContent, {
 			props: {
@@ -59,6 +60,26 @@ describe("LazyMarkdownContent.vue", () => {
 		expect(
 			wrapper.find('a[href="https://example.com/file.md"]').exists()
 		).toBe(true);
+	});
+
+	it("renders Linux workspace filenames as code", async () => {
+		const wrapper = mount(LazyMarkdownContent, {
+			props: {
+				content:
+					linuxProjectGuides[
+						"LS-06-unit-3-users-groups-and-permissions"
+					]
+			}
+		});
+
+		await vi.waitFor(() => {
+			expect(wrapper.findAll("code").map(code => code.text())).toContain(
+				"permissions.md"
+			);
+		});
+		const links = wrapper.findAll("a").map(link => link.attributes("href"));
+		expect(links).not.toContain("http://permissions.md");
+		wrapper.unmount();
 	});
 
 	it("escapes raw HTML and rejects executable link protocols", async () => {
