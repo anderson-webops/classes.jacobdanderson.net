@@ -1160,7 +1160,7 @@ const assemblySourceCourse: RawCourse = {
 					preserveInstructions: true,
 					contentKind: "reading",
 					content:
-						"If the entry stack pointer is 0x1008, one saved register and a 16-byte local allocation put it at 0x0ff0 before the nested call. The child enters at 0x0fe8. Record both distances from the parent entry and each address modulo 16."
+						"Start with entry RSP at 0x1008. Saving RBP subtracts 8 bytes, and reserving 16 local bytes puts RSP at 0x0ff0. That is 24 bytes below entry and aligned to 16. The nested call pushes another 8 bytes, so the child enters at 0x0fe8, 32 bytes below entry with remainder 8. Follow the return and frame restoration back to 0x1008."
 				},
 				{
 					title: "Stack Trace Studio: Core Project",
@@ -1188,7 +1188,7 @@ const assemblySourceCourse: RawCourse = {
 					preserveInstructions: true,
 					contentKind: "assignment",
 					content:
-						"Continue the same saved stack project. Reserve 32 local bytes in a separate run. Predict the new downward distances before changing the expected values, and verify that both call-site and child-entry alignment stay valid.\n\n**Completion evidence:** Compare the two runs in a table of caller baseline, stack pointer before the nested call, child entry and restored caller state. Express each address as a distance from that run’s baseline, since absolute addresses can differ. Verify that the distance across the call accounts for its pushed return address.",
+						"Continue the same saved stack project. In `routine.S`, change the parent’s local reservation from 16 to 32 bytes. Keep the `[rbp-8]` slot, child routine, and frame restoration as they are. Predict the two new downward distances before opening `main.c`. In the `expected` array, update the second and fourth values to 40 and 48. The other four values stay the same.\n\n**Completion evidence:** Compare the two runs in a table of caller baseline, stack pointer before the nested call, child entry and restored caller state. Express each address as a distance from that run’s baseline, since absolute addresses can differ. Verify that the distance across the call accounts for its pushed return address.",
 					projectLink:
 						"https://github.com/instruction-material/Assembly/tree/49e3c8b868481a8ac18181d62120a119934950d5/ASM-01-assembly-lab-15/starter",
 					solutionLink:
