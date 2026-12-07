@@ -6,8 +6,10 @@ import {
 } from "./classroom-course";
 import { pyGamesCourse } from "./pygames";
 
-const LAUNCH_REFERENCES =
-	"https://github.com/instruction-material/PyGames/blob/e9d3dc75eec644d174d93c2fb5d9f49e3f5d5069/PG-CLASSROOM-Launch-References";
+const LAUNCH_REFERENCE_REVISION = "e9d3dc75eec644d174d93c2fb5d9f49e3f5d5069";
+const LAUNCH_REFERENCE_REVISIONS: Partial<Record<string, string>> = {
+	"PyG8-Target-Shoot": "8e1bdda86481042c7f9b09bd53832d151947c4c5"
+};
 
 function launchProject(
 	title: string,
@@ -16,6 +18,8 @@ function launchProject(
 	learningPath: "choice" | "challenge",
 	referenceName = sourceFile.replace(/\.py$/, "")
 ): RawCourseModuleItem {
+	const referenceRevision =
+		LAUNCH_REFERENCE_REVISIONS[referenceName] ?? LAUNCH_REFERENCE_REVISION;
 	return {
 		title,
 		content,
@@ -23,7 +27,7 @@ function launchProject(
 		learningPath,
 		preserveInstructions: true,
 		projectLink: pyGamesPinnedSourceUrl(sourceFile),
-		solutionLink: `${LAUNCH_REFERENCES}/${referenceName}-Solution.py`
+		solutionLink: `https://github.com/instruction-material/PyGames/blob/${referenceRevision}/PG-CLASSROOM-Launch-References/${referenceName}-Solution.py`
 	};
 }
 
@@ -137,13 +141,13 @@ During a class share, show the unchanged behavior and the same playtest after th
 		),
 		launchProject(
 			"Launch Project 8: Target Shoot",
-			`Press Enter to start the timed round. Use the arrow keys to move the character and Space to launch one game projectile. checkTargetCollision() handles a hit, lowers the remaining target count, and resets the projectile for reuse.
+			`Press Enter to start the 40-second round. Move with Left and Right, jump with Up, and use Space to launch one projectile while playing. checkTargetCollision() handles a hit, lowers the remaining target count, and resets the projectile for reuse.
 
 **Normal:** Add a brief visible hit message. Trigger it in the target-collision handler and draw it during play. Use the existing target count to confirm when a hit occurred.
 
 **Hard:** Add a moving target with two horizontal bounds. Reverse it at the bound and retain the existing hit and end conditions.
 
-**Success criteria:** Compare one hit with one miss. Only the hit displays the message and changes the target count. The message clears before the next round. When the timer expires, confirm that the time stops changing.`,
+**Success criteria:** Compare one hit with one miss. Only the hit displays the message and changes the target count. The message clears before the next round. Let the timer expire and verify that it stops. Press Enter and check that the new round starts with 40 seconds, 10 targets, and the projectile ready.`,
 			"PyG8-Target-Shoot.py",
 			"challenge"
 		),

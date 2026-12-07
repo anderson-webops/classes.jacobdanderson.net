@@ -1165,7 +1165,7 @@ To use the frames in a project, save them as \`images/star_1.png\` through \`ima
 
 **Core setup:**
 - Add a start screen where the player presses Enter to begin.
-- Create a ninja Actor that can move left, move right, and jump on platforms using the arrow keys and space bar.
+- Use Left and Right to move the ninja, Up to jump when grounded, and Space to launch the projectile during play.
 - Add one ninja-star projectile.
 - Track the direction the ninja is facing with a property or state variable.
 
@@ -1176,7 +1176,7 @@ To use the frames in a project, save them as \`images/star_1.png\` through \`ima
 - When the star collides with a target, a platform, or the edge of the screen, hide it and reset it to the ninja.
 - Move the target to a new location when it is hit.
 
-**Win and loss behavior:** Track how many targets are hit. The win condition is 10 hits before time runs out; otherwise, display a loss message on an end screen. Allow restarting from the end screen and quitting with Escape.
+**Win and loss behavior:** Track how many targets are hit. Start each round with 40 seconds and 10 targets. Show a win after the last hit or a time-out when the timer reaches zero. On the end screen, Enter starts a fresh round and Escape quits.
 
 **Completion checks:** Only one star can be active at a time, projectile direction follows the ninja's facing state, target hits are counted accurately, and the game has clear start, win, loss, restart, and quit behavior.`,
 					projectLink:
