@@ -2947,8 +2947,10 @@ function addJavaBridgeModernModule(courseId: string, course: RawCourse) {
 				},
 				{
 					title: "Service-First Application Scope",
+					contentKind: "reading",
+					preserveInstructions: true,
 					content:
-						"**Concept path:** Some Java Level 3 projects keep the UI minimal and put effort into model-layer design, command-line workflows, file I/O, validation, tests, and maintainable package boundaries. This is a good fit when the goal is backend tools, data processing, AP-plus Java depth, or systems-adjacent application work.\n\n**Scope rules:** Put business rules in services or model classes, not in terminal prompts. Keep file loaders separate from validation and reporting. Define command behavior for normal input, missing data, malformed data, and repeated operations. The CLI exposes the model, and it is not the only place where the model can run.\n\n**Evidence target:** The visible behavior can be tested without clicking through an interface."
+						"In the CLI Inventory Service, let the terminal runner parse a command and call the inventory service. The service owns item identity and quantity rules. A storage adapter reads and writes records, while the runner formats the result. The same service can be exercised with an in-memory store and no terminal input.\n\nStart with item A at quantity 4. Apply one valid update that adds 3 and expect 7. Then attempt to set the quantity below zero and verify that the service reports an error and leaves 7 stored. Save and reopen the valid record, then test a malformed row separately so an input error cannot silently overwrite a valid inventory."
 				},
 				{
 					title: "Persistence and Validation",
@@ -2964,8 +2966,10 @@ function addJavaBridgeModernModule(courseId: string, course: RawCourse) {
 				},
 				{
 					title: "Event-driven State",
+					contentKind: "reading",
+					preserveInstructions: true,
 					content:
-						"**Concept path:** Treat each user action as a state transition. Define the starting state, user event, model change, rendered result, and error/empty state before adding visual polish. This keeps JavaFX work from becoming disconnected button wiring and makes it possible to test model behavior outside the view.\n\n**State trace:** For each important button or control, write the before-state, event, validation rule, model update, and rendered after-state. This trace prevents UI code from hiding business rules inside anonymous event handlers.\n\n**Evidence target:** A normal click path, an empty/invalid path, and one persistence or refresh path are verified."
+						"For a task-list refresh, begin with two saved tasks and the second selected. A successful refresh rebuilds the visible list from the returned records. If the second task still exists, restore selection by its stable ID. If only the first task remains, clear the selection and update any controls that depend on it.\n\nTrace the before-state, event, accepted data, selection, and rendered result. Repeat with an empty saved list and a failed load. An empty result displays an empty list. A failed load displays an error and keeps the last valid list. Test the selection rule independently, then verify the controls on the rendered screen."
 				}
 			],
 			supplementalProjects: [
