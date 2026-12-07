@@ -1259,7 +1259,7 @@ const assemblySourceCourse: RawCourse = {
 					preserveInstructions: true,
 					contentKind: "assignment",
 					content:
-						"Continue the same saved result-structure project. Add a case with two negative inputs and a case with equal inputs. Predict the pair of stored values before running and verify that each field matches the separate C calculation.\n\n**Completion evidence:** Record the C field names, the predicted and observed value of each field, and which store wrote it. Include a mixed-sign comparison case so the record distinguishes an incorrect signed comparison from a store to the wrong field. Check the same cases against the C model.",
+						"Continue the same saved result-structure project. Add `(-8, -4)` and `(5, 5)` to the C driver's input table. Predict `sum` and `difference` before running. The expected field pairs are `(-12, -4)` and `(10, 0)`.\n\n**Completion evidence:** Record the predicted and observed values at offsets 0 and 8. Trace the existing mixed-sign input `(-10, 7)` and check for `(-3, -17)`. If the two values are exchanged, inspect the store offsets. If a negative input becomes a large positive value before the arithmetic, inspect how it was widened. Check each result against the C model.",
 					projectLink:
 						"https://github.com/instruction-material/Assembly/tree/49e3c8b868481a8ac18181d62120a119934950d5/ASM-02-assembly-lab-16/starter",
 					solutionLink:
