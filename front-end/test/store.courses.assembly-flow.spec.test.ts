@@ -1,6 +1,7 @@
 import { createPinia, setActivePinia } from "pinia";
 import { describe, expect, it } from "vitest";
 import { assemblyCourseProjectKey } from "@/modules/assemblyProjectResources";
+import { isLessonLearningItem } from "@/modules/courseLessonPresentation";
 import { useAppStore } from "@/stores/app";
 import { useCoursesStore } from "@/stores/courses";
 import { assemblyCourse } from "@/stores/courses/assembly";
@@ -194,6 +195,15 @@ it("continues each archive activity in its original role-specific project", asyn
 			});
 		}
 		const course = await useCoursesStore().loadCourseById("assembly");
+		const readings = course!.modules.flatMap(module => module.curriculum);
+		for (const id of [
+			"assembly-asm0-setup-and-tooling-curriculum-asm0-project-0-target-and-trace-readiness",
+			"assembly-unit-12-security-and-reliability-visibility-curriculum-asm12-defensive-reverse-trace-completion-contract"
+		]) {
+			const reading = readings.find(item => item.id === id);
+			expect(reading, id).toBeDefined();
+			expect(isLessonLearningItem(reading!), id).toBe(true);
+		}
 		const items = course?.modules.find(
 			module => module.kind === "appendix"
 		)?.supplementalProjects;

@@ -1550,6 +1550,7 @@ function decorateAssemblyModule(
 	if (module.title === "ASM0 Setup and Tooling") {
 		curriculum.push({
 			title: "Setup and Trace Readiness Checklist",
+			preserveAssignment: true,
 			id: "assembly-asm0-setup-and-tooling-curriculum-asm0-project-0-target-and-trace-readiness",
 			contentKind: "reading",
 			preserveInstructions: true,
