@@ -153,11 +153,10 @@ const dataStructuresAndAlgorithmsInCppSourceCourse: RawCourse = {
 				},
 				{
 					title: "Graphs and Shortest Paths: Verification and Reflection",
-					content: buildSupportSectionGuidance({
-						courseFamily: "C++ data structures and algorithms",
-						moduleTitle: "Graphs and Shortest Paths",
-						section: "verification"
-					})
+					contentKind: "reading",
+					preserveInstructions: true,
+					content:
+						"Give A→B weight 2, A→C weight 8, and B→C weight 3. Add an isolated vertex D. Starting at A, the best known distance to C falls from 8 to 5 when B is visited. Reconstruct A→B→C from the predecessor links and add the edge weights independently.\n\nAsk for D next. The search reports no path and never tries to follow a missing predecessor. Compare the start-to-itself case with distance 0. Record path, cost, and reachability for all three queries."
 				},
 				{
 					title: "DSCPP2 Graphs and Shortest Paths: Core Project",
@@ -388,11 +387,10 @@ const dataStructuresAndAlgorithmsInCppSourceCourse: RawCourse = {
 				},
 				{
 					title: "Templates and Linked Structures: Verification and Reflection",
-					content: buildSupportSectionGuidance({
-						courseFamily: "C++ data structures and algorithms",
-						moduleTitle: "Templates and Linked Structures",
-						section: "verification"
-					})
+					contentKind: "reading",
+					preserveInstructions: true,
+					content:
+						"Trace removal of 13 from 8 → 13 → 21. The resulting list is 8 → 21, so index 1 returns 21 and index 2 is out of range. Removing an absent value leaves the traversal and length unchanged.\n\nRepeat the link checks with a list of strings. Clear the same list twice and check that its length stays zero. Compare the strict and supported sanitizer runs and identify the operations each run exercised."
 				},
 				{
 					title: "DSCPP6 Templates and Linked Structures: Core Project",
@@ -550,11 +548,10 @@ const dataStructuresAndAlgorithmsInCppSourceCourse: RawCourse = {
 				},
 				{
 					title: "AVL Trees and Rebalancing: Verification and Reflection",
-					content: buildSupportSectionGuidance({
-						courseFamily: "C++ data structures and algorithms",
-						moduleTitle: "AVL Trees and Rebalancing",
-						section: "verification"
-					})
+					contentKind: "reading",
+					preserveInstructions: true,
+					content:
+						"Insert 30, 10, and 20 into an empty tree. Trace the left rotation at 10 and the right rotation at 30. The resulting root is 20, with children 10 and 30. Confirm sorted in-order traversal and recompute the stored height at every node.\n\nDelete 10 and compare the resulting in-order keys, 20 and 30, with the expected count of two. Repeat with an absent key and verify that the shape and count remain unchanged. In a larger example, check each ancestor on the changed path for a height difference of at most one."
 				},
 				{
 					title: "DSCPP8 AVL Trees and Rebalancing: Core Project",
@@ -631,12 +628,10 @@ const dataStructuresAndAlgorithmsInCppSourceCourse: RawCourse = {
 				},
 				{
 					title: "Benchmarking and Data Structure Tradeoffs: Verification and Reflection",
-					content: buildSupportSectionGuidance({
-						courseFamily: "C++ data structures and algorithms",
-						moduleTitle:
-							"Benchmarking and Data Structure Tradeoffs",
-						section: "verification"
-					})
+					contentKind: "reading",
+					preserveInstructions: true,
+					content:
+						"First run the correctness gate. Sample timings cannot validate a container that accepts duplicate keys or removes a missing key. For one operation and one input size, sort the five raw batch times. The example times 840, 900, 880, 910, and 870 nanoseconds have median 880. Verify the same calculation for sample 0 in the exported CSV.\n\nCompare one pair with matching size, operation, and units. Change only the insertion order and repeat with the recorded seed and build flags. Report the measured difference for those runs and keep the individual times with the conclusion."
 				},
 				{
 					title: "DSCPP9 Benchmarking and Data-Structure Tradeoffs: Core Project",
