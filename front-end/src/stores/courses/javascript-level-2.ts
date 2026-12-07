@@ -711,6 +711,8 @@ Suppose two rooms charge the same booking fee. In \`function total(hours) { retu
 				},
 				{
 					title: "String Interpolation",
+					contentKind: "reading",
+					preserveInstructions: true,
 					content: `**Concept path:** Template strings make dynamic text easier to read by placing expressions directly inside backticks. This is especially useful when output combines labels, numbers, and calculated values.
 
 With three available seats, the expression seats - 1 evaluates to 2. Surround the text with backticks and place the expression inside a dollar-sign brace pair: \`Seats left: \${seats - 1}\`. The displayed sentence is “Seats left: 2”. Ordinary quotes would leave the dollar sign and braces in the string.
@@ -801,6 +803,8 @@ Suppose an exhibit is open unless it is closed for cleaning. With \`open = true\
 				},
 				{
 					title: "Ternary Operators",
+					contentKind: "reading",
+					preserveInstructions: true,
 					content: `**Concept path:** A ternary expression chooses between two values with \`condition ? valueIfTrue : valueIfFalse\`. It is best for short value selection, not for multi-step behavior.
 
 In \`const label = seats === 1 ? "seat" : "seats"\`, one comparison selects one string. At 1 the label is singular; at 0 and 2 it is plural. Assign the result before rendering so the count and its label use the same value.
@@ -1098,11 +1102,13 @@ Trim text and compare city, school and subject without case differences. Cancel 
 				},
 				{
 					title: "For-In Iterator",
-					content: `**Concept path:** A \`for...in\` loop iterates over an object's property names. It is useful when the exact keys may vary or when an object needs to be displayed without manually listing every property.
+					contentKind: "reading",
+					preserveInstructions: true,
+					content: `**Concept path:** A \`for...in\` loop visits enumerable string keys, including inherited keys. A field report usually needs only the object's own data. Follow the loop with \`const shop = { name: "Grove", seats: 3 }\` and use \`Object.hasOwn(shop, key)\` to select its own fields. The output contains name and seats. Add an open field and predict the third line before rerunning.
 
 **Practice targets:** Print every key and value in a sample object. Add a property and rerun the same loop to prove the display logic adapts. Compare this with looping through an array using \`for...of\`.
 
-**Evidence target:** The loop output includes all current object properties, newly added properties appear without changing the loop body, and array iteration is kept separate from object-key iteration.`
+**Evidence target:** The output contains the object's own enumerable string keys. \`Object.entries(shop)\` also provides key-value pairs for those fields. Use \`for...of\` to read the values from an array.`
 				},
 				{
 					title: "JSM6 Project 2: My Favorite Businesses",
