@@ -422,10 +422,12 @@ test("all original Scratch archives retain upstream bytes and only declared corr
 				"305082197",
 				"328312475",
 				"330724703",
+				"336928836",
 				"341945558",
 				"342645999",
 				"343348430",
 				"348994271",
+				"357453067",
 				"357453262"
 			].includes(original.id)
 		) {
@@ -528,6 +530,7 @@ test("all original Scratch archives retain upstream bytes and only declared corr
 		"328312475",
 		"330724703",
 		"332459692",
+		"336928836",
 		"338501835",
 		"341945558",
 		"342643080",
@@ -535,6 +538,7 @@ test("all original Scratch archives retain upstream bytes and only declared corr
 		"343348430",
 		"348994271",
 		"357452924",
+		"357453067",
 		"357453262"
 	]);
 	if (process.env.SCRATCH_ORIGINAL_BROWSER_PROOF_DIR) {
