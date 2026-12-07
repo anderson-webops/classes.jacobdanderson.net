@@ -7674,8 +7674,13 @@ const usacoBronzeOnDemandPrimaryModules = [
 			},
 			{
 				title: "Stage 5 Mastery Gate",
-				content:
-					"Solve one recent official Bronze problem from an empty file, state why the chosen representation fits the full constraints, and validate every required output component. Use the Modern Bronze Patterns Archive for a diagnosed weakness, then repeat a related problem after at least two days."
+				contentKind: "reading",
+				preserveInstructions: true,
+				content: [
+					"Choose a released official Bronze problem that has not already been solved during this stage. Start from an empty file and write down the largest input, the total bound across cases when applicable, the proposed representation, and its time and storage costs. Identify any count or arithmetic result that could exceed the chosen integer type.",
+					"Before running, predict the result for one smallest legal case and one case that could falsify the approach. For counting, compare against direct enumeration on small inputs, distinguishing distinct answers from ways to select positions. For constructive output, replay the witness and check every constraint in the problem's output format. For multiple test cases, place a difficult case before a small one to check that state resets between cases.",
+					"Keep the first trace, one discrepancy and its correction, and the evidence that the final output meets the full contract. Use the Modern Bronze Patterns Archive for the diagnosed weakness, then repeat a related problem after at least two days. In a shared walkthrough, use the same trace and output checks to explain why the revised solution works."
+				].join("\n\n")
 			}
 		]
 	}),
