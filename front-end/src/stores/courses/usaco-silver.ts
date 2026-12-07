@@ -1633,12 +1633,14 @@ function decorateSilverModule(
 	if (module.title === "Unit 2: DFS, BFS, and Graph Traversal") {
 		curriculum = insertSilverItem(curriculum, coreProjectTitle, {
 			title: "Flood Fill, Trees, and Functional Graphs",
+			contentKind: "reading",
+			preserveInstructions: true,
 			content: [
-				"**Flood fill:** Define legal grid neighbors, mark a cell when it enters the traversal, and record component evidence such as size, perimeter, or label.",
-				"**Trees:** Use the unique-path property, choose a root only when it clarifies parent/child state, and avoid treating an undirected parent edge as a new subtree.",
-				"**Functional graphs:** Every node has one outgoing edge, so each component contains a directed cycle with incoming trees. Track visit state carefully enough to distinguish a new path from an already completed component.",
-				"**Safety:** Choose iterative traversal when recursion depth can exceed the language's safe stack."
-			].join("\n"),
+				"**Flood fill:** Use four-directional neighbors. In the grid below, the component starting at (0, 0) contains three cells. The cell at (1, 3) is a separate component of size one. Mark each cell when it enters the queue so an open cell reached from two directions enters only once.",
+				"```text\n..##\n.##.\n```",
+				"**Trees:** With edges 1–2, 1–3, and 3–4, root the tree at 1. The path from 2 to 4 is 2, 1, 3, 4. During a traversal from 3, skip the edge back to its parent 1 before exploring 4. Record the parent and depth for each vertex.",
+				"**Functional graphs:** With edges 1→2, 2→3, 3→2, and 4→3, the walk from 1 enters the cycle 2→3→2. A later walk from 4 reaches an already processed vertex, so it does not discover another cycle. Distinguish an active walk from processed vertices. Use an iterative walk when recursion depth can exceed the language's call stack."
+			].join("\n\n"),
 			projectLink: USACO_SILVER_GUIDE,
 			learningPath: "core"
 		});
