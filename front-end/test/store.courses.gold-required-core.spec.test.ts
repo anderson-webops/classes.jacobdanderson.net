@@ -1,12 +1,13 @@
 import { createPinia, setActivePinia } from "pinia";
 import { beforeEach, describe, expect, it } from "vitest";
+import { isLessonLearningItem } from "@/modules/courseLessonPresentation";
 import { javaNativeBuildInstructions } from "@/modules/javaNativeBuildInstructions";
 import { pythonIdeModeForCourseResource } from "@/modules/pythonIde";
 import { goldHistoricalProjectKey } from "@/modules/usacoHistoricalPacks";
 import { goldRequiredCorePacks } from "@/modules/usacoRequiredCorePacks";
-import { usacoGoldCourse } from "@/stores/courses/usaco-gold";
 import { useAppStore } from "@/stores/app";
 import { useCoursesStore } from "@/stores/courses";
+import { usacoGoldCourse } from "@/stores/courses/usaco-gold";
 
 describe("required Gold projects and changed-case retries", () => {
 	beforeEach(() => setActivePinia(createPinia()));
@@ -22,7 +23,7 @@ describe("required Gold projects and changed-case retries", () => {
 				module => module.supplementalProjects
 			)
 		).toHaveLength(94);
-		for (const pack of goldRequiredCorePacks)
+		for (const pack of goldRequiredCorePacks) {
 			for (const assignment of pack.assignments) {
 				const module = course.modules.find(
 					module => module.id === assignment.moduleId
@@ -56,11 +57,31 @@ describe("required Gold projects and changed-case retries", () => {
 					expect(item.content).toContain(
 						"Repeating the original sample does not complete this retry"
 					);
-				} else
+				} else {
 					expect(item.content).toContain(
 						"Required implementation checkpoint"
 					);
+				}
 			}
+		}
+	});
+
+	it("keeps the implementation reading and its complete worked example in Learn", async () => {
+		const course = (await useCoursesStore().loadCourseById("usaco-gold"))!;
+		const reading = course.modules
+			.flatMap(module => module.curriculum)
+			.find(
+				item =>
+					item.title ===
+					"Implementation Discipline at Higher Complexity"
+			)!;
+
+		expect(isLessonLearningItem(reading)).toBe(true);
+		expect(reading.content).toContain(
+			"A relaxation preserves the distance"
+		);
+		expect(reading.content).toContain("It goes from infinity to 7 to 5.");
+		expect(reading.content).toContain("its distance remains infinite.");
 	});
 
 	it("withholds references from learners and retains instructor access", async () => {
@@ -71,7 +92,7 @@ describe("required Gold projects and changed-case retries", () => {
 				: null;
 			const course =
 				(await useCoursesStore().loadCourseById("usaco-gold"))!;
-			for (const pack of goldRequiredCorePacks)
+			for (const pack of goldRequiredCorePacks) {
 				for (const assignment of pack.assignments) {
 					const item = course.modules
 						.flatMap(module => [
@@ -79,18 +100,21 @@ describe("required Gold projects and changed-case retries", () => {
 							...module.supplementalProjects
 						])
 						.find(item => item.id === assignment.itemId)!;
-					if (instructor)
+					if (instructor) {
 						expect(item.solutionLink).toBe(
 							`https://github.com/instruction-material/USACO-Gold/tree/${pack.revision}/${pack.folder}/solution`
 						);
-					else expect(item.solutionLink).toBeUndefined();
+					} else {
+						expect(item.solutionLink).toBeUndefined();
+					}
 				}
+			}
 		}
 	});
 
 	it("isolates native keys and refuses lookalike course, role and source bindings", () => {
-		for (const pack of goldRequiredCorePacks)
-			for (const assignment of pack.assignments)
+		for (const pack of goldRequiredCorePacks) {
+			for (const assignment of pack.assignments) {
 				for (const role of ["starter", "reference"] as const) {
 					const base = `usaco-gold:${assignment.itemId}:${role}`;
 					const path = role === "reference" ? "solution" : "starter";
@@ -102,7 +126,7 @@ describe("required Gold projects and changed-case retries", () => {
 							role,
 							source
 						)
-					).toBe(base + ":native-java");
+					).toBe(`${base}:native-java`);
 					expect(
 						goldHistoricalProjectKey(
 							"usaco-gold",
@@ -125,7 +149,7 @@ describe("required Gold projects and changed-case retries", () => {
 					expect(
 						pythonIdeModeForCourseResource("usaco-gold", source)
 					).toBe("java");
-					for (const key of [base, base + ":native-java"]) {
+					for (const key of [base, `${base}:native-java`]) {
 						const lines = javaNativeBuildInstructions(key)!;
 						expect(Array.isArray(lines)).toBe(true);
 						expect(lines.every(line => line.length > 1)).toBe(true);
@@ -135,13 +159,15 @@ describe("required Gold projects and changed-case retries", () => {
 						expect(lines.join("\n")).toContain(pack.input);
 					}
 					for (const key of [
-						base + ":cpp",
-						base + ":native-java:extra",
+						`${base}:cpp`,
+						`${base}:native-java:extra`,
 						base.replace("usaco-gold:", "java:"),
 						base.replace(`:${role}`, ":unknown")
 					])
 						expect(javaNativeBuildInstructions(key)).toBeNull();
 				}
+			}
+		}
 		expect(
 			javaNativeBuildInstructions("java-level-1:ordinary:starter")
 		).toBeNull();

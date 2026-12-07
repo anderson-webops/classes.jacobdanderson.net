@@ -37,21 +37,29 @@ const usacoGoldSourceCourse: RawCourse = {
 			curriculum: [
 				{
 					title: "Gold as Algorithmic Structure",
+					contentKind: "reading",
+					preserveInstructions: true,
 					content:
 						"Two questions separate the method from the story. What information about earlier work is still needed? Which operation on that information repeats? A prefix sum answers a fixed range sum in constant time after linear setup. A Fenwick tree stores partial sums so that an update and a prefix query both take logarithmic time. A shortest-path algorithm stores a best known distance per vertex instead of enumerating complete routes.\n\nSuppose an array is [2, 5, 1, 4]. The sum of the second through fourth entries is 10. A prefix table gives 12 − 2 = 10. After adding 3 to the second entry, the answer is 13, but a fixed prefix table has to repair every later prefix. Choose a fixed prefix table for a read-only array and a Fenwick tree when updates and queries interleave."
 				},
 				{
 					title: "Implementation Discipline at Higher Complexity",
+					contentKind: "reading",
+					preserveInstructions: true,
 					content:
 						"Separate the input contract, the algorithm, and the reported result. At each boundary, record one observable fact. A weighted edge has valid endpoints and the required weight sign. A relaxation preserves the distance of any unchanged vertex. An unreachable vertex is reported according to the output contract.\n\nFor edges A→B of weight 7, A→C of weight 2, and C→B of weight 3, record the sequence of best known distances to B. It goes from infinity to 7 to 5. A priority queue can still contain the old entry for distance 7. Compare the popped value with the current stored distance before processing its edges. Add an isolated vertex and verify that its distance remains infinite."
 				},
 				{
 					title: "From Pattern Recognition to Proof Sketches",
+					contentKind: "reading",
+					preserveInstructions: true,
 					content:
 						"A proof sketch states what stays true, why it is true initially, how one step preserves it, and what the final state implies. Include the assumptions needed for the step.\n\nFor the shortest-path example, the next unsettled vertex with the smallest tentative distance is C at distance 2. Consider a route through a different unsettled vertex. At the first edge from a settled vertex to an unsettled one, relaxation has already recorded a tentative distance no greater than the route’s length to that point. Every unsettled tentative distance is at least 2, and nonnegative edges cannot shorten the remaining route. This is the reason the chosen distance is final in Dijkstra’s algorithm. A negative edge invalidates this step."
 				},
 				{
 					title: "Read Constraints as Design Signals",
+					contentKind: "reading",
+					preserveInstructions: true,
 					content:
 						"Write the maximum sizes and estimate how many states, transitions, or queries the algorithm must process. Compare operation counts and memory before choosing an implementation. Also check numeric bounds separately from the time bound.\n\nWith N = 200,000, visiting every unordered pair takes 19,999,900,000 iterations. Sorting and then scanning takes O(N log N) comparisons and a linear pass. A sum of 200,000 values of 1,000,000,000 can reach 200,000,000,000,000, which fits a signed 64-bit integer and exceeds a signed 32-bit integer."
 				},
@@ -112,21 +120,29 @@ const usacoGoldSourceCourse: RawCourse = {
 			curriculum: [
 				{
 					title: "State Design and Recurrence Thinking",
+					contentKind: "reading",
+					preserveInstructions: true,
 					content:
 						"For a 0–1 knapsack, define dp[i][c] as the best value obtainable using the first i items with capacity at most c. The state records the item boundary and the capacity allowed in that subproblem. Assume positive item weights and permit selecting no items.\n\nFor one item of weight 2 and value 3, dp[1][1] is 0 and dp[1][2] is 3. With a second item of weight 3 and value 4, dp[2][4] is 4, since the two items together weigh 5. dp[2][5] is 7. These cases check the meaning of capacity and the rule that each item can be taken once."
 				},
 				{
 					title: "Transitions, Base Cases, and Ordering",
+					contentKind: "reading",
+					preserveInstructions: true,
 					content:
 						"Start with dp[0][c] = 0 for every capacity. For an item of weight w and value v, skipping it gives dp[i−1][c]. If c ≥ w, taking it gives dp[i−1][c−w] + v. Store the larger feasible value. Both choices read the previous row, so compute the rows in item order.\n\nFor the two items from the previous reading, evaluate capacity 5 on the second row. Skipping the second item gives 3. Taking it leaves capacity 2 for the first item and gives 3 + 4 = 7. At capacity 4, taking it leaves capacity 1 and yields 0 + 4 = 4."
 				},
 				{
 					title: "Space and Time Tradeoffs",
+					contentKind: "reading",
+					preserveInstructions: true,
 					content:
 						"With N items and capacity C, filling the knapsack table takes O(NC) time and O(NC) space. Keeping only the previous and current rows uses O(C) space. A one-row version also uses O(C) space when capacities are visited in descending order. The smaller capacity read by the take branch then still belongs to the previous item.\n\nWith a single item of weight 2 and value 3 and capacity 4, an ascending update first sets dp[2] to 3 and then reuses it to set dp[4] to 6. Descending order gives the correct result 3. If an assignment also asks for the chosen items, the final one-row table alone does not retain every decision. Keep the choices or reconstruct them with a method that preserves enough history."
 				},
 				{
 					title: "Recognize DP in the Wild",
+					contentKind: "reading",
+					preserveInstructions: true,
 					content:
 						"A useful DP state makes future choices independent of the details it omits. The last two values suffice for Fibonacci. Knapsack needs an item boundary and capacity. In Teamwork, the best score for a prefix suffices once the position and size of the next group are fixed.\n\nFor skills [1, 10, 1] with groups of at most two, score each group as its size times its maximum. The best score for the first two skills is 20. At the third skill, a final group of size one yields 20 + 1 = 21. A final group of size two yields 1 + 2 × 10 = 21. Trace both splits and explain why no other final group length is allowed."
 				},
@@ -188,21 +204,29 @@ const usacoGoldSourceCourse: RawCourse = {
 			curriculum: [
 				{
 					title: "Weighted Graph Modeling",
+					contentKind: "reading",
+					preserveInstructions: true,
 					content:
 						"A node represents a state from which the same moves are possible. An edge is one legal move, and its weight is the cost incurred by taking it. In a travel graph, a one-way road creates one directed edge. A bidirectional road creates two, and the two costs can differ. An adjacency list stores only the legal outgoing edges.\n\nWith A→B costing 4 and B→C costing 3, A reaches C with cost 7 while C cannot return to A using these edges. If the price of leaving B depends on whether a discount has been used, use nodes (location, discount status). A distance for B alone would combine two states with different options."
 				},
 				{
 					title: "Dijkstra's Algorithm and Relaxation",
+					contentKind: "reading",
+					preserveInstructions: true,
 					content:
 						"Set the source distance to zero and all others to infinity. Repeatedly pop the smallest recorded distance. If it differs from the current distance for that vertex, the entry is stale. Otherwise, for each edge u→v of cost w, replace d[v] with d[u] + w when the candidate is smaller, and push the improved entry. The algorithm assumes nonnegative edge weights.\n\nFor A→B of cost 8, A→C of cost 2, and C→B of cost 3, processing A adds (8,B) and (2,C). Processing C improves B to 5. The heap later pops (8,B), which is skipped because d[B] is already 5. A vertex with no route from A stays at infinity."
 				},
 				{
 					title: "Use Distance Information Strategically",
+					contentKind: "reading",
+					preserveInstructions: true,
 					content:
 						"A shortest-path array can be an intermediate result. To minimize the cost of traveling from S to T through a checkpoint in a directed graph, compute distances from S in the original graph and distances from T in the reversed graph. The latter gives the original cost from each vertex to T.\n\nIf reaching P costs 3 and P→T costs 9, the route through P costs 12. If reaching Q costs 6 and Q→T costs 2, the route through Q costs 8. Ignore a checkpoint with an infinite value on either side. Explain why the best path via a fixed checkpoint can use a shortest route on each side."
 				},
 				{
 					title: "Be Explicit about Complexity",
+					contentKind: "reading",
+					preserveInstructions: true,
 					content:
 						"Count graph construction, the search, and any later passes separately. An adjacency list for a graph with V vertices and E directed edges uses O(V+E) storage. With duplicate heap entries, a successful relaxation can push a new entry, so there are O(E+1) pushes and pops in the search.\n\nThe heap can hold O(E+1) entries. A bound for this implementation is O(V+E+(E+1) log(E+2)) time and O(V+E) space. For a simple graph, log E is O(log V). A second Dijkstra run doubles the search work without changing its asymptotic order."
 				},
@@ -271,21 +295,29 @@ const usacoGoldSourceCourse: RawCourse = {
 			curriculum: [
 				{
 					title: "Minimum Spanning Tree Intuition",
+					contentKind: "reading",
+					preserveInstructions: true,
 					content:
 						"A spanning tree connects every vertex of an undirected graph and has no cycles. Among spanning trees, an MST minimizes the sum of its selected edge weights. The path between two specific vertices in that tree need not minimize their travel cost in the original graph.\n\nIn a triangle with edges AB = 2, BC = 2, and AC = 3, the MST uses AB and BC at total cost 4. It reaches C from A along a cost-4 path, while the direct edge AC costs 3. If the input graph is disconnected, the analogous result is a minimum spanning forest."
 				},
 				{
 					title: "Disjoint Set Union as a Connectivity Tool",
+					contentKind: "reading",
+					preserveInstructions: true,
 					content:
 						"Initially every vertex is its own component. The find operation identifies a component's representative. Union joins two components whose representatives differ. Path compression makes nodes encountered by find point closer to the root. Union by size attaches the smaller component to the larger one.\n\nAfter connecting A with B and C with D, A and D have different representatives. Adding B–C joins the components, which makes A and D connected even without a direct edge. In Kruskal's algorithm, an edge within one existing component would create a cycle and is skipped."
 				},
 				{
 					title: "Edge Ordering and Greedy Validity",
+					contentKind: "reading",
+					preserveInstructions: true,
 					content:
 						"A cut partitions the vertices into two sets. If the cut separates one component of the current forest from the rest, no chosen edge crosses it. A minimum-weight edge crossing the cut is safe to add.\n\nTo see why, start with an MST containing the current forest. If it lacks the chosen edge, add that edge and find the resulting cycle. The cycle includes another crossing edge outside the forest. Replacing that edge keeps a spanning tree and cannot increase the cost. Equal weights may give several valid MSTs."
 				},
 				{
 					title: "Connectivity Problems beyond the Template",
+					contentKind: "reading",
+					preserveInstructions: true,
 					content:
 						"When queries ask about connectivity at different minimum edge weights, sort edges and queries by decreasing threshold. Add each edge once, as soon as its weight meets the current threshold. DSU then answers queries against exactly the permitted edges.\n\nFor A–B of weight 7 and B–C of weight 4, A is connected to B at threshold 5, while C is separate. At threshold 4 both edges qualify. Process edges whose weight equals the threshold before answering that query. Restore the original query order in the output."
 				},
@@ -339,21 +371,29 @@ const usacoGoldSourceCourse: RawCourse = {
 			curriculum: [
 				{
 					title: "Prefix Structure beyond Simple Arrays",
+					contentKind: "reading",
+					preserveInstructions: true,
 					content:
 						"Let P[0] = 0 and P[i] equal the sum of the first i values. With one-based positions, the inclusive range from l to r is P[r] − P[l−1]. This uses O(N) preprocessing and O(1) per query when the values stay fixed.\n\nFor [2, 5, 1, 4], P is [0, 2, 7, 8, 12] and the range [2, 4] sums to 10. Updating position 2 affects P[2], P[3], and P[4]. A Fenwick tree maintains range sums when point updates and sum queries interleave."
 				},
 				{
 					title: "Fenwick Tree Mechanics",
+					contentKind: "reading",
+					preserveInstructions: true,
 					content:
 						"Using one-based indices, lowbit(i) = i & −i gives the length of the sum stored at index i. That node covers [i − lowbit(i) + 1, i]. To query a prefix, add the current node and subtract its low bit until the index reaches zero. For a point update, add the delta to the current node and advance by its low bit until the index exceeds N.\n\nFor prefix 7 the query visits 7, 6, then 4. Their ranges are [7,7], [5,6], and [1,4]. Updating index 3 visits 3, 4, and 8 when N is at least 8. A zero index has no positive low bit, so the update routine must start at index 1 or above."
 				},
 				{
 					title: "Ordering Problems with Hidden Statistics",
+					contentKind: "reading",
+					preserveInstructions: true,
 					content:
 						"An inversion is a pair i < j with a[i] > a[j]. Coordinate compression maps equal values to the same rank. Scan left to right and store counts of earlier ranks in a Fenwick tree. For the current rank r, the number of earlier values strictly greater is the number already seen minus the inclusive prefix count through r.\n\nFor [3, 1, 3, 2], the contributions are 0, 1, 0, and 2, for a total of 3. The earlier 3 is equal to the later 3 and contributes no inversion to that step. Using a prefix through r−1 would incorrectly count that tie."
 				},
 				{
 					title: "Choose the Smallest Structure that Works",
+					contentKind: "reading",
+					preserveInstructions: true,
 					content:
 						"Choose a structure by the operations the problem actually needs. A fixed sum query suits prefix sums. Point additions with range sums suit a Fenwick tree. Range minima with point changes suit a segment tree that combines child minima. An offline sweep can sometimes answer all queries with a sort and scan when earlier answers do not affect later inputs.\n\nFor [8, 2, 6], the range minimum is 2. After replacing the 2 with 9, the minimum is 6. Subtracting two prefix minima cannot recover an arbitrary range minimum because the smaller value discarded the information about later values. A segment tree keeps disjoint ranges that can be recombined."
 				},
@@ -421,21 +461,29 @@ const usacoGoldSourceCourse: RawCourse = {
 			curriculum: [
 				{
 					title: "Model the Right Nodes, Not the Obvious Ones",
+					contentKind: "reading",
+					preserveInstructions: true,
 					content:
 						"For a grid route with one wall break, model each state as (row, column, breaks used). A move to an open cell preserves the last coordinate. A move into a wall increases it by one and is available only when no break has been used.\n\nTwo paths can reach the same open cell, one with the break available and one without. If a later route reaches a second wall, those two states have different continuations. A visited flag per cell would lose that difference. Breaks used can be 0 or 1, so the graph has at most twice as many states as grid cells."
 				},
 				{
 					title: "Combine Structure with Optimization",
+					contentKind: "reading",
+					preserveInstructions: true,
 					content:
 						"A feasibility test can support binary search when turning the limit upward never makes a feasible instance infeasible. For a route that minimizes the maximum edge weight, test a threshold by keeping edges whose weights are at most the threshold and checking reachability.\n\nA route with edges 4 and 7 is feasible at threshold 7 and above. A second route with edges 6 and 6 is feasible at 6 and therefore has the better bottleneck, even though its sum is larger. Sort the distinct possible edge weights or search a bounded numeric interval. State how to detect that no route exists."
 				},
 				{
 					title: "Keep Spatial Reasoning Precise",
+					contentKind: "reading",
+					preserveInstructions: true,
 					content:
 						"Fix the coordinate frame and decide whether touching counts. For closed axis-aligned rectangles, the x intervals overlap when max(left edges) ≤ min(right edges), and the y intervals must overlap too. For overlap with positive area, use strict inequality in both tests.\n\nThe rectangles [0,2] × [0,2] and [2,3] × [1,3] share a vertical segment at x = 2 and have zero overlap area. Include that boundary case, a strictly separated case, and a contained rectangle before using the test inside a larger algorithm."
 				},
 				{
 					title: "Know When the Model Is the Real Challenge",
+					contentKind: "reading",
+					preserveInstructions: true,
 					content:
 						"Test a model by translating legal actions in both directions. Each legal action sequence should map to a path in the model; each allowed path should map back to a legal action sequence with the same cost. The second direction rules out shortcuts invented by the model.\n\nIf moving into a cell requires a key found earlier, a graph that connects every pair of adjacent open cells invents paths through locked doors. Add key possession to the state and include the state change when the path reaches the key. Then review a tiny map where the shortest geometric route is still illegal."
 				},
@@ -489,21 +537,29 @@ const usacoGoldSourceCourse: RawCourse = {
 			curriculum: [
 				{
 					title: "DP beyond the First Table",
+					contentKind: "reading",
+					preserveInstructions: true,
 					content:
 						"A state sometimes needs another dimension because identical locations can have different futures. In a trip with a time-dependent penalty, define dp[t][v] as the greatest reward on reaching v after exactly t steps. Keep unreachable states separate from states with zero reward, then apply the penalty to eligible ending states.\n\nSuppose the only trips from a start back to itself take two or four steps, with rewards 12 and 20. If the final objective subtracts t², the scores are 8 and 4. Keep both time layers until the objective is evaluated. Choosing the higher raw reward first gives the wrong answer."
 				},
 				{
 					title: "Count Carefully, Mod Carefully",
+					contentKind: "reading",
+					preserveInstructions: true,
 					content:
 						"Define each counted object and a rule that assigns it to one transition. In grid path counting, every path into an interior cell ends with a step from above or from the left. These cases are disjoint, so their counts can be added, with the start initialized to one empty path.\n\nFrom the upper left to the lower right of a 3×3 grid, two right moves and two down moves give six paths. Blocking the center removes four, leaving two. When the problem asks for an answer modulo M, reduce each addition modulo M. Reducing counts preserves the final residue and cannot be used to infer reachability."
 				},
 				{
 					title: "Blend Math Insight with Algorithm Design",
+					contentKind: "reading",
+					preserveInstructions: true,
 					content:
 						"Use the mathematical description to see which choices are equivalent. The number of unordered pairs of N items is N(N−1)/2 because every ordered pair of distinct items is counted twice. With groups of equal labels, pairs from the same group can be subtracted to obtain the number of pairs with different labels.\n\nFor labels A, A, B, C, there are six total unordered pairs and one pair with both labels A, leaving five. A frequency table computes the same-label counts without enumerating pairs. Accumulate products in a type wide enough for the maximum frequency."
 				},
 				{
 					title: "Explain the Transition in Words",
+					contentKind: "reading",
+					preserveInstructions: true,
 					content:
 						"Describe the state and the transition as one sentence with a checkable claim. In Teamwork, the best score for the first i students comes from choosing the last group length g, adding its score to the best score for the first i−g students, and maximizing over legal g.\n\nThe sentence explains why a prefix table works: each group is a consecutive block and shares no students with the earlier prefix. It also gives a test for g = 1 and for a prefix shorter than the group limit. If groups could skip students, this prefix recurrence would need a different model."
 				},
@@ -567,21 +623,29 @@ const usacoGoldSourceCourse: RawCourse = {
 			curriculum: [
 				{
 					title: "Mix Families on Purpose",
+					contentKind: "reading",
+					preserveInstructions: true,
 					content:
 						"Before solving a mixed set, classify by the facts that change. Repeated choices over ordered subproblems suggest DP. Cheapest travel through a static weighted graph suggests shortest paths. Repeated point updates with range sums suggest a range structure. The statement's setting can be the same for all three.\n\nCompare three questions about farms: choose a sequence of contiguous training groups, find the cheapest route between two barns, and maintain the total grain across an interval while stores change. Name the state or query for each, then identify one alternative that cannot handle its required operation efficiently."
 				},
 				{
 					title: "Write Proof Sketches and Design Notes",
+					contentKind: "reading",
+					preserveInstructions: true,
 					content:
 						"A short design note contains the state or invariant, a correctness argument, the cost, and one case that would expose a wrong implementation. In a proof for a DP recurrence, explain why every valid solution belongs to a listed case and why combining valid parts produces a valid solution.\n\nFor a 0–1 item, the cases are skip and take. A take uses the previous item row, so no item can be counted twice. A single item of weight 2 and value 3 with capacity 4 checks the invariant: the result is 3. A result of 6 indicates that the current row was reused."
 				},
 				{
 					title: "Identify Personal Strengths and Gaps",
+					contentKind: "reading",
+					preserveInstructions: true,
 					content:
 						"Record where a solution first failed: choosing a model, deriving a transition, analyzing cost, or implementing a correct plan. Use the earliest failure to select the next exercise. An implementation error and a wrong algorithm require different practice.\n\nIf a shortest-path program matches ordinary examples but prints zero for an isolated node, the model may be sound and the output contract needs attention. If a solution for a graph with negative edges finalizes a distance too soon, the algorithm's assumptions failed. Save one small failing fixture, explain the cause, and rerun it after the repair."
 				},
 				{
 					title: "Prepare for Independent Gold and Beyond",
+					contentKind: "reading",
+					preserveInstructions: true,
 					content:
 						"Use a fixed review cycle after each practice attempt. Keep the first explanation and its test case, repair the earliest wrong step, and solve a changed case later from the contract alone. The changed case tests transfer more directly than copying the repaired code.\n\nA useful sequence is to solve one timed problem, write a short proof or recurrence, compare against a reference, and then change one condition. For example, allow point updates in a formerly static range-sum task. Explain which part of the original method still holds and which structure needs to change."
 				},
