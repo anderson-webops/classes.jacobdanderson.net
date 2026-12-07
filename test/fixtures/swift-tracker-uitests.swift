@@ -129,11 +129,11 @@ final class TrackerUITests: XCTestCase {
             let delete = button("Delete", in: app)
             XCTAssertTrue(delete.waitForExistence(timeout: 5))
             delete.tap()
-            let removed = XCTNSPredicateExpectation(
-                predicate: NSPredicate(format: "exists == false"), object: row)
-            XCTAssertEqual(XCTWaiter.wait(for: [removed], timeout: 5), .completed,
-                           "The deleted item must leave the visible list")
-            XCTAssertFalse(button("Edit " + savedTitle, in: app).exists)
+            // SwiftUI may keep the row in the accessibility tree until its swipe animation settles.
+            let deletedRow = button("Edit " + savedTitle, in: app)
+            XCTAssertTrue(deletedRow.waitForNonExistence(timeout: 20),
+                          "The deleted item must leave the visible list")
+            XCTAssertFalse(deletedRow.exists)
             if persistence { XCTAssertTrue(app.staticTexts["No items"].waitForExistence(timeout: 5)) }
         }
         app.terminate()
