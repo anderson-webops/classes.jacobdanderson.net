@@ -82,6 +82,9 @@ import {
 	assemblySyscallWriteTraceReading
 } from "./assemblySyscallProjectReading";
 
+const registerTraceRecord =
+	"Each trace row includes the instruction address, the selected register or memory value before the instruction, the value after the instruction, and any branch, call, or return that changed control flow.";
+
 const assemblySourceCourse: RawCourse = {
 	name: "Assembly",
 	modules: [
@@ -134,8 +137,12 @@ const assemblySourceCourse: RawCourse = {
 			supplementalProjects: [
 				{
 					title: "Register-Trace Worksheet: Setup and Tooling",
-					content:
-						"Use a focused trace worksheet for setup and tooling that records the key registers, flag changes, memory addresses, and one plain-language explanation of why the control flow moved the way it did. Focus especially on toolchain identity, architecture choice, and why x86-64 is the starting point for the course so the worksheet narrates instruction flow rather than only skimming mnemonics. A complete entry records the instruction address, the value before the instruction, the value after the instruction, and the evidence that explains the next branch, call, or return.",
+					preserveInstructions: true,
+					content: [
+						"Use the completed Build and Trace a Linux x86-64 Function attempt. Record the Linux target and the compiler and debugger versions. At the first `transform_value` call, predict the result for EDI = 0, then step until EAX holds 5. Check the saved return address at `$rsp` before stepping through `ret`.",
+						"Record the input, result and observed return destination. Repeat with input 3 and explain why the result is 11. In a guided session, pause before the calculation and the return to predict the next state.",
+						registerTraceRecord
+					].join("\n\n"),
 					projectLink:
 						"https://github.com/instruction-material/Assembly/blob/117e34fb8ff90c2046da71090c37e7b45ef20624/ASM-04-asm0-setup-and-tooling/README.md"
 				},
@@ -273,8 +280,12 @@ const assemblySourceCourse: RawCourse = {
 			supplementalProjects: [
 				{
 					title: "Register-Trace Worksheet: Registers and Data Movement",
-					content:
-						"Use a focused trace worksheet for registers and data movement that records the key registers, flag changes, memory addresses, and one plain-language explanation of why the control flow moved the way it did. Focus especially on which register holds each live value and how width changes alter the interpretation so the worksheet narrates instruction flow rather than only skimming mnemonics. A complete entry records the instruction address, the value before the instruction, the value after the instruction, and the evidence that explains the next branch, call, or return.",
+					preserveInstructions: true,
+					content: [
+						"Use the completed Integer Calculator attempt. At `asm_eval_expression`, compare the default `12 + 5` call with the explicit `'+' 4294967308 5` case from the project. In the explicit run, continue through the readiness calls until RDI holds 4294967308. Record RDI, RSI and DL at entry and RAX before return.",
+						"The two expected results are 17 and 4294967313. Predict what would happen if an instruction copied only the low 32 bits of the larger input. Identify the operand width that preserves bit 32.",
+						registerTraceRecord
+					].join("\n\n"),
 					projectLink:
 						"https://github.com/instruction-material/Assembly/blob/37756ab58d42d47a3ae1449950125f444691273f/ASM1-Integer-Calculator/README.md"
 				},
@@ -403,8 +414,12 @@ const assemblySourceCourse: RawCourse = {
 			supplementalProjects: [
 				{
 					title: "Register-Trace Worksheet: Branching and Loops",
-					content:
-						"Use a focused trace worksheet for branching and loops that records the key registers, flag changes, memory addresses, and one plain-language explanation of why the control flow moved the way it did. Focus especially on loop counters, branch conditions, and which instruction actually decides whether the next iteration runs so the worksheet narrates instruction flow rather than only skimming mnemonics. A complete entry records the instruction address, the value before the instruction, the value after the instruction, and the evidence that explains the next branch, call, or return.",
+					preserveInstructions: true,
+					content: [
+						"Use the completed Array Sum and Search Routines attempt. In `asm_find_first_ge`, trace the default search for threshold 18. Record the index, load address relative to the array base, loaded value, comparison and chosen branch for each iteration through the first match.",
+						"The values 12, −4 and 7 fail before 19 matches at index 3. Repeat for threshold 20, which returns −1. Explain which branch skips a load at the end and why the later 19 cannot replace the first match.",
+						registerTraceRecord
+					].join("\n\n"),
 					projectLink:
 						"https://github.com/instruction-material/Assembly/blob/4e82e4d5f02067a830f92c19e148d0822220ffe9/ASM2-Array-Sum-and-Search/README.md"
 				},
@@ -483,8 +498,12 @@ const assemblySourceCourse: RawCourse = {
 			supplementalProjects: [
 				{
 					title: "Register-Trace Worksheet: The Stack and Function Calls",
-					content:
-						"Use a focused trace worksheet for the stack and function calls that records the key registers, flag changes, memory addresses, and one plain-language explanation of why the control flow moved the way it did. Focus especially on return addresses, saved registers, and why the stack pointer moves when a function prepares for another call so the worksheet narrates instruction flow rather than only skimming mnemonics. A complete entry records the instruction address, the value before the instruction, the value after the instruction, and the evidence that explains the next branch, call, or return.",
+					preserveInstructions: true,
+					content: [
+						"Use the completed stack project. Break at the first instruction of `stack_leaf`, before any stack adjustment. For the first nested call, predict RDI = 3 and `rsp & 15` = 8. Record both registers, the return address at `$rsp` and the instruction reached after the leaf returns 11.",
+						"Follow both calls in `stack_pair` and compare RSP at its entry with RSP just before its final return. Record where the first result survives the second call and explain how the frame restores RBX and R12.",
+						registerTraceRecord
+					].join("\n\n"),
 					projectLink:
 						"https://github.com/instruction-material/Assembly/blob/005e375894ade846a1077e96d4880faea680aed8/ASM-07-unit-5-the-stack-and-function-calls/README.md"
 				},
@@ -555,8 +574,12 @@ const assemblySourceCourse: RawCourse = {
 			supplementalProjects: [
 				{
 					title: "Register-Trace Worksheet: Calling Conventions and ABI",
-					content:
-						"Use a focused trace worksheet for calling conventions and abi that records the key registers, flag changes, memory addresses, and one plain-language explanation of why the control flow moved the way it did. Focus especially on argument registers, preserved registers, and what must be restored before returning so the worksheet narrates instruction flow rather than only skimming mnemonics. A complete entry records the instruction address, the value before the instruction, the value after the instruction, and the evidence that explains the next branch, call, or return.",
+					preserveInstructions: true,
+					content: [
+						"Use the completed Call a C Helper from Assembly attempt. Break at `*clamp_to_range` so the entry is observed before the C prologue. Predict the first call’s arguments (48, −20, 40) in RDI, RSI and RDX and its return value (40) in RAX. Check that `rsp & 15` is 8 at entry.",
+						"Record which instruction supplies each helper argument, the call’s return destination and how the calling routine restores the stack. Compare those observations with the five incoming arguments to `asm_scaled_clamped_sum`: the call reuses several registers with different values.",
+						registerTraceRecord
+					].join("\n\n"),
 					projectLink:
 						"https://github.com/instruction-material/Assembly/blob/4519a6ecbdb0dc6e932932a8af50a24f2449c8ef/ASM4-Call-C-Helper-from-Assembly/README.md"
 				},
@@ -627,8 +650,12 @@ const assemblySourceCourse: RawCourse = {
 			supplementalProjects: [
 				{
 					title: "Register-Trace Worksheet: Memory Addressing and Data Structures",
-					content:
-						"Use a focused trace worksheet for memory addressing and data structures that records the key registers, flag changes, memory addresses, and one plain-language explanation of why the control flow moved the way it did. Focus especially on address formulas, stop conditions, and where each byte load or store lands in memory so the worksheet narrates instruction flow rather than only skimming mnemonics. A complete entry records the instruction address, the value before the instruction, the value after the instruction, and the evidence that explains the next branch, call, or return.",
+					preserveInstructions: true,
+					content: [
+						"Use the completed String Length and Copy Routines attempt. Break at `asm_strlcpy_simple` with capacity 6 as shown in the project. Save the source and destination bases. Predict the last character write, the terminator write and the returned source length.",
+						"The project fixture writes `assem` followed by NUL, and returns 8. Record the source index and destination address at the final character write and the terminator write. Show where source reads continue after the destination stops accepting characters.",
+						registerTraceRecord
+					].join("\n\n"),
 					projectLink:
 						"https://github.com/instruction-material/Assembly/blob/3d66cd9cd20139f8176098475193b791edd2bcd8/ASM3-String-Length-and-Copy/README.md"
 				},
@@ -1005,8 +1032,12 @@ const assemblySourceCourse: RawCourse = {
 			supplementalProjects: [
 				{
 					title: "Register-Trace Worksheet: Security and Reliability Visibility",
-					content:
-						"Use a focused trace worksheet for security and reliability visibility that records the key registers, flag changes, memory addresses, and one plain-language explanation of why the control flow moved the way it did. Focus especially on where the hardening or bug evidence appears around the function and what that reveals about runtime behavior so the worksheet narrates instruction flow rather than only skimming mnemonics. A complete entry records the instruction address, the value before the instruction, the value after the instruction, and the evidence that explains the next branch, call, or return.",
+					preserveInstructions: true,
+					content: [
+						"Use the course-owned toy program in Reverse-Engineer a Toy Program Back into Pseudocode. At the first `mystery_score` readiness call, predict what happens to input −9 at the sign decision. Record the argument register, the instruction that changes the working value to 9 and the branch used for the odd case. Confirm the returned value 23.",
+						"Use the instruction addresses and the before/after values to explain the path in pseudocode. Check the prediction on a second project fixture, and label any inference that the recorded trace alone leaves uncertain.",
+						registerTraceRecord
+					].join("\n\n"),
 					projectLink:
 						"https://github.com/instruction-material/Assembly/blob/8856f11c649863d5eee9914658c11cfb801ead4b/ASM6-Reverse-Engineering-Toy-Program/README.md"
 				},
