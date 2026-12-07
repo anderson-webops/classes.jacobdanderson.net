@@ -756,14 +756,14 @@ export const pyGamesCourse: RawCourse = hideBroadPyGamesRootPairs({
 - Process keyboard input for movement and jumping.
 - Move the alien by its speeds.
 - Move the platform and bounce it within its limits.
-- Handle platform collision by setting \`alien.bottom\` to the platform's top, \`alien.yspeed = 0\`, and \`alien.onground = True\`.
+- Land only if the alien is moving down, overlaps the platform horizontally, and its feet cross the top from above. On landing, set \`alien.bottom\` to the platform's top, \`alien.yspeed = 0\`, and \`alien.onground = True\`.
 - Wrap gameplay logic in \`if not lose:\` so movement stops when the game is over.
-- Increase platform speed over time.
+- Increase platform speed over time. If the platform shrinks, keep its width at least 20 pixels, as in the reference.
 - Set \`lose = True\` if the alien falls off the bottom of the screen.
 
 **Draw loop:** Draw the alien, platform, and score while the game is active. When \`lose\` is true, show the final score and a clear "Game Over" message.
 
-**Completion checks:** The platform speed ramps up over time, the alien can land and jump correctly, the score reflects survival time, and the game-over state stops normal movement.`,
+**Completion checks:** The platform speed ramps up over time, the alien can land from above and pass through from below, the score reflects survival time, and the game-over state stops normal movement.`,
 					projectLink:
 						"https://github.com/instruction-material/PyGames/tree/main",
 					solutionLink:
@@ -809,7 +809,7 @@ export const pyGamesCourse: RawCourse = hideBroadPyGamesRootPairs({
 - Add dynamic motion attributes to selected platforms.
 - Add \`update()\` logic so moving platforms stay within their limits.
 - Add an alien Actor that can walk and jump on platforms.
-- Reset the alien to the start when it falls off the screen.
+- Reset the alien to the start when it falls off the screen. Clear both velocities and the grounded flag so the next frame starts from rest.
 - Add a diamond Actor using the \`"diamond_s"\` image at the goal location.
 
 **Win state:** Create a global \`gameOver\` flag initially set to false and another variable to track whether the diamond has been collected. When the alien touches the diamond, set \`gameOver\` to true, hide the diamond, and display a "You Win" message instead of the regular game view.
@@ -828,7 +828,7 @@ export const pyGamesCourse: RawCourse = hideBroadPyGamesRootPairs({
 
 **Platform setup:**
 - Start with an empty \`platforms\` list.
-- Use a loop to create 10 \`ZRect\` platforms at random horizontal positions.
+- Use a loop to create 10 \`ZRect\` platforms at random horizontal positions. A platform's left edge can range from 0 through WIDTH minus its width.
 - Give each platform dynamic attributes such as \`yspeed\` and \`color\`.
 - Store color as an RGB tuple, such as \`(r, g, b)\`.
 - Append each platform to \`platforms\`.
@@ -838,7 +838,7 @@ export const pyGamesCourse: RawCourse = hideBroadPyGamesRootPairs({
 - Add an alien Actor that moves left and right.
 - Apply gravity so the alien falls when unsupported.
 - In \`update()\`, move each platform downward by \`yspeed\`.
-- When a platform goes below the bottom edge, send it back to the top with a new random x-position.
+- When a platform goes below the bottom edge, put its bottom at 0 and choose a new left edge using the same bounds.
 - When the alien lands on a platform, set its vertical speed to a negative value so it bounces upward.
 
 **Game-over behavior:** Create a global \`gameOver\` flag. When true, stop motion and show a "Game Over" message in \`draw()\`.

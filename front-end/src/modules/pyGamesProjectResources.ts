@@ -2,6 +2,9 @@ import { parseGitHubResource } from "./codePreview";
 
 export const pyGamesSourceRevision = "abc7a6c6cb9bc991b37ca6eb239f3d418185b09f";
 const projectRevisions: Partial<Record<string, string>> = {
+	"PyG6-Falling-Jump.py": "a68b3d8fde1f64eb82ccb3df2c27228cd00a3b92",
+	"PyG6-Platformer-Game.py": "a68b3d8fde1f64eb82ccb3df2c27228cd00a3b92",
+	"PyG6-Stay-on-the-Platform.py": "a68b3d8fde1f64eb82ccb3df2c27228cd00a3b92",
 	"PyG5-Golf.py": "965e5319fb95bff5d4284bb8bc17bcb53d1085ca",
 	"PyG3-Light-Control.py": "eb614774e47fe64a1e06e7a8a3b495f35c0999a0",
 	"PyG9-Shark-Chase.py": "92aad717b5f21ad138b1261ad72801628b1b7cae",
