@@ -713,23 +713,26 @@ const lowLevelSecurityPart2SourceCourse: RawCourse = {
 				},
 				{
 					title: "Project: LLS17 Disclosure and Triage Report",
-					content:
-						"Use the disclosure lab to patch a toy public serializer that leaks stale internal bytes, then write a short triage report that explains the root cause, the disclosure impact, and the regression case proving the boundary is now hardened.",
+					contentKind: "assignment",
+					preserveInstructions: true,
+					ideImport: true,
+					content: `Implement \`publicStatus\` so the public response comes from the record’s outcome alone. Return \`accepted\` or \`denied\` for the corresponding outcome and no value for an unsupported outcome. The internal tag stays in the audit record. Before editing, predict which checks the starter passes.
+
+**Run the checks** Open the starter in the course IDE and confirm the import. Save it and download the project. In the extracted folder, compile \`main.cpp\` with \`c++ -std=c++17 -Wall -Wextra -Werror main.cpp -o lab\` and run \`./lab\`. Check that two accepted records with different tags have the same public result. Then check denial and the unsupported outcome.
+
+**Write the triage note** Record the input category, expected public result, and observed result for each case. Explain the public output rule and the fallback. Include fixture labels and check results.`,
 					projectLink:
-						"https://github.com/instruction-material/Low-Level-Security/tree/main/LLS17-Disclosure-and-Triage-Report/starter",
+						"https://github.com/instruction-material/Low-Level-Security/blob/5d480af01ecd08cf3b406c3b15e1bdc5f788ece6/LLS17-Disclosure-and-Triage-Report/defensive-ide/starter/main.cpp",
 					solutionLink:
-						"https://github.com/instruction-material/Low-Level-Security/tree/main/LLS17-Disclosure-and-Triage-Report/solution"
+						"https://github.com/instruction-material/Low-Level-Security/blob/5d480af01ecd08cf3b406c3b15e1bdc5f788ece6/LLS17-Disclosure-and-Triage-Report/defensive-ide/solution/main.cpp"
 				}
 			],
 			supplementalProjects: [
 				{
 					title: "Audit Notebook: From Bug Report to Patch",
-					content:
-						"Keep a written audit notebook for from bug report to patch that records the lab boundary, the reproducer, the attacker assumptions, the mitigations present, and the patch or verification result. Focus especially on how the triage note, patch summary, and regression case reinforce each other so security relevance is communicated clearly instead of stopping at “it crashed.”",
-					projectLink:
-						"https://github.com/instruction-material/Low-Level-Security/tree/main/LLS17-Disclosure-and-Triage-Report/starter",
-					solutionLink:
-						"https://github.com/instruction-material/Low-Level-Security/tree/main/LLS17-Disclosure-and-Triage-Report/solution"
+					contentKind: "assignment",
+					preserveInstructions: true,
+					content: `Use the results from the Disclosure and Triage Report project. Record the public fields, the four fixture outcomes, and the fallback for an unsupported outcome. Describe one additional input category and write the expected result before checking it. Use fixture labels in the note.`
 				},
 				{
 					title: "Patch Workflow Transfer Practice",
