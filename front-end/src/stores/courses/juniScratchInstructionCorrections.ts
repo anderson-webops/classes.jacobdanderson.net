@@ -299,6 +299,29 @@ Optional: ask for coordinates so the user can choose points, or draw initials.`
 	},
 	{
 		courseId: "scratch-level-2",
+		title: "GM3 Project 2: Strength Tester",
+		projectId: "307992404",
+		solutionId: "307934264",
+		referenceSourceSha256:
+			"540793f2b9016dd14fbeb341be3ed7d87902c354fa9f4252e7a54d7bd1f937ba",
+		reason: "The reference waits for the arrow to finish before reading the shared score.",
+		baselineContentSha256:
+			"45edc2fd5b1152e36b1bfd65b97b0f709c9a00eadf438daf75787a616b86d0c5",
+		publishedInstructionsSha256:
+			"7307f57d0b4039ab0149dbf14871fca47709b4b7cc2066a0129953c3695470a6",
+		content: `Build a strength meter. Each click picks one score, moves the arrow, and shows a message for the score's range.
+
+1. On the green flag, have the Button invite the player to click. Create a score variable **for all sprites** so the Arrow can set it and the Button can read it.
+2. When the Button is clicked, use **broadcast How strong and wait**. Put the Button's score checks after that block so they use the new score.
+3. When the Arrow receives the message, return it to (-130, -160). Pick a random integer from 0 through 300 and store it in the shared variable. Glide to x = -130 and y = -160 plus the score.
+4. Use a nested if/else chain on the Button. Check smaller cutoffs first and show exactly one message. The reference uses cutoffs of 20, 50, 100, 160, 220, and 280, with the final else handling scores of 280 and above.
+
+**Check the meter:** Temporarily replace the random block with fixed scores of 19 and 20. The message should change at 20. Try 0 and 300 to verify that the arrow returns to the bottom before each new climb. Restore the random block after testing.
+
+Share the finished project.`
+	},
+	{
+		courseId: "scratch-level-2",
 		title: "GM4 Project 1: Jackson Pollock Clones",
 		projectId: "307580100",
 		solutionId: "307575111",

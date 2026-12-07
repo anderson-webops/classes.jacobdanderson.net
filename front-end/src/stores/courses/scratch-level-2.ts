@@ -263,11 +263,10 @@ View CS Training's Code`,
 				},
 				{
 					title: "GM3 Project 2: Strength Tester",
-					content: `1. When the green flag is clicked, make the button say "Click me to see how strong you are!"
-2. When the button is clicked, make it broadcast the message "How strong"
-3. When the arrow receives this message, make it go to (-130, -160), pick a random number between 0 and 300, and move up by this amount.
-4. Based on the random number, make the button say one of at least five different messages, like "You're the strongest person ever!" or "It looks like you need to go to the gym!"
-Finally, share the project!`,
+					content: correctedJuniScratchInstructions(
+						"GM3 Project 2: Strength Tester",
+						"scratch-level-2"
+					),
 					projectLink: "https://scratch.mit.edu/projects/307992404/",
 					solutionLink: "https://scratch.mit.edu/projects/307934264/"
 				},
