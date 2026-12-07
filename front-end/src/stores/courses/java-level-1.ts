@@ -8,58 +8,7 @@ import {
 	legacyJavaSource
 } from "./javaLevel1PracticeSources";
 import { isCoreProjectTitle } from "./projectGrouping";
-import { pendingStaticMediaNotice, staticMediaUrl } from "./staticMedia";
 import { buildSupportSectionGuidance } from "./supportSectionGuidance";
-
-const JAVA_LEVEL_1_ORIGINAL_MEDIA = [
-	"js1_chatbot.mp4",
-	"js1_division_facts.mp4",
-	"js1_first_middle_last.mp4",
-	"js1_mad_libs.mp4",
-	"js2_basic_shapes.png",
-	"js2_happy_graphics.png",
-	"js2_rainbow.png",
-	"js2_snowman.png",
-	"js2_temperature_converter.mp4",
-	"js3_code_your_own_adventure.mp4",
-	"js3_color_mixer.mp4",
-	"js3_elevator_limits.mp4",
-	"js3_spreadsheet_width.mp4",
-	"js3_too_chicken_to_cross_the_road.mp4",
-	"js3_weather_activities.mp4",
-	"js3_which_shape.mp4",
-	"js4_checkout_calculator.mp4",
-	"js4_letter_square.mp4",
-	"js4_loops_practice.mp4",
-	"js4_nested_loops.mp4",
-	"js4_paintball.png",
-	"js5_letter_guesser.mp4",
-	"js5_mathematical_challenges.mp4",
-	"js5_number_guesser.mp4",
-	"js6_caught_speeding.png",
-	"js6_methods_practice.png",
-	"js6_min_and_max.png",
-	"js6_palindrome_checker.png",
-	"js6_picasso.png",
-	"js6_string_expander.mp4",
-	"js7_airline_management.mp4",
-	"js7_arithmetic_sequence.mp4",
-	"js7_fortuneteller.mp4",
-	"js7_high_score_list.mp4",
-	"js7_lucky_array.mp4",
-	"js7_practice_with_arraylists.mp4",
-	"js7_practice_with_arrays.png",
-	"js7_song_shuffler.mp4",
-	"js7_string_to_array.png",
-	"js7_too_much_reversing.png",
-	"js8_2d_array_to_string.png",
-	"js8_grid_drawer.mp4",
-	"js8_magic_square.png",
-	"js8_practice_with_2d_arrays.png",
-	"js8_square_of_squares.mp4",
-	"js9_advanced_battleship.mp4",
-	"js9_simple_battleship.mp4"
-];
 
 const javaFoundationBuildContexts = {
 	13: {
@@ -1403,18 +1352,20 @@ const javaLevel1SourceCourse: RawCourse = {
 		},
 		...javaLevel1GraphicsExtensionModules,
 		{
-			title: "Pending Demo Media",
+			id: "java-level-1-pending-demo-media",
+			title: "Project Walkthroughs",
 			kind: "appendix",
 			curriculum: [
 				{
-					title: "Pending Java Level 1 Demo Media",
+					id: "java-level-1-pending-demo-media-curriculum-pending-java-level-1-demo-media",
+					title: "Written Project Walkthroughs",
 					content: [
-						"This course lists pending demonstration videos and screenshots below. Each entry keeps a stable static media URL so the matching file can be added without changing course links.",
-						"",
-						...JAVA_LEVEL_1_ORIGINAL_MEDIA.map(
-							filename =>
-								`- ${staticMediaUrl(filename)} - ${pendingStaticMediaNotice(filename)}`
-						)
+						"- [Robot Walkthrough](/courses#java-level-1-j1a-visual-java-launch-karel-robot-worlds-java-level-1-j1a-visual-java-launch-karel-robot-worlds-curriculum-j1a-project-1-robot-walkthrough)",
+						"- [Mad Libs input and string practice](/courses#java-level-1-j1c-text-bridge-variables-strings-and-input-java-level-1-j1c-text-bridge-variables-strings-and-input-supplemental-js1-supplemental-project-1-mad-libs)",
+						"- [Basic Shapes graphics walkthrough](/courses#java-level-1-j1d-text-bridge-casting-operators-and-coordinate-reasoning-java-level-1-j1d-text-bridge-casting-operators-and-coordinate-reasoning-supplemental-basic-shapes-optional)",
+						"- [Code Your Own Adventure](/courses#java-level-1-j1e-branching-logic-console-choices-and-visual-decisions-java-level-1-j1e-branching-logic-console-choices-and-visual-decisions-curriculum-js3-project-1-code-your-own-adventure)",
+						"- [Loops Practice](/courses#java-level-1-j1f-repetition-console-patterns-and-grid-moves-java-level-1-j1f-repetition-console-patterns-and-grid-moves-curriculum-js4-project-1-loops-practice)",
+						"- [Simple Battleship completion checks](/courses#java-level-1-j1m-master-project-battleship-grid-game-java-level-1-j1m-master-project-battleship-grid-game-curriculum-simple-battleship-completion-contract)"
 					].join("\n")
 				}
 			],

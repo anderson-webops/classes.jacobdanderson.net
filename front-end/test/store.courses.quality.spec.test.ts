@@ -4435,34 +4435,12 @@ describe("course text quality normalization", () => {
 		expect(content).not.toContain("static.junilearning.com");
 	});
 
-	it("reserves pending Java Level 1 media on the class static host", async () => {
-		const course = await loadRawCourse("java-level-1");
-		expect(course).not.toBeNull();
-
-		const mediaModule = course!.modules.find(
-			module => module.title === "Pending Demo Media"
-		);
-		expect(mediaModule?.kind).toBe("appendix");
-
-		const mediaItem = mediaModule?.curriculum.find(
-			item => item.title === "Pending Java Level 1 Demo Media"
-		);
-		expect(mediaItem).toBeDefined();
-		const content = mediaItem?.content ?? "";
-
-		for (const filename of [
-			"js1_chatbot.mp4",
-			"js2_basic_shapes.png",
-			"js9_simple_battleship.mp4"
-		]) {
-			expect(content).toContain(staticMediaUrl(filename));
-			expect(hasPendingStaticMediaNotice(content, filename)).toBe(true);
-		}
-
-		expect(content).not.toContain("static.junilearning.com");
-	});
-
 	it.each([
+		[
+			"java-level-1",
+			"Robot Walkthrough",
+			"Simple Battleship completion checks"
+		],
 		["java-level-2", "Dog Class", "Master Project completion checks"],
 		[
 			"java-level-3",
