@@ -249,7 +249,7 @@ const lowLevelSecurityPart2SourceCourse: RawCourse = {
 				{
 					title: "Part 2 Preflight Evidence Record",
 					content:
-						"Rebuild and rerun the Part 1 capstone, then compile LLS13 through LLS18 with the source repository's CMake 3.20 and C++17 contract. Record versions, supported sanitizers and binary-inspection tools, one finite run, one expected and observed comparison, one reset command, and the local authorization boundary. A clean preflight confirms tool availability and reproducibility; it does not establish that every source path is safe.",
+						"Rebuild and rerun the [Part 1 capstone](/courses?course=low-level-security#low-level-security-lls6-patching-review-and-responsible-research-low-level-security-lls6-patching-review-and-responsible-research-curriculum-lls6-capstone-audit-and-harden-a-tiny-system) or use the [Part 1 capstone worksheet](/course-assets/low-level-security/low-level-security-practice-pack.md#patch-and-capstone-audit-case) to review its audit scope and evidence. Then compile LLS13 through LLS18 with the source repository's CMake 3.20 and C++17 contract. Record versions, supported sanitizers and binary-inspection tools, one finite run, one expected and observed comparison, one reset command, and the local authorization boundary. A clean preflight confirms tool availability and reproducibility; it does not establish that every source path is safe.",
 					datasetLink: `${LOW_LEVEL_SECURITY_PART_2_PRACTICE_PACK}#part-2-preflight-case`,
 					mediaLink:
 						"https://clang.llvm.org/docs/AddressSanitizer.html"

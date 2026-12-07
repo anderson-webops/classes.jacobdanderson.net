@@ -52,14 +52,15 @@ function assetText(filename: string) {
 
 function markdownHeadingSlugs(markdown: string) {
 	return new Set(
-		[...markdown.matchAll(/^#{1,6}\s+(.+)$/gmu)].map(([, heading]) =>
-			heading
-				.toLowerCase()
-				.replace(/[`*_]/gu, "")
-				.replace(/[^\p{L}\p{N}\s-]/gu, "")
-				.trim()
-				.replace(/\s+/gu, "-")
-				.replace(/-+/gu, "-")
+		[...markdown.matchAll(/^#{1,6}[ \t]+(\S[^\r\n]*)$/gmu)].map(
+			([, heading]) =>
+				heading
+					.toLowerCase()
+					.replace(/[`*_]/gu, "")
+					.replace(/[^\p{L}\p{N}\s-]/gu, "")
+					.trim()
+					.replace(/\s+/gu, "-")
+					.replace(/-+/gu, "-")
 		)
 	);
 }
@@ -72,7 +73,7 @@ function moduleText(title: string) {
 	return JSON.stringify(module);
 }
 
-describe("Low Level Security Part 2 learner flow", () => {
+describe("learner flow for Low Level Security Part 2", () => {
 	it("aligns the required path to LLS13–LLS18 and keeps repeated studios optional", async () => {
 		expect(
 			lowLevelSecurityPart2Course.modules
@@ -120,7 +121,13 @@ describe("Low Level Security Part 2 learner flow", () => {
 
 	it("requires Part 1 evidence and records the actual shared source baseline", () => {
 		const setup = moduleText("Part 2 Preflight and Defensive Evidence");
-		expect(setup).toContain("Rebuild and rerun the Part 1 capstone");
+		expect(setup).toContain("Rebuild and rerun the [Part 1 capstone]");
+		expect(setup).toContain(
+			"/courses?course=low-level-security#low-level-security-lls6-patching-review-and-responsible-research-low-level-security-lls6-patching-review-and-responsible-research-curriculum-lls6-capstone-audit-and-harden-a-tiny-system"
+		);
+		expect(setup).toContain(
+			"/course-assets/low-level-security/low-level-security-practice-pack.md#patch-and-capstone-audit-case"
+		);
 		expect(setup).toContain("CMake 3.20");
 		expect(setup).toContain("C++17");
 		expect(setup).toContain("finite solution run");
