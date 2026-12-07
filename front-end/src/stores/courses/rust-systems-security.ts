@@ -25,11 +25,10 @@ const rustSystemsSecuritySourceCourse: RawCourse = {
 				},
 				{
 					title: "Tooling, Cargo, and Why Rust Exists: Verification and Reflection",
-					content: buildSupportSectionGuidance({
-						courseFamily: "Rust systems security",
-						moduleTitle: "Tooling, Cargo, and Why Rust Exists",
-						section: "verification"
-					})
+					contentKind: "reading",
+					preserveInstructions: true,
+					content:
+						"In the label CLI, record the toolchain and run formatting and locked tests before checking the executable. The default run prints `packet-42`. Passing the single argument `A B_c/9` prints `ABc9`. Capture both outputs and show that the dependency lockfile has the same bytes before and after.\n\nIf a check fails, identify whether it was formatting, compilation, a failed test, or a difference in program output. Resolve the first failing layer and repeat the same check before trying a new input."
 				},
 				{
 					title: "RSS0 Tooling, Cargo, and Why Rust Exists: Core Project",
@@ -103,12 +102,10 @@ const rustSystemsSecuritySourceCourse: RawCourse = {
 				},
 				{
 					title: "Ownership, Moves, and Memory Responsibility: Verification and Reflection",
-					content: buildSupportSectionGuidance({
-						courseFamily: "Rust systems security",
-						moduleTitle:
-							"Ownership, Moves, and Memory Responsibility",
-						section: "verification"
-					})
+					contentKind: "reading",
+					preserveInstructions: true,
+					content:
+						"Trace the owner and the independent snapshot in the resource ledger. After appending 9, the updated batch contains [3, 1, 4, 9] and the snapshot still contains [3, 1, 4]. Show which call borrows the batch and which call consumes it and returns ownership. Repeat with the empty mode, where the snapshot remains empty and the updated batch contains only 9.\n\nCompare the predicted and observed cleanup order. The second inner value drops before the first, the explicit drop precedes its following message, and the outer value drops last. Explain one discrepancy using the scope of the current owner."
 				},
 				{
 					title: "RSS1 Ownership, Moves, and Memory Responsibility: Core Project",
@@ -185,11 +182,10 @@ const rustSystemsSecuritySourceCourse: RawCourse = {
 				},
 				{
 					title: "Borrowing, Aliasing, and Lifetimes: Verification and Reflection",
-					content: buildSupportSectionGuidance({
-						courseFamily: "Rust systems security",
-						moduleTitle: "Borrowing, Aliasing, and Lifetimes",
-						section: "verification"
-					})
+					contentKind: "reading",
+					preserveInstructions: true,
+					content:
+						"Make a timeline for the borrowed first label, the owned normalized value, and the update to the collection. In the default run the selected label is `alpha` and the final line is `owned-after-drop=alpha`. Explain why the owned result can still be read after the original input is dropped.\n\nCompare that output with the empty-counter run. Mark the last use of each shared view and the place where mutation becomes valid. If the compiler rejects a change, use the diagnostic to identify the two operations that overlap, then shorten the borrow or return an owned result as the contract requires."
 				},
 				{
 					title: "RSS2 Borrowing, Aliasing, and Lifetimes: Core Project",
