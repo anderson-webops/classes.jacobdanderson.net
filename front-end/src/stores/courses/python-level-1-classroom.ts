@@ -55,7 +55,9 @@ const classroomLaunchModule: RawCourseModule = {
 	curriculum: [
 		{
 			title: "Classroom Workflow: Run, Normal, Hard",
-			content: `Every classroom starter opens with a large completed framework so the first Run already produces something visible or interactive. Read the project card, run the unchanged code, and identify the two student-owned sections before editing.
+			contentKind: "reading",
+			preserveInstructions: true,
+			content: `Run the unchanged starter and locate the two editable sections. Some starters draw a scene immediately. Picasso opens a black canvas and waits for key events, with the drawing functions still empty. Use the project card to identify what the first run should show and what to add in each section.
 
 Complete the **Normal** section first and test it without changing the shared framework. The **Hard** section is a separate challenge that can remain empty without breaking the project. Save a working checkpoint before attempting Hard so every student keeps a version they can demonstrate.
 
@@ -74,7 +76,7 @@ During a class share, show the finished result, point to the section you changed
 			title: "Launch Project 2: Picasso Keyboard Painter",
 			content: `The starter supplies the imports, color list, black canvas, Turtle object, key bindings, and event loop so the editable work stays focused on visible drawing functions.
 
-**Normal:** Complete \`draw_square()\` so pressing and releasing S draws a filled square at the current position. Start with four equal sides and four right turns, then use \`choice(COLOR_PALETTE)\` for the fill.
+**Normal:** Complete \`draw_square()\` so pressing and releasing S draws a filled square at the current position. Set the fill with \`artist.fillcolor(choice(COLOR_PALETTE))\` and wrap four equal moves and four right turns in \`artist.begin_fill()\` and \`artist.end_fill()\`. Run, click the canvas to focus it, and press and release S.
 
 **Hard:** Complete \`draw_bonus_shape()\` so pressing and releasing B adds a different shape, layered design, or short animation. The S key must continue working after the Hard addition.`,
 			projectLink: "/ide?mode=turtle&template=picasso"
