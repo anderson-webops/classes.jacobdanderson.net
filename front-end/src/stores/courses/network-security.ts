@@ -404,8 +404,12 @@ const networkSecuritySourceCourse: RawCourse = {
 				},
 				{
 					title: "Project: Request Schema Validation Gateway",
-					content:
-						"Build a gateway layer that checks request shape, body size, allowed methods, and required authentication context before forwarding work to the rest of the service. The project functions as a reusable network boundary rather than a one-off form checker.",
+					preserveInstructions: true,
+					content: `Complete the local validator in validationGateway.ts. It receives an already decoded request containing a measured byte count and authentication context. The HTTP adapter would enforce its own byte limit while reading the body, before parsing. This workspace runs against in-memory objects.
+
+Keep the starter's POST, 8,192-byte and object checks. Require channelId and message to be nonblank strings. Limit the message to 280 JavaScript string units, reject extra fields without echoing values, and report missing authentication with a stable error field. Channel access is a later authorization decision.
+
+Use the README example to compare an accepted message with a bodySize error at 8,193 bytes. Then predict the result for a missing message, a numeric message, an extra field and an absent user ID. Change one input per run and record the error fields. For a walkthrough, trace one passing case and one rejection before running the same checks independently.`,
 					projectLink:
 						"https://github.com/instruction-material/Network-Security/tree/main/NSEC2-Request-Schema-Validation-Gateway/starter",
 					solutionLink:

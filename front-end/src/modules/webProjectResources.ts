@@ -166,7 +166,20 @@ const proxyAuditDefinition = {
 	files: ["proxyAudit.ts"],
 	shared: ["README.md"]
 } as const;
-const networkDefinitions = [logParserDefinition, proxyAuditDefinition] as const;
+const requestValidationDefinition = {
+	revision: "8547c5ada2ff8067778dab0564df6fb55f1f5424",
+	pack: "NSEC2-Request-Schema-Validation-Gateway",
+	project: "request-validation",
+	version: 1,
+	workflow: "offline-typescript",
+	files: ["validationGateway.ts"],
+	shared: ["README.md"]
+} as const;
+const networkDefinitions = [
+	logParserDefinition,
+	proxyAuditDefinition,
+	requestValidationDefinition
+] as const;
 const historicalDefinitions = [
 	{
 		...definitions[0],

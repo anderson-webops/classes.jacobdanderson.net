@@ -43,6 +43,13 @@ export function webBuildInstructions(starterUrl?: string) {
 		];
 	}
 	if (selected.definition.workflow === "offline-typescript") {
+		if (selected.definition.project === "request-validation") {
+			return [
+				"Save and download the ZIP, then extract it.",
+				"Copy the check.mjs example from README.md beside validationGateway.ts and run it with Node.js 24.",
+				"Compare the accepted request with the bodySize error, then change one input and predict the new decision."
+			];
+		}
 		if (selected.definition.project === "proxy-audit") {
 			return [
 				"Save and download the ZIP, then extract it.",
