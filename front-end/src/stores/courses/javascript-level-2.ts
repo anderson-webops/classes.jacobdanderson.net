@@ -24,9 +24,16 @@ import javascriptGeometryFunctionsReading from "@/assets/course-guides/javascrip
 import javascriptPainAtThePumpReading from "@/assets/course-guides/javascript-master-functions/pain-at-the-pump.md?raw";
 import javascriptRockPaperScissorsReading from "@/assets/course-guides/javascript-master-functions/rock-paper-scissors.md?raw";
 import javascriptWhichMetrocardReading from "@/assets/course-guides/javascript-master-functions/which-metrocard.md?raw";
+import { javascriptSqlSources } from "@/modules/javascriptSqlResources";
 import { buildProjectGuidance } from "./projectGuidance";
 import { pendingStaticMediaNotice, staticMediaUrl } from "./staticMedia";
 import { buildSupportSectionGuidance } from "./supportSectionGuidance";
+
+const sqlLab = {
+	preserveInstructions: true,
+	projectLink: javascriptSqlSources.starter,
+	solutionLink: javascriptSqlSources.reference
+};
 
 const JAVASCRIPT_LEVEL_2_ORIGINAL_MEDIA = [
 	"jsm_check_in_project_1.mp4",
@@ -1719,10 +1726,10 @@ In the supplied library, \`SELECT title FROM books WHERE shelf_id = 1\` returns 
 				},
 				{
 					title: "JSM11 Project 1: SQL SELECT Practice",
-					content:
-						"Run the catalog and shelf-1 queries in the supplied local case, or complete SQLBolt lessons 1-4. Record the core `SELECT` patterns used: selecting specific columns, filtering with `WHERE`, ordering results, and limiting output. After the practice, write two original query examples and explain what table shape each query expects.",
-					projectLink:
-						"https://sqlbolt.com/lesson/select_queries_introduction"
+					...sqlLab,
+					content: `Complete section 1 in the SQL and Schemas workspace. Select the first two titles in alphabetical order using ORDER BY and LIMIT. Use WHERE for the shelf-1 book and IS NULL for the unassigned book. Predict the columns and rows before running, then add two queries that answer different questions about the same table.
+
+[SQLBolt SELECT practice](https://sqlbolt.com/lesson/select_queries_introduction).`
 				},
 				{
 					title: "Primary and Foreign Keys",
@@ -1734,10 +1741,10 @@ In the supplied library, \`SELECT title FROM books WHERE shelf_id = 1\` returns 
 				},
 				{
 					title: "JSM11 Project 2: Join Tables Practice",
-					content:
-						"Compare the two joins in the supplied local case, or complete SQLBolt lessons 6-7. Explain why `JOIN` requires a relationship between tables. Identify the key columns being matched, describe what rows appear in the result, and write one extra join query that would answer a realistic question about related records.",
-					projectLink:
-						"https://sqlbolt.com/lesson/select_queries_with_joins"
+					...sqlLab,
+					content: `Complete section 2 in the shared SQL workspace. Join books to shelves using books.shelf_id and shelves.id, then start a LEFT JOIN from shelves. Explain why Empty remains and Loose does not appear in those results. Reverse the left join to retain Loose and predict which columns contain NULL.
+
+[SQLBolt JOIN practice](https://sqlbolt.com/lesson/select_queries_with_joins).`
 				},
 				{
 					title: "Database Schemas",
@@ -1749,34 +1756,33 @@ In the supplied library, \`SELECT title FROM books WHERE shelf_id = 1\` returns 
 				},
 				{
 					title: "JSM11 Project 3: Apartment Building",
-					content:
-						"Design a fictional apartment-building schema locally with units, residents, and occupancy history. Give each entity a stable key, use foreign keys for relationships, include at least five purposeful attributes in each of the units and residents tables, and represent residents moving between units without overwriting history. Add representative rows and two query questions. Optionally reproduce the finished local diagram in dbdiagram; no account, real address, resident identity, or hosted database is required.",
-					projectLink: "https://dbdiagram.io/d",
-					solutionLink:
-						"https://dbdiagram.io/d/5facb8cf3a78976d7b7b8d44"
+					...sqlLab,
+					content: `Complete section 3 in the shared SQL workspace. Model units, fictional residents, and occupancy intervals. Give units and residents stable keys and at least five purposeful attributes each. Use a foreign key for each occupancy relationship. Record R1 and R2 sharing U1 in January, then R1 moving to U2 in February. Query January occupants and R1’s unit history. On February 1, verify that R1’s first interval has ended and the next one has begun.
+
+[Optional diagram editor](https://dbdiagram.io/d).`
 				}
 			],
 			supplementalProjects: [
 				{
 					title: "JSM11 Supplemental Project 1: Advanced SQL Queries",
-					content:
-						"Run the shelf-count query in the supplied local case, or complete SQLBolt lessons 8-12. Pay attention to `NULL`, aggregation, grouping, and query cleanup. For each new query feature, write down one case where it changes the answer compared with a simpler `SELECT` query, then test at least one query that handles missing data deliberately.",
-					projectLink:
-						"https://sqlbolt.com/lesson/select_queries_with_nulls"
+					...sqlLab,
+					content: `Complete optional section 4 in the shared SQL workspace. Group the shelves-left join by shelf and compare COUNT(books.id) with COUNT(*). Predict both counts for Empty and explain why the two expressions differ. Add one more aggregate query with a clear rule for missing values.
+
+[SQLBolt NULL practice](https://sqlbolt.com/lesson/select_queries_with_nulls).`
 				},
 				{
 					title: "JSM11 Supplemental Project 2: Music Library",
-					content:
-						"Create a music library schema with tables for artists, songs, albums, and genres. Use primary keys for each table, foreign keys for relationships, and at least one many-to-many relationship where appropriate. Finish by explaining how the schema avoids duplicating the same artist or genre information across many rows.",
-					projectLink: "https://dbdiagram.io/d",
-					solutionLink:
-						"https://dbdiagram.io/d/5fadb2e23a78976d7b7bb248"
+					...sqlLab,
+					content: `Complete optional section 5 in the shared SQL workspace. Model an album, its songs, and credited artists. Give songs and artists independent keys, then join them through a song-credit table. Verify that one song can have two credits and a duplicate pair is rejected. Explain which information would otherwise be repeated.
+
+[Optional diagram editor](https://dbdiagram.io/d).`
 				},
 				{
 					title: "JSM11 Supplemental Project 3: Altering Tables",
-					content:
-						"Use the local case’s disposable library tables, or complete SQLBolt lessons 13-18. Track how data changes after `INSERT`, `UPDATE`, `DELETE`, and table-altering commands. For each operation, identify the before-and-after state of the table and write one safety check that would prevent accidental data loss or malformed records.",
-					projectLink: "https://sqlbolt.com/lesson/inserting_rows"
+					...sqlLab,
+					content: `Complete optional section 6 on the workspace’s disposable library. Start a transaction and preview book 12 before updating and deleting it. Insert Sky, add a nullable year column and inspect the resulting row. Roll back, then check the original book IDs and table columns. Use the same WHERE condition in the preview and the mutation.
+
+[SQLBolt mutation practice](https://sqlbolt.com/lesson/inserting_rows).`
 				}
 			]
 		},

@@ -55,6 +55,7 @@ import {
 import { startJavaPreview } from "@/modules/javaIdeWorker";
 import { javaNativeBuildInstructions } from "@/modules/javaNativeBuildInstructions";
 import { javascriptCourseResource } from "@/modules/javascriptCourseResources";
+import { javascriptSqlProject } from "@/modules/javascriptSqlResources";
 import { createKarelWorldPlaybackController } from "@/modules/karelWorldPlayback";
 import { linuxBuildInstructions } from "@/modules/linuxBuildInstructions";
 import {
@@ -1207,8 +1208,12 @@ const nativeInstructionLabel = computed(() =>
 			: "Build instructions"
 );
 const webProjectRequirement = computed(() => {
-	if (javascriptCourseResource(selectedProject.value?.starterUrl ?? ""))
-		return "Runs from the exported index.html.";
+	const javascript = javascriptCourseResource(
+		selectedProject.value?.starterUrl ?? ""
+	);
+	if (javascript?.project === javascriptSqlProject)
+		return "Run the exported lab.sql with SQLite.";
+	if (javascript) return "Runs from the exported index.html.";
 	const selected = webCourseResource(selectedProject.value?.starterUrl ?? "");
 	if (!selected) return "Requires a local web server.";
 	return selected.definition.workflow === "standalone" ||

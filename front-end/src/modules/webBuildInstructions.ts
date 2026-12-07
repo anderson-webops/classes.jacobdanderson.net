@@ -1,4 +1,5 @@
 import { javascriptCourseResource } from "./javascriptCourseResources";
+import { javascriptSqlProject } from "./javascriptSqlResources";
 import {
 	webCourseResource,
 	webMaintainedSourceRevision,
@@ -16,6 +17,13 @@ export function webBuildInstructions(starterUrl?: string) {
 			"Open http://127.0.0.1:8000. Stop this exercise's server with Ctrl+C when finished.",
 			"Embedded videos need an HTTP origin and an internet connection. A file:// page can cause YouTube error 153; watch links provide an alternative.",
 			"README.md contains the HTML/CSS tasks and video-source notes."
+		];
+	}
+	if (javascript?.project === javascriptSqlProject) {
+		return [
+			"Save and download the ZIP, then extract lab.sql and README.md.",
+			'Run in the extracted folder: sqlite3 -bail -header -column -nullvalue NULL ":memory:" ".read lab.sql"',
+			"Each run starts with a fresh database. README.md includes the expected rows and the option to trace them by hand."
 		];
 	}
 	if (javascript) {

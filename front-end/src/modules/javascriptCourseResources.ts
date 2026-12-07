@@ -45,6 +45,7 @@ import { javascriptRestaurantResources } from "@/modules/javascriptRestaurantRes
 import { javascriptShopResources } from "@/modules/javascriptShopResources";
 import { javascriptSmallTalkResources } from "@/modules/javascriptSmallTalkResources";
 import { javascriptSnowflakeResources } from "@/modules/javascriptSnowflakeResources";
+import { javascriptSqlResources } from "@/modules/javascriptSqlResources";
 import { javascriptUsCapitalsResources } from "@/modules/javascriptUsCapitalsResources";
 import { javascriptWeatherResources } from "@/modules/javascriptWeatherResources";
 
@@ -119,6 +120,7 @@ const roles: readonly CourseRole[] = [
 	...javascriptCanvasGamesResources,
 	...javascriptApiProjectResources,
 	...javascriptLocalPersistenceResources,
+	...javascriptSqlResources,
 	...javascriptUsCapitalsResources
 ];
 

@@ -1,0 +1,107 @@
+PRAGMA foreign_keys = ON;
+
+CREATE TABLE shelves (id INTEGER PRIMARY KEY, label TEXT NOT NULL UNIQUE);
+CREATE TABLE books (
+    id INTEGER PRIMARY KEY,
+    title TEXT NOT NULL,
+    shelf_id INTEGER REFERENCES shelves(id)
+);
+INSERT INTO shelves VALUES (1, 'Blue'), (2, 'Green'), (3, 'Empty');
+INSERT INTO books VALUES (10, 'Orbit', 1), (11, 'Moss', 2), (12, 'Loose', NULL);
+
+-- 1. SELECT and filter.
+SELECT title FROM books ORDER BY title LIMIT 2;
+SELECT title FROM books WHERE shelf_id = 1;
+SELECT title FROM books WHERE shelf_id IS NULL;
+
+-- 2. Compare matching books with all shelves.
+SELECT b.title, s.label
+FROM books AS b JOIN shelves AS s ON b.shelf_id = s.id
+ORDER BY b.id;
+SELECT s.label, b.title
+FROM shelves AS s LEFT JOIN books AS b ON b.shelf_id = s.id
+ORDER BY s.id;
+SELECT b.title, s.label
+FROM books AS b LEFT JOIN shelves AS s ON b.shelf_id = s.id
+ORDER BY b.id;
+
+-- 3. Model a move without overwriting occupancy history.
+CREATE TABLE units (
+    id TEXT PRIMARY KEY NOT NULL,
+    label TEXT NOT NULL UNIQUE,
+    floor INTEGER NOT NULL,
+    capacity INTEGER NOT NULL CHECK (capacity > 0),
+    step_free INTEGER NOT NULL CHECK (step_free IN (0, 1))
+);
+CREATE TABLE residents (
+    id TEXT PRIMARY KEY NOT NULL,
+    display_name TEXT NOT NULL,
+    joined_on TEXT NOT NULL,
+    contact_method TEXT NOT NULL,
+    preferred_language TEXT NOT NULL
+);
+CREATE TABLE occupancy (
+    resident_id TEXT NOT NULL REFERENCES residents(id),
+    unit_id TEXT NOT NULL REFERENCES units(id),
+    start_date TEXT NOT NULL,
+    end_date TEXT,
+    PRIMARY KEY (resident_id, start_date),
+    CHECK (end_date IS NULL OR end_date > start_date)
+);
+INSERT INTO units VALUES
+    ('U1', 'West', 1, 2, 1), ('U2', 'East', 2, 1, 0);
+INSERT INTO residents VALUES
+    ('R1', 'Resident One', '2026-01-01', 'phone', 'English'),
+    ('R2', 'Resident Two', '2026-01-01', 'email', 'Spanish');
+INSERT INTO occupancy VALUES
+    ('R1', 'U1', '2026-01-01', '2026-02-01'),
+    ('R2', 'U1', '2026-01-01', NULL),
+    ('R1', 'U2', '2026-02-01', NULL);
+SELECT resident_id, unit_id FROM occupancy
+WHERE start_date <= '2026-01-31' AND (end_date IS NULL OR '2026-01-31' < end_date)
+ORDER BY resident_id;
+SELECT resident_id, unit_id FROM occupancy
+WHERE start_date <= '2026-02-01' AND (end_date IS NULL OR '2026-02-01' < end_date)
+ORDER BY resident_id;
+SELECT unit_id, start_date, end_date FROM occupancy
+WHERE resident_id = 'R1' ORDER BY start_date;
+
+-- 4. Compare counting matching books with counting all result rows.
+SELECT s.label, COUNT(b.id) AS books, COUNT(*) AS joined_rows
+FROM shelves AS s LEFT JOIN books AS b ON b.shelf_id = s.id
+GROUP BY s.id, s.label ORDER BY s.id;
+
+-- 5. Use a junction to record two credits for a single song.
+CREATE TABLE albums (id INTEGER PRIMARY KEY, title TEXT NOT NULL);
+CREATE TABLE songs (
+    id INTEGER PRIMARY KEY, album_id INTEGER NOT NULL REFERENCES albums(id),
+    title TEXT NOT NULL
+);
+CREATE TABLE artists (id INTEGER PRIMARY KEY, name TEXT NOT NULL);
+CREATE TABLE song_artists (
+    song_id INTEGER NOT NULL REFERENCES songs(id),
+    artist_id INTEGER NOT NULL REFERENCES artists(id),
+    PRIMARY KEY (song_id, artist_id)
+);
+INSERT INTO albums VALUES (1, 'Night Map');
+INSERT INTO songs VALUES (10, 1, 'Blue Route');
+INSERT INTO artists VALUES (1, 'Avery'), (2, 'Jordan');
+INSERT INTO song_artists VALUES (10, 1), (10, 2);
+SELECT s.title, a.name FROM songs AS s
+JOIN song_artists AS c ON s.id = c.song_id
+JOIN artists AS a ON a.id = c.artist_id
+WHERE s.id = 10 ORDER BY a.name;
+
+-- 6. Verify affected rows and restore the original data and schema.
+BEGIN;
+SELECT id, title, shelf_id FROM books WHERE id = 12;
+UPDATE books SET shelf_id = 2 WHERE id = 12;
+SELECT id, title, shelf_id FROM books WHERE id = 12;
+DELETE FROM books WHERE id = 12;
+SELECT COUNT(*) AS remaining FROM books WHERE id = 12;
+INSERT INTO books VALUES (13, 'Sky', NULL);
+ALTER TABLE books ADD COLUMN year INTEGER;
+SELECT id, title, shelf_id, year FROM books WHERE id = 13;
+ROLLBACK;
+SELECT id, title, shelf_id FROM books ORDER BY id;
+PRAGMA table_info(books);

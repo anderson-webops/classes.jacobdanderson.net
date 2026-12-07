@@ -1,0 +1,30 @@
+PRAGMA foreign_keys = ON;
+
+CREATE TABLE shelves (id INTEGER PRIMARY KEY, label TEXT NOT NULL UNIQUE);
+CREATE TABLE books (
+    id INTEGER PRIMARY KEY,
+    title TEXT NOT NULL,
+    shelf_id INTEGER REFERENCES shelves(id)
+);
+INSERT INTO shelves VALUES (1, 'Blue'), (2, 'Green'), (3, 'Empty');
+INSERT INTO books VALUES (10, 'Orbit', 1), (11, 'Moss', 2), (12, 'Loose', NULL);
+
+-- 1. SELECT title for the first two books ordered alphabetically.
+-- TODO: Write the ordered/limited query and separate shelf-1 and unassigned queries.
+
+-- 2. JOIN books to shelves on books.shelf_id = shelves.id.
+-- TODO: Compare the inner join with a left join starting from shelves.
+
+-- 3. Track occupancy history using units, residents, and occupancy tables.
+-- TODO: Add the constraints and January and February rows described in README.md.
+-- TODO: Query January occupants and R1's unit history.
+
+-- 4. Optional: Count actual book IDs per shelf, including the empty shelf.
+-- TODO: Group the shelves-left join and compare COUNT(b.id) with COUNT(*).
+
+-- 5. Optional: Model an album, song, artists, and a song/artist junction.
+-- TODO: Represent a two-artist song once, then query its credits.
+
+-- 6. Optional: Use a disposable transaction to try the library mutations.
+-- TODO: Preview ID 12, update and check it, delete it, insert Sky,
+--       add a nullable year, then roll back. Inspect rows and columns afterward.
