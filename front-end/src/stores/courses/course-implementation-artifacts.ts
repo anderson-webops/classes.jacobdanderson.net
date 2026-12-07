@@ -2358,6 +2358,7 @@ function addToolchainAssumptionsModule(courseId: string, course: RawCourse) {
 	const familyLabel = profile?.family ?? courseLabel;
 	const cpp = cppToolchainGuidance[courseId];
 	const linux = courseId === "linux-systems";
+	const assembly = courseId === "assembly";
 
 	appendModule(course, {
 		kind: "appendix",
@@ -2400,15 +2401,18 @@ function addToolchainAssumptionsModule(courseId: string, course: RawCourse) {
 			},
 			{
 				title: `${courseLabel} Reproducibility Notes`,
-				contentKind: cpp || linux ? "reading" : undefined,
-				preserveInstructions: cpp || linux ? true : undefined,
-				content: linux
-					? "From inside the Linux lab, capture the output of cat /etc/os-release, uname -m, uname -r, ps -p 1 -o comm=, and id. Record whether the shell is in a VM or WSL2, the starting workspace, and the version of any tool used by the lab. Confirm a working systemd manager before relying on its services or timers. If the lab can only be traced from the supplied transcript, label that evidence accordingly.\n\nRecord the exact command, the fixture, and the expected result. Make one reversible change in the guest, then record the observed result and the restoration check. When comparing distributions, keep a separate record for each and name the concrete difference in package, manager, or command behavior."
-					: (cpp?.reproduce ??
-						[
-							`**Concept path:** Reusable ${courseLabel} projects include enough setup notes that a fresh checkout or fresh browser session can reproduce the assignment. Record package versions, compiler flags, data paths, Unity/Xcode/editor versions, or lab VM assumptions when they affect the work. The notes identify what is required, what is optional, and what can be substituted without changing the core concept.`,
-							`**Evidence target:** Re-running the ${courseLabel} project does not depend on hidden local state.`
-						].join("\n\n"))
+				contentKind: cpp || linux || assembly ? "reading" : undefined,
+				preserveInstructions:
+					cpp || linux || assembly ? true : undefined,
+				content: assembly
+					? "Run the native check in a Linux x86-64 shell. Record uname -s and uname -m, the compiler and CMake versions, the selected source role, and the exact configure and build commands from the exported pack. On an ARM host, confirm that the guest or remote lab reports x86-64 before building an ELF executable.\n\nRecord the expected output for one input and the actual output from the compiled program. Run the pack's CTest checks with failure output and retain one debugger or disassembly observation that explains the result. Use a separate build directory for a different compiler so the comparison starts cleanly."
+					: linux
+						? "From inside the Linux lab, capture the output of cat /etc/os-release, uname -m, uname -r, ps -p 1 -o comm=, and id. Record whether the shell is in a VM or WSL2, the starting workspace, and the version of any tool used by the lab. Confirm a working systemd manager before relying on its services or timers. If the lab can only be traced from the supplied transcript, label that evidence accordingly.\n\nRecord the exact command, the fixture, and the expected result. Make one reversible change in the guest, then record the observed result and the restoration check. When comparing distributions, keep a separate record for each and name the concrete difference in package, manager, or command behavior."
+						: (cpp?.reproduce ??
+							[
+								`**Concept path:** Reusable ${courseLabel} projects include enough setup notes that a fresh checkout or fresh browser session can reproduce the assignment. Record package versions, compiler flags, data paths, Unity/Xcode/editor versions, or lab VM assumptions when they affect the work. The notes identify what is required, what is optional, and what can be substituted without changing the core concept.`,
+								`**Evidence target:** Re-running the ${courseLabel} project does not depend on hidden local state.`
+							].join("\n\n"))
 			}
 		],
 		supplementalProjects: [
@@ -2923,8 +2927,10 @@ function addJavaBridgeModernModule(courseId: string, course: RawCourse) {
 				},
 				{
 					title: "Files, Streams, and Tests",
+					contentKind: "reading",
+					preserveInstructions: true,
 					content:
-						"**Concept path:** Use local files and deterministic fixtures to practice data loading, transformation, aggregation, and reporting. Streams are useful when they clarify the data pipeline; loops remain appropriate when they make state or error handling clearer.\n\n**Fixture routine:** Keep at least four fixtures: empty input, malformed input, normal input, and larger input. The loader returns useful errors or validation results instead of crashing deep inside the program. The transformation code is testable without rereading files, and the report step does not mutate the parsed data unexpectedly.\n\n**Evidence target:** The implementation covers empty input, malformed input, normal input, and one larger input without changing the public API."
+						"For a local reader, use a UTF-8 fixture with two rows, Ava,4 and Lee,7. Parse them into records before totaling the counts. The two valid rows give 11 and an empty fixture gives 0. Add a row with invalid numeric text and verify the loader reports its line number. Follow the declared file policy before using any partial result.\n\nTest the total directly with records in memory and test the loader separately with fixture files. Compare a loop and a stream over the same valid records. Include a larger fixture with a known total so any measurement is preceded by a correctness check."
 				},
 				{
 					title: "Extension Architecture",
@@ -2943,8 +2949,10 @@ function addJavaBridgeModernModule(courseId: string, course: RawCourse) {
 				},
 				{
 					title: "Event-driven UI Scope",
+					contentKind: "reading",
+					preserveInstructions: true,
 					content:
-						"**Concept path:** Other Java Level 3 projects add JavaFX scenes, controls, layout, events, observable state, background-work boundaries, and persistence. Graphics are used to practice architecture and feedback loops, not to avoid core Java design.\n\n**UI architecture:** Define the model state before building controls. Keep event handlers short: read input, call model or service behavior, then render the result or error. Use observable state only where the view needs to react. Long-running or file-backed work has a clear boundary so the interface remains predictable.\n\n**Evidence target:** UI code delegates meaningful behavior to model or service classes that can be tested separately."
+						"In a JavaFX task-list example, trace an Add click from the input field to the service. With one existing task, a valid title adds one item and the view renders two. A blank title leaves the list at one when tested from the same starting state and displays the validation message.\n\nTest the service without opening the interface. Keep the event handler responsible for reading input, calling the service, and displaying its result. Run file loading outside the UI thread when it can block, and apply the result to the view on the JavaFX application thread. Show a loading or error state while retaining the last valid view."
 				},
 				{
 					title: "Event-driven State",
