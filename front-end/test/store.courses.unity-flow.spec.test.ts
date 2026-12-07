@@ -227,7 +227,7 @@ describe("unity Game Development learner flow", () => {
 			"Verify the saved scene separately"
 		);
 		expect(reader(8, "Repository Shape")).toContain(
-			"Scene and prefab folders contain setup notes"
+			"Choose Course > Open Relic Runner Sample for an editable scene"
 		);
 		expect(practice).toContain('Debug.Log("Smoke scene ready")');
 		expect(practice).toContain("GameManager.StartGame()");
