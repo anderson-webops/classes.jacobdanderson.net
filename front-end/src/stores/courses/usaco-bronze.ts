@@ -103,7 +103,7 @@ const usacoBronzeSourceCourse: RawCourse = {
 				{
 					title: "Use Tables and Traces",
 					content:
-						"Trace lostcow.in containing 3 1 together. The legs from 3 to 4 and from 4 to 1 cost 1 and 3, giving 4 in lostcow.out. Now predict the result for 3 5 before your partner reveals the last leg. From 1 the next endpoint is 7, but the search stops at 5. The distances 1, 3 and 4 give 8. Charging the entire final leg would give 10."
+						"Trace lostcow.in containing 3 1 by listing each leg’s start, planned endpoint, and distance traveled. The legs from 3 to 4 and from 4 to 1 cost 1 and 3, giving 4 in lostcow.out. For input 3 5, predict the stopping point and the final leg’s charge before reading the worked result. From 1 the next endpoint is 7, but the search stops at 5. The distances 1, 3 and 4 give 8. Charging the entire final leg would give 10."
 				},
 				{
 					title: "Unit 1: Simulation and Careful Translation: Core Project",
@@ -134,7 +134,7 @@ const usacoBronzeSourceCourse: RawCourse = {
 					title: "Problem: Your Ride Is Here",
 					preserveInstructions: true,
 					content:
-						"Read two uppercase names of one to six letters from ride.in, one per line. Assign values in alphabet order, starting at 1 for A and ending at 26 for Z. Multiply each name’s letter values and compare the remainders modulo 47. Before running, ask your partner whether unequal products can match. For BX and A, the products 48 and 1 both leave remainder 1, so ride.out contains GO. Change BX to BY: 50 leaves remainder 3, so the answer becomes STAY. Start a blank Python file; the starter folder contains a README. Write just the decision and a newline.",
+						"Read two uppercase names of one to six letters from ride.in, one per line. Assign values in alphabet order, starting at 1 for A and ending at 26 for Z. Multiply each name’s letter values and compare the remainders modulo 47. Before running, predict whether unequal products can leave the same remainder. For BX and A, the products 48 and 1 both leave remainder 1, so ride.out contains GO. Change BX to BY: 50 leaves remainder 3, so the answer becomes STAY. Start a blank Python file; the starter folder contains a README. Write just the decision and a newline.",
 					projectLink:
 						"https://github.com/instruction-material/USACO-Bronze/tree/main/UB2-Your-Ride-Is-Here/starter",
 					solutionLink:
@@ -443,7 +443,7 @@ const usacoBronzeSourceCourse: RawCourse = {
 					title: "Mixing Milk Java",
 					preserveInstructions: true,
 					content:
-						"How much does it cost to buy exactly eight units? Put `8 3` in milk.in, followed by three lines: `5 6`, `2 3`, `2 2`. Each offer lists the price per unit first and the available quantity second. With a partner, mark which units to buy before sorting the offers in Java. The two cheaper farms supply five units for 10. Three more at 5 each bring milk.out to 25.\n\n**Checkpoints:** Change the demand to five. The answer falls to 10. Which purchase disappeared? To replay the supplied reference, compile `javac Main.java` and run `java milk` beside milk.in.",
+						"How much does it cost to buy exactly eight units? Put `8 3` in milk.in, followed by three lines: `5 6`, `2 3`, `2 2`. Each offer lists the price per unit first and the available quantity second. Before sorting the offers in Java, mark how many units to buy from each farm and multiply each quantity by its price. The two cheaper farms supply five units for 10. Three more at 5 each bring milk.out to 25.\n\n**Checkpoints:** Change the demand to five. The answer falls to 10. Which purchase disappeared? To replay the supplied reference, compile `javac Main.java` and run `java milk` beside milk.in.",
 					projectLink:
 						"https://github.com/instruction-material/USACO-Bronze/tree/main/UB11-Mixing-Milk-Java/starter",
 					solutionLink:
@@ -547,7 +547,7 @@ const usacoBronzeSourceCourse: RawCourse = {
 					title: "UB 12 Barn Repair Java: Guided Example",
 					preserveInstructions: true,
 					content:
-						"Draw stalls 1 through 12 with cows at 1, 2, 9 and 10. Predict the answer with one board before drawing it: stalls 1 through 10 cost 10. With two boards, cover 1–2 and 9–10. The six empty stalls between the groups account for the change from 10 to 4. Ask a partner why the two empty stalls after stall 10 never enter the calculation."
+						"Draw stalls 1 through 12 with cows at 1, 2, 9 and 10. Predict the answer with one board before drawing it: stalls 1 through 10 cost 10. With two boards, cover 1–2 and 9–10. The six empty stalls between the groups account for the change from 10 to 4. Explain why the boards can stop at the last occupied stall and leave the two empty stalls after stall 10 uncovered."
 				},
 				{
 					title: "UB 12 Barn Repair Java: Core Project",
@@ -618,7 +618,7 @@ const usacoBronzeSourceCourse: RawCourse = {
 					title: "UB 13 Combination Lock Java: Core Project",
 					preserveInstructions: true,
 					content:
-						"In Main.java read combo.in as N followed by two lines with three dial labels each. Enumerate each ordered triple of labels from 1 through N. Count the triple once when it passes the three distance checks for either complete key. Write the total on one line in combo.out.\n\n**Checkpoints:** With N = 10, use `1 1 1` and `2 2 2` to get 186. Have a partner move the second key to `6 6 6`. Predict 250 and point to the condition that keeps mixed-key triples out.",
+						"In Main.java read combo.in as N followed by two lines with three dial labels each. Enumerate each ordered triple of labels from 1 through N. Count the triple once when it passes the three distance checks for either complete key. Write the total on one line in combo.out.\n\n**Checkpoints:** With N = 10, use `1 1 1` and `2 2 2` to get 186. Move the second key to `6 6 6`. Predict 250 and point to the condition that keeps mixed-key triples out.",
 					projectLink:
 						"https://github.com/instruction-material/USACO-Bronze/tree/main/UB-13-Combination-Lock-Java/starter",
 					solutionLink:
@@ -646,7 +646,7 @@ const usacoBronzeSourceCourse: RawCourse = {
 					title: "Ski Course Design",
 					preserveInstructions: true,
 					content:
-						"For this Python exercise, put `5` in skidesign.in, followed by 20, 4, 1, 24 and 21 on separate lines. Mark those heights on a number line. The band [4,21] leaves three hills alone and changes the outer two by three each, so skidesign.out contains 18. Compare your cost with a partner’s choice of band.\n\n**Checkpoints:** Replace the input with two hills at 5 and 9. Their spread is already within 17, so the answer is 0. If your minimum still has its initial value, trace whether any candidate band was considered.",
+						"For this Python exercise, put `5` in skidesign.in, followed by 20, 4, 1, 24 and 21 on separate lines. Mark those heights on a number line. The band [4,21] leaves three hills alone and changes the outer two by three each, so skidesign.out contains 18. Compare with the band [3,20]. Raising 1 to 3 costs 4, lowering 24 to 20 costs 16, and lowering 21 to 20 costs 1, for a total of 21.\n\n**Checkpoints:** Replace the input with two hills at 5 and 9. Their spread is already within 17, so the answer is 0. If your minimum still has its initial value, trace whether any candidate band was considered.",
 					projectLink:
 						"https://github.com/instruction-material/USACO-Bronze/tree/354eb28d3f0b990bbb781cf4396df774cacedfe3/UB15-Ski-Course-Design/starter",
 					solutionLink:
@@ -656,7 +656,7 @@ const usacoBronzeSourceCourse: RawCourse = {
 					title: "Block Game",
 					preserveInstructions: true,
 					content:
-						"In Python, read `2` and the lines `aba bc` and `bb ac` from blocks.in. Work with a partner: each person picks one face from each board and spells the two visible words. Which choices demand the most a blocks? Repeat for b and c. Take each letter’s maximum over the four possible displays. The result starts with 3, 3 and 2, each on its own line in blocks.out.\n\n**Checkpoints:** Flip both boards by exchanging the words on each line. Check that the same three counts and 23 trailing zero lines come back.",
+						"In Python, read `2` and the lines `aba bc` and `bb ac` from blocks.in. List four rows, one for each choice of a face from each board, and write the two visible words in each row. Which choices demand the most a blocks? Repeat for b and c. Take each letter’s maximum over the four possible displays. The result starts with 3, 3 and 2, each on its own line in blocks.out.\n\n**Checkpoints:** Flip both boards by exchanging the words on each line. Check that the same three counts and 23 trailing zero lines come back.",
 					projectLink:
 						"https://github.com/instruction-material/USACO-Bronze/tree/main/UB17-Block-Game/starter",
 					solutionLink:
@@ -693,7 +693,7 @@ const usacoBronzeSourceCourse: RawCourse = {
 					title: "UB 14 Prime Cryptarithm Java: Review and Reflection",
 					preserveInstructions: true,
 					content:
-						"A program checks the factors and final product and accepts `121 × 34` for allowed digits 1, 2, 3 and 4. Test that decision with a partner. The result is 4114, but the units partial is 484 and the tens partial is 363. Identify the forbidden digit in each row. Run crypt1.in with `4` followed by `1 2 3 4`. The correct count is 21. Which checks would prevent this particular false positive?"
+						"A program checks the factors and final product and accepts `121 × 34` for allowed digits 1, 2, 3 and 4. Check that decision by writing the units partial, tens partial, and final product separately. The result is 4114, but the units partial is 484 and the tens partial is 363. Identify the forbidden digit in each row. Run crypt1.in with `4` followed by `1 2 3 4`. The correct count is 21. Which checks would prevent this particular false positive?"
 				}
 			],
 			supplementalProjects: [
@@ -711,7 +711,7 @@ const usacoBronzeSourceCourse: RawCourse = {
 					title: "The Cow Signal",
 					preserveInstructions: true,
 					content:
-						"Write `2 3 2` followed by `X..` and `.XX` in cowsignal.in, one row per line. For this Python exercise, one partner can sketch the enlarged image while the other predicts its dimensions. Four rows of six characters are needed. The first two lines of cowsignal.out should read `XX....`, the next two `..XXXX`. A period occupies a cell just as an X does.\n\n**Checkpoints:** Exchange the input rows. The two `..XXXX` lines move above the two `XX....` lines. Check the order as well as the number of characters.",
+						"Write `2 3 2` followed by `X..` and `.XX` in cowsignal.in, one row per line. For this Python exercise, predict the output dimensions before sketching the enlarged image. Four rows of six characters are needed. The first two lines of cowsignal.out should read `XX....`, the next two `..XXXX`. A period occupies a cell just as an X does.\n\n**Checkpoints:** Exchange the input rows. The two `..XXXX` lines move above the two `XX....` lines. Check the order as well as the number of characters.",
 					projectLink:
 						"https://github.com/instruction-material/USACO-Bronze/tree/main/UB18-The-Cow-Signal/starter",
 					solutionLink:
@@ -721,7 +721,7 @@ const usacoBronzeSourceCourse: RawCourse = {
 					title: "Don't Be Last",
 					preserveInstructions: true,
 					content:
-						"Write a Python solution for notlast.in. One partner can tally the named entries while the other keeps the seven-cow roster. For `3` followed by `Bessie 2`, `Elsie 4`, `Bessie 3`, compare the two tables before choosing an answer. The unmentioned cows set the minimum at zero. Elsie’s four is the next distinct total, so write `Elsie` to notlast.out.\n\n**Checkpoints:** Add `Elsie 1` and update the entry count. Both named cows now have five. Check that the output changes to `Tie` and identify which earlier additions contributed to that tie.",
+						"Write a Python solution for notlast.in. Start a seven-cow roster at zero and tally the named entries separately. For `3` followed by `Bessie 2`, `Elsie 4`, `Bessie 3`, transfer the two nonzero totals to the roster before choosing an answer. The unmentioned cows set the minimum at zero. Elsie’s four is the next distinct total, so write `Elsie` to notlast.out.\n\n**Checkpoints:** Add `Elsie 1` and update the entry count. Both named cows now have five. Check that the output changes to `Tie` and identify which earlier additions contributed to that tie.",
 					projectLink:
 						"https://github.com/instruction-material/USACO-Bronze/tree/main/UB19-Dont-Be-Last/starter",
 					solutionLink:
@@ -1002,7 +1002,7 @@ const usacoBronzeSourceCourse: RawCourse = {
 					title: "UB 19 Don't Be Last Java: Guided Example",
 					preserveInstructions: true,
 					content:
-						"Trace `Bessie 2`, `Elsie 4`, `Bessie 3` together. The five unlisted cows finish at zero, Elsie at four and Bessie at five. Cross out every cow at the minimum. The smallest remaining total belongs to Elsie. Add `Elsie 1` and repeat the trace. Now Bessie and Elsie both have five, so notlast.out changes from `Elsie` to `Tie`. Which tie matters in each version?"
+						"Trace the totals after each entry: `Bessie 2`, `Elsie 4`, `Bessie 3`. The five unlisted cows finish at zero, Elsie at four and Bessie at five. Cross out every cow at the minimum. The smallest remaining total belongs to Elsie. Add `Elsie 1` and repeat the trace. Now Bessie and Elsie both have five, so notlast.out changes from `Elsie` to `Tie`. Which tie matters in each version?"
 				},
 				{
 					title: "UB 19 Don't Be Last Java: Core Project",
@@ -1176,7 +1176,7 @@ const usacoBronzeSourceCourse: RawCourse = {
 					title: "Friday the Thirteenth",
 					preserveInstructions: true,
 					content:
-						"Draw a January 1900 calendar together, starting Monday. The 13th falls on Saturday. January has 31 days, so February’s 13th is three weekdays later, Tuesday. Mark March’s 13th before opening the Python reference. February 1900 has 28 days, so March also lands on Tuesday. Use friday.in with 1 year and tally every month.\n\n**Checkpoints:** Read friday.out from Saturday through Friday. The row should be `2 1 1 3 1 2 2`. Match the Tuesday count to the calendar and explain why all seven counts sum to 12.",
+						"Draw a January 1900 calendar, starting Monday. The 13th falls on Saturday. January has 31 days, so February’s 13th is three weekdays later, Tuesday. Mark March’s 13th before opening the Python reference. February 1900 has 28 days, so March also lands on Tuesday. Use friday.in with 1 year and tally every month.\n\n**Checkpoints:** Read friday.out from Saturday through Friday. The row should be `2 1 1 3 1 2 2`. Match the Tuesday count to the calendar and explain why all seven counts sum to 12.",
 					projectLink:
 						"https://github.com/instruction-material/USACO-Bronze/tree/main/UB3-Friday-the-Thirteenth/starter",
 					solutionLink:
@@ -1421,7 +1421,7 @@ function decorateBronzeModule(
 			content: [
 				"Choose a direct array when the value range is small and known, a map for sparse key counts, a set for distinct membership, sorting when order exposes the structure, and prefix counts when many range or before/after queries repeat.",
 				"",
-				"Use the 2025 official Bronze problem as a modern calibration: its input reaches one million values, asks for distinct ordered patterns, arrives through standard input, and explicitly warns that the answer may need 64-bit storage. A moo is a subsequence a,b,b with a different from b. Group index triples by their values before counting. Ask a partner to trace 1 2 2 2: three index triples give the same moo, so print 1. Reorder the input to 2 2 2 1 and print 0. For a fixed b, which distinct values can appear before its second-to-last occurrence?"
+				"Use the 2025 official Bronze problem as a modern calibration: its input reaches one million values, asks for distinct ordered patterns, arrives through standard input, and explicitly warns that the answer may need 64-bit storage. A moo is a subsequence a,b,b with a different from b. Group index triples by their values before counting. Trace 1 2 2 2 by listing the possible index triples: three index triples give the same moo, so print 1. Reorder the input to 2 2 2 1 and print 0. For a fixed b, which distinct values can appear before its second-to-last occurrence?"
 			].join("\n"),
 			projectLink: USACO_2025_BRONZE_PROBLEM,
 			learningPath: "core"
@@ -1435,7 +1435,7 @@ function decorateBronzeModule(
 			content: [
 				"**Complete search:** Define the candidate state space, count its worst-case size, reject duplicates or invalid states early, and prove every legal candidate is considered.",
 				"**Structured simulation:** Prefer a direct invariant when enumerating all states is unnecessary.",
-				"**Constructive output:** For the linked keyboard problem, M appends M. O flips every earlier letter, then appends O. To validate the witness, ask a partner to replay MO: M becomes OO. Compare OM: O becomes OM. The last displayed letter always identifies the last key. To undo O, remove it and flip the remaining prefix; to undo M, just remove it. Reversing the steps gives exactly one sequence per target. Print YES alone for k=0, or YES and the keystrokes on the next line for k=1.",
+				"**Constructive output:** For the linked keyboard problem, M appends M. O flips every earlier letter, then appends O. To validate the witness, replay MO: the first key gives M, and the second flips it and appends O to give OO. Compare OM: O becomes OM. The last displayed letter always identifies the last key. To undo O, remove it and flip the remaining prefix; to undo M, just remove it. Reversing the steps gives exactly one sequence per target. Print YES alone for k=0, or YES and the keystrokes on the next line for k=1.",
 				"**Multiple cases:** Reset all per-case state and use the stated total-input bound to justify aggregate runtime."
 			].join("\n\n"),
 			projectLink: USACO_2026_BRONZE_PROBLEM,
