@@ -551,7 +551,7 @@ const networkSecuritySourceCourse: RawCourse = {
 				{
 					title: "Project: TLS and Proxy Configuration Companion App",
 					content:
-						"Build a configuration-audit companion that reviews reverse-proxy and TLS settings for exposed services, flags weak forwarding assumptions, and recommends least-exposed service layouts. The emphasis is configuration reasoning rather than offensive scanning.",
+						"Compare three forwarded-header policies using the bundled TypeScript audit. Complete the starter's findings for unrestricted header trust and matching ports, then run the worked comparison in README.md with Node.js 24. Record one prediction and actual result for each policy, and explain what listener bindings or access rules still need review.",
 					projectLink:
 						"https://github.com/instruction-material/Network-Security/tree/main/NSEC6-TLS-and-Proxy-Companion-App/starter",
 					solutionLink:

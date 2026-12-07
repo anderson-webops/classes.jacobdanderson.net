@@ -35,6 +35,13 @@ export function webBuildInstructions(starterUrl?: string) {
 		];
 	}
 	if (selected.definition.workflow === "offline-typescript") {
+		if (selected.definition.project === "proxy-audit") {
+			return [
+				"Save and download the ZIP, then extract it.",
+				"Run the worked comparison in README.md from the extracted folder with Node.js 24.",
+				"Compare ignored, restricted, and unrestricted forwarded-header policies before combining risk settings."
+			];
+		}
 		return [
 			"Save and download the ZIP, then extract it.",
 			"From the extracted folder, use Node.js 24 to check the supplied synthetic logs:",

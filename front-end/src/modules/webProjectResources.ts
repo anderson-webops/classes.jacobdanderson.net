@@ -157,6 +157,16 @@ const logParserDefinition = {
 	files: ["logParser.ts"],
 	shared: ["README.md"]
 } as const;
+const proxyAuditDefinition = {
+	revision: "5c5c723920755c355786ecf1a852737d6177de3a",
+	pack: "NSEC6-TLS-and-Proxy-Companion-App",
+	project: "proxy-audit",
+	version: 1,
+	workflow: "offline-typescript",
+	files: ["proxyAudit.ts"],
+	shared: ["README.md"]
+} as const;
+const networkDefinitions = [logParserDefinition, proxyAuditDefinition] as const;
 const historicalDefinitions = [
 	{
 		...definitions[0],
@@ -175,25 +185,25 @@ export function webCourseResource(url: string) {
 	}
 	const repository = resource.repo.toLowerCase();
 	if (repository === "network-security") {
-		const { pack, revision } = logParserDefinition;
+		const definition = networkDefinitions.find(
+			({ pack, revision }) =>
+				["main", revision].includes(resource.ref) &&
+				[`${pack}/starter`, `${pack}/solution`].includes(resource.path)
+		);
+		if (!definition || resource.mode !== "tree") return null;
+		const { pack, revision } = definition;
 		const role =
 			resource.path === `${pack}/starter`
 				? "starter"
 				: resource.path === `${pack}/solution`
 					? "solution"
 					: null;
-		if (
-			!role ||
-			resource.mode !== "tree" ||
-			!["main", revision].includes(resource.ref)
-		) {
-			return null;
-		}
+		if (!role) return null;
 		return {
 			resource: { ...resource, ref: revision },
 			pack,
 			role,
-			definition: logParserDefinition
+			definition
 		} as const;
 	}
 	if (repository !== "web-development-foundations") return null;

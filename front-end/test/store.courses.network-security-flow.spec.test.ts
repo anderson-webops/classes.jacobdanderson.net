@@ -92,7 +92,7 @@ function assetText(filename: string) {
 }
 
 describe("network Security learner flow", () => {
-	it("opens only the verified log parser in the TypeScript source workspace", async () => {
+	it("opens the verified log parser in the TypeScript source workspace", async () => {
 		const loaded = await requireNetworkSecurityCourse();
 		const project = loaded.modules
 			.flatMap(courseItems)
@@ -183,6 +183,80 @@ describe("network Security learner flow", () => {
 				`https://raw.githubusercontent.com/instruction-material/Network-Security/${revision}/NSEC3-Suspicious-Request-Log-Parser/starter/logParser.ts`,
 				`https://raw.githubusercontent.com/instruction-material/Network-Security/${revision}/NSEC3-Suspicious-Request-Log-Parser/README.md`
 			]);
+		} finally {
+			vi.unstubAllGlobals();
+		}
+	});
+
+	it("imports the pinned proxy audit into separate starter and reference workspaces", async () => {
+		const course = await requireNetworkSecurityCourse();
+		const items = course.modules.flatMap(courseItems);
+		const project = items.find(
+			item =>
+				item.title ===
+				"Project: TLS and Proxy Configuration Companion App"
+		);
+		const notebook = items.find(
+			item =>
+				item.title ===
+				"Security Notebook: Firewalls, Proxies, and Exposure"
+		);
+		const revision = "5c5c723920755c355786ecf1a852737d6177de3a";
+		const pack = "NSEC6-TLS-and-Proxy-Companion-App";
+		const fetchSource = vi.fn(async (url: string) => new Response(url));
+		vi.stubGlobal("fetch", fetchSource);
+		try {
+			for (const [link, role, folder] of [
+				[project?.projectLink, "starter", "starter"],
+				[project?.solutionLink, "reference", "solution"]
+			] as const) {
+				expect(link).toBeTruthy();
+				const url = link ?? "";
+				const notebookUrl =
+					(role === "starter"
+						? notebook?.projectLink
+						: notebook?.solutionLink) ?? "";
+				expect(
+					pythonIdeModeForCourseResource("network-security", url)
+				).toBe("web");
+				expect(webCourseResourceUrl(url)).toContain(
+					`/tree/${revision}/${pack}/${folder}`
+				);
+				const key = `network-security:proxy-audit:${role}:web-source-v1`;
+				expect(
+					webCourseProjectKey(
+						"network-security",
+						"project",
+						role,
+						url
+					)
+				).toBe(key);
+				expect(
+					webCourseProjectKey(
+						"network-security",
+						"notebook",
+						role,
+						notebookUrl
+					)
+				).toBe(key);
+				expect(webBuildInstructions(url).join("\n")).toContain(
+					"worked comparison in README.md"
+				);
+				const files = await loadPythonIdeStarterFilesFromGitHub(
+					url,
+					"web"
+				);
+				expect(files.map(file => file.name)).toEqual([
+					"proxyAudit.ts",
+					"README.md"
+				]);
+				expect(
+					fetchSource.mock.calls.slice(-2).map(([raw]) => raw)
+				).toEqual([
+					`https://raw.githubusercontent.com/instruction-material/Network-Security/${revision}/${pack}/${folder}/proxyAudit.ts`,
+					`https://raw.githubusercontent.com/instruction-material/Network-Security/${revision}/${pack}/README.md`
+				]);
+			}
 		} finally {
 			vi.unstubAllGlobals();
 		}
