@@ -1,3 +1,4 @@
+import { Buffer } from "node:buffer";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -59,14 +60,16 @@ async function loadCourse(id: string, staff = true) {
 		editUsers: false,
 		saveEdit: "Save"
 	};
-	if (staff)
+	if (staff) {
 		useAppStore().setCurrentTutor({
 			...account,
 			usersOfTutorLength: 0,
 			coursePermissions: [id],
 			editTutors: false
 		});
-	else useAppStore().setCurrentUser({ ...account, courseAccess: [id] });
+	} else {
+		useAppStore().setCurrentUser({ ...account, courseAccess: [id] });
+	}
 	return (await useCoursesStore().loadCourseById(id))!;
 }
 
@@ -86,32 +89,39 @@ it.each([false, true])(
 		expect(authored).toHaveLength(12);
 
 		const course = await loadCourse("pygames-classroom", staff);
-		const launch = course.modules.find(module => module.id === rawLaunch.id)!;
+		const launch = course.modules.find(
+			module => module.id === rawLaunch.id
+		)!;
 		const assignments = [
 			...launch.curriculum,
 			...launch.supplementalProjects
 		];
 
 		for (const expected of authored) {
-			const item = assignments.find(candidate => candidate.id === expected.id)!;
+			const item = assignments.find(
+				candidate => candidate.id === expected.id
+			)!;
 			expect(item.content).toBe(expected.content);
 			expect(item.learningPath).toBe(expected.learningPath);
-			const sections = lessonContentSections(item.content, item.contentKind);
-			expect(
-				sections.map(({ kind, label }) => [kind, label])
-			).toEqual([
+			const sections = lessonContentSections(
+				item.content,
+				item.contentKind
+			);
+			expect(sections.map(({ kind, label }) => [kind, label])).toEqual([
 				["assignment", "Assignment"],
 				["assignment", "Normal"],
 				["optional", "Hard"],
 				["assignment", "Success criteria"]
 			]);
 
-			const file = expected.solutionLink!.split("/").at(-1)!;
 			const route = new URL(item.projectLink!, "https://classes.local");
 			expect(route.pathname).toBe("/ide");
 			expect(route.searchParams.get("classroom")).toBe("1");
 			expect(route.searchParams.get("starterUrl")).toBe(
-				pyGamesPinnedSourceUrl(file)
+				expected.projectLink
+			);
+			expect(item.solutionLink).toBe(
+				staff ? expected.solutionLink : undefined
 			);
 		}
 	}
@@ -384,12 +394,13 @@ it("labels media directories and the open-ended capstone brief by their actual p
 			`blob/${fixture.revision}/PyG12-Master-Project.py`,
 			"Original capstone brief"
 		]
-	])
+	]) {
 		expect(
 			externalDatasetResourceLabel(
 				`https://github.com/instruction-material/PyGames/${path}`
 			)
 		).toBe(label);
+	}
 	expect(
 		externalDatasetResourceLabel(
 			"https://github.com/example/PyGames/tree/main/images"

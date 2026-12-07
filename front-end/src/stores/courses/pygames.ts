@@ -1282,17 +1282,17 @@ To use the frames in a project, save them as \`images/star_1.png\` through \`ima
 
 **Shark behavior:**
 - Add a shark Actor with dynamic \`shark.xspeed\` and \`shark.yspeed\`.
-- First test the shark with fixed speeds so movement and wall behavior are easy to debug.
-- Define \`setDirection()\` to compute speeds that move the shark toward the diver's current position. This is similar to the vector math used in the Golf project to move a ball toward a click.
-- Use \`clock.schedule_interval(setDirection, 1.0)\` so the shark retargets the diver every second instead of every frame.
+- First test fixed speeds. Then model each chase step with a direction and a speed.
+- Define \`setTarget()\` to compute the displacement \`(dx, dy)\` from the shark to the target. Divide each component by the distance, then multiply by the chosen speed. If the shark is 60 pixels to the right of the target and the speed is 6, the velocity is \`(-6, 0)\`. When both positions are equal, use \`(0, 0)\` and skip division.
+- Use \`clock.schedule_interval(setTarget, 1.0)\` so the shark retargets the diver every second instead of every frame.
 
 **Hiding mechanic:**
 - Add a seaweed Actor.
-- Modify \`setDirection()\` so that if the diver is fully inside the seaweed, the shark receives random speeds instead of targeting the diver. This simulates the shark losing sight of the player.
+- Choose a random target when the diver is fully inside the seaweed. Reduce the shark's speed in hiding and increase it while chasing. Clamp the speed from 1 to 6 before computing either component.
 
 **Scoring and ending:** Create a school of fish that swim across the screen and award points when collected. Add game-over logic when the shark catches the diver and use clear game-state values for play, win, loss, or restart screens.
 
-**Completion checks:** The diver controls are responsive, the shark visibly retargets over time, seaweed changes the shark behavior, fish collection changes the score, and the game reaches a clear end state on collision.`,
+**Completion checks:** Verify one chase, one fully hidden pass, and coincident shark and target positions. Catch one fish during play, then overlap with the shark outside the seaweed and confirm that the score stops changing. Press Enter to reset the round.`,
 					projectLink:
 						"https://github.com/instruction-material/PyGames/tree/main",
 					solutionLink:
@@ -1315,12 +1315,12 @@ To use the frames in a project, save them as \`images/star_1.png\` through \`ima
 **Player behavior:**
 - Create a player rocket at the bottom of the screen with a health attribute.
 - Move the rocket left and right with the arrow keys.
-- Create a \`player_lasers\` list.
+- Create a \`lasers\` list for the player.
 - Add a new player laser on each valid space press.
 
-**Collision and ending:** In \`update()\`, move all lasers, remove offscreen lasers, and check collisions. Player lasers that hit the alien reduce alien health; enemy lasers that hit the player reduce player health. End the game when either health reaches zero and display a win or loss message.
+**Collision and ending:** In \`update()\`, loop over a shallow copy of each projectile list, such as \`lasers[:]\`, and remove offscreen or colliding projectiles from the original. Removing the first of two adjacent entries during a loop over the original can skip the second. Player lasers that hit the alien reduce alien health; enemy lasers that hit the player reduce player health. End the round when either health reaches zero. The reference awards a win if both ships reach zero in the same update. When restarting, restore health and clear the old projectiles and effects.
 
-**Completion checks:** Both projectile lists update safely, alien firing feels semi-random, health changes only on hits, and the win/loss result matches which ship reaches zero health first.`,
+**Completion checks:** Place two adjacent lasers off screen and verify that both are removed in one update. Land two hits in one frame and verify that health drops by two. Test a win, a loss, and a clean restart.`,
 					projectLink:
 						"https://github.com/instruction-material/PyGames/tree/main",
 					solutionLink:

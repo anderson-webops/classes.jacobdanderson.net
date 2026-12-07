@@ -155,7 +155,7 @@ During a class share, show the unchanged behavior and the same playtest after th
 
 **Hard:** Adjust one existing enemy phase threshold. Verify when the new pattern starts and check that the previous schedule ends during the transition.
 
-**Success criteria:** Check that an enemy hit changes the player's label and a player hit changes the enemy indicator. Reach both win and lose states. Press Enter to restart and verify that both health values return to their opening values and old projectiles are gone.`,
+**Success criteria:** Check that an enemy hit changes the player's label and a player hit changes the enemy indicator. In one frame, let two consecutive projectiles reach the same ship and verify that both hits register. Reach both win and lose states. Press Enter to restart and verify that both health values reset and the old projectiles and effects are gone.`,
 			"PyG9-Space-Battle.py",
 			"challenge"
 		),

@@ -3,7 +3,9 @@ import { parseGitHubResource } from "./codePreview";
 export const pyGamesSourceRevision = "abc7a6c6cb9bc991b37ca6eb239f3d418185b09f";
 const projectRevisions: Partial<Record<string, string>> = {
 	"PyG5-Golf.py": "965e5319fb95bff5d4284bb8bc17bcb53d1085ca",
-	"PyG3-Light-Control.py": "eb614774e47fe64a1e06e7a8a3b495f35c0999a0"
+	"PyG3-Light-Control.py": "eb614774e47fe64a1e06e7a8a3b495f35c0999a0",
+	"PyG9-Shark-Chase.py": "92aad717b5f21ad138b1261ad72801628b1b7cae",
+	"PyG9-Space-Battle.py": "92aad717b5f21ad138b1261ad72801628b1b7cae"
 };
 export const pyGamesLessonSourceFiles: Record<string, string> = {
 	"pyg1 project 1: rainbow fill": "PyG1-Rainbow-Fill.py",
