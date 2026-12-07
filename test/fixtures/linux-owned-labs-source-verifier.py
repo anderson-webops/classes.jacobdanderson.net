@@ -286,6 +286,6 @@ with tempfile.TemporaryDirectory(prefix='linux-owned-labs-') as temporary:
         profiles.append({'project': 'bootstrap', 'role': role, 'actualLinuxObserved': True, 'controlledHostBoundaryRejected': True, 'vmProvisioningNotInferred': True})
 
 assert hashes() == before, 'Source files changed during acceptance'
-record = {'platform': platform.platform(), 'uid': os.geteuid(), 'sourceHashes': before, 'profiles': profiles, 'observations': observations, 'commandCount': len(observations), 'independentLearnerCompletions': 4, 'sourceUnchanged': True, 'temporaryFilesCleaned': True, 'realLinuxAccessObserved': True, 'isolatedNginxServedExactPages': True, 'worksheetCompletionNotInferred': True, 'scheduledExecutionNotInferred': True, 'remainingGenericReferenceScripts': 44, 'fullLinuxAuditComplete': False, 'accepted': True}
+record = {'platform': platform.platform(), 'uid': os.geteuid(), 'sourceHashes': before, 'profiles': profiles, 'observations': observations, 'commandCount': len(observations), 'independentLearnerCompletions': 4, 'sourceUnchanged': True, 'temporaryFilesCleaned': True, 'realLinuxAccessObserved': True, 'isolatedNginxServedExactPages': True, 'worksheetCompletionNotInferred': True, 'scheduledExecutionNotInferred': True, 'fullLinuxAuditComplete': False, 'accepted': True}
 args.proof.write_text(json.dumps(record, indent=2) + '\n')
 print(json.dumps({'event': 'verified-linux-owned-labs', 'profiles': len(profiles), 'commands': len(observations), 'independentLearnerCompletions': 4, 'accepted': True}), flush=True)
