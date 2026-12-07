@@ -330,11 +330,17 @@ Finally, share the project!`,
 				},
 				{
 					title: "GM4 Project 1: Jackson Pollock Clones",
-					content: `1. Start by making the parent pencil create clones of itself continuously.
-2. When a clone is created, make it go to a random location, choose a random size and color, and then glide to another random location. Be sure to use the pen block that sets a color using a number, not the block that takes a color as an input. If the wrong block is used, only shades of blue will appear.
-Challenge: Make the brush strokes look more realistic with slightly varying angles, colors, and widths.
-Finally, share the project!
-View CS Training's Code`,
+					content: `Use the Scratch Pen extension to paint with overlapping pencil clones.
+
+1. On the green flag, hide the original Pencil, clear the stage, and lift the pen. Create a clone about every tenth of a second.
+2. When a clone starts, move to a random position before lowering the pen. Show the clone, set its numeric pen color and size to random values, and glide to another random position in half a second.
+3. Delete the clone after the glide. The stroke stays on the stage after the clone disappears.
+
+Check that two or more pencils can draw at once, and their strokes vary in color and width. A new green flag clears the previous painting.
+
+For a challenge, replace the straight glide with short moves and small changes in direction, color, and width. The reference has a loose stack for this variation. To try it, attach that stack beneath the clone-start block in place of the basic stroke stack. Keep clone deletion at the end.
+
+Share the finished project.`,
 					projectLink: "https://scratch.mit.edu/projects/307580100/",
 					solutionLink: "https://scratch.mit.edu/projects/307575111/"
 				},
