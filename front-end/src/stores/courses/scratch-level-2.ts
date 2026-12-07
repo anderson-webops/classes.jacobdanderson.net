@@ -664,7 +664,7 @@ View CS Training's Code`,
 1. When the green flag is pressed, create a variable and set it to a random number between 1 and 10. This will be the number we want multiples of.
 2. Make a list to keep track of which multiples the player has entered, and a variable to keep track of their score.
 3. Have the wizard introduce the game and then start asking for multiples of your number continuously.
-4. Check if their answer is a multiple of that number, and also check if this multiple has already been entered. Play a noise, update the score, and update the list accordingly, depending on whether their guess counts toward their score.
+4. Accept only a numeric answer that is divisible by the number and has not already been entered. In Scratch, check whether the answer equals the answer plus zero before checking the remainder. This rejects blank and nonnumeric text that arithmetic would otherwise treat as zero. Play a sound for each answer, and update the score and list only for a valid guess.
 5. It would be more challenging if this game were timed! Create a timer variable and give the user 30 seconds to play the game.`,
 					projectLink: "https://scratch.mit.edu/projects/337820507",
 					solutionLink: "https://scratch.mit.edu/projects/337817856"

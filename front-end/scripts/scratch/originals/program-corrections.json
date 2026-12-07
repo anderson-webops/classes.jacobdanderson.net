@@ -5930,6 +5930,158 @@
 		]
 	},
 	{
+		"id": "337817856",
+		"sourceSHA256": "5c6b8a3958ebe541dac8b104c23016582e58aec4cd424b467a742194f4d6eea2",
+		"target": "Wizard Girl",
+		"summary": "Reject blank and nonnumeric guesses before testing divisibility, because Scratch arithmetic converts invalid text to zero.",
+		"displaySummary": "Blank and nonnumeric guesses do not score",
+		"addedBlocks": 5,
+		"changes": [
+			{
+				"blockId": "1lAH6*={)pu:!|p,7rDi",
+				"before": {
+					"opcode": "control_if_else",
+					"next": null,
+					"parent": "+//7fo1tB0F@){Z$+?Cd",
+					"inputs": {
+						"CONDITION": [2, "bDkO5374h@v=!Bt;DwCq"],
+						"SUBSTACK": [2, "+^n1DEC~5Ju)Y3`k.!!4"],
+						"SUBSTACK2": [2, "/rMXAD/yr/*-Jf[RW$+$"]
+					},
+					"fields": {},
+					"shadow": false,
+					"topLevel": false
+				},
+				"after": {
+					"opcode": "control_if_else",
+					"next": null,
+					"parent": "+//7fo1tB0F@){Z$+?Cd",
+					"inputs": {
+						"CONDITION": [2, "classes-multiple-magic-valid-answer"],
+						"SUBSTACK": [2, "+^n1DEC~5Ju)Y3`k.!!4"],
+						"SUBSTACK2": [2, "/rMXAD/yr/*-Jf[RW$+$"]
+					},
+					"fields": {},
+					"shadow": false,
+					"topLevel": false
+				}
+			},
+			{
+				"blockId": "bDkO5374h@v=!Bt;DwCq",
+				"before": {
+					"opcode": "operator_and",
+					"next": null,
+					"parent": "1lAH6*={)pu:!|p,7rDi",
+					"inputs": {
+						"OPERAND1": [2, "-=@io$Hae7}Aig?oo]o-"],
+						"OPERAND2": [2, "R8uDVICcHa$V08DRG:g."]
+					},
+					"fields": {},
+					"shadow": false,
+					"topLevel": false
+				},
+				"after": {
+					"opcode": "operator_and",
+					"next": null,
+					"parent": "classes-multiple-magic-valid-answer",
+					"inputs": {
+						"OPERAND1": [2, "-=@io$Hae7}Aig?oo]o-"],
+						"OPERAND2": [2, "R8uDVICcHa$V08DRG:g."]
+					},
+					"fields": {},
+					"shadow": false,
+					"topLevel": false
+				}
+			},
+			{
+				"blockId": "classes-multiple-magic-valid-answer",
+				"before": null,
+				"after": {
+					"opcode": "operator_and",
+					"next": null,
+					"parent": "1lAH6*={)pu:!|p,7rDi",
+					"inputs": {
+						"OPERAND1": [2, "classes-multiple-magic-number-check"],
+						"OPERAND2": [2, "bDkO5374h@v=!Bt;DwCq"]
+					},
+					"fields": {},
+					"shadow": false,
+					"topLevel": false
+				}
+			},
+			{
+				"blockId": "classes-multiple-magic-number-check",
+				"before": null,
+				"after": {
+					"opcode": "operator_equals",
+					"next": null,
+					"parent": "classes-multiple-magic-valid-answer",
+					"inputs": {
+						"OPERAND1": [
+							3,
+							"classes-multiple-magic-answer-check",
+							[10, ""]
+						],
+						"OPERAND2": [
+							3,
+							"classes-multiple-magic-number",
+							[10, ""]
+						]
+					},
+					"fields": {},
+					"shadow": false,
+					"topLevel": false
+				}
+			},
+			{
+				"blockId": "classes-multiple-magic-number",
+				"before": null,
+				"after": {
+					"opcode": "operator_add",
+					"next": null,
+					"parent": "classes-multiple-magic-number-check",
+					"inputs": {
+						"NUM1": [
+							3,
+							"classes-multiple-magic-answer-convert",
+							[4, "0"]
+						],
+						"NUM2": [1, [4, "0"]]
+					},
+					"fields": {},
+					"shadow": false,
+					"topLevel": false
+				}
+			},
+			{
+				"blockId": "classes-multiple-magic-answer-check",
+				"before": null,
+				"after": {
+					"opcode": "sensing_answer",
+					"next": null,
+					"parent": "classes-multiple-magic-number-check",
+					"inputs": {},
+					"fields": {},
+					"shadow": false,
+					"topLevel": false
+				}
+			},
+			{
+				"blockId": "classes-multiple-magic-answer-convert",
+				"before": null,
+				"after": {
+					"opcode": "sensing_answer",
+					"next": null,
+					"parent": "classes-multiple-magic-number",
+					"inputs": {},
+					"fields": {},
+					"shadow": false,
+					"topLevel": false
+				}
+			}
+		]
+	},
+	{
 		"id": "357453067",
 		"sourceSHA256": "5082b9286dbca0faaf980eed9e45237da27faa51298c7c44a38b8f97bec01fd5",
 		"target": "Calculator",
