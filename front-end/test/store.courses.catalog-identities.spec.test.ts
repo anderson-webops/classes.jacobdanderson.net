@@ -105,13 +105,6 @@ const addedIdentities: Record<
 	string,
 	{ moduleId: string; id: string; section: string }[]
 > = {
-	assembly: [
-		{
-			moduleId: "assembly-unit-12-security-and-reliability-visibility",
-			id: "assembly-unit-12-security-and-reliability-visibility-curriculum-asm12-defensive-reverse-trace-completion-contract",
-			section: "core"
-		}
-	],
 	"machine-learning": restoredMachineLearningPresentation,
 	"design-patterns-in-cpp": restoredCppReadings,
 	"java-level-3": restoredJava3Readings,

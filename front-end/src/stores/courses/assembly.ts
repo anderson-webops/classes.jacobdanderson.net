@@ -1568,7 +1568,7 @@ function decorateAssemblyModule(
 
 	if (module.title === "Unit 12: Security and Reliability Visibility") {
 		curriculum.push({
-			title: "Toy Program Trace Review Checklist",
+			title: "Toy Program Trace Checklist",
 			id: "assembly-unit-12-security-and-reliability-visibility-curriculum-asm12-defensive-reverse-trace-completion-contract",
 			contentKind: "reading",
 			preserveInstructions: true,
