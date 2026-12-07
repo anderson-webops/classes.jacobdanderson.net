@@ -139,6 +139,7 @@ During a class share, show one representative input, one boundary or invalid inp
 		),
 		{
 			title: "Classroom Debugging and Showcase Routine",
+			preserveInstructions: true,
 			content: `When a change fails, stop at the first useful error or incorrect output. Record the input, expected result, actual result, and named line or state involved. Make one repair and rerun the same case before trying a different case.
 
 For a showcase, demonstrate the working Normal result first. If Hard is complete, show it second and identify the reused function, collection, or control-flow rule. End with one test that originally failed and the specific repair that made it pass.`
@@ -620,6 +621,15 @@ const classroomProjectExtensions: Record<string, string> = {
 const classroomModules = copyClassroomCourseModules(pythonLevel2Course.modules);
 for (const module of classroomModules) {
 	for (const item of [...module.curriculum, ...module.supplementalProjects]) {
+		if (
+			module.title === "PS15 Master Project" &&
+			(item.title === "Master Project Presentation" ||
+				item.title === "Course Recap")
+		) {
+			item.ideImport = false;
+			item.preserveAssignment = true;
+			item.preserveInstructions = true;
+		}
 		const folder = item.solutionLink?.match(
 			/\/tree\/[^/]+\/(.+)\/solution$/
 		)?.[1];

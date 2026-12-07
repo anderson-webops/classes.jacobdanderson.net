@@ -8917,7 +8917,7 @@ function isClassroomProject(
 	module: RawCourseModule,
 	item: RawCourseModuleItem
 ) {
-	if (module.kind === "appendix") return false;
+	if (module.kind === "appendix" || item.ideImport === false) return false;
 	if (
 		item.id === "pgzero-events-reference" ||
 		item.id === "pysynth-song-reference" ||

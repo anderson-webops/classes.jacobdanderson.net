@@ -1,10 +1,10 @@
-import { describe, expect, it } from "vitest";
-import { courseCatalog, loadRawCourse } from "@/stores/courses/index";
 import type {
 	RawCourse,
 	RawCourseModule,
 	RawCourseModuleItem
 } from "@/stores/courses/types";
+import { describe, expect, it } from "vitest";
+import { courseCatalog, loadRawCourse } from "@/stores/courses/index";
 
 interface ClassroomCourseExpectation {
 	baseId: string;
@@ -64,7 +64,7 @@ function isClassroomProject(
 	module: RawCourseModule,
 	item: RawCourseModuleItem
 ) {
-	if (module.kind === "appendix") return false;
+	if (module.kind === "appendix" || item.ideImport === false) return false;
 	// Worked references import separately and are not Normal/Hard assignments.
 	if (item.projectLink?.startsWith("/ide?")) {
 		const params = new URL(item.projectLink, "https://classes.local")
@@ -96,7 +96,7 @@ async function requireCourse(courseId: string) {
 	return course;
 }
 
-describe("Python Level 2 and PyGames classroom editions", () => {
+describe("python Level 2 and PyGames classroom editions", () => {
 	it("registers new editions without replacing the original catalog courses", () => {
 		const catalogNames = new Map(
 			courseCatalog.map(course => [course.id, course.name])

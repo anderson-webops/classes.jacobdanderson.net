@@ -32,9 +32,52 @@ function requireSourceModule(title: string) {
 	return module;
 }
 
-describe("Python Level 2 learner flow", () => {
+describe("learner flow in Python Level 2", () => {
 	beforeEach(() => {
 		setActivePinia(createPinia());
+	});
+
+	it("preserves the classroom debugging and capstone showcase instructions", async () => {
+		const course = await useCoursesStore().loadCourseById(
+			"python-level-2-classroom"
+		);
+		const items = course?.modules.flatMap(module => module.curriculum);
+		const routine = items?.find(
+			item => item.title === "Classroom Debugging and Showcase Routine"
+		);
+		const presentation = items?.find(item =>
+			item.id.endsWith("-master-project-presentation")
+		);
+
+		expect(routine?.content).toContain("rerun the same case");
+		expect(routine?.content).toContain(
+			"demonstrate the working Normal result"
+		);
+		const recap = items?.find(item =>
+			item.id.endsWith("-ps15-master-project-curriculum-course-recap")
+		);
+		expect(presentation?.content).toContain("Run a short demo");
+		expect(presentation?.projectLink).toBeUndefined();
+		expect(recap?.content).toContain(
+			"which still need deliberate practice"
+		);
+		expect(recap?.projectLink).toBeUndefined();
+		expect(
+			items?.find(item => item.title === "PS15 Project 1: Master Project")
+				?.projectLink
+		).toContain("/ide?");
+		expect(presentation?.content).not.toContain(
+			"Build a compact working version"
+		);
+		const individual =
+			await useCoursesStore().loadCourseById("python-level-2");
+		expect(
+			individual?.modules.some(module =>
+				module.curriculum.some(item =>
+					item.title.includes("Master Project Presentation")
+				)
+			)
+		).toBe(false);
 	});
 
 	it("binds all ten loop projects to the verified source in both formats", async () => {
