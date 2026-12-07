@@ -797,6 +797,10 @@ const pythonProfile: ResearchExpansionProfile = {
 
 const pythonLevel1Profile: ResearchExpansionProfile = {
 	...pythonProfile,
+	guideReadings: {
+		"Python Level 1 Boundaries":
+			"The individual course opens with two Turtle previews. Predict a visible change, make the edit and explain which statement caused the result. The later sequence asks for progressively more independent planning and implementation through variables, conditionals, loops, functions, events and simple lists. The check-ins test those skills before the final project.\n\nChoose Classroom Edition for a shared launch with nine prepared projects and separate Normal and Hard sections. Both routes teach the same foundation after the launch. Python Level 2 extends that foundation into larger console programs, dictionaries and sets, and file-backed work."
+	},
 	gaps: [
 		"Make beginner prompts explicit about expected input, visible output, and one custom test.",
 		"Keep turtle, drawing, and event projects connected to variables, loops, conditionals, and functions.",
@@ -2275,7 +2279,13 @@ export const researchBackedExpansionProfiles: Record<
 	pygames: pyGameProfile,
 	"pygames-classroom": pyGameProfile,
 	"python-level-1": pythonLevel1Profile,
-	"python-level-1-classroom": pythonLevel1Profile,
+	"python-level-1-classroom": {
+		...pythonLevel1Profile,
+		guideReadings: {
+			"Python Level 1: Classroom Edition Boundaries":
+				"The classroom course opens with nine shared Turtle projects. Run the prepared framework, complete one Normal task, and verify its visible result. Each Hard task extends the same project after the Normal behavior works. A showcase uses one working result and an explanation of the Python idea behind it.\n\nAfter the launch, the course follows the same foundational sequence and check-ins as the individual route. Choose the individual course for two shorter previews followed by more independently paced work. Python Level 2 follows either route and introduces larger console programs, dictionaries and sets, and file-backed work."
+		}
+	},
 	"python-level-2": {
 		...pythonLevel2Profile,
 		guideReadings: pythonLevel2GuideReadings.individual,

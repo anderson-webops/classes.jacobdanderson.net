@@ -1,11 +1,11 @@
-import { createPinia, setActivePinia } from "pinia";
-import { beforeEach, describe, expect, it } from "vitest";
-import { useCoursesStore } from "@/stores/courses";
 import type {
 	RawCourse,
 	RawCourseModule,
 	RawCourseModuleItem
 } from "@/stores/courses/types";
+import { createPinia, setActivePinia } from "pinia";
+import { beforeEach, describe, expect, it } from "vitest";
+import { useCoursesStore } from "@/stores/courses";
 import { loadRawCourse } from "@/stores/courses/index";
 
 const classroomTemplates = new Set([
@@ -43,7 +43,7 @@ function classroomProjects(course: RawCourse) {
 	);
 }
 
-describe("Python Level 1 classroom edition", () => {
+describe("python Level 1 classroom edition", () => {
 	beforeEach(() => {
 		setActivePinia(createPinia());
 	});
@@ -166,6 +166,35 @@ describe("Python Level 1 classroom edition", () => {
 		expect(launchText).not.toMatch(
 			/input surface|file data|empty value, duplicate value|casing issue|punctuation issue|messy input/i
 		);
+	});
+
+	it("shows how the shared launch differs from the individual route", async () => {
+		const store = useCoursesStore();
+		const classroom = await store.loadCourseById(
+			"python-level-1-classroom"
+		);
+		const individual = await store.loadCourseById("python-level-1");
+		const classroomLessons = classroom?.modules.flatMap(
+			module => module.curriculum
+		);
+		const debugging = classroomLessons?.find(
+			item => item.title === "Classroom Debugging and Showcase Routine"
+		);
+		const classroomBoundary = classroomLessons?.find(
+			item =>
+				item.title === "Python Level 1: Classroom Edition Boundaries"
+		);
+		const individualBoundary = individual?.modules
+			.flatMap(module => module.curriculum)
+			.find(item => item.title === "Python Level 1 Boundaries");
+
+		expect(debugging?.content).toContain(
+			"demonstrate the Normal result first"
+		);
+		expect(classroomBoundary?.content).toContain(
+			"nine shared Turtle projects"
+		);
+		expect(individualBoundary?.content).toContain("two Turtle previews");
 	});
 
 	it("preserves progress IDs when launch projects remain core", async () => {

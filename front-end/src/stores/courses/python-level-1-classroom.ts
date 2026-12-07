@@ -144,6 +144,8 @@ During a class share, show the finished result, point to the section you changed
 		},
 		{
 			title: "Classroom Debugging and Showcase Routine",
+			contentKind: "reading",
+			preserveInstructions: true,
 			content: `When a change fails, stop at the first useful error or unexpected visual result. Read the named line, compare it with the last working checkpoint, make one edit, and run again. Keep the completed framework unchanged unless that section is explicitly opened for study.
 
 For a project share, demonstrate the Normal result first. If the Hard section is complete, show it second and identify how it depends on the original framework. End by naming one Python idea used, one bug repaired, and one next improvement that would be safe to attempt.`
