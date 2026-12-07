@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { pythonIdeModeForCourseResource } from "@/modules/pythonIde";
 import { loadRawCourse } from "@/stores/courses/index";
 import { lowLevelSecurityCourse } from "@/stores/courses/low-level-security";
 
@@ -49,14 +50,15 @@ function assetText(filename: string) {
 
 function markdownHeadingSlugs(markdown: string) {
 	return new Set(
-		[...markdown.matchAll(/^#{1,6}\s+(.+)$/gmu)].map(([, heading]) =>
-			heading
-				.toLowerCase()
-				.replace(/[`*_]/gu, "")
-				.replace(/[^\p{L}\p{N}\s-]/gu, "")
-				.trim()
-				.replace(/\s+/gu, "-")
-				.replace(/-+/gu, "-")
+		[...markdown.matchAll(/^#{1,6}[^\S\r\n]+(\S.*)$/gmu)].map(
+			([, heading]) =>
+				heading
+					.toLowerCase()
+					.replace(/[`*_]/gu, "")
+					.replace(/[^\p{L}\p{N}\s-]/gu, "")
+					.trim()
+					.replace(/\s+/gu, "-")
+					.replace(/-+/gu, "-")
 		)
 	);
 }
@@ -69,7 +71,7 @@ function moduleText(title: string) {
 	return JSON.stringify(module);
 }
 
-describe("Low Level Security learner flow", () => {
+describe("low-level security learner flow", () => {
 	it("uses LLS0–LLS6 as the required path and keeps repeated studios optional", async () => {
 		expect(
 			lowLevelSecurityCourse.modules
@@ -109,6 +111,39 @@ describe("Low Level Security learner flow", () => {
 			expect(module.curriculum[0]?.content, module.title).toContain(
 				"**Current references:**"
 			);
+		}
+	});
+
+	it("imports the pinned defensive copy and parser source roles as C++", async () => {
+		const loaded = await loadRawCourse("low-level-security");
+		const projects = loaded?.modules.flatMap(module => module.curriculum);
+		const sourceRoot =
+			"https://github.com/instruction-material/Low-Level-Security/blob/097f5ed0ac73ccbfdbab136cf3d8bdb7a67268dc";
+		const cases = [
+			[
+				"LLS2 Project 2: Bounds-Checked Copy Lab",
+				"LLS2-Bounds-Checked-Copy"
+			],
+			[
+				"LLS3 Project 3: Length-Prefixed Parser",
+				"LLS3-Length-Prefixed-Parser"
+			]
+		];
+		for (const [title, directory] of cases) {
+			const item = projects?.find(project => project.title === title);
+			const starter = `${sourceRoot}/${directory}/starter/main.cpp`;
+			const solution = `${sourceRoot}/${directory}/solution/main.cpp`;
+			expect(item).toMatchObject({
+				contentKind: "assignment",
+				ideImport: true,
+				projectLink: starter,
+				solutionLink: solution
+			});
+			for (const url of [starter, solution]) {
+				expect(
+					pythonIdeModeForCourseResource("low-level-security", url)
+				).toBe("cpp");
+			}
 		}
 	});
 

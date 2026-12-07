@@ -316,12 +316,18 @@ const lowLevelSecuritySourceCourse: RawCourse = {
 				},
 				{
 					title: "LLS2 Project 2: Bounds-Checked Copy Lab",
-					content:
-						"Implement a label-copy routine for a fixed-size destination buffer. The starter code distinguishes between successful copies and truncation, always leaves the destination in a valid state, and prints test cases for short, exact-fit, empty, too-long, and invalid inputs. The final explanation compares explicit status codes with silent truncation and uses the byte dump to confirm terminator placement.",
+					contentKind: "assignment",
+					preserveInstructions: true,
+					ideImport: true,
+					content: `Implement copyUserLabel in main.cpp. The array has 16 slots, so the result can contain at most 15 visible characters. Validate the input before copying. Reserve one slot for the terminator, and return the status and number of bytes written.
+
+**Run the lab** Open the starter in the course IDE and confirm the import. Save and download the workspace. In the extracted folder, run \`c++ -std=c++17 -Wall -Wextra -Werror main.cpp -o lab\` and then \`./lab\`. The untouched starter builds but does not pass the label-copy cases.
+
+**Compare with the driver** Predict three written characters and a following zero for Ada. An exact-fit label writes 15 characters and a terminator. A longer valid label writes 15 characters with a truncated status. Compare the empty and invalid inputs as well. Explain which case needs a distinct status even when the output is a valid string.`,
 					projectLink:
-						"https://github.com/instruction-material/Low-Level-Security/tree/main/LLS2-Bounds-Checked-Copy/starter",
+						"https://github.com/instruction-material/Low-Level-Security/blob/097f5ed0ac73ccbfdbab136cf3d8bdb7a67268dc/LLS2-Bounds-Checked-Copy/starter/main.cpp",
 					solutionLink:
-						"https://github.com/instruction-material/Low-Level-Security/tree/main/LLS2-Bounds-Checked-Copy/solution"
+						"https://github.com/instruction-material/Low-Level-Security/blob/097f5ed0ac73ccbfdbab136cf3d8bdb7a67268dc/LLS2-Bounds-Checked-Copy/solution/main.cpp"
 				}
 			],
 			supplementalProjects: [
@@ -385,12 +391,18 @@ const lowLevelSecuritySourceCourse: RawCourse = {
 				},
 				{
 					title: "LLS3 Project 3: Length-Prefixed Parser",
-					content:
-						"Write a parser for a tiny packet format where the first byte stores payload length and the second byte stores a command identifier. The secure solution rejects length mismatches, oversized payloads, unknown commands, and non-printable payload bytes. The final table lists which malformed cases were caught and adds at least one additional rejection case.",
+					contentKind: "assignment",
+					preserveInstructions: true,
+					ideImport: true,
+					content: `Implement parsePacket in main.cpp for the course's two-field header and printable payload. The starter checks for the header and calculates the bytes that remain. Complete the length agreement, capacity, command and character checks before returning a payload.
+
+**Run the lab** Open the starter in the course IDE and confirm the import. Save and download the workspace. In the extracted folder, run \`c++ -std=c++17 -Wall -Wextra -Werror main.cpp -o lab\` and then \`./lab\`. The untouched starter builds but does not yet accept the valid case.
+
+**Compare with the driver** Trace the supplied valid label through the checks and verify that the output preserves its payload. Record the named rejection for each supplied invalid case. Add an empty payload with a valid command and explain why its declared and actual lengths agree.`,
 					projectLink:
-						"https://github.com/instruction-material/Low-Level-Security/tree/main/LLS3-Length-Prefixed-Parser/starter",
+						"https://github.com/instruction-material/Low-Level-Security/blob/097f5ed0ac73ccbfdbab136cf3d8bdb7a67268dc/LLS3-Length-Prefixed-Parser/starter/main.cpp",
 					solutionLink:
-						"https://github.com/instruction-material/Low-Level-Security/tree/main/LLS3-Length-Prefixed-Parser/solution"
+						"https://github.com/instruction-material/Low-Level-Security/blob/097f5ed0ac73ccbfdbab136cf3d8bdb7a67268dc/LLS3-Length-Prefixed-Parser/solution/main.cpp"
 				}
 			],
 			supplementalProjects: [
