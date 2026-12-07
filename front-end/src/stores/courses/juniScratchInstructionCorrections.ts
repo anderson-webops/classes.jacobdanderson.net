@@ -553,6 +553,25 @@ Share the finished project.`
 	},
 	{
 		courseId: "scratch-level-2",
+		title: "GM7 Supplemental Project 1: Multiple Magic",
+		projectId: "337820507",
+		solutionId: "337817856",
+		referenceSourceSha256:
+			"5c6b8a3958ebe541dac8b104c23016582e58aec4cd424b467a742194f4d6eea2",
+		reason: "Scratch arithmetic turns blank and nonnumeric guesses into zero before checking divisibility.",
+		baselineContentSha256:
+			"f2daadb8c7479a4903d48ef6bde2e2303703d27cebf8d0e0fe949f62ceaa6e17",
+		publishedInstructionsSha256:
+			"ca4c9a471688e038afb17720423abd907a7256cef778c90b33dc3e4cdf95b801",
+		content: `Build a game for yourself to test how quickly you can calculate multiples of a number!
+1. When the green flag is pressed, create a variable and set it to a random number between 1 and 10. This will be the number we want multiples of.
+2. Make a list to keep track of which multiples the player has entered, and a variable to keep track of their score.
+3. Have the wizard introduce the game and then start asking for multiples of your number continuously.
+4. Accept only a numeric answer that is divisible by the number and has not already been entered. In Scratch, check whether the answer equals the answer plus zero before checking the remainder. This rejects blank and nonnumeric text that arithmetic would otherwise treat as zero. Play a sound for each answer, and update the score and list only for a valid guess.
+5. It would be more challenging if this game were timed! Create a timer variable and give the user 30 seconds to play the game.`
+	},
+	{
+		courseId: "scratch-level-2",
 		title: "GM7 Supplemental Project 2: Wheel of Fortune",
 		projectId: "340691786",
 		solutionId: "342643080",
