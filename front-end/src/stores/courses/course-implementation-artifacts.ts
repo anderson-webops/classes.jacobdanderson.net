@@ -2798,8 +2798,10 @@ function addAdvancedPythonStudioModule(courseId: string, course: RawCourse) {
 		curriculum: [
 			{
 				title: "Studio Sequence",
+				contentKind: "reading",
+				preserveInstructions: true,
 				content:
-					"**Concept path:** Treat Python Level 3 as a 14-16 week bridge into algorithms, data structures, Java/C++ transfer, and software quality. Sequence the course through recursion and correctness, backtracking/generators/memoization, searching and indexing, sorting and ordering, runtime and memory analysis, file-backed programs, capstone proposal, implementation, optimization, and final defense.\n\n**Studio rhythm:** Each studio block produces one runnable artifact, one trace or test file, and one short design note. Early projects emphasize correctness and clear data representation. Middle projects add complexity analysis and benchmark evidence. Later projects add file-backed data, error handling, packaging, and maintainability.\n\n**Evidence target:** The work explains correctness, data representation, asymptotic cost, and testing evidence for every major project."
+					"Start with one recursive trace and a correctness check before timing anything. For a search index, use a.txt containing red tree and b.txt containing blue tree. First scan both files. The query tree finds both, red finds only a.txt, and fern finds none.\n\nNext build a dictionary from each normalized term to its matching files. Verify it produces the same results as scanning. Then load the same inputs from disk and record an empty-file and malformed-input test. Keep a runnable artifact, one test or trace, and a short design note at each stage."
 			},
 			{
 				title: "Required Advanced Python Topics",
@@ -2813,8 +2815,10 @@ function addAdvancedPythonStudioModule(courseId: string, course: RawCourse) {
 			},
 			{
 				title: "Capstone Defense",
+				contentKind: "reading",
+				preserveInstructions: true,
 				content:
-					"**Readiness check:** Capstones require file-backed data, algorithm choice, performance evidence, documentation, and tests. Strong defaults include local document search, external sort pipeline, puzzle solver suite, route planner, and simplified compressor/archive inspector. A proposal is ready when the first version is narrow enough to finish but deep enough to justify design choices.\n\n**Defense contents:** The final defense names the input format, core data structures, algorithm choice, expected complexity, test strategy, benchmark or trace evidence, and one limitation. It also identifies one design alternative that was rejected and explains why the chosen version was more appropriate for the target scope.\n\n**Evidence target:** The work defends the data structure choice, runtime tradeoff, correctness evidence, and at least one limitation."
+					"Start with the smallest runnable capstone, a documented file format, and a small fixture with a result that can be predicted by hand. For local document search, show that scan and index agree on both a present and a missing term. Explain what happens to earlier valid results when an input file fails validation.\n\nMeasure index construction separately from lookup; the two costs answer different questions. Repeat the selected queries on the same files and record the input size, machine, command, and results. End with one limitation and one alternative. For a tiny corpus used once, a scan may finish sooner because it has no index to build."
 			}
 		],
 		supplementalProjects: [
