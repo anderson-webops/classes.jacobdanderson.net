@@ -48,6 +48,11 @@ const sourceLinks: Record<string, string> = {
 	"Common Core Algebra": "https://www.thecorestandards.org/Math/Content/HSA/",
 	"CSTA K-12 Standards": "https://csteachers.org/k12standards/",
 	"ISO C++ Core Guidelines": "https://github.com/isocpp/CppCoreGuidelines",
+	"System V AMD64 ABI": "https://gitlab.com/x86-psABIs/x86-64-ABI",
+	"Intel instruction set reference":
+		"https://www.intel.com/content/www/us/en/developer/articles/technical/intel-sdm.html",
+	"GDB register reference":
+		"https://sourceware.org/gdb/current/onlinedocs/gdb.html/Registers.html",
 	"MDN JavaScript Guide":
 		"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide",
 	"NGSS Appendices":
@@ -1236,7 +1241,37 @@ const cSystemsProfile: ResearchExpansionProfile = {
 const assemblyProfile: ResearchExpansionProfile = {
 	family: "Assembly",
 	priority: "soon",
-	sources: ["ISO C++ Core Guidelines"],
+	sources: [
+		"System V AMD64 ABI",
+		"Intel instruction set reference",
+		"GDB register reference"
+	],
+	guideReadings: {
+		"Assembly Reference Guide":
+			"The course projects use Linux x86-64, the System V AMD64 calling convention, and Intel-syntax assembly.\n\n- [System V AMD64 ABI](https://gitlab.com/x86-psABIs/x86-64-ABI) for register arguments, return values, and stack alignment.\n\n- [Intel instruction set reference](https://www.intel.com/content/www/us/en/developer/articles/technical/intel-sdm.html) for instruction operands and flag behavior.\n\n- [GDB register reference](https://sourceware.org/gdb/current/onlinedocs/gdb.html/Registers.html) for inspecting register state while stepping an instruction.\n\nIn Unit 6, use the ABI to predict the first two integer argument registers. Pause at function entry and verify the prediction with `info registers rdi rsi`.",
+		"Assembly Core Skills":
+			"1. In Unit 1, identify one symbol in the object file and the corresponding instruction in the linked program.\n2. In Units 2–4, trace a register write, a comparison, and a branch. Record the operand width and the signedness of the comparison.\n3. In Units 5–7, draw the stack before and after a call, then trace one array address from its base, index, and element size.\n4. In Units 9–11, compare two builds and use a trace or test to explain the behavior that both preserve.",
+		"Assembly Next Topics":
+			"After the core units, choose a studio for the skill that needs another pass. Stack Trace Studio connects local values and return addresses to instructions. ABI Integration Studio checks a C-to-assembly call with signed boundary inputs. Reverse Trace Studio turns a trace of a supplied local program into pseudocode. Keep the original trace and record the changed input and prediction for the second run.",
+		"Assembly Boundaries":
+			"The required projects build and inspect local Linux x86-64 programs. An editor can be used on any host, but native evidence comes from a Linux x86-64 shell. Other instruction sets and operating-system calling conventions are optional comparisons after the baseline.",
+		"Assembly Follow-Up Path":
+			"Complete Setup and Tooling before Unit 1. Register and branch traces from Units 2–4 prepare for the call and stack work in Units 5–6. Use those call checks when passing arrays and strings in Unit 7. Finish one instruction-level debug trace in Unit 10 before comparing compiler builds in Unit 11. Choose an archive studio only after its prerequisite work runs.",
+		"Assembly Resource Map":
+			"Open the starter from the project card and use its README for the source files and native build commands. Keep predictions and debugger observations with the saved project. Use the separate reference source after completing the same test inputs, then record the first point where the two traces differ.",
+		"Assembly Module Alignment Guide":
+			"In Unit 4, predict the first index whose value meets threshold 5 for `[4, -2, 7]`. Step through the comparisons and confirm that the routine returns index 2. Repeat with threshold 8 and confirm −1. The project and the Unit 10 debugger pass share this input so that source behavior can be compared with instruction-level evidence.",
+		"Assembly Reference Map":
+			"For an unexpected branch, look up the comparison and jump in the instruction reference, then inspect the operands and flags in GDB. For an unexpected result after a call, check argument and return registers in the ABI first. Record the exact instruction, register value, and test input in the trace.",
+		"Assembly Project Ladder":
+			"Start with one calculation and an observable return value. In the array project, check both an early match and no match. In the mixed C and assembly project, test the same function with ordinary and signed boundary inputs. Finish with a project that combines one known data layout with one verified call sequence.",
+		"Assembly Checkpoints":
+			"Collect a trace with an instruction address, an input register or memory value, and the first state change that proves the expected result. For a search, include the bounds check before the load. For a helper call, record the input registers at entry and the return value when control comes back.",
+		"Assembly Rubric":
+			"Build from the exported pack in the documented Linux shell. Demonstrate one ordinary result and one edge case, then identify the instruction or call boundary that explains each. Retain the commands and input values so another person can repeat the observations.",
+		"Assembly Capstone Gate":
+			"Begin with a C driver and one assembly function that already passes a small test. Name the input, output, calling convention, and required behavior in the project notes. Add a normal case and a boundary case before extending the project. Use the native trace to show where the input is read and where the result is returned."
+	},
 	gaps: [
 		"Choose one target architecture and toolchain instead of mixing assembly dialects.",
 		"Decide whether the course mainly writes assembly, reads compiler output, or studies architecture through assembly.",
