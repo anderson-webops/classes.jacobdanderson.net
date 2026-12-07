@@ -32,9 +32,9 @@ const ANSWER_SECTIONS = PRACTICE_SECTIONS.map(section =>
 );
 
 const STARTER_URL =
-	"https://github.com/instruction-material/Unity-Game-Development/tree/main/UGD-full-project-starter";
+	"https://github.com/instruction-material/Unity-Game-Development/tree/d8d45bb4d99c0c86edfc6fdf0e1936fc74271f73/UGD-full-project-starter";
 const SOLUTION_URL =
-	"https://github.com/instruction-material/Unity-Game-Development/tree/main/UGD-full-project-solution";
+	"https://github.com/instruction-material/Unity-Game-Development/tree/d8d45bb4d99c0c86edfc6fdf0e1936fc74271f73/UGD-full-project-solution";
 
 async function requireUnityCourse() {
 	const course = await loadRawCourse("unity-game-development");
@@ -52,7 +52,7 @@ function moduleItems(module: ReturnType<typeof unityModules>[number]) {
 
 function markdownHeadingSlugs(markdown: string) {
 	return new Set(
-		[...markdown.matchAll(/^#{1,6}\s+(.+)$/gmu)].map(([, heading]) =>
+		[...markdown.matchAll(/^#{1,6}[ \t]+(\S.*)$/gmu)].map(([, heading]) =>
 			heading
 				.toLowerCase()
 				.replace(/[`*_]/gu, "")
@@ -71,7 +71,7 @@ function assetText(filename: string) {
 	);
 }
 
-describe("Unity Game Development learner flow", () => {
+describe("unity Game Development learner flow", () => {
 	it("presents setup through capstone as the complete seven-module core", async () => {
 		const course = await requireUnityCourse();
 		const modules = unityModules(course);
@@ -229,7 +229,7 @@ describe("Unity Game Development learner flow", () => {
 		expect(reader(8, "Repository Shape")).toContain(
 			"Scene and prefab folders contain setup notes"
 		);
-		expect(practice).toContain("Debug.Log(\"Smoke scene ready\")");
+		expect(practice).toContain('Debug.Log("Smoke scene ready")');
 		expect(practice).toContain("GameManager.StartGame()");
 		expect(practice).toContain("three coins in the starter");
 		expect(practice).toContain("For the solution, place five coins");

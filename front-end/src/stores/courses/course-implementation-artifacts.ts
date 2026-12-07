@@ -1050,13 +1050,6 @@ function repoUrl(courseId: string) {
 	return repo ? `${INSTRUCTION_MATERIAL_URL}/${repo}` : undefined;
 }
 
-function repoFolderUrl(courseId: string, folder: string) {
-	const repo = courseImplementationSourceRepos[courseId];
-	return repo
-		? `${INSTRUCTION_MATERIAL_URL}/${repo}/tree/main/${folder}`
-		: undefined;
-}
-
 function bullets(items: string[]) {
 	return items.map(item => `- ${item}`).join("\n");
 }
@@ -3185,6 +3178,11 @@ function addSystemsSpecificSafetyModule(courseId: string, course: RawCourse) {
 	});
 }
 
+const UNITY_PROJECT_SOURCE =
+	"https://github.com/instruction-material/Unity-Game-Development/tree/d8d45bb4d99c0c86edfc6fdf0e1936fc74271f73";
+const UNITY_STARTER_PROJECT = `${UNITY_PROJECT_SOURCE}/UGD-full-project-starter`;
+const UNITY_SOLUTION_PROJECT = `${UNITY_PROJECT_SOURCE}/UGD-full-project-solution`;
+
 function addUnityFullProjectWorkflowModules(
 	courseId: string,
 	course: RawCourse
@@ -3235,7 +3233,7 @@ function addUnityFullProjectWorkflowModules(
 			{
 				title: "Repository Shape",
 				content:
-					"**Concept path:** Compare the current full-project baseline in the linked starter and review folders. Both contain package records, project version, scripts, example tests, attribution files, and setup notes. Scene and prefab folders contain setup notes, so a playable copy starts by assembling and saving the scene in the editor.\n\n**Repository parts:** Track the authored scene, prefabs, scripts, asset provenance, and package records. Keep generated caches and build output outside source control. Add Git LFS rules when the project includes large source binaries.\n\n**Evidence target:** From a clean clone, create and save `Assets/Scenes/RelicRunner.unity`, verify its gameplay, run selected tests, and launch a local build."
+					"**Concept path:** Compare the current full-project baseline in the linked starter and review folders. Both contain package records, an editor version, scripts, tests, and attribution. Open either project with the editor version in `ProjectSettings/ProjectVersion.txt`. Choose Course > Open Relic Runner Sample for an editable scene. The scene guide also includes a manual setup exercise.\n\n**Repository parts:** Track the authored scene, prefabs, scripts, asset provenance, and package records. Keep generated caches and build output outside source control. Add Git LFS rules when the project includes large source binaries.\n\n**Evidence target:** From a clean clone, create and save `Assets/Scenes/RelicRunner.unity`, verify its gameplay, run selected tests, and launch a local build."
 			},
 			{
 				title: "Starter and Review Tag Model",
@@ -3261,36 +3259,20 @@ function addUnityFullProjectWorkflowModules(
 				title: "UGD8 Project 1: Starter Repo Specification",
 				content:
 					"Define a playable baseline with one named learner task still open. Record the scene, scripts, prefabs, editor version, package versions, first smoke test, and intended review behavior. Verify the starter from a fresh clone, then compare it with the completed review state. Describe the smallest visible or testable difference between them and give a reviewer the exact steps to reproduce both outcomes.",
-				projectLink: repoFolderUrl(
-					courseId,
-					"UGD-full-project-starter"
-				),
-				solutionLink: repoFolderUrl(
-					courseId,
-					"UGD-full-project-solution"
-				)
+				projectLink: UNITY_STARTER_PROJECT,
+				solutionLink: UNITY_SOLUTION_PROJECT
 			},
 			{
 				title: "UGD8 Project 2: Capstone Milestone Plan",
 				content:
 					"Plan an achievable first version around one complete player route. For example, in Relic Runner the player starts, collects enough coins to win, and restarts. Include the hazard route so a failed run can also be restarted. Mark a second level or alternate character as optional.\n\nGive each milestone an observable result. The prototype demonstrates movement. The vertical slice connects scoring and restart. Alpha includes the required routes. Beta uses a fresh playtest to find and repair one failure. Launch the final desktop build on the target machine, verify asset credits, and rehearse the demo. For each milestone, record the build or scene and the input sequence that demonstrates it.",
-				projectLink: repoFolderUrl(
-					courseId,
-					"UGD-full-project-starter"
-				),
-				solutionLink: repoFolderUrl(
-					courseId,
-					"UGD-full-project-solution"
-				)
+				projectLink: UNITY_STARTER_PROJECT,
+				solutionLink: UNITY_SOLUTION_PROJECT
 			}
 		]
 	});
 }
 
-const UNITY_STARTER_PROJECT =
-	"https://github.com/instruction-material/Unity-Game-Development/tree/main/UGD-full-project-starter";
-const UNITY_SOLUTION_PROJECT =
-	"https://github.com/instruction-material/Unity-Game-Development/tree/main/UGD-full-project-solution";
 const UNITY_PRACTICE_PACK =
 	"/course-assets/unity/unity-game-development-practice-pack.md";
 const UNITY_VERIFICATION_GUIDE =
