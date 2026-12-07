@@ -5729,5 +5729,140 @@
 				}
 			}
 		]
+	},
+	{
+		"id": "336928836",
+		"sourceSHA256": "84b4ab7453195748149e09bc66bba3fd503872fe7313f9e25ff8a5169087db87",
+		"target": "Fruit",
+		"summary": "Stop awarding points at ten even when multiple fruit clones touch the parrot together.",
+		"displaySummary": "Reference correction: simultaneous fruit contacts cannot skip the ten-fruit finish.",
+		"addedBlocks": 2,
+		"changes": [
+			{
+				"blockId": "#-fFil?YJ`Z5)PD$q;5e",
+				"before": {
+					"opcode": "control_if",
+					"next": null,
+					"parent": "wJaeyVhRf5)zKIJaid]|",
+					"inputs": {
+						"CONDITION": [
+							2,
+							"!A#2K715ijrL+gai$FN#"
+						],
+						"SUBSTACK": [
+							2,
+							"4i~sZK_3cE.Jm#Tta$xm"
+						]
+					},
+					"fields": {},
+					"shadow": false,
+					"topLevel": false
+				},
+				"after": {
+					"opcode": "control_if",
+					"next": null,
+					"parent": "wJaeyVhRf5)zKIJaid]|",
+					"inputs": {
+						"CONDITION": [
+							2,
+							"classes-fruity-fest-collection-guard"
+						],
+						"SUBSTACK": [
+							2,
+							"4i~sZK_3cE.Jm#Tta$xm"
+						]
+					},
+					"fields": {},
+					"shadow": false,
+					"topLevel": false
+				}
+			},
+			{
+				"blockId": "!A#2K715ijrL+gai$FN#",
+				"before": {
+					"opcode": "sensing_touchingobject",
+					"next": null,
+					"parent": "#-fFil?YJ`Z5)PD$q;5e",
+					"inputs": {
+						"TOUCHINGOBJECTMENU": [
+							1,
+							"cYyFoB0S$vEBlFZ$x;~-"
+						]
+					},
+					"fields": {},
+					"shadow": false,
+					"topLevel": false
+				},
+				"after": {
+					"opcode": "sensing_touchingobject",
+					"next": null,
+					"parent": "classes-fruity-fest-collection-guard",
+					"inputs": {
+						"TOUCHINGOBJECTMENU": [
+							1,
+							"cYyFoB0S$vEBlFZ$x;~-"
+						]
+					},
+					"fields": {},
+					"shadow": false,
+					"topLevel": false
+				}
+			},
+			{
+				"blockId": "classes-fruity-fest-collection-guard",
+				"before": null,
+				"after": {
+					"opcode": "operator_and",
+					"next": null,
+					"parent": "#-fFil?YJ`Z5)PD$q;5e",
+					"inputs": {
+						"OPERAND1": [
+							2,
+							"!A#2K715ijrL+gai$FN#"
+						],
+						"OPERAND2": [
+							2,
+							"classes-fruity-fest-goal-not-reached"
+						]
+					},
+					"fields": {},
+					"shadow": false,
+					"topLevel": false
+				}
+			},
+			{
+				"blockId": "classes-fruity-fest-goal-not-reached",
+				"before": null,
+				"after": {
+					"opcode": "operator_lt",
+					"next": null,
+					"parent": "classes-fruity-fest-collection-guard",
+					"inputs": {
+						"OPERAND1": [
+							3,
+							[
+								12,
+								"Fruit Collected",
+								"v,}+vQ{Z^=Gs@Ce@CCc2"
+							],
+							[
+								10,
+								""
+							]
+						],
+						"OPERAND2": [
+							1,
+							[
+								10,
+								"10"
+							]
+						]
+					},
+					"fields": {},
+					"shadow": false,
+					"topLevel": false
+				}
+			}
+		]
 	}
 ]

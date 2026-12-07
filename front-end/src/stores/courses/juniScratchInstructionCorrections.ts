@@ -340,6 +340,24 @@ Share the finished project.`
 	},
 	{
 		courseId: "scratch-level-2",
+		title: "GM4 Supplemental Project 1: Fruity Fest",
+		projectId: "336915372",
+		solutionId: "336928836",
+		baselineContentSha256:
+			"d45d244154b27ea7ec8614f5b8f429de550a1f460ab4a0e8f87e1bcfb562337a",
+		publishedInstructionsSha256:
+			"d45d244154b27ea7ec8614f5b8f429de550a1f460ab4a0e8f87e1bcfb562337a",
+		content: `Collect ten pieces of fruit to fill the platter.
+
+1. Make Patty Parrot move left, right, up, and down with the matching arrow keys. On the green flag, set the Fruit Collected variable to 0 and hide the platter.
+2. Hide the original Fruit sprite and create one clone per second. On clone start, pick a fruit costume, move to a random position, and show the clone.
+3. Check whether the clone touches Patty Parrot **and** Fruit Collected is less than 10. If both are true, add 1 to Fruit Collected and delete that clone.
+4. When Fruit Collected reaches 10, broadcast a message. Have the platter show itself in the center when it receives the message, then stop all scripts.
+
+Check that collecting one fruit removes that clone and adds one point. At 9 points, let the parrot touch two fruit together. The score should stop at 10 and the platter should appear. Use the green flag to check that the score returns to 0 and the platter hides.`
+	},
+	{
+		courseId: "scratch-level-2",
 		title: "GM7 Project 2: List Practice",
 		projectId: "315090026",
 		solutionId: "315051160",
