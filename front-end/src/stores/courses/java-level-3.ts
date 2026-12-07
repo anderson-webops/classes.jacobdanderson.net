@@ -186,11 +186,13 @@ const javaLevel3SourceCourse: RawCourse = {
 			curriculum: [
 				{
 					title: "Review Focus",
-					content: `**Concept path:** Arrays and ArrayLists both store ordered collections, but they make different tradeoffs. Arrays have fixed length and direct indexed storage. ArrayLists resize and provide methods for insertion, removal, and replacement.
+					contentKind: "reading",
+					preserveInstructions: true,
+					content: `An array fits a fixed set of three scores. With \`int[] scores = {4, 7, 9}\`, \`scores.length\` is 3 and \`scores[1] = 8\` replaces the second value. The updated sequence is 4, 8, 9. The array still holds exactly three values.
 
-**Practice targets:** Compare length with size(), index access with get(), assignment with set(), and fixed storage with dynamic growth. Include at least one example where an array is the simpler structure and one where an ArrayList is more appropriate.
+An ArrayList fits scores arriving one at a time. Starting from a list containing 4 and 7, \`set(1, 8)\` replaces 7 without changing the size. Then \`add(9)\` makes \`size()\` equal 3. Read the element at index 1 with \`get(1)\`.
 
-**Evidence target:** Collection code is strongest when index bounds, mutation points, and traversal order are visible and tested with empty, single-item, and multi-item cases.`
+Trace the same operations by hand. Before accessing index 0, check \`length\` or \`isEmpty()\` as appropriate. Test empty, one-element, and three-element inputs. For the three-element case, index 2 succeeds and index 3 is outside the collection.`
 				},
 				{
 					title: "Arrays",
