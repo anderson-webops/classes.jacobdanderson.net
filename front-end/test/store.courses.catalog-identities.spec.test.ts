@@ -8,25 +8,25 @@ import { silverJavaLegacyItemId } from "@/modules/usacoSilverJavaPacks";
 import { useAppStore } from "@/stores/app";
 import { useCoursesStore } from "@/stores/courses";
 import { courseCatalog } from "@/stores/courses/index";
+import restoredCppReadings from "../../test/fixtures/design-patterns-in-cpp-restored-reading-identities.json";
 import elementaryAdditions from "../../test/fixtures/early-elementary-a-restored-identities.json";
 import elementaryBAdditions from "../../test/fixtures/early-elementary-b-restored-identities.json";
-import restoredCppReadings from "../../test/fixtures/design-patterns-in-cpp-restored-reading-identities.json";
-import restoredJava3Readings from "../../test/fixtures/java-level-3-restored-reading-identities.json";
 import restoredEntrepreneurshipProjects from "../../test/fixtures/entrepreneurship-restored-core-identities.json";
 import restoredGrammarProjects from "../../test/fixtures/grammar-mechanics-restored-identities.json";
+import restoredJava3Readings from "../../test/fixtures/java-level-3-restored-reading-identities.json";
+import restoredJavaScriptLocalReadings from "../../test/fixtures/javascript-local-persistence-reading-identities.json";
 import joyOfReadingAdditions from "../../test/fixtures/joy-of-reading-restored-identities.json";
 import lateElementaryAAdditions from "../../test/fixtures/late-elementary-a-restored-identities.json";
 import lateElementaryBAdditions from "../../test/fixtures/late-elementary-b-restored-identities.json";
+import restoredMachineLearningPresentation from "../../test/fixtures/machine-learning-restored-presentation-identity.json";
 import restoredLiteratureProjects from "../../test/fixtures/middle-school-literature-restored-identities.json";
 import restoredWritingProjects from "../../test/fixtures/middle-school-writing-restored-identities.json";
+import restoredMoneyMindedProjects from "../../test/fixtures/money-minded-restored-identities.json";
 import pictureBookAdditions from "../../test/fixtures/picture-book-restored-identities.json";
 import restoredSpeakingProjects from "../../test/fixtures/public-speaking-restored-identities.json";
-import restoredJavaScriptLocalReadings from "../../test/fixtures/javascript-local-persistence-reading-identities.json";
-import restoredPythonRecaps from "../../test/fixtures/python-level-1-restored-recap-identities.json";
-import restoredMachineLearningPresentation from "../../test/fixtures/machine-learning-restored-presentation-identity.json";
 
+import restoredPythonRecaps from "../../test/fixtures/python-level-1-restored-recap-identities.json";
 import restoredSmartMoneyProjects from "../../test/fixtures/smart-money-restored-identities.json";
-import restoredMoneyMindedProjects from "../../test/fixtures/money-minded-restored-identities.json";
 
 const baseline = JSON.parse(
 	readFileSync(
@@ -54,13 +54,18 @@ const goldHistoricalStudios =
 	"usaco-gold-optional-historical-and-applied-gold-studios";
 const movedGoldLessons = [
 	{
-		id: goldShortestPaths + "-supplemental-why-did-the-cow-cross-the-road-ii",
+		id: `${
+			goldShortestPaths
+		}-supplemental-why-did-the-cow-cross-the-road-ii`,
 		previousModuleId: goldShortestPaths,
-		moduleId: "usaco-gold-unit-1-dynamic-programming-knapsack-and-state-design",
+		moduleId:
+			"usaco-gold-unit-1-dynamic-programming-knapsack-and-state-design",
 		previousIndex: 3
 	},
 	{
-		id: goldHistoricalStudios + "-supplemental-core-project-why-did-the-cow-cross-the-road",
+		id: `${
+			goldHistoricalStudios
+		}-supplemental-core-project-why-did-the-cow-cross-the-road`,
 		previousModuleId: goldHistoricalStudios,
 		moduleId: goldShortestPaths,
 		previousIndex: 14
@@ -70,15 +75,17 @@ const movedGoldLessons = [
 const silverSetup = "usaco-silver-uss0-setup-and-silver-transition";
 const movedSilverLessons = [
 	{
-		id: silverSetup + "-supplemental-why-did-the-cow-cross-the-road-iii",
+		id: `${silverSetup}-supplemental-why-did-the-cow-cross-the-road-iii`,
 		previousModuleId: silverSetup,
-		moduleId: "usaco-silver-unit-2-dfs-bfs-flood-fill-trees-and-functional-graphs",
+		moduleId:
+			"usaco-silver-unit-2-dfs-bfs-flood-fill-trees-and-functional-graphs",
 		previousIndex: 1
 	},
 	{
-		id: silverSetup + "-supplemental-paired-up",
+		id: `${silverSetup}-supplemental-paired-up`,
 		previousModuleId: silverSetup,
-		moduleId: "usaco-silver-unit-3-sorting-two-pointers-compression-and-binary-search",
+		moduleId:
+			"usaco-silver-unit-3-sorting-two-pointers-compression-and-binary-search",
 		previousIndex: 2
 	}
 ];
@@ -98,6 +105,13 @@ const addedIdentities: Record<
 	string,
 	{ moduleId: string; id: string; section: string }[]
 > = {
+	assembly: [
+		{
+			moduleId: "assembly-unit-12-security-and-reliability-visibility",
+			id: "assembly-unit-12-security-and-reliability-visibility-curriculum-asm12-defensive-reverse-trace-completion-contract",
+			section: "core"
+		}
+	],
 	"machine-learning": restoredMachineLearningPresentation,
 	"design-patterns-in-cpp": restoredCppReadings,
 	"java-level-3": restoredJava3Readings,
@@ -196,7 +210,8 @@ it("preserves published assignment identities across the complete catalog", asyn
 				id
 			).toHaveLength(1);
 		}
-		const tier = id === "usaco-silver" || id === "usaco-gold" ? id.slice(6) : "";
+		const tier =
+			id === "usaco-silver" || id === "usaco-gold" ? id.slice(6) : "";
 		const bankId = `${id}-optional-${tier}-problem-bank`;
 		const consolidatedBankCards = tier
 			? [
@@ -210,18 +225,16 @@ it("preserves published assignment identities across the complete catalog", asyn
 		const originalIdentities = actual.filter(item => !isAddition(item));
 
 		if (consolidatedBankCards.length) {
-			const guide = staff.modules
-				.find(module => module.id === bankId)
-				?.curriculum.find(
-					item => item.id === `${bankId}-curriculum-problem-bank-scope-guide`
-				);
+			const bank = staff.modules.find(module => module.id === bankId);
+			const guideId = `${bankId}-curriculum-problem-bank-scope-guide`;
+			const guide = bank?.curriculum.find(item => item.id === guideId);
 			expect(guide?.contentKind, id).toBe("reading");
 			expect(guide?.aliases, id).toEqual(
 				expect.arrayContaining(consolidatedBankCards)
 			);
-			expect(actual.some(item => consolidatedBankCards.includes(item.id))).toBe(
-				false
-			);
+			expect(
+				actual.some(item => consolidatedBankCards.includes(item.id))
+			).toBe(false);
 			const firstPractice = originalIdentities.findIndex(
 				item => item.moduleId === bankId && item.section === "optional"
 			);
@@ -240,19 +253,33 @@ it("preserves published assignment identities across the complete catalog", asyn
 
 		// Check the new placement and old link, then restore the published order.
 		if (id === "usaco-gold" || id === "usaco-silver") {
-			const movedLessons = id === "usaco-gold" ? movedGoldLessons : movedSilverLessons;
-			const legacyItemId = id === "usaco-gold" ? goldHistoricalLegacyItemId : silverJavaLegacyItemId;
+			const movedLessons =
+				id === "usaco-gold" ? movedGoldLessons : movedSilverLessons;
+			const legacyItemId =
+				id === "usaco-gold"
+					? goldHistoricalLegacyItemId
+					: silverJavaLegacyItemId;
 			const movedIds = new Set(movedLessons.map(lesson => lesson.id));
 			for (const lesson of movedLessons) {
 				expect(actual.filter(item => item.id === lesson.id)).toEqual([
-					{ moduleId: lesson.moduleId, id: lesson.id, section: "optional" }
+					{
+						moduleId: lesson.moduleId,
+						id: lesson.id,
+						section: "optional"
+					}
 				]);
-				expect(legacyItemId(lesson.previousModuleId + "-" + lesson.id)).toBe(lesson.id);
+				expect(
+					legacyItemId(`${lesson.previousModuleId}-${lesson.id}`)
+				).toBe(lesson.id);
 			}
-			const unmoved = originalIdentities.filter(item => !movedIds.has(item.id));
+			const unmoved = originalIdentities.filter(
+				item => !movedIds.has(item.id)
+			);
 			for (const lesson of movedLessons) {
 				const firstOptional = unmoved.findIndex(
-					item => item.moduleId === lesson.previousModuleId && item.section === "optional"
+					item =>
+						item.moduleId === lesson.previousModuleId &&
+						item.section === "optional"
 				);
 				expect(firstOptional).toBeGreaterThanOrEqual(0);
 				unmoved.splice(firstOptional + lesson.previousIndex, 0, {
@@ -291,7 +318,9 @@ it("preserves published assignment identities across the complete catalog", asyn
 				const moduleId = `python-level-1-check-in-${number}`;
 				const practiceId = `${moduleId}-curriculum-check-in-${number}-additional-practice-project`;
 				const firstOptional = originalIdentities.find(
-					item => item.moduleId === moduleId && item.section === "optional"
+					item =>
+						item.moduleId === moduleId &&
+						item.section === "optional"
 				);
 				expect(firstOptional?.id, id).toBe(practiceId);
 				firstOptional!.section = "core";
