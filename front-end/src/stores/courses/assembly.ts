@@ -800,8 +800,11 @@ const assemblySourceCourse: RawCourse = {
 			supplementalProjects: [
 				{
 					title: "Register-Trace Worksheet: Reading Compiler Output",
-					content:
-						"Optional follow-up after the required `analysis.md` evidence: compare another compiler or a separately changed C expression. Record the target, flags, input and observed entry/return values. For each traced instruction, record the instruction address, the value before the instruction, the value after the instruction, and the evidence that explains the next branch, call, or return. Include the relevant flags and distinguish an observed change from an assumed compiler pattern. Keep the required baseline comparison and saved learner worksheet intact.",
+					content: [
+						"Optional follow-up after the required `analysis.md` comparison. Rebuild the same C source using the second compiler in the linked guide. Keep the optimization level and inputs fixed. On the second `compiled_score` call, predict the result for value -9, factor 3 and bias 1. At the actual entry record RDI, RSI and RDX. Find the multiply and addition in the linked disassembly and check that RAX returns -26.",
+						"Compare that trace with the original compiler at the same optimization level. Record one difference in instruction selection, argument movement or stack use, or record a matching sequence if the compilers generate one. Include both compiler versions and the addresses from each build.",
+						registerTraceRecord
+					].join("\n\n"),
 					projectLink:
 						"https://github.com/instruction-material/Assembly/blob/4fabbbe92deb893d14e2572121fc2393ae426c7b/ASM-08-unit-9-reading-compiler-output/README.md"
 				},
@@ -880,8 +883,11 @@ const assemblySourceCourse: RawCourse = {
 			supplementalProjects: [
 				{
 					title: "Register-Trace Worksheet: Debugging at Instruction Level",
-					content:
-						"Optional transfer after the required fault-and-repair record: inspect the decision from linked disassembly without relying on source-line stepping. Predict a different input, locate the actual instruction address, and record the value before the instruction, the value after the instruction, relevant flags and the evidence for the next branch, call, or return. Compare the result with the saved core trace and explain any display-label or address differences. Keep the original failure record, repaired source and unchanged contracts intact.",
+					content: [
+						"Optional transfer after the required fault-and-repair record. Keep the repaired search and its unchanged contracts. In a separate copy of the demo, use the all-negative case `{-1, -2, -3}` from the fixed tests and set the demo's expected index to -1. Before running, predict how many elements the repaired function examines.",
+						"In linked disassembly, trace the last negative value and the exit after index 3 reaches count 3. Record the address of the exit decision, the index and count before it, the next instruction, and RAX at return. Compare with the required successful search: here the return is -1 and no successful-match path is taken.",
+						registerTraceRecord
+					].join("\n\n"),
 					projectLink:
 						"https://github.com/instruction-material/Assembly/blob/337648e72f375e30b235936f8deb5cd9ac64cfde/ASM-09-unit-10-debugging-at-instruction-level/README.md"
 				},
@@ -960,8 +966,11 @@ const assemblySourceCourse: RawCourse = {
 			supplementalProjects: [
 				{
 					title: "Register-Trace Worksheet: Performance and Code Shape",
-					content:
-						"Optional transfer after the required performance analysis: inspect the conditional-move or indexed routine on a different fixture/order. Record the actual instruction address, value before the instruction, value after the instruction, flags and evidence for the next branch, call, or return. For indexed access, also explain the index load and effective data address. Compare nonnegative and mixed-sign outcomes, and distinguish branch-order changes from access-order changes. This companion extends the core branch trace; it links to the guide for native commands.",
+					content: [
+						"Optional transfer after the required benchmark. Use the existing repeated-index case with values `[-3, 0, 5]` and indices `[2, 2, 2]`. Predict the two sums, then run `printf '3 -3 0 5 2 2 2 5 15\n' | ./build-starter-debug/performance_contracts --oracle` from the project folder used in the linked guide. The branch and conditional-move routines sum the three sequential values to 5. Indexed traversal visits the final value three times and returns 15.",
+						"In the indexed disassembly, record the index loaded in each iteration and the resulting data address. Explain why the same effective address appears three times. Keep this correctness trace separate from the timed permutation runs, which visit every element once.",
+						registerTraceRecord
+					].join("\n\n"),
 					projectLink:
 						"https://github.com/instruction-material/Assembly/blob/dfe6d181f0e6e793aebf78270f7c391e3a0225aa/ASM-10-unit-11-performance-and-code-shape/README.md"
 				},
