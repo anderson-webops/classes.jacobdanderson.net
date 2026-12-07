@@ -562,13 +562,10 @@ Finally, share the project!`,
 				},
 				{
 					title: "GM6 Project 2: FizzBuzz",
-					content: `1. Program the butterfly to count from 1 to 50.
-2. If the number is a multiple of 3, instead of saying the number, make the butterfly say Fizz!
-3. If the number is a multiple of 5, instead of saying the number, make the butterfly say Buzz!
-4. If the number is a multiple of 3 and 5, instead of saying the number (or any other word), make the butterfly say Fizzbuzz!
-The first few numbers in the sequence are: 1, 2, Fizz, 4, Buzz, Fizz, 7, 8, Fizz, Buzz, 11, Fizz, 13, 14, FizzBuzz...
-Finally, share the project!
-View CS Training's Code`,
+					content: correctedJuniScratchInstructions(
+						"GM6 Project 2: FizzBuzz",
+						"scratch-level-2"
+					),
 					projectLink: "https://scratch.mit.edu/projects/357453182/",
 					solutionLink: "https://scratch.mit.edu/projects/357453140/"
 				},

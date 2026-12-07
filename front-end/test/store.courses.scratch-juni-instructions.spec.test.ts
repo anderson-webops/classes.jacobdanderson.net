@@ -372,12 +372,12 @@ describe("original Juni Scratch project instructions", () => {
 	);
 
 	it("limits corrections to uniquely identified published starters", () => {
-		expect(juniScratchInstructionCorrections).toHaveLength(31);
+		expect(juniScratchInstructionCorrections).toHaveLength(32);
 		expect(
 			new Set(
 				juniScratchInstructionCorrections.map(item => item.projectId)
 			).size
-		).toBe(31);
+		).toBe(32);
 		for (const correction of juniScratchInstructionCorrections) {
 			expect(correction.publishedInstructionsSha256).toMatch(
 				/^[a-f0-9]{64}$/

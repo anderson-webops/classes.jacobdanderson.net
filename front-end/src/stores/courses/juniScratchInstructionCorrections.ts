@@ -453,6 +453,28 @@ Share the finished project.`
 	},
 	{
 		courseId: "scratch-level-2",
+		title: "GM6 Project 2: FizzBuzz",
+		projectId: "357453182",
+		solutionId: "357453140",
+		referenceSourceSha256:
+			"d7a3a7453796b7e41a2fc901bcf8fb18b4a9805b6289441987bddee14a6345ff",
+		reason: "The archived prompt lists outputs without explaining the counter, the combined divisibility test, or the branch order used by the reference.",
+		baselineContentSha256:
+			"d16f545b43640d1d5d0289d719cc87c5fc525a46c1bb901d0b4bbc00cd6e5da0",
+		publishedInstructionsSha256:
+			"ed8dc624726d00e63ba3dad1443e2ead0ddd897265617a2255e2fee780be7bc4",
+		content: `Program the butterfly to say one result for each number from 1 through 50.
+
+1. On the green flag, set a counter to 0. Inside a **repeat 50** loop, change the counter by 1 before checking it. The first value is 1 and the last is 50.
+2. Use **mod** to find a remainder. A number is divisible by 3 if its remainder after division by 3 is 0. At 15, both the remainder after division by 3 and the remainder after division by 5 are 0.
+3. Put one **if/else** chain inside the loop. First use **and** to test whether both remainders are 0 and say “Fizzbuzz” for that case. In the **else** branch, test for divisibility by 3 and say “Fizz,” then test for divisibility by 5 and say “Buzz.” If neither condition matches, say the counter. Nest the checks so the butterfly says exactly one result per number.
+
+**Verify the sequence:** Predict the results at 1, 3, 5, 15, 16, 30, and 50 before running. Compare them with 1, Fizz, Buzz, Fizzbuzz, 16, Fizzbuzz, and Buzz. A result of Fizz at 15 points to the branch order. Restart with the green flag and verify that the sequence begins at 1 again.
+
+Save the project and show the combined branch alongside the test results.`
+	},
+	{
+		courseId: "scratch-level-2",
 		title: "GM4 Project 1: Jackson Pollock Clones",
 		projectId: "307580100",
 		solutionId: "307575111",
