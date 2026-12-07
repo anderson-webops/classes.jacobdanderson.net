@@ -238,6 +238,10 @@ with tempfile.TemporaryDirectory(prefix="linux-site-exports-") as directory:
     expected_hashes = {pack["pack"] + "/" + name: file["sha256"]
                        for pack in legacy_packs for name, file in pack["files"].items()}
     assert native["sourceHashes"] == expected_hashes
+    # The pinned verifier includes an inventory snapshot from its own source revision.
+    if "remainingGenericReferenceScripts" in native:
+        del native["remainingGenericReferenceScripts"]
+        native_proof.write_text(json.dumps(native, indent=2) + "\n")
     proxy_proof = args.proof.with_name(args.proof.stem + "-proxy-native.json")
     proxy_native = run_pinned_contract(work, "verify_reverse_proxy.py", proxy_verifier, proxy_proof, 180)
     assert proxy_native["accepted"] and not proxy_native["appOnly"]
