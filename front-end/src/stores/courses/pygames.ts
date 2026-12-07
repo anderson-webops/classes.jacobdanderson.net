@@ -828,7 +828,7 @@ export const pyGamesCourse: RawCourse = hideBroadPyGamesRootPairs({
 
 **Platform setup:**
 - Start with an empty \`platforms\` list.
-- Use a loop to create 10 \`ZRect\` platforms at random horizontal positions. A platform's left edge can range from 0 through WIDTH minus its width.
+- Use a loop to create 10 \`ZRect\` platforms at random horizontal positions. Use a fixed integer platform width. Choose the left edge from 0 through the screen width minus that platform width.
 - Give each platform dynamic attributes such as \`yspeed\` and \`color\`.
 - Store color as an RGB tuple, such as \`(r, g, b)\`.
 - Append each platform to \`platforms\`.
