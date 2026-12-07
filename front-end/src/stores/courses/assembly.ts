@@ -1549,8 +1549,12 @@ function decorateAssemblyModule(
 
 	if (module.title === "ASM0 Setup and Tooling") {
 		curriculum.push({
-			title: "ASM0 Project 0: Target and Trace Readiness",
+			title: "Setup and Trace Readiness Checklist",
+			id: "assembly-asm0-setup-and-tooling-curriculum-asm0-project-0-target-and-trace-readiness",
+			contentKind: "reading",
+			preserveInstructions: true,
 			content: [
+				"Review these checks after Build and Trace a Linux x86-64 Function, using the same build and debugger record.",
 				"**Completion evidence:**",
 				"- Recorded x86-64 Linux target, System V AMD64 ABI, compiler/assembler/linker/debugger versions, and Intel-syntax disassembly command.",
 				"- Clean mixed C/assembly configure/build/test run from a fresh checkout.",
@@ -1563,8 +1567,12 @@ function decorateAssemblyModule(
 
 	if (module.title === "Unit 12: Security and Reliability Visibility") {
 		curriculum.push({
-			title: "ASM12 Defensive Reverse-Trace Completion Contract",
+			title: "Toy Program Trace Review Checklist",
+			id: "assembly-unit-12-security-and-reliability-visibility-curriculum-asm12-defensive-reverse-trace-completion-contract",
+			contentKind: "reading",
+			preserveInstructions: true,
 			content: [
+				"Review these checks after Reverse-Engineer a Toy Program Back into Pseudocode, using the same toy program and fixtures.",
 				"**Completion evidence:**",
 				"- Course-owned toy binary, recorded build or provenance, architecture/ABI confirmation, and deterministic input fixtures.",
 				"- Function boundary, arguments, return value, stack/register obligations, control-flow graph or trace, and reconstructed pseudocode.",

@@ -35,7 +35,7 @@ function requireModule(title: string) {
 	return module;
 }
 
-describe("Assembly learner flow", () => {
+describe("assembly learner flow", () => {
 	it("keeps thirteen baseline units and one optional pathway archive", () => {
 		expect(
 			assemblyCourse.modules.slice(0, 13).map(module => module.title)
@@ -121,7 +121,7 @@ describe("Assembly learner flow", () => {
 		const setup = requireModule("ASM0 Setup and Tooling");
 		const calls = requireModule("Unit 6: Calling Conventions and ABI");
 		const readiness = setup.curriculum.find(
-			item => item.title === "ASM0 Project 0: Target and Trace Readiness"
+			item => item.title === "Setup and Trace Readiness Checklist"
 		);
 		const setupText = setup.curriculum.map(item => item.content).join("\n");
 
@@ -145,9 +145,7 @@ describe("Assembly learner flow", () => {
 			"Unit 12: Security and Reliability Visibility"
 		);
 		const contract = endpoint.curriculum.find(
-			item =>
-				item.title ===
-				"ASM12 Defensive Reverse-Trace Completion Contract"
+			item => item.title === "Toy Program Trace Review Checklist"
 		);
 
 		expect(endpoint.curriculum[0]?.content).toContain(
