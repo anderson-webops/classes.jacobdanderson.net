@@ -1,4 +1,7 @@
+import { createPinia, setActivePinia } from "pinia";
 import { describe, expect, it } from "vitest";
+import { useAppStore } from "@/stores/app";
+import { useCoursesStore } from "@/stores/courses";
 import { usacoBronzeCourse } from "@/stores/courses/usaco-bronze";
 
 const EXPECTED_PRIMARY_SEQUENCE = [
@@ -47,7 +50,42 @@ function courseResourceText() {
 		.join("\n");
 }
 
-describe("USACO Bronze learner flow", () => {
+describe("uSACO Bronze learner flow", () => {
+	it("shows the complete mastery checkpoints in the course catalog", async () => {
+		setActivePinia(createPinia());
+		const store = useCoursesStore();
+		const learner = await store.loadCourseById("usaco-bronze");
+		useAppStore().setCurrentTutor({
+			_id: "bronze-tutor",
+			name: "Tutor",
+			email: "tutor@example.invalid",
+			age: 30,
+			state: "GA",
+			usersOfTutorLength: 0,
+			coursePermissions: ["usaco-bronze"],
+			editTutors: false,
+			saveEdit: "Save"
+		});
+		const instructor = await store.loadCourseById("usaco-bronze");
+		for (const role of [learner, instructor]) {
+			const lessons = role?.modules.flatMap(module => module.curriculum);
+			for (const [title, finalInstruction] of [
+				[
+					"Simulation Mastery Gate",
+					"repeating a sample does not establish this transfer."
+				],
+				[
+					"Complete Search Mastery Gate",
+					"Retain the state-space bound, independent check and a corrected counterexample"
+				]
+			]) {
+				const gate = lessons?.find(item => item.title === title);
+				expect(gate?.contentKind, title).toBe("reading");
+				expect(gate?.content, title).toContain(finalInstruction);
+			}
+		}
+	});
+
 	it("uses one six-module Bronze spine and two explicit practice appendices", () => {
 		expect(
 			usacoBronzeCourse.modules.slice(0, 6).map(module => module.title)

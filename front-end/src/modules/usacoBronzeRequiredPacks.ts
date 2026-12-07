@@ -453,14 +453,14 @@ export function applyBronzeRequiredAssignments(
 				id: "usaco-bronze-unit-1-simulation-and-careful-translation-curriculum-simulation-mastery-gate",
 				title: "Simulation Mastery Gate",
 				content:
-					"Complete the required simulations before this exit check. Close the reference and trace a fresh Lost Cow case using the original start, current position, next endpoint, distance and stopping rule. Compare with a separate unit-step oracle; retain one endpoint case and one stop inside a leg. For another simulation, show how reversing two updates changes the result. Explain a corrected discrepancy and the largest legal work bound. In a shared walkthrough, explain the same state table without being supplied the next transition. Optional retries can repair a diagnosed weakness; repeating a sample does not establish this transfer."
+					"Complete the required simulations before this exit check. Close the reference and trace Lost Cow from position 3 to target 6. Record the original start, current position, next endpoint, cumulative distance and stopping rule. Repeat with target 7. Compare both distances with a separate unit-step simulation and identify which target stops inside a leg and which stops at an endpoint.\n\nFor another simulation, show how reversing two updates changes the result. Explain a corrected discrepancy and the largest legal work bound. In a shared walkthrough, explain the same state table without being supplied the next transition. Optional retries can repair a diagnosed weakness; repeating a sample does not establish this transfer."
 			},
 			{
 				module: "Unit 4: Complete Search, Structured State, and Construction",
 				id: "usaco-bronze-unit-4-complete-search-structured-state-and-construction-curriculum-complete-search-mastery-gate",
 				title: "Complete Search Mastery Gate",
 				content:
-					"Complete the required Wormholes checkpoint before this exit check. Close the reference and use points (0,0), (1,0), (1,1), (0,1). Enumerate all three pairings of this square, validate symmetric partners and explain which two transition graphs cycle under teleport-then-right movement. Trace restoration after a rejected branch and prove each complete pairing occurs once. Move (1,1) to (2,2), predict the changed count and compare with a separately built directed graph. For a fresh constructive witness, place cows 1 through 5 exactly once in positions 1 through 5, with cow 3 before cow 1 before cow 4 and cow 2 fixed at position 4. Write a legal order, replay every constraint and determine cow 1's earliest feasible position by checking the 120 permutations independently. Explain when a direct simulation, such as Lost Cow, avoids enumeration. Retain the state-space bound, independent check and a corrected counterexample; an instructor walkthrough uses the same evidence."
+					"Complete the required Wormholes checkpoint before this exit check. Close the reference and label the points A = (0,0), B = (1,0), C = (1,1) and D = (0,1). Enumerate all three pairings of this square. Check that each point's partner points back to it. From each entry point, teleport to its partner, then move to the nearest point strictly to the right on that same row. Stop if there is no such point. For each pairing, show a repeated state that proves a cycle or show that every path exits. Trace restoration after a rejected branch and prove each complete pairing occurs once. Move (1,1) to (2,2), predict the changed count and compare with a separately built directed graph.\n\nFor a fresh constructive witness, place cows 1 through 5 exactly once in positions 1 through 5, with cow 3 before cow 1 before cow 4 and cow 2 fixed at position 4. Write a legal order, replay every constraint and determine cow 1's earliest feasible position by checking the 120 permutations independently.\n\nExplain when a direct simulation, such as Lost Cow, avoids enumeration. Retain the state-space bound, independent check and a corrected counterexample; an instructor walkthrough uses the same evidence."
 			}
 		]) {
 			const module = course.modules.find(
@@ -473,6 +473,8 @@ export function applyBronzeRequiredAssignments(
 					id: gate.id,
 					title: gate.title,
 					content: gate.content,
+					contentKind: "reading",
+					preserveInstructions: true,
 					learningPath: "core"
 				});
 			}
