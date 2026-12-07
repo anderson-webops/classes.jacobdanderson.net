@@ -1860,6 +1860,24 @@ const unityProfile: ResearchExpansionProfile = {
 	family: "Unity",
 	priority: "urgent",
 	sources: ["Unity Learn", "Unity Manual"],
+	guideReadings: {
+		"Unity Game Development Reference Guide":
+			"**Editor and documentation:** The project uses Unity 6.3 LTS. Read the exact editor version from `ProjectSettings/ProjectVersion.txt` and match it in Unity Hub. Use the [Unity Manual](https://docs.unity3d.com/Manual/) for editor behavior and [Unity Learn](https://learn.unity.com/) for optional background practice.\n\n**Worked lookup:** In the Coin Collection Loop, a trigger detects an overlap without blocking movement. When a pickup fails, check the Collider's Is Trigger setting, the colliding objects' Rigidbody and layer settings, and the callback used by the script. Change one setting at a time and record whether the pickup increments the score once.",
+		"Unity Game Development Core Skills":
+			"1. Create and save the smoke-test scene, then reopen it from the project folder.\n2. Attach a movement script and tune a serialized field in the Inspector. In the Movement Test Room, verify that the camera follows without changing the player's movement rules.\n3. Collect a coin and touch a hazard. Trace each collision through the script that owns score, health, or reset.\n4. Start, pause, resume, finish, and restart from the UI. Verify one run of each path before adding audio, animation, or more levels.",
+		"Unity Game Development Next Topics":
+			"**After the capstone:** Choose one extension based on a playtest result. Add a second level if the transition and restart rules are stable. Add a new enemy or hazard if the current feedback makes the existing game rules clear.\n\n**Regression check:** Replay the original start, win, failure, and restart paths before and after the extension. Record the starting scene, inputs, and observed result for each path.",
+		"Unity Game Development Boundaries":
+			"The core course covers a single-player desktop game with C# scripts, editor-authored scenes, prefabs, UI, and an exported build. The capstone can be a single level with a complete start, play, finish, and restart loop.\n\nOnline multiplayer, mobile packaging, and custom rendering are follow-up topics. An optional polish pass can improve input feedback, audio, animation, or readability while preserving the original game rules.",
+		"Unity Game Development Follow-Up Path":
+			"Start with the smoke-test scene and Component Gallery. Build the Movement Test Room before the Coin Collection Loop so input and player movement already work when collision is added. Connect scoring and restart in the Start Menu and HUD work before adding prefab spawning and feedback.\n\nUse the Vertical Slice to connect one complete player route. Then run the Test and Build Gate and record the finishing state in the Capstone Milestone Plan.",
+		"Unity Game Development Resource Map":
+			"- **Starter and review projects:** Open UGD8's Starter Repo Specification. Its starter is the working copy for scene setup and implementation. The separate review project supports comparison.\n- **Practice:** Use the [Unity practice pack](/course-assets/unity/unity-game-development-practice-pack.md) for the setup, movement, collision, UI, prefab, playtest, and build cases.\n- **Verification:** Use the [Unity verification guide](/course-assets/unity/unity-game-development-verification-guide.md) to compare an observed result with the expected behavior. Keep the scene, input sequence, and result alongside the saved project.",
+		"Unity Game Development Module Alignment Guide":
+			"**Worked checkpoint:** In the Pause and Restart Flow project, start from the menu, enter play, collect a coin, then pause. While paused, verify that the player position and score stay fixed. Resume and finish the round. Restart and check that the player position, score, timer, and visible menu match the initial state.\n\nThe project is ready for review when the same input sequence produces the expected outcome in Play Mode and in the desktop build. Record where a failed observation first differs from the expected state.",
+		"Unity Game Development Reference Map":
+			"**Reopen a checkpoint:** Use the editor version in `ProjectSettings/ProjectVersion.txt`, retain `Packages/manifest.json` and `Packages/packages-lock.json`, then open the saved scene listed in the checkpoint notes. Check its named prefabs and Inspector references before entering Play Mode.\n\n**Review a build:** Record the Build Profile, target platform, scene list, and game version. Launch the resulting desktop build and replay one win and one failure, then restart from each. Use the saved scene and input sequence to compare the starter, completed work, and review example."
+	},
 	gaps: [
 		"Rebuild around a current Unity workflow and clear beginner game-development progression.",
 		"Add enough modules and projects for a complete course rather than a short sampler.",
