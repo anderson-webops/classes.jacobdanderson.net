@@ -197,6 +197,28 @@ describe("python Level 1 classroom edition", () => {
 		expect(individualBoundary?.content).toContain("two Turtle previews");
 	});
 
+	it("keeps the individual Turtle quick-start instructions and editor links", async () => {
+		const course = await useCoursesStore().loadCourseById("python-level-1");
+		const launch = course?.modules.find(
+			module => module.title === "First 10 Days: Show, Play, Then Explain"
+		);
+		const circle = launch?.curriculum.find(
+			item => item.title === "Quick Start Project 1: Color Circle Art"
+		);
+		const picasso = launch?.curriculum.find(
+			item =>
+				item.title === "Quick Start Project 2: Picasso Keyboard Painter"
+		);
+
+		expect(circle?.content).toContain("three drawing positions");
+		expect(circle?.projectLink).toBe(
+			"/ide?mode=turtle&template=circle-art"
+		);
+		expect(picasso?.content).toContain("press and release S");
+		expect(picasso?.content).toContain("student-created function");
+		expect(picasso?.projectLink).toBe("/ide?mode=turtle&template=picasso");
+	});
+
 	it("preserves progress IDs when launch projects remain core", async () => {
 		const course = await useCoursesStore().loadCourseById(
 			"python-level-1-classroom"

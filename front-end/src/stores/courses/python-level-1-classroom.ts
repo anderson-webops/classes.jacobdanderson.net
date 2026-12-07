@@ -74,7 +74,7 @@ During a class share, show the finished result, point to the section you changed
 			title: "Launch Project 2: Picasso Keyboard Painter",
 			content: `The starter supplies the imports, color list, black canvas, Turtle object, key bindings, and event loop so the editable work stays focused on visible drawing functions.
 
-**Normal:** Complete \`draw_square()\` so pressing S draws a filled square at the current position. Start with four equal sides and four right turns, then use \`choice(colors)\` for the fill.
+**Normal:** Complete \`draw_square()\` so pressing and releasing S draws a filled square at the current position. Start with four equal sides and four right turns, then use \`choice(colors)\` for the fill.
 
 **Hard:** Complete \`draw_bonus_shape()\` so pressing B adds a different shape, layered design, or short animation. The S key must continue working after the Hard addition.`,
 			projectLink: "/ide?mode=turtle&template=picasso"

@@ -27,12 +27,14 @@ export const pythonLevel1Course: RawCourse = {
 			curriculum: [
 				{
 					title: "Quick Start Project 1: Color Circle Art",
+					preserveInstructions: true,
 					content: `**Focus:** Begin by pressing Run so the first experience is a complete, colorful result rather than a list of definitions. Change the color list, circle count, radius, and three drawing positions, then predict and observe one result after each small edit. Trace the finished program from constants to the outer position loop, the circle loop, the drawing functions, and the pen-up, goto, pen-down movement pattern. Connect the visible repetition to loops and the reusable drawing actions to functions only after the design has been explored. Use ${TURTLE_COLOR_REFERENCE} to choose additional colors that work in Turtle. Finish by identifying one constant, one function call, and one repeated action in the code.`,
 					projectLink: "/ide?mode=turtle&template=circle-art",
 					datasetLink: TURTLE_COLOR_REFERENCE
 				},
 				{
 					title: "Quick Start Project 2: Picasso Keyboard Painter",
+					preserveInstructions: true,
 					content:
 						"Open the prepared keyboard-art starter. It supplies the `Screen` and `Turtle` imports, `choice`, the color list, black canvas, Turtle setup, `screen.onkey()`, and `screen.listen()`. Replace the `draw_square()` placeholder with the complete drawing function. Keep the name `draw_square`, or change both the function definition and the name passed to `screen.onkey()` so they match. Inside the function, choose the pen size and outline/fill colors, begin the fill, draw and turn four times, and end the fill. Run the project, click the canvas, and press and release S to draw a square. Press and release it again to add another. After it works, remix one feature at a time: change the side length, add a clear function on Space, bind another shape to a new key, add arrow-key movement, or expand the color list. Finish by tracing the S key from `screen.onkey()` to the student-created function and then to the visible drawing.",
 					projectLink: "/ide?mode=turtle&template=picasso"
