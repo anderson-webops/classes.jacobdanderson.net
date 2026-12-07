@@ -4,6 +4,7 @@ import { resolve } from "node:path";
 import { strFromU8, unzipSync } from "fflate";
 import { createPinia, setActivePinia } from "pinia";
 import { afterEach, expect, it, vi } from "vitest";
+import { getCodeIdeProjectSubtitle } from "@/modules/codeIdeProjectLabels";
 import { linuxBuildInstructions } from "@/modules/linuxBuildInstructions";
 import {
 	linuxCourseProjectKey,
@@ -11,7 +12,6 @@ import {
 	linuxPinnedCourseUrl,
 	linuxVerifiedPacks
 } from "@/modules/linuxProjectResources";
-import { getCodeIdeProjectSubtitle } from "@/modules/codeIdeProjectLabels";
 import { createProjectArchive } from "@/modules/projectArchive";
 import {
 	clearLocalPythonProjects,
@@ -28,11 +28,11 @@ import {
 import { useAppStore } from "@/stores/app";
 import { useCoursesStore } from "@/stores/courses";
 
-type Pack = {
+interface Pack {
 	pack: string;
 	revision: string;
 	files: Record<string, { content: string; sha256: string }>;
-};
+}
 const fixtures = JSON.parse(
 	readFileSync(
 		resolve(
@@ -42,8 +42,18 @@ const fixtures = JSON.parse(
 		"utf8"
 	)
 ) as Pack[];
-const sourceRoot = (revision: string) =>
-	`https://github.com/instruction-material/Linux-Systems/tree/${revision}`;
+// Compare the published reading with the source README while allowing code spans
+// around workspace filenames. Import and export still require the exact source.
+function workspaceFilenameText(content: string) {
+	return content.replace(
+		/`(task\.sh|permissions\.md|[a-z-]+-notes\.md)`/g,
+		"$1"
+	);
+}
+
+function sourceRoot(revision: string) {
+	return `https://github.com/instruction-material/Linux-Systems/tree/${revision}`;
+}
 
 afterEach(() => {
 	vi.unstubAllGlobals();
@@ -81,20 +91,33 @@ it("preserves core and notebook identities, complete reading, reference privacy 
 	for (const definition of linuxVerifiedPacks) {
 		const core = items.find(i => i.id === definition.coreItemId)!;
 		const notebook = items.find(i => i.id === definition.notebookItemId)!;
-		const continuation = "continuationItemId" in definition
-			? items.find(i => i.id === definition.continuationItemId)
-			: undefined;
+		const continuation =
+			"continuationItemId" in definition
+				? items.find(i => i.id === definition.continuationItemId)
+				: undefined;
 		if ("continuationItemId" in definition) {
 			expect(continuation).toBeDefined();
 			expect(continuation!.title).toContain("Extension Challenge");
-			expect(continuation!.content).toContain(definition.pack === "LS-02-linux-systems-lab-15" ? "Continue the existing observability attempt" : definition.pack === "LS-03-linux-systems-lab-16" ? "Continue the existing backup attempt" : definition.pack === "LS-04-linux-systems-lab-17" ? "Continue the existing operations attempt" : "Continue the existing deployment attempt");
-			expect(continuation!.content).not.toContain("Opening this notebook");
+			expect(continuation!.content).toContain(
+				definition.pack === "LS-02-linux-systems-lab-15"
+					? "Continue the existing observability attempt"
+					: definition.pack === "LS-03-linux-systems-lab-16"
+						? "Continue the existing backup attempt"
+						: definition.pack === "LS-04-linux-systems-lab-17"
+							? "Continue the existing operations attempt"
+							: "Continue the existing deployment attempt"
+			);
+			expect(continuation!.content).not.toContain(
+				"Opening this notebook"
+			);
 			expect(continuation!.projectLink).toBe(core.projectLink);
 			expect(continuation!.solutionLink).toBe(core.solutionLink);
 		}
 		if (definition.pack === "LS-04-linux-systems-lab-17") {
 			expect(core.learningPath).toBe("core");
-			expect(core.id).toBe("linux-systems-linux-systems-lab-17-operations-capstone-studio-curriculum-core-project-operations-capstone-studio");
+			expect(core.id).toBe(
+				"linux-systems-linux-systems-lab-17-operations-capstone-studio-curriculum-core-project-operations-capstone-studio"
+			);
 			expect(continuation!.learningPath).toBe("challenge");
 		}
 		expect(core).toBeDefined();
@@ -108,70 +131,78 @@ it("preserves core and notebook identities, complete reading, reference privacy 
 				"reopens the matching core project"
 			);
 		}
-		expect(core.content).toContain(
-			fixtures
-				.find(f => f.pack === definition.pack)!
-				.files["README.md"]!.content.trim()
-				.replace(/\bTODO\b/g, "`TODO`")
-				.replace("Instructor walkthrough", "Walkthrough")
-				.replaceAll("an instructor walkthrough", "a guided walkthrough")
-                .replaceAll("## Policy model and the named repair", "## Policy model and implementation")
-				// Keep the complete reading after these explicit editorial changes.
-				// The import/export checks below still require original source bytes.
-				.replaceAll("With an instructor, inspect", "Inspect")
-				.replaceAll(
-					"Start with a fresh private parent and keep this shell open:",
-					"Create a fresh private parent and keep this shell open:"
-				)
-				.replaceAll("NXDOMAIN should differ", "NXDOMAIN differ")
-				.replaceAll(
-					"that selected answer should fail to connect",
-					"that selected answer fails to connect"
-				)
-				.replaceAll(
-					"The active link should name",
-					"The active link names"
-				)
-				.replaceAll(
-					"and the runtime should report",
-					"and the runtime reports"
-				)
-				.replaceAll(
-					"A subsequent `check` should fail",
-					"A subsequent `check` fails"
-				)
-				.replaceAll(
-					"The unpacked program should report",
-					"The unpacked program reports"
-				)
-				.replaceAll(
-					"Predict what should happen",
-					"Predict what happens"
-				)
-				.replaceAll(
-					"Require a nonzero status",
-					"Confirm a nonzero status"
-				)
-				.replaceAll(
-					"Completion and instructor walkthrough",
-					"Completion and guided walkthrough"
-				)
-				.replaceAll(
-					"record with an instructor, including",
-					"record in a guided walkthrough, including"
-				)
-				.replaceAll(
-					"Have the instructor provision missing tools before\nthe experiment.",
-					"Arrange for missing tools to be available before\nthe experiment."
-				)
-				.replaceAll(
-					"paced walkthrough\nwith an instructor.",
-					"paced walkthrough."
-				)
-				.replaceAll(
-					"pauses in an instructor walkthrough.",
-					"pauses in a guided walkthrough."
-				)
+		expect(workspaceFilenameText(core.content)).toContain(
+			workspaceFilenameText(
+				fixtures
+					.find(f => f.pack === definition.pack)!
+					.files["README.md"]!.content.trim()
+					.replace(/\bTODO\b/g, "`TODO`")
+					.replace("Instructor walkthrough", "Walkthrough")
+					.replaceAll(
+						"an instructor walkthrough",
+						"a guided walkthrough"
+					)
+					.replaceAll(
+						"## Policy model and the named repair",
+						"## Policy model and implementation"
+					)
+					// Keep the complete reading after these explicit editorial changes.
+					// The import/export checks below still require original source bytes.
+					.replaceAll("With an instructor, inspect", "Inspect")
+					.replaceAll(
+						"Start with a fresh private parent and keep this shell open:",
+						"Create a fresh private parent and keep this shell open:"
+					)
+					.replaceAll("NXDOMAIN should differ", "NXDOMAIN differ")
+					.replaceAll(
+						"that selected answer should fail to connect",
+						"that selected answer fails to connect"
+					)
+					.replaceAll(
+						"The active link should name",
+						"The active link names"
+					)
+					.replaceAll(
+						"and the runtime should report",
+						"and the runtime reports"
+					)
+					.replaceAll(
+						"A subsequent `check` should fail",
+						"A subsequent `check` fails"
+					)
+					.replaceAll(
+						"The unpacked program should report",
+						"The unpacked program reports"
+					)
+					.replaceAll(
+						"Predict what should happen",
+						"Predict what happens"
+					)
+					.replaceAll(
+						"Require a nonzero status",
+						"Confirm a nonzero status"
+					)
+					.replaceAll(
+						"Completion and instructor walkthrough",
+						"Completion and guided walkthrough"
+					)
+					.replaceAll(
+						"record with an instructor, including",
+						"record in a guided walkthrough, including"
+					)
+					.replaceAll(
+						"Have the instructor provision missing tools before\nthe experiment.",
+						"Arrange for missing tools to be available before\nthe experiment."
+					)
+					.replaceAll(
+						"paced walkthrough\nwith an instructor.",
+						"paced walkthrough."
+					)
+					.replaceAll(
+						"pauses in an instructor walkthrough.",
+						"pauses in a guided walkthrough."
+					)
+			)
 		);
 		for (const role of ["starter", "reference"] as const) {
 			const link =
@@ -180,8 +211,16 @@ it("preserves core and notebook identities, complete reading, reference privacy 
 				`${sourceRoot(definition.revision)}/${definition.pack}/${role === "starter" ? "starter" : "solution"}`
 			);
 			if (continuation) {
-				expect(linuxCourseProjectKey("linux-systems", continuation.id, role, link))
-					.toBe(linuxCourseProjectKey("linux-systems", core.id, role, link));
+				expect(
+					linuxCourseProjectKey(
+						"linux-systems",
+						continuation.id,
+						role,
+						link
+					)
+				).toBe(
+					linuxCourseProjectKey("linux-systems", core.id, role, link)
+				);
 			}
 			if (definition.notebookItemId) {
 				expect(
@@ -274,10 +313,11 @@ it.each(
 		expect(loadLocalPythonProjects()).toEqual([earlier, project]);
 		const archive = createProjectArchive(project);
 		const entries = unzipSync(archive);
-		for (const file of files)
+		for (const file of files) {
 			expect(strFromU8(entries[`${project.title}/${file.name}`]!)).toBe(
 				file.content
 			);
+		}
 		const directory = resolve(
 			process.cwd(),
 			"../../linux-owned-labs-unit-exports"
