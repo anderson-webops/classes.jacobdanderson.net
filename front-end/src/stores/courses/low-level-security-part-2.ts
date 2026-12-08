@@ -732,7 +732,15 @@ const lowLevelSecurityPart2SourceCourse: RawCourse = {
 					title: "Audit Notebook: From Bug Report to Patch",
 					contentKind: "assignment",
 					preserveInstructions: true,
-					content: `Use the results from the Disclosure and Triage Report project. Record the public fields, the four fixture outcomes, and the fallback for an unsupported outcome. Describe one additional input category and write the expected result before checking it. Use fixture labels in the note.`
+					content: `Use the saved Disclosure and Triage Report project to write a short note for a maintainer. Record the project revision and compiler version. Summarize the public output rule in one sentence, then make a table with the fixture label, expected result, and observed result for all four checks.
+
+**Worked example**
+
+For the accepted record, the expected public result is "accepted". The driver should print "accepted: pass". The check label describes the case. The word "pass" reports whether the public result matched.
+
+**Completion checks**
+
+Explain why changing the internal tag leaves the public result unchanged. Describe the expected behavior for one additional unsupported outcome, add a check for it, and record the result. Include the command needed to rerun the checks.`
 				},
 				{
 					title: "Patch Workflow Transfer Practice",
