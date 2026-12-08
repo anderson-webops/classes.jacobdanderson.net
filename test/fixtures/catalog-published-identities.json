@@ -306,5 +306,9 @@
   "web-development-foundations": {
     "items": 127,
     "sha256": "1397f80ab6baea633a58a6ca013f8e4a56a9d65771df454744395e72f1dc33aa"
+  },
+  "software-testing": {
+    "items": 4,
+    "sha256": "4421bf386387635ea59fde0dbbcce508f3cbdea3d80312c9d6ce54e9a8575b25"
   }
 }

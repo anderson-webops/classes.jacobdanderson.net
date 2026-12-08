@@ -367,7 +367,7 @@ it("preserves published assignment identities across the complete catalog", asyn
 			);
 		}
 	}
-	expect(results).toHaveLength(77);
+	expect(results).toHaveLength(78);
 	if (output) {
 		writeFileSync(
 			resolve(output, "catalog-proof.json"),
