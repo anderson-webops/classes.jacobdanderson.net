@@ -308,11 +308,11 @@
     "sha256": "1397f80ab6baea633a58a6ca013f8e4a56a9d65771df454744395e72f1dc33aa"
   },
   "software-testing": {
-    "items": 4,
-    "sha256": "4421bf386387635ea59fde0dbbcce508f3cbdea3d80312c9d6ce54e9a8575b25"
+    "items": 5,
+    "sha256": "e62c08a80ab4cebb6594f466380e794eda237662aeb0d5e152ff4e87b09bf73b"
   },
   "python-networking": {
-    "items": 7,
-    "sha256": "9ee7f645dd49daf723844d66066f146917fe533e2addcc0962933714dfac731a"
+    "items": 10,
+    "sha256": "f18f9bde7206ef4707a8d9c95452285cef2d18cd3d4b0a3e27140f568adf0913"
   }
 }
