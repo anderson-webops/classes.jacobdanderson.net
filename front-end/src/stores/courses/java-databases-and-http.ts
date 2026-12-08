@@ -49,7 +49,30 @@ export const javaDatabasesAndHttpCourse: RawCourse = {
 						"Export the project from the IDE and use the local JDK and SQLite driver instructions in the README. Implement `NoteStore.find` with a bound ID. Run `ContractTests` and verify normal, persisted, and missing records. The next failing HTTP check marks the start of the second module."
 				}
 			],
-			supplementalProjects: []
+			supplementalProjects: [
+				{
+					id: "java-databases-and-http-duplicate-text-practice",
+					title: "Store Equal Note Bodies under Different IDs",
+					contentKind: "assignment",
+					learningPath: "choice",
+					preserveAssignment: true,
+					ideImport: true,
+					projectLink: `${studyNotes}/starter`,
+					content:
+						"Add the same text twice. Write a check that the generated IDs differ and that both IDs fetch exactly the text you inserted. Explain why the ID, rather than the note body, identifies a record."
+				},
+				{
+					id: "java-databases-and-http-blank-note-practice",
+					title: "Reject a Blank Note Before Inserting",
+					contentKind: "assignment",
+					learningPath: "challenge",
+					preserveAssignment: true,
+					ideImport: true,
+					projectLink: `${studyNotes}/starter`,
+					content:
+						"With a fresh temporary database, try inserting a whitespace-only note and check that add raises IllegalArgumentException. Add a normal note afterward and check that its lookup still works. Explain which check proves input validation and which proves that the store can still be used."
+				}
+			]
 		},
 		{
 			id: "java-databases-and-http-service",

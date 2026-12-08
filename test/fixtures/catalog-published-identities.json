@@ -313,10 +313,10 @@
   },
   "python-networking": {
     "items": 10,
-    "sha256": "f18f9bde7206ef4707a8d9c95452285cef2d18cd3d4b0a3e27140f568adf0913"
+    "sha256": "c6a65541e24af9662c9fe6b40e5acf8c10f93199bc212be3b824a04e7dbce0d4"
   },
   "java-databases-and-http": {
     "items": 9,
-    "sha256": "3be6ce9823505baf9ae443712f666808909649c201dfd296b599f66398f8f488"
+    "sha256": "b022a2909c4e25d3aa612da00fad61f38d4d8a477a09b3d1d524eb7955dcc52f"
   }
 }

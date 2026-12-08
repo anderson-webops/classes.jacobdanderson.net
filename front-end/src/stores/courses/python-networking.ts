@@ -107,6 +107,17 @@ export const pythonNetworkingCourse: RawCourse = {
 					projectLink: `${peer}/starter`,
 					content:
 						"After the peer exchange passes, make a note with multibyte characters. Count the bytes in its entire UTF-8 JSON body, including the metadata. Add one test for a response at the 512-byte limit and another for a response above it. Confirm that the encoder refuses an oversized frame before writing any bytes."
+				},
+				{
+					id: "python-networking-early-eof-practice",
+					title: "Trace a Stream That Closes Mid-Frame",
+					contentKind: "assignment",
+					learningPath: "choice",
+					preserveAssignment: true,
+					content:
+						"The header promises five payload bytes. The next reads return two, one, and then zero bytes. Mark how many bytes are missing before each read. Add a test with the supplied fake connection and verify that receive_frame raises EOFError without trying to parse an incomplete JSON object.",
+					projectLink: `${peer}/starter`,
+					ideImport: true
 				}
 			]
 		}
