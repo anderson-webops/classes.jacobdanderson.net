@@ -310,5 +310,9 @@
   "software-testing": {
     "items": 4,
     "sha256": "4421bf386387635ea59fde0dbbcce508f3cbdea3d80312c9d6ce54e9a8575b25"
+  },
+  "python-networking": {
+    "items": 7,
+    "sha256": "9ee7f645dd49daf723844d66066f146917fe533e2addcc0962933714dfac731a"
   }
 }

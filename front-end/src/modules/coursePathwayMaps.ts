@@ -53,6 +53,7 @@ export const coursePathwayMaps: CoursePathwayMap[] = [
 				courseIds: [
 					"python-level-3",
 					"software-testing",
+					"python-networking",
 					"python-to-java-and-cpp-bridge"
 				]
 			}
