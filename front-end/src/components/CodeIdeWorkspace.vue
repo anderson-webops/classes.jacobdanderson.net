@@ -1188,8 +1188,32 @@ const usesNativeMachineLearning = computed(
 			selectedProject.value.starterUrl ?? ""
 		) !== null
 );
+const nativeCourseInstructions = computed(() => {
+	const course = selectedProject.value?.courseProjectKey?.split(":")[0];
+	if (course === "python-networking") {
+		const program = selectedProject.value?.files.some(
+			file => file.name === "peer_lab.py"
+		)
+			? "peer_lab.py"
+			: "packet_lab.py";
+		return [
+			"Save and extract the ZIP. Open a terminal in the extracted folder with Python 3.",
+			"python -m unittest -v",
+			`python ${program}`
+		];
+	}
+	if (course === "java-databases-and-http") {
+		return [
+			"Save and extract the ZIP. Follow README.md to obtain the SQLite JDBC driver and add it to the local classpath.",
+			"javac --release 21 -Xlint:all -Werror -d out *.java",
+			'java -cp "out:sqlite-jdbc-3.54.1.0.jar" ContractTests'
+		];
+	}
+	return null;
+});
 const usesNativeSourceWorkspace = computed(
 	() =>
+		nativeCourseInstructions.value !== null ||
 		usesNativeMachineLearning.value ||
 		selectedProject.value?.mode === "web" ||
 		selectedProject.value?.mode === "linux" ||
@@ -1203,7 +1227,8 @@ const nativeInstructionLabel = computed(() =>
 	selectedProject.value?.mode === "linux"
 		? "Linux instructions"
 		: selectedProject.value?.mode === "web" ||
-			  usesNativeMachineLearning.value
+			  usesNativeMachineLearning.value ||
+			  nativeCourseInstructions.value !== null
 			? "Run instructions"
 			: "Build instructions"
 );
@@ -1216,6 +1241,8 @@ const webProjectRequirement = computed(() => {
 	if (javascript) return "Runs from the exported index.html.";
 	const selected = webCourseResource(selectedProject.value?.starterUrl ?? "");
 	if (!selected) return "Requires a local web server.";
+	if (selected.definition.project === "credit-limit-testing")
+		return "Run the exported tests with Node.js 22 or newer.";
 	return selected.definition.workflow === "standalone" ||
 		selected.definition.workflow === "offline-typescript"
 		? "Requires Node.js 24."
@@ -7190,6 +7217,13 @@ async function runCurrentProject() {
 		turtleAnimationBudget = createTurtleAnimationBudget();
 
 	clearOutput();
+	if (nativeCourseInstructions.value) {
+		for (const line of nativeCourseInstructions.value)
+			appendOutput("system", line);
+		runMessage.value = "Local run instructions";
+		diagnosticStage.value = "completed";
+		return;
+	}
 	const nativeMachineLearning =
 		project.mode === "data"
 			? machineLearningNativeRunInstructions(
@@ -8891,7 +8925,11 @@ defineExpose({ stop: stopCurrentProject, runIsolated, releaseIsolatedPointer });
 					class="site-surface cpp-build-panel"
 					:aria-label="`${nativeSourceLanguage} ${selectedProject?.mode === 'linux' || selectedProject?.mode === 'web' || usesNativeMachineLearning ? 'execution' : 'build'} workflow`"
 				>
-					<p v-if="usesNativeMachineLearning">
+					<p v-if="nativeCourseInstructions">
+						Edit and save the project here. Export the ZIP to run
+						the exercises locally.
+					</p>
+					<p v-else-if="usesNativeMachineLearning">
 						Requires local Python 3.14 and the libraries in
 						requirements.txt.
 					</p>

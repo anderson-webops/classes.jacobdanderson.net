@@ -435,6 +435,7 @@ const pythonIdeCourseModes: Record<string, PythonIdeMode> = {
 	"java-level-1": "karel",
 	"java-level-2": "java",
 	"java-level-3": "java",
+	"java-databases-and-http": "java",
 	"machine-learning": "data",
 	pygames: "pgzero",
 	"pygames-classroom": "pgzero",
@@ -517,6 +518,12 @@ export function pythonIdeModeForCourseResource(courseId: string, url: string) {
 	if (!resource || isKnownCourseWorksheetResource(url)) return null;
 	if (courseId === "intro-to-swift-app-development")
 		return swiftCourseResource(url) ? "swift" : null;
+	if (
+		courseId === "software-testing" &&
+		webCourseResource(url)?.definition.project === "credit-limit-testing"
+	) {
+		return "web";
+	}
 	if (courseId === "web-development-foundations") {
 		const selected = webCourseResource(url);
 		return selected && selected.definition.workflow !== "offline-typescript"

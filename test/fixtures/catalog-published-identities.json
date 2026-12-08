@@ -308,11 +308,15 @@
     "sha256": "1397f80ab6baea633a58a6ca013f8e4a56a9d65771df454744395e72f1dc33aa"
   },
   "software-testing": {
-    "items": 5,
-    "sha256": "e62c08a80ab4cebb6594f466380e794eda237662aeb0d5e152ff4e87b09bf73b"
+    "items": 10,
+    "sha256": "c2f494c16e034dc24e6c643b6ed04a4bc0b0a5be82e10e5a984f07942275ec23"
   },
   "python-networking": {
     "items": 10,
     "sha256": "f18f9bde7206ef4707a8d9c95452285cef2d18cd3d4b0a3e27140f568adf0913"
+  },
+  "java-databases-and-http": {
+    "items": 9,
+    "sha256": "3be6ce9823505baf9ae443712f666808909649c201dfd296b599f66398f8f488"
   }
 }

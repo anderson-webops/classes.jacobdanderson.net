@@ -410,6 +410,14 @@ export const courseCatalog: CourseCatalogEntry[] = [
 			)
 	},
 	{
+		id: "java-databases-and-http",
+		name: "Java Databases and HTTP",
+		load: () =>
+			import("./java-databases-and-http").then(
+				({ javaDatabasesAndHttpCourse }) => javaDatabasesAndHttpCourse
+			)
+	},
+	{
 		id: "java-level-3",
 		name: "Java Level 3",
 		load: () =>

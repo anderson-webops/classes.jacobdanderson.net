@@ -66,6 +66,10 @@ export const webDeploymentRoleFiles = [
 	"release-model.mjs"
 ] as const;
 
+const testingRevision = "8142afd4888c5a8a4d7f87b31f6ac6294dc9751d";
+const testingPack = "ST2-JavaScript-Credit-Limit";
+export const javascriptTestingRoot = `https://github.com/instruction-material/Web-Development-Foundations/tree/${testingRevision}/${testingPack}`;
+
 const definitions = [
 	{
 		revision: webPortfolioRevision,
@@ -145,6 +149,21 @@ const definitions = [
 			solution: ["frontend/env.js", "frontend/styles.css"]
 		},
 		shared: ["README.md"]
+	},
+	{
+		revision: testingRevision,
+		pack: testingPack,
+		project: "credit-limit-testing",
+		version: 1,
+		workflow: "standalone",
+		files: [
+			"index.html",
+			"examples.mjs",
+			"budget.mjs",
+			"budget.test.mjs",
+			"README.md"
+		],
+		shared: []
 	}
 ] as const;
 const originalPortfolioRevision = "2c7a9fa89e052cd5cdc51987ebf837ae81e3557f";

@@ -64,6 +64,13 @@ export function webBuildInstructions(starterUrl?: string) {
 			"Add a successful request to the sample and check that its source has an empty reason list."
 		];
 	}
+	if (selected.definition.project === "credit-limit-testing") {
+		return [
+			"Save and extract the ZIP, then use Node.js 22 or newer in the project folder.",
+			"node --test budget.test.mjs",
+			"README.md also describes how to open the optional HTML examples."
+		];
+	}
 	if (selected.definition.workflow === "standalone") {
 		return [
 			"Save and download the ZIP, then extract it with every imported file.",
