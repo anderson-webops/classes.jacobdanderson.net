@@ -373,7 +373,7 @@ async function checkCards(page, module, expected, optional, resourceViews, profi
 
 async function checkUnityLinks(page, module, items, role, links) {
 	const projectSource =
-		"https://github.com/instruction-material/Unity-Game-Development/tree/d8d45bb4d99c0c86edfc6fdf0e1936fc74271f73";
+		"https://github.com/instruction-material/Unity-Game-Development/tree/6cf3d1ce23c50949dbbcdf30d9fbcc06311af791";
 	const expectedStarter = `${projectSource}/UGD-full-project-starter`;
 	const expectedSolution = `${projectSource}/UGD-full-project-solution`;
 	for (const item of items) {

@@ -32,9 +32,9 @@ const ANSWER_SECTIONS = PRACTICE_SECTIONS.map(section =>
 );
 
 const STARTER_URL =
-	"https://github.com/instruction-material/Unity-Game-Development/tree/d8d45bb4d99c0c86edfc6fdf0e1936fc74271f73/UGD-full-project-starter";
+	"https://github.com/instruction-material/Unity-Game-Development/tree/6cf3d1ce23c50949dbbcdf30d9fbcc06311af791/UGD-full-project-starter";
 const SOLUTION_URL =
-	"https://github.com/instruction-material/Unity-Game-Development/tree/d8d45bb4d99c0c86edfc6fdf0e1936fc74271f73/UGD-full-project-solution";
+	"https://github.com/instruction-material/Unity-Game-Development/tree/6cf3d1ce23c50949dbbcdf30d9fbcc06311af791/UGD-full-project-solution";
 
 async function requireUnityCourse() {
 	const course = await loadRawCourse("unity-game-development");
