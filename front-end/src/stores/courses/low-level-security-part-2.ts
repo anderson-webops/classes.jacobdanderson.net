@@ -736,7 +736,7 @@ const lowLevelSecurityPart2SourceCourse: RawCourse = {
 
 **Worked example**
 
-For the accepted record, the expected public result is "accepted". The driver should print "accepted: pass". The check label describes the case. The word "pass" reports whether the public result matched.
+For the accepted record, the expected public result is "accepted". With a matching result, the driver prints "accepted: pass". The word "accepted" labels the fixture, and "pass" confirms the match.
 
 **Completion checks**
 
