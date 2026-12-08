@@ -2,8 +2,8 @@ import { flushPromises, mount } from "@vue/test-utils";
 import { createPinia, setActivePinia } from "pinia";
 import { afterEach, expect, it, vi } from "vitest";
 import CourseExplorer from "@/components/CourseExplorer.vue";
-import PathwaysPage from "@/pages/pathways.vue";
 import { coursePathwayMaps } from "@/modules/coursePathwayMaps";
+import PathwaysPage from "@/pages/pathways.vue";
 import { useCoursesStore } from "@/stores/courses";
 import {
 	courseCatalog,
@@ -23,11 +23,18 @@ const removed = [
 	"novel-writing",
 	"intro-to-biology"
 ];
-const retained = ["middle-school-c-grammar", "introduction-to-public-speaking"];
+const retained = [
+	"middle-school-c-grammar",
+	"introduction-to-public-speaking",
+	"software-testing",
+	"python-networking",
+	"java-databases-and-http"
+];
 afterEach(() => window.localStorage.clear());
 it("keeps Grammar and Public Speaking offered while retiring the requested seven choices", () => {
-	expect(courseCatalog).toHaveLength(77);
-	expect(listedCourseCatalog).toHaveLength(70);
+	expect(courseCatalog).toHaveLength(
+		listedCourseCatalog.length + removed.length
+	);
 	for (const id of removed) {
 		expect(
 			listedCourseCatalog.some(course => course.id === id),
@@ -35,11 +42,12 @@ it("keeps Grammar and Public Speaking offered while retiring the requested seven
 		).toBe(false);
 		expect(getCourseCatalogEntry(id)?.id).toBe(id);
 	}
-	for (const id of retained)
+	for (const id of retained) {
 		expect(
 			listedCourseCatalog.some(course => course.id === id),
 			id
 		).toBe(true);
+	}
 	const paths = coursePathwayMaps.flatMap(path =>
 		path.stages.flatMap(stage => stage.courseIds)
 	);
@@ -68,7 +76,9 @@ it("offers only the listed courses in the actual public course selector", async 
 		const choices = wrapper
 			.findAll("#course-select option")
 			.map(option => option.attributes("value"));
-		expect(choices).toHaveLength(70);
+		expect([...choices].sort()).toEqual(
+			listedCourseCatalog.map(({ id }) => id).sort()
+		);
 		for (const id of removed) expect(choices, id).not.toContain(id);
 		for (const id of retained) expect(choices, id).toContain(id);
 	} finally {

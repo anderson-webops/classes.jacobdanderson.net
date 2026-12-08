@@ -10,7 +10,10 @@ import LearnerWorkspace from "@/components/LearnerWorkspace.vue";
 import TutorProfile from "@/components/TutorProfile.vue";
 import { useCourseAccessDrafts } from "@/composables/useCourseAccessDrafts";
 import { useAppStore } from "@/stores/app";
-import { getCourseCatalogEntry } from "@/stores/courses/index";
+import {
+	getCourseCatalogEntry,
+	listedCourseCatalog
+} from "@/stores/courses/index";
 
 vi.mock("@/api", () => ({
 	api: { get: vi.fn(), put: vi.fn(), post: vi.fn(), delete: vi.fn() }
@@ -340,7 +343,9 @@ describe("role-specific parents", () => {
 			const labels = wrapper
 				.findAll(".course-editor .checkbox-grid label")
 				.map(label => label.text());
-			expect(labels).toHaveLength(70);
+			expect([...labels].sort()).toEqual(
+				listedCourseCatalog.map(({ name }) => name).sort()
+			);
 			expect(labels).not.toContain(biologyName);
 			for (const id of [
 				"middle-school-c-grammar",
