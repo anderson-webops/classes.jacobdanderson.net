@@ -58,6 +58,7 @@ import { javascriptCourseResource } from "@/modules/javascriptCourseResources";
 import { javascriptSqlProject } from "@/modules/javascriptSqlResources";
 import { createKarelWorldPlaybackController } from "@/modules/karelWorldPlayback";
 import { linuxBuildInstructions } from "@/modules/linuxBuildInstructions";
+import { localCourseRunInstructions } from "@/modules/localCourseRunInstructions";
 import {
 	machineLearningNativeResource,
 	machineLearningNativeRunInstructions
@@ -1188,29 +1189,12 @@ const usesNativeMachineLearning = computed(
 			selectedProject.value.starterUrl ?? ""
 		) !== null
 );
-const nativeCourseInstructions = computed(() => {
-	const course = selectedProject.value?.courseProjectKey?.split(":")[0];
-	if (course === "python-networking") {
-		const program = selectedProject.value?.files.some(
-			file => file.name === "peer_lab.py"
-		)
-			? "peer_lab.py"
-			: "packet_lab.py";
-		return [
-			"Save and extract the ZIP. Open a terminal in the extracted folder with Python 3.",
-			"python -m unittest -v",
-			`python ${program}`
-		];
-	}
-	if (course === "java-databases-and-http") {
-		return [
-			"Save and extract the ZIP. Follow README.md to obtain the SQLite JDBC driver and add it to the local classpath.",
-			"javac --release 21 -Xlint:all -Werror -d out *.java",
-			'java -cp "out:sqlite-jdbc-3.54.1.0.jar" ContractTests'
-		];
-	}
-	return null;
-});
+const nativeCourseInstructions = computed(() =>
+	localCourseRunInstructions(
+		selectedProject.value?.courseProjectKey,
+		selectedProject.value?.files
+	)
+);
 const usesNativeSourceWorkspace = computed(
 	() =>
 		nativeCourseInstructions.value !== null ||
