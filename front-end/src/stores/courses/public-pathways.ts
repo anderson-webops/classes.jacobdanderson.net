@@ -78,6 +78,7 @@ export const coursePublicPathways: CoursePublicPathway[] = [
 			"python-level-2",
 			"python-level-2-classroom",
 			"python-level-3",
+			"software-testing",
 			"python-to-java-and-cpp-bridge"
 		],
 		audience:

@@ -94,6 +94,14 @@ export const courseCatalog: CourseCatalogEntry[] = [
 			)
 	},
 	{
+		id: "software-testing",
+		name: "Software Testing",
+		load: () =>
+			import("./software-testing").then(
+				({ softwareTestingCourse }) => softwareTestingCourse
+			)
+	},
+	{
 		id: "data-science-in-python",
 		name: "Data Science in Python",
 		load: () =>

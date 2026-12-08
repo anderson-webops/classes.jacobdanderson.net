@@ -443,6 +443,7 @@ const pythonIdeCourseModes: Record<string, PythonIdeMode> = {
 	"python-level-2": "python",
 	"python-level-2-classroom": "python",
 	"python-level-3": "python",
+	"software-testing": "python",
 	"python-to-java-and-cpp-bridge": "java",
 	"pythonic-design-patterns": "python"
 };

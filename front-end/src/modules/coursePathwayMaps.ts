@@ -50,7 +50,11 @@ export const coursePathwayMaps: CoursePathwayMap[] = [
 			},
 			{
 				title: "Choose your next step",
-				courseIds: ["python-level-3", "python-to-java-and-cpp-bridge"]
+				courseIds: [
+					"python-level-3",
+					"software-testing",
+					"python-to-java-and-cpp-bridge"
+				]
 			}
 		]
 	},
