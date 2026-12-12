@@ -84,11 +84,16 @@ context("Compact content-first workspaces", () => {
 			cy.contains("a", "Python Level 1").should("not.exist");
 		});
 		cy.get(".person-details").should("not.exist");
-		cy.get(".tutor-management > .workspace-disclosure__trigger").should(
-			"have.attr",
-			"aria-expanded",
-			"false"
+		cy.get(".instructor-selector").should("not.exist");
+		cy.contains(".workspace-view-toggle label", "Instructors").click();
+		cy.get(".instructor-selector select").should("be.visible");
+		cy.get(".learner-selector").should("not.be.visible");
+		cy.contains(".workspace-view-toggle label", "Students").click();
+		cy.get(".learner-selector select").should(
+			"have.value",
+			"synthetic-other"
 		);
+		cy.get(".instructor-selector").should("not.exist");
 		cy.contains("Roster spreadsheet").should("not.exist");
 		cy.contains("Course workspace").should("not.exist");
 		cy.screenshot("people-compact", { capture: "viewport" });
@@ -184,6 +189,8 @@ context("Compact content-first workspaces", () => {
 		cy.get("#recipient-select").select(studentId);
 		cy.wait("@recentNotes").its("response.statusCode").should("eq", 200);
 		cy.get(".history-note").should("have.length", 1);
+		cy.get(".history-note__body").should("not.be.visible");
+		cy.contains(".history-summary", "Synthetic saved history body").click();
 		cy.contains(
 			".history-note__body",
 			"Synthetic saved history body"

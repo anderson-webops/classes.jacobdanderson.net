@@ -49,6 +49,15 @@ export default base
 		},
 
 		{
+			files: ["cypress/**/*.ts"],
+			languageOptions: {
+				parserOptions: {
+					project: "./cypress/tsconfig.json"
+				}
+			}
+		},
+
+		{
 			files: [
 				"vite.config.{js,ts,mts}",
 				"cypress.config.{ts,mts}",
