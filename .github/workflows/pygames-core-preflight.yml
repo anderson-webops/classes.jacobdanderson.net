@@ -1778,11 +1778,26 @@ jobs:
           status=$?
           set -e
           test "$status" -eq 0 -o "$status" -eq 1
-      - name: Prepare the supported Mongoose update and both lockfiles
+      - name: Refresh only the frontend CSS selector parser
         run: |
-          node scripts/classes-family-heavy-task.mjs -- npm install -w back-end mongoose@9.12.1 --package-lock-only --ignore-scripts --no-fund --no-audit
-          cd back-end
-          node ../scripts/classes-family-heavy-task.mjs -- npm install --package-lock-only --ignore-scripts --no-fund --no-audit --workspaces=false
+          node scripts/classes-family-heavy-task.mjs -- npm update css-what --package-lock-only --ignore-scripts --no-fund --no-audit
+          node scripts/classes-family-heavy-task.mjs -- npm install --package-lock-only --ignore-scripts --no-fund --no-audit
+          python3 - <<'PY'
+          import json,pathlib
+          original=json.loads(pathlib.Path("output/security-dependency-repair/before/package-lock.json").read_text())
+          candidate=json.loads(pathlib.Path("package-lock.json").read_text())
+          def parser(lock):
+              paths=[path for path in lock["packages"] if path.endswith("node_modules/css-what")]
+              assert len(paths)==1,paths
+              return lock["packages"].pop(paths[0])
+          previous=parser(original)
+          updated=parser(candidate)
+          assert original==candidate, "Unrelated dependency changes"
+          assert previous["version"] in ("8.0.0","8.1.0")
+          assert updated["version"]=="8.1.0" and updated["dev"]
+          assert updated["integrity"]=="sha512-P7VMq265N8+Qgb8o6dPpyGgq4oPa8kLaLKOadQva5Tk+JwPALXRh9TIqN3U4moxXJIUFrMFbgqg9D54FuWpGgQ=="
+          PY
+          sha256sum package-lock.json > output/security-dependency-repair/validated-lock.sha256
       - name: Verify the clean root install and complete dependency tree
         run: |
           node scripts/classes-family-heavy-task.mjs -- npm ci
@@ -1812,10 +1827,11 @@ jobs:
         run: node scripts/classes-family-heavy-task.mjs -- npm run typecheck
       - name: Retain the exact validated candidate bytes
         run: |
+          sha256sum --check output/security-dependency-repair/validated-lock.sha256
           python3 - <<'PY'
           import hashlib,json,pathlib,shutil,subprocess
           out=pathlib.Path("output/security-dependency-repair")
-          files=["back-end/package.json","package-lock.json","back-end/package-lock.json"]
+          files=["package-lock.json"]
           changed=subprocess.check_output(["git","diff","--name-only"],text=True).splitlines()
           (out/"candidate.diff").write_bytes(subprocess.check_output(["git","diff","--binary"]))
           generated="front-end/src/components.d.ts"
@@ -1832,12 +1848,9 @@ jobs:
               dest.parent.mkdir(parents=True,exist_ok=True)
               shutil.copyfile(src,dest)
               hashes[name]=hashlib.sha256(src.read_bytes()).hexdigest()
-          assert set(files)<=set(changed) and set(changed)-set(files)<=set(declaration_changes),changed
+          assert set(changed)<=set(files+declaration_changes),changed
           for name in ["root-full","root-production","backend-full","backend-production"]:
               assert json.loads((out/(name+".json")).read_text())["metadata"]["vulnerabilities"]["total"]==0
-          for name in ["package-lock.json","back-end/package-lock.json"]:
-              lock=json.loads(pathlib.Path(name).read_text())
-              assert lock["packages"]["node_modules/mongoose"]["version"]=="9.12.1"
           before=json.loads((out/"before.json").read_text())
           (out/"accepted.json").write_text(json.dumps({"accepted":True,"source":before["source"],"candidateHashes":hashes,"cleanRootInstall":True,"cleanStandaloneBackendInstall":True,"lint":True,"typecheck":True,"build":True,"backendTests":True,"frontendUnitTests":True,"fourZeroVulnerabilityAudits":True,"generatedDeclarationReviewPending":declaration_changes,"publishedOrDeployed":False},indent=2)+"\n")
           PY
