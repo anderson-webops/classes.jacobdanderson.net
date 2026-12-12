@@ -3,18 +3,12 @@ import { createPinia, setActivePinia } from "pinia";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { nextTick, reactive } from "vue";
 import { routeLocationKey, routerKey } from "vue-router";
-import webNotificationSource from "../../test/fixtures/web-notification-source.json";
-import webContactSource from "../../test/fixtures/web-contact-source.json";
-import webNotesSource from "../../test/fixtures/web-notes-source.json";
-import webModuleSource from "../../test/fixtures/web-portfolio-module-source.json";
-import physics2Packs from "../../test/fixtures/physics-level-2-code-packs.json";
-import webPortfolioSource from "../../test/fixtures/web-portfolio-source.json";
 import { api } from "@/api";
-import { resetCourseAssetPreviewCache } from "@/modules/courseAssetPreview";
+import CourseExplorer from "@/components/CourseExplorer.vue";
+import { c17VerifiedPacks } from "@/modules/c17ProjectResources";
 import { c17StudioContinuations } from "@/modules/c17StudioLessons";
 import { c17UnitContinuations } from "@/modules/c17UnitLessons";
-import { c17VerifiedPacks } from "@/modules/c17ProjectResources";
-import CourseExplorer from "@/components/CourseExplorer.vue";
+import { resetCourseAssetPreviewCache } from "@/modules/courseAssetPreview";
 import { useAppStore } from "@/stores/app";
 import { useCoursesStore } from "@/stores/courses";
 import { listedCourseCatalog } from "@/stores/courses/index";
@@ -22,6 +16,12 @@ import {
 	pendingStaticMediaNotice,
 	staticMediaUrl
 } from "@/stores/courses/staticMedia";
+import physics2Packs from "../../test/fixtures/physics-level-2-code-packs.json";
+import webContactSource from "../../test/fixtures/web-contact-source.json";
+import webNotesSource from "../../test/fixtures/web-notes-source.json";
+import webNotificationSource from "../../test/fixtures/web-notification-source.json";
+import webModuleSource from "../../test/fixtures/web-portfolio-module-source.json";
+import webPortfolioSource from "../../test/fixtures/web-portfolio-source.json";
 
 vi.mock("@/api", () => ({
 	api: {
@@ -46,38 +46,53 @@ function installLocalStorageStub() {
 	});
 }
 
-describe("CourseExplorer.vue", () => {
+describe("courseExplorer.vue", () => {
 	it.each([
 		["python-level-2-classroom", "python-level-2-classroom"],
 		["python-level-1-classroom", "python-level-2"]
-	])("resolves the shared Python lesson with course %s", async (course, expected) => {
-		const pinia = createPinia();
-		setActivePinia(pinia);
-		useAppStore().setCurrentUser({
-			_id: "shared-course-learner",
-			name: "Learner",
-			email: "learner@example.invalid",
-			age: 14,
-			state: "GA",
-			courseAccess: ["python-level-2", "python-level-2-classroom"],
-			courseProgress: [],
-			editUsers: false,
-			saveEdit: "Save"
-		});
-		vi.mocked(api.get).mockResolvedValue({ data: [] });
-		const anchor = "python-level-2-ps1-variables-strings-and-input-python-level-2-ps1-variables-strings-and-input-curriculum-ps1-project-1-mad-libs";
-		window.history.replaceState({}, "", `/courses?course=${course}#${anchor}`);
-		const wrapper = mount(CourseExplorer, { global: { plugins: [pinia] } });
-		try {
-			await vi.waitFor(() => {
-				expect(wrapper.get<HTMLSelectElement>("#course-select").element.value).toBe(expected);
-				expect(wrapper.get(`#${anchor} h5`).text()).toBe("PS1 Project 1: Mad Libs");
+	])(
+		"resolves the shared Python lesson with course %s",
+		async (course, expected) => {
+			const pinia = createPinia();
+			setActivePinia(pinia);
+			useAppStore().setCurrentUser({
+				_id: "shared-course-learner",
+				name: "Learner",
+				email: "learner@example.invalid",
+				age: 14,
+				state: "GA",
+				courseAccess: ["python-level-2", "python-level-2-classroom"],
+				courseProgress: [],
+				editUsers: false,
+				saveEdit: "Save"
 			});
-		} finally {
-			wrapper.unmount();
-			window.history.replaceState({}, "", "/courses");
+			vi.mocked(api.get).mockResolvedValue({ data: [] });
+			const anchor =
+				"python-level-2-ps1-variables-strings-and-input-python-level-2-ps1-variables-strings-and-input-curriculum-ps1-project-1-mad-libs";
+			window.history.replaceState(
+				{},
+				"",
+				`/courses?course=${course}#${anchor}`
+			);
+			const wrapper = mount(CourseExplorer, {
+				global: { plugins: [pinia] }
+			});
+			try {
+				await vi.waitFor(() => {
+					expect(
+						wrapper.get<HTMLSelectElement>("#course-select").element
+							.value
+					).toBe(expected);
+					expect(wrapper.get(`#${anchor} h5`).text()).toBe(
+						"PS1 Project 1: Mad Libs"
+					);
+				});
+			} finally {
+				wrapper.unmount();
+				window.history.replaceState({}, "", "/courses");
+			}
 		}
-	});
+	);
 
 	it("shows the title number once for a numbered module", async () => {
 		const pinia = createPinia();
@@ -226,10 +241,11 @@ describe("CourseExplorer.vue", () => {
 				expect(
 					bouncy.find('a[href*="287922077-reference"]').exists()
 				).toBe(role === "instructor");
-				if (role === "instructor")
+				if (role === "instructor") {
 					expect(bouncy.get("a.is-solution").text()).toContain(
 						"Publisher original"
 					);
+				}
 				const links = card.findAll("a.is-ide-starter");
 				expect(links).toHaveLength(role === "instructor" ? 2 : 1);
 				for (const [index, link] of links.entries()) {
@@ -762,7 +778,7 @@ describe("CourseExplorer.vue", () => {
 				editUsers: false,
 				saveEdit: "Save"
 			});
-			if (role === "instructor")
+			if (role === "instructor") {
 				appStore.setCurrentTutor({
 					_id: "c17-tutor",
 					name: "Tutor",
@@ -774,6 +790,7 @@ describe("CourseExplorer.vue", () => {
 					editTutors: false,
 					saveEdit: "Save"
 				});
+			}
 			if (role === "instructor") {
 				appStore.setUsers([appStore.currentUser!]);
 				vi.mocked(api.get).mockResolvedValueOnce({
@@ -836,10 +853,11 @@ describe("CourseExplorer.vue", () => {
 					expect(url.searchParams.get("projectKey")).toBe(
 						`c-systems-engineering:${maintainedItemID || `c-systems-engineering-${module}-${projectPrefix}-${project}`}:${index === 0 ? "starter" : "reference"}:native-c17`
 					);
-					if (lessonID)
+					if (lessonID) {
 						expect(url.searchParams.get("lesson")).toBe(
 							`c-systems-engineering-${module}-${lessonID}`
 						);
+					}
 					expect(url.searchParams.get("starterUrl")).toBe(
 						`https://github.com/instruction-material/C-Systems-Engineering/tree/${revision}/${pack}/${index === 0 ? "starter" : "solution"}`
 					);
@@ -1468,11 +1486,14 @@ describe("CourseExplorer.vue", () => {
 					.find(link => {
 						const href = link.attributes("href");
 						return (
-							link.text().includes("Continue this studio project") &&
+							link
+								.text()
+								.includes("Continue this studio project") &&
 							href &&
-							new URL(href, "https://classes.example").searchParams.get(
-								"projectKey"
-							) === key
+							new URL(
+								href,
+								"https://classes.example"
+							).searchParams.get("projectKey") === key
 						);
 					});
 				expect(continuation?.attributes("href")).toBeTruthy();
@@ -1645,8 +1666,8 @@ describe("CourseExplorer.vue", () => {
 							title: "Grocery List",
 							content:
 								"Attempt first, then compare with the reference.",
-							projectLink: base + "CPPM4-Grocery-List-Starter",
-							solutionLink: base + "CPPM4-Grocery-List",
+							projectLink: `${base}CPPM4-Grocery-List-Starter`,
+							solutionLink: `${base}CPPM4-Grocery-List`,
 							ideImport: false
 						}
 					]
@@ -1713,7 +1734,7 @@ describe("CourseExplorer.vue", () => {
 					`cpp-level-2:grocery:${index ? "reference" : "starter"}`
 				);
 				expect(params.get("starterUrl")).toBe(
-					base + "CPPM4-Grocery-List" + (index ? "" : "-Starter")
+					`${base}CPPM4-Grocery-List${index ? "" : "-Starter"}`
 				);
 			}
 			expect(links[1].text()).toContain("Open reference in IDE");
@@ -2129,9 +2150,16 @@ describe("CourseExplorer.vue", () => {
 					.map(option => option.text())
 			).toContain(unassignedCourse.name);
 		});
-		expect(
-			wrapper.find("#course-select optgroup").attributes("label")
-		).toBe("All courses");
+		const pathways = wrapper.findAll("#course-select optgroup");
+		expect(pathways.map(group => group.attributes("label"))).toEqual(
+			expect.arrayContaining(["Scratch", "Python"])
+		);
+		const catalogIds = wrapper
+			.findAll("#course-select option")
+			.map(option => option.attributes("value"));
+		expect(catalogIds.sort()).toEqual(
+			listedCourseCatalog.map(course => course.id).sort()
+		);
 		expect(wrapper.findAll(".progress-toggle")).toHaveLength(0);
 		expect(api.put).not.toHaveBeenCalled();
 	});
@@ -2362,7 +2390,7 @@ describe("CourseExplorer.vue", () => {
 		expect(api.put).not.toHaveBeenCalled();
 	});
 
-	it("lets staff mark selected learner progress with debounced autosave", async () => {
+	it("keeps same-name students distinct during debounced progress saves", async () => {
 		vi.useFakeTimers();
 		const pinia = createPinia();
 		setActivePinia(pinia);
@@ -2381,26 +2409,24 @@ describe("CourseExplorer.vue", () => {
 			email: "tutor@example.com",
 			age: 30,
 			state: "GA",
-			usersOfTutorLength: 1,
+			usersOfTutorLength: 2,
 			coursePermissions: [assignedCourse.id],
 			editTutors: false,
 			saveEdit: "Save"
 		});
 
 		(api.get as any).mockResolvedValueOnce({
-			data: [
-				{
-					_id: "learner-1",
-					name: "Learner",
-					email: "learner@example.com",
-					age: 12,
-					state: "GA",
-					courseAccess: [assignedCourse.id],
-					courseProgress: [],
-					editUsers: false,
-					saveEdit: "Save"
-				}
-			]
+			data: ["000001", "000002"].map(id => ({
+				_id: `learner-${id}`,
+				name: "Jordan Kim",
+				email: "learner@example.com",
+				age: 12,
+				state: "GA",
+				courseAccess: [assignedCourse.id],
+				courseProgress: [],
+				editUsers: false,
+				saveEdit: "Save"
+			}))
 		});
 		(api.put as any).mockResolvedValueOnce({ data: {} });
 
@@ -2414,10 +2440,16 @@ describe("CourseExplorer.vue", () => {
 
 		await vi.waitFor(() => {
 			expect(wrapper.get("#learner-select option:checked").text()).toBe(
-				"Learner"
+				"Jordan Kim · 000001"
 			);
 			expect(wrapper.text()).toContain(assignedCourse.name);
 		});
+		expect(wrapper.get("#learner-select").text()).toContain(
+			"Jordan Kim · 000002"
+		);
+		expect(wrapper.get(".staff-progress-name").text()).toBe(
+			"Jordan Kim · 000001"
+		);
 		expect(wrapper.text()).not.toContain("learner@example.com");
 
 		await wrapper.find(".progress-toggle.is-module input").setValue(true);
@@ -2427,7 +2459,7 @@ describe("CourseExplorer.vue", () => {
 		await flushPromises();
 
 		expect(api.put).toHaveBeenCalledWith(
-			"/users/learner-1/course-progress",
+			"/users/learner-000001/course-progress",
 			{
 				courseId: assignedCourse.id,
 				completedModuleIds: [firstModule.id],
@@ -4216,7 +4248,7 @@ describe("CourseExplorer.vue", () => {
 					data: [app.currentUser!]
 				});
 			}
-			window.history.replaceState({}, "", "/courses#" + module);
+			window.history.replaceState({}, "", `/courses#${module}`);
 			const wrapper = mount(CourseExplorer, {
 				global: { plugins: [pinia] }
 			});
@@ -4261,7 +4293,7 @@ describe("CourseExplorer.vue", () => {
 					const matches = actions.filter(url =>
 						url.searchParams
 							.get("starterUrl")
-							?.endsWith("/" + folder)
+							?.endsWith(`/${folder}`)
 					);
 					expect(matches.length, folder).toBeGreaterThan(0);
 					for (const action of matches) {

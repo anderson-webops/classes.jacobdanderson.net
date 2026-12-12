@@ -35,6 +35,7 @@ import {
 	isLessonLearningItem,
 	lessonContentSections
 } from "@/modules/courseLessonPresentation";
+import { coursePathwayMaps } from "@/modules/coursePathwayMaps";
 import { unmatchedCourseProgress } from "@/modules/courseProgressHistory";
 import { visibleCourseModules } from "@/modules/courseVisibility";
 import { cppOptionalStudioProjectKey } from "@/modules/cppOptionalStudioResources";
@@ -277,6 +278,13 @@ const selectedLearner = computed(
 		) ?? null
 );
 
+const progressLearnerLabel = computed(() => {
+	const learner = selectedLearner.value;
+	return isStaffContext.value && learner
+		? learnerOptionLabel(learner, managedLearners.value.indexOf(learner))
+		: "";
+});
+
 const progressOwner = computed<User | null>(() => {
 	if (isStaffContext.value) {
 		if (isAllLearnersContext.value) return null;
@@ -344,13 +352,27 @@ const courseGroups = computed(() => {
 	}
 
 	if (isAllLearnersContext.value) {
-		return [
-			{
-				key: "other" as const,
-				label: "All courses",
-				courses: courseList.value
-			}
-		].filter(group => group.courses.length > 0);
+		const remaining = new Map(
+			courseList.value.map(course => [course.id, course])
+		);
+		const groups = coursePathwayMaps.map(pathway => ({
+			key: pathway.id,
+			label: pathway.title,
+			courses: pathway.stages.flatMap(stage =>
+				stage.courseIds.flatMap(id => {
+					const course = remaining.get(id);
+					if (!course) return [];
+					remaining.delete(id);
+					return [course];
+				})
+			)
+		}));
+		groups.push({
+			key: "other",
+			label: "Other courses",
+			courses: [...remaining.values()]
+		});
+		return groups.filter(group => group.courses.length);
 	}
 
 	return groupCoursesByLearnerStatus(
@@ -2490,17 +2512,11 @@ function writeStoredValue(key: string, value: string) {
 							<h3>{{ activeModule.title }}</h3>
 							<span
 								v-if="
-									isStaffContext &&
-									selectedLearner &&
+									progressLearnerLabel &&
 									canEditActiveModuleProgress
 								"
 								class="staff-progress-name"
-								>{{
-									learnerOptionLabel(
-										selectedLearner,
-										managedLearners.indexOf(selectedLearner)
-									)
-								}}</span
+								>{{ progressLearnerLabel }}</span
 							>
 							<label
 								v-if="canEditActiveModuleProgress"
@@ -2619,6 +2635,11 @@ function writeStoredValue(key: string, value: string) {
 										>
 											<input
 												:checked="isItemComplete(item)"
+												:aria-label="
+													progressLearnerLabel
+														? `${item.title} done for ${progressLearnerLabel}`
+														: undefined
+												"
 												type="checkbox"
 												@change="
 													toggleItemProgress(
