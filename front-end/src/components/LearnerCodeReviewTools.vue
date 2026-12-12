@@ -8,6 +8,8 @@ import type {
 	PythonIdeProjectReview
 } from "@/modules/pythonIde";
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import AccessibleDialog from "@/components/AccessibleDialog.vue";
+import StaffConfirmation from "@/components/StaffConfirmation.vue";
 import WorkspaceDisclosure from "@/components/WorkspaceDisclosure.vue";
 import {
 	createPythonIdeProjectReview,
@@ -23,7 +25,7 @@ const props = defineProps<{
 	userEmail: string;
 	embedded?: boolean;
 }>();
-
+const confirmation = ref<InstanceType<typeof StaffConfirmation>>();
 const opened = ref(false);
 const loaded = ref(false);
 const loading = ref(false);
@@ -34,7 +36,10 @@ const records = ref<ManagedPythonIdeProjectMetadata[]>([]);
 const selectedRecordDetail = ref<ManagedPythonIdeProject | null>(null);
 const selectedProjectID = ref("");
 const selectedFileName = ref("");
-const editFileContent = ref("");
+const edits = ref(new Map<string, string>());
+const pane = ref<"original" | "copy">("copy");
+const pendingProject = ref("");
+
 const noteDraft = ref("");
 const visibleDraft = ref(false);
 
@@ -70,6 +75,22 @@ const canEditSelectedFile = computed(() => {
 	const file = selectedReviewFile.value ?? selectedStudentFile.value;
 	return !!file && !isPythonIdeBinaryAssetFile(file);
 });
+const editFileContent = computed({
+	get: () =>
+		edits.value.get(selectedFileName.value) ??
+		filePreview(selectedReviewFile.value ?? selectedStudentFile.value),
+	set(content: string) {
+		if (!canEditSelectedFile.value || saving.value) return;
+		if (
+			content ===
+			filePreview(selectedReviewFile.value ?? selectedStudentFile.value)
+		) {
+			edits.value.delete(selectedFileName.value);
+		} else {
+			edits.value.set(selectedFileName.value, content);
+		}
+	}
+});
 const sourceIsNewer = computed(() => {
 	const reviewSourceUpdated = selectedReview.value?.sourceUpdatedAt;
 	const projectUpdated = selectedProject.value?.updatedAt;
@@ -85,10 +106,7 @@ const hasUnsavedChanges = computed(
 		!!selectedReview.value &&
 		(noteDraft.value !== (selectedReview.value.note ?? "") ||
 			visibleDraft.value !== !!selectedReview.value.visibleToStudent ||
-			editFileContent.value !==
-				filePreview(
-					selectedReviewFile.value ?? selectedStudentFile.value
-				))
+			edits.value.size > 0)
 );
 defineExpose({ hasUnsavedChanges, saving });
 onMounted(() => {
@@ -146,9 +164,8 @@ function syncDrafts() {
 	const review = selectedReview.value;
 	noteDraft.value = review?.note ?? "";
 	visibleDraft.value = !!review?.visibleToStudent;
-	editFileContent.value = filePreview(
-		selectedReviewFile.value ?? selectedStudentFile.value
-	);
+	edits.value.clear();
+	pane.value = "copy";
 }
 
 async function loadProjectReviews() {
@@ -262,29 +279,39 @@ function reviewFilesForSave() {
 	const review = selectedReview.value;
 	if (!review) return [];
 
-	const files = review.files.map(file => ({ ...file }));
-	if (!canEditSelectedFile.value || !selectedFileName.value) return files;
+	const files = new Map(review.files.map(file => [file.name, file]));
+	for (const [name, content] of edits.value) {
+		const base =
+			files.get(name) ??
+			selectedProject.value?.files.find(file => file.name === name);
+		if (base && !isPythonIdeBinaryAssetFile(base)) {
+			files.set(name, {
+				...base,
+				content,
+				encoding: base.encoding ?? "text"
+			});
+		}
+	}
+	return [...files.values()];
+}
 
-	const existingIndex = files.findIndex(
-		file => file.name === selectedFileName.value
-	);
-	const baseFile = selectedReviewFile.value ?? selectedStudentFile.value;
-	if (!baseFile) return files;
-
-	const nextFile = {
-		...baseFile,
-		content: editFileContent.value,
-		encoding: baseFile.encoding ?? "text",
-		name: selectedFileName.value
-	} satisfies PythonIdeFile;
-
-	if (existingIndex >= 0) files.splice(existingIndex, 1, nextFile);
-	else files.push(nextFile);
-
-	return files;
+function changeProject(event: Event) {
+	const input = event.target as HTMLSelectElement;
+	const next = input.value;
+	input.value = selectedProjectID.value;
+	if (saving.value || next === selectedProjectID.value) return;
+	if (hasUnsavedChanges.value) pendingProject.value = next;
+	else selectedProjectID.value = next;
+}
+async function switchProject(save: boolean) {
+	if (saving.value || !pendingProject.value) return;
+	if (save && !(await saveReviewCopy())) return;
+	selectedProjectID.value = pendingProject.value;
+	pendingProject.value = "";
 }
 
 async function saveReviewCopy() {
+	if (saving.value) return false;
 	const project = selectedProject.value;
 	const review = selectedReview.value;
 	if (!project || !review) return;
@@ -311,6 +338,7 @@ async function saveReviewCopy() {
 		success.value = savedReview.visibleToStudent
 			? "Review copy saved and visible to the learner."
 			: "Review copy saved.";
+		return true;
 	} catch (err: any) {
 		error.value =
 			err.response?.data?.message ??
@@ -322,6 +350,17 @@ async function saveReviewCopy() {
 }
 
 async function refreshReviewCopyFromStudent() {
+	if (
+		hasUnsavedChanges.value ||
+		saving.value ||
+		!(await confirmation.value?.ask(
+			"Replace the entire staff copy?",
+			"Every file will be replaced with the student’s current files.",
+			"Replace all files"
+		))
+	) {
+		return;
+	}
 	const project = selectedProject.value;
 	const review = selectedReview.value;
 	if (!project || !review) return;
@@ -356,7 +395,16 @@ async function refreshReviewCopyFromStudent() {
 	}
 }
 
-function resetFileFromStudent() {
+async function resetFileFromStudent() {
+	if (
+		!(await confirmation.value?.ask(
+			`Reset ${selectedFileName.value}?`,
+			"Replace this file with the student’s version. Other edits will be kept.",
+			"Reset file"
+		))
+	) {
+		return;
+	}
 	editFileContent.value = filePreview(selectedStudentFile.value);
 }
 
@@ -365,7 +413,7 @@ watch(selectedProjectID, () => {
 	void loadSelectedProject();
 });
 
-watch([selectedReview, selectedFileName], syncDrafts, { immediate: true });
+watch(selectedReview, syncDrafts, { immediate: true });
 
 onBeforeUnmount(() => {
 	selectedProjectAbortController?.abort();
@@ -413,7 +461,11 @@ onBeforeUnmount(() => {
 				<div class="review-controls">
 					<label>
 						Project
-						<select v-model="selectedProjectID">
+						<select
+							:value="selectedProjectID"
+							:disabled="saving"
+							@change="changeProject"
+						>
 							<option
 								v-for="record in records"
 								:key="record.project._id"
@@ -423,8 +475,24 @@ onBeforeUnmount(() => {
 							</option>
 						</select>
 					</label>
+					<label class="file-select"
+						>File<select
+							v-model="selectedFileName"
+							:disabled="saving"
+						>
+							<option
+								v-for="file in fileNames"
+								:key="file"
+								:value="file"
+							>
+								{{ file
+								}}{{ edits.has(file) ? " (edited)" : "" }}
+							</option>
+						</select></label
+					>
 					<button
 						v-if="!selectedReview"
+						aria-description="Leave feedback without changing the student’s code"
 						class="btn-primary btn"
 						:disabled="saving"
 						type="button"
@@ -435,10 +503,6 @@ onBeforeUnmount(() => {
 				</div>
 
 				<div class="project-meta">
-					<span>{{ selectedProject.mode }}</span>
-					<span v-if="selectedProject.courseID">
-						{{ selectedProject.courseID }}
-					</span>
 					<span
 						>Student saved
 						{{ formatDate(selectedProject.updatedAt) }}</span
@@ -451,35 +515,29 @@ onBeforeUnmount(() => {
 					</span>
 				</div>
 
-				<div v-if="selectedReview" class="review-options">
-					<label class="visibility-toggle">
-						<input v-model="visibleDraft" type="checkbox" />
-						Visible to learner
-					</label>
-					<label>
-						Review note
-						<textarea
-							v-model="noteDraft"
-							rows="3"
-							placeholder="Optional summary for the learner"
-						/>
-					</label>
+				<div v-if="selectedReview" class="review-switch">
+					<button
+						type="button"
+						class="btn"
+						:aria-pressed="pane === 'original'"
+						@click="pane = 'original'"
+					>
+						Student original
+					</button>
+					<button
+						type="button"
+						class="btn"
+						:aria-pressed="pane === 'copy'"
+						@click="pane = 'copy'"
+					>
+						Staff copy
+					</button>
 				</div>
-
-				<label class="file-select">
-					File
-					<select v-model="selectedFileName">
-						<option
-							v-for="fileName in fileNames"
-							:key="fileName"
-							:value="fileName"
-						>
-							{{ fileName }}
-						</option>
-					</select>
-				</label>
-
-				<div class="code-review-grid">
+				<div
+					class="code-review-grid"
+					:class="{ single: !selectedReview }"
+					:data-pane="pane"
+				>
 					<section class="code-pane">
 						<header>
 							<p>Student current</p>
@@ -495,7 +553,7 @@ onBeforeUnmount(() => {
 						</p>
 					</section>
 
-					<section class="code-pane">
+					<section v-if="selectedReview" class="code-pane">
 						<header>
 							<p>Staff review copy</p>
 							<small>
@@ -510,6 +568,7 @@ onBeforeUnmount(() => {
 						<textarea
 							v-if="canEditSelectedFile"
 							v-model="editFileContent"
+							:disabled="saving"
 							aria-label="Edit staff review copy"
 							spellcheck="false"
 						/>
@@ -517,44 +576,95 @@ onBeforeUnmount(() => {
 							v-else-if="selectedReviewFile"
 						><code>{{ filePreview(selectedReviewFile) }}</code></pre>
 						<p v-else class="muted-copy">
-							Create a staff copy before adding code comments or
-							changes.
+							No review file for this asset.
 						</p>
 					</section>
 				</div>
 
-				<div v-if="selectedReview" class="action-row">
-					<button
-						class="btn-secondary btn"
-						:disabled="
-							saving ||
-							!selectedStudentFile ||
-							!canEditSelectedFile
-						"
-						type="button"
-						@click="resetFileFromStudent"
-					>
-						Reset file from student
-					</button>
-					<button
-						class="btn-secondary btn"
-						:disabled="saving"
-						type="button"
-						@click="refreshReviewCopyFromStudent"
-					>
-						Refresh copy from student
-					</button>
-					<button
-						class="btn-primary btn"
-						:disabled="saving"
-						type="button"
-						@click="saveReviewCopy"
-					>
-						{{ saving ? "Saving..." : "Save review copy" }}
-					</button>
+				<div v-if="selectedReview" class="review-options">
+					<label
+						>Feedback<textarea
+							v-model="noteDraft"
+							rows="2"
+							:disabled="saving"
+						/>
+					</label>
+					<div class="action-row">
+						<label class="visibility-toggle"
+							><input
+								v-model="visibleDraft"
+								type="checkbox"
+								:disabled="saving"
+							/>Visible to learner</label
+						>
+						<button
+							class="btn-secondary btn"
+							:disabled="
+								saving ||
+								!selectedStudentFile ||
+								!canEditSelectedFile
+							"
+							type="button"
+							@click="resetFileFromStudent"
+						>
+							Reset file from student
+						</button>
+						<button
+							class="btn-secondary btn"
+							:disabled="saving || hasUnsavedChanges"
+							type="button"
+							@click="refreshReviewCopyFromStudent"
+						>
+							Refresh copy from student
+						</button>
+						<button
+							class="btn-primary btn"
+							:disabled="saving"
+							type="button"
+							aria-label="Save review copy"
+							@click="saveReviewCopy"
+						>
+							{{ saving ? "Saving..." : "Save review copy" }}
+						</button>
+					</div>
 				</div>
+				<AccessibleDialog
+					dialog-id="review-project-change"
+					:open="!!pendingProject"
+					title="Unsaved project review"
+					description="Save your review before changing projects?"
+					@close="!saving && (pendingProject = '')"
+				>
+					<template #footer
+						><button
+							type="button"
+							class="btn"
+							:disabled="saving"
+							@click="pendingProject = ''"
+						>
+							Keep editing
+						</button>
+						<button
+							type="button"
+							class="btn-danger btn"
+							:disabled="saving"
+							@click="switchProject(false)"
+						>
+							Discard and switch
+						</button>
+						<button
+							type="button"
+							class="btn-primary btn"
+							:disabled="saving"
+							@click="switchProject(true)"
+						>
+							Save and switch
+						</button></template
+					>
+				</AccessibleDialog>
 			</div>
 		</div>
+		<StaffConfirmation ref="confirmation" />
 	</WorkspaceDisclosure>
 </template>
 
@@ -589,7 +699,7 @@ onBeforeUnmount(() => {
 }
 
 :deep(.tools-summary) strong {
-	color: #10263a;
+	color: var(--color-ink);
 }
 
 :deep(.tools-summary) small,
@@ -597,7 +707,7 @@ onBeforeUnmount(() => {
 .muted-copy,
 .project-meta,
 .code-pane small {
-	color: #526779;
+	color: var(--color-ink-soft);
 	overflow-wrap: anywhere;
 }
 
@@ -636,7 +746,7 @@ onBeforeUnmount(() => {
 	gap: 0.35rem;
 	font-size: 0.82rem;
 	font-weight: 700;
-	color: #10263a;
+	color: var(--color-ink);
 }
 
 .review-controls label {
@@ -650,10 +760,10 @@ onBeforeUnmount(() => {
 .code-pane textarea {
 	width: 100%;
 	box-sizing: border-box;
-	border: 1px solid #cbd5e1;
+	border: 1px solid var(--color-border-strong);
 	border-radius: 12px;
-	background: #fff;
-	color: #10263a;
+	background: var(--color-surface);
+	color: var(--color-ink);
 	font: inherit;
 }
 
@@ -686,7 +796,8 @@ onBeforeUnmount(() => {
 .project-meta span {
 	padding: 0.25rem 0.5rem;
 	border-radius: 999px;
-	background: rgba(226, 232, 240, 0.85);
+	border-left: 1px solid var(--color-border);
+	border-radius: 0;
 }
 
 .project-meta .is-warning {
@@ -716,7 +827,7 @@ onBeforeUnmount(() => {
 .code-pane header p {
 	margin: 0;
 	font-weight: 800;
-	color: #10263a;
+	color: var(--color-ink);
 }
 
 .code-pane pre,
@@ -753,10 +864,66 @@ onBeforeUnmount(() => {
 }
 
 .success-copy {
-	color: #0f766e;
+	color: var(--color-success-text);
 }
 
+.review-switch {
+	display: none;
+}
+.action-row {
+	align-items: center;
+}
+.action-row .visibility-toggle {
+	margin-right: auto;
+}
+.code-review-grid.single {
+	grid-template-columns: minmax(0, 1fr);
+}
+.review-controls label,
+.review-workspace,
+.code-pane,
+.tools-body,
+.review-options {
+	min-width: 0;
+}
+.review-controls label {
+	flex: 1 1 16rem;
+}
+.project-meta span {
+	padding: 0 0.5rem;
+}
+.project-meta span:first-child {
+	padding-left: 0;
+	border: 0;
+}
+.code-pane textarea,
+.code-pane pre {
+	min-height: clamp(11rem, 30vh, 24rem);
+}
 @media (max-width: 860px) {
+	.review-switch {
+		display: flex;
+		gap: 0.5rem;
+	}
+	.review-switch button {
+		color: var(--color-ink-soft);
+		border: 1px solid var(--color-border);
+	}
+	.review-switch button[aria-pressed="true"] {
+		color: var(--color-ink);
+		border-color: var(--color-accent);
+		background: var(--color-accent-soft);
+	}
+	.code-review-grid:not(.single)[data-pane="copy"] section:first-child,
+	.code-review-grid[data-pane="original"] section:nth-child(2) {
+		display: none;
+	}
+	.action-row .btn-primary {
+		order: -1;
+	}
+	.action-row .visibility-toggle {
+		order: -2;
+	}
 	.code-review-grid {
 		grid-template-columns: 1fr;
 	}

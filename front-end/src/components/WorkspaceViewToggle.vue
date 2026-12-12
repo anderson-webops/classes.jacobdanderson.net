@@ -1,13 +1,17 @@
 <script setup lang="ts">
 import { useId } from "vue";
 
-defineProps<{ label: string; options: { value: string; label: string }[] }>();
+defineProps<{
+	disabled?: boolean;
+	label: string;
+	options: { value: string; label: string }[];
+}>();
 const model = defineModel<string>({ required: true });
 const groupName = useId();
 </script>
 
 <template>
-	<fieldset class="workspace-view-toggle">
+	<fieldset :disabled="disabled" class="workspace-view-toggle">
 		<legend class="sr-only">{{ label }}</legend>
 		<label v-for="option in options" :key="option.value">
 			<input
@@ -44,7 +48,7 @@ const groupName = useId();
 }
 .workspace-view-toggle span {
 	display: block;
-	padding: 0.55rem 0.85rem;
+	padding: 0.55rem clamp(0.45rem, 1.2vw, 0.85rem);
 	border-radius: var(--radius-sm);
 	font-size: 0.95rem;
 	color: var(--color-ink-soft);
@@ -53,6 +57,10 @@ const groupName = useId();
 	background: var(--color-surface-strong);
 	color: var(--color-ink);
 	box-shadow: inset 0 0 0 1px var(--color-border);
+}
+.workspace-view-toggle:disabled label {
+	cursor: default;
+	opacity: 0.75;
 }
 .workspace-view-toggle input:focus-visible + span {
 	outline: 2px solid var(--color-accent);

@@ -160,12 +160,13 @@ describe("save without email", () => {
 		{ sessionNote: { ...savedNote, studentId: "b".repeat(24) } }
 	])("preserves the note when saving is unconfirmed (%j)", async response => {
 		await compose();
-		if (response)
+		if (response) {
 			vi.mocked(api.post).mockResolvedValueOnce({ data: response });
-		else
+		} else {
 			vi.mocked(api.post).mockRejectedValueOnce(
 				new Error("Synthetic timeout")
 			);
+		}
 		await wrapper.get(".save-note-btn").trigger("click");
 		await flushPromises();
 		expect(
@@ -229,10 +230,11 @@ describe("direct, safely validated session-note sending", () => {
 		"sends a complete unlinked note from %s with one click",
 		async view => {
 			await compose();
-			if (view === "Preview")
+			if (view === "Preview") {
 				await wrapper
 					.get('[data-testid="preview-toggle"]')
 					.trigger("click");
+			}
 			expect(wrapper.get(".send-btn").text()).toBe("Send");
 			expect(
 				wrapper.get(".send-btn").attributes("disabled")
@@ -265,7 +267,7 @@ describe("direct, safely validated session-note sending", () => {
 				if (
 					path ===
 					"/admin-mail/session-notes/operations/synthetic-operation"
-				)
+				) {
 					return {
 						data: {
 							operationId: "synthetic-operation",
@@ -274,6 +276,7 @@ describe("direct, safely validated session-note sending", () => {
 							ok: false
 						}
 					};
+				}
 				return originalGet(path, ...args);
 			}
 		);
@@ -288,8 +291,8 @@ describe("direct, safely validated session-note sending", () => {
 					}
 		}));
 		await compose();
-		expect(wrapper.text()).toContain("operator activation is required");
-		expect(wrapper.get(".send-btn").text()).toBe("Submit note");
+		expect(wrapper.text()).toContain("Sending is paused");
+		expect(wrapper.get(".send-btn").text()).toBe("Queue email");
 		await wrapper.get(".send-btn").trigger("click");
 		await flushPromises();
 		expect(wrapper.get(".result").text()).toContain(
@@ -342,12 +345,14 @@ describe("direct, safely validated session-note sending", () => {
 				.trigger("click");
 			await flushPromises();
 			expect(wrapper.get(".result").text()).toBe("Session note sent.");
-			if (edited)
+			if (edited) {
 				expect(
 					wrapper.get<HTMLTextAreaElement>("#markdown-input").element
 						.value
 				).toBe("A new draft");
-			else expectClearedComposer();
+			} else {
+				expectClearedComposer();
+			}
 			expect(api.post).toHaveBeenCalledTimes(2);
 		}
 	);
@@ -476,9 +481,8 @@ describe("direct, safely validated session-note sending", () => {
 				.mocked(api.post)
 				.mock.calls.filter(([path]) => path.endsWith("/session-notes"))
 		).toHaveLength(1);
-		const attempts = vi
-			.mocked(api.post)
-			.mock.calls.filter(([path]) => path === "/admin-mail/send");
+		const posts = vi.mocked(api.post).mock.calls;
+		const attempts = posts.filter(([path]) => path === "/admin-mail/send");
 		expect(attempts).toHaveLength(2);
 		expect(attempts[0][1]).toEqual(attempts[1][1]);
 	});

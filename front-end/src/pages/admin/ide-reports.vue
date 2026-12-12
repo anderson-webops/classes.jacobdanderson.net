@@ -13,6 +13,7 @@ interface Report {
 	status: "new" | "reviewed" | "resolved";
 	createdAt: string;
 }
+const selectedReport = ref("");
 const reports = ref<Report[]>([]);
 const referenceFilter = ref("");
 const cursor = ref<string | null>(null);
@@ -23,7 +24,11 @@ async function load(more = false) {
 	if (busy.value) return;
 	busy.value = true;
 	message.value = "";
-	if (!more) reports.value = [];
+	if (!more) {
+		reports.value = [];
+		selectedReport.value = "";
+		cursor.value = null;
+	}
 	try {
 		const { data } = await api.get("/ide-reports", {
 			params: {
@@ -69,61 +74,97 @@ onMounted(() => load());
 	<AdminWorkspaceShell title="IDE problem reports">
 		<div class="report-inbox">
 			<form class="report-actions" @submit.prevent="load()">
-				<label for="report-reference-filter"
-					>Reference ID (optional)</label
-				>
 				<input
 					id="report-reference-filter"
 					v-model="referenceFilter"
+					aria-label="Reference ID"
 					maxlength="36"
 					placeholder="Paste a report reference ID"
 					:disabled="busy"
 					@input="cursor = null"
 				/>
-				<button type="submit" :disabled="busy">Find reports</button>
+				<button type="submit" :disabled="busy">
+					{{ referenceFilter.trim() ? "Find" : "Refresh" }}
+				</button>
+				<button
+					v-if="referenceFilter"
+					type="button"
+					:disabled="busy"
+					@click="
+						referenceFilter = '';
+						load();
+					"
+				>
+					Clear
+				</button>
 			</form>
-			<button type="button" :disabled="busy" @click="load()">
-				Refresh reports
-			</button>
 			<p role="status">{{ busy ? "Loading…" : message }}</p>
 			<p v-if="!busy && !message && !reports.length">No reports yet.</p>
 			<article v-for="report in reports" :key="report.referenceID">
-				<h2>
-					{{ ideCategoryLabels[report.diagnostics.category] }} ·
-					{{ report.diagnostics.mode }}
-				</h2>
-				<p>Reference: {{ report.referenceID }}</p>
-				<p>
-					{{ new Date(report.createdAt).toLocaleString() }} ·
-					{{ report.status }}
-				</p>
-				<p>
-					{{ report.diagnostics.site }} ·
-					{{ report.diagnostics.release }} ·
-					{{ report.diagnostics.stage }} ·
-					{{ report.diagnostics.errorType }}
-				</p>
-				<p class="report-description">
-					{{ report.description || "No additional description." }}
-				</p>
-				<WorkspaceDisclosure>
-					<template #label>Diagnostics and sanitized stack</template>
-					<pre>{{ JSON.stringify(report.diagnostics, null, 2) }}</pre>
-				</WorkspaceDisclosure>
-				<div class="report-actions">
-					<button
-						v-for="status in [
-							'new',
-							'reviewed',
-							'resolved'
-						] as const"
-						:key="status"
-						type="button"
-						:disabled="busy || report.status === status"
-						@click="setStatus(report, status)"
+				<button
+					class="report-summary"
+					type="button"
+					:aria-expanded="selectedReport === report.referenceID"
+					@click="
+						selectedReport =
+							selectedReport === report.referenceID
+								? ''
+								: report.referenceID
+					"
+				>
+					<strong>{{
+						report.diagnostics.errorType ||
+						ideCategoryLabels[report.diagnostics.category]
+					}}</strong>
+					<span>{{ report.diagnostics.mode }}</span>
+					<time :datetime="report.createdAt">{{
+						new Date(report.createdAt).toLocaleString()
+					}}</time>
+					<span>{{ report.status }}</span><span aria-hidden="true">{{
+						selectedReport === report.referenceID ? "−" : "+"
+					}}</span>
+				</button>
+				<div
+					v-if="selectedReport === report.referenceID"
+					class="report-detail"
+				>
+					<p>
+						{{ ideCategoryLabels[report.diagnostics.category] }} ·
+						{{ report.diagnostics.site }} ·
+						{{ report.diagnostics.release }} ·
+						{{ report.diagnostics.stage }}
+					</p>
+					<p>Reference: {{ report.referenceID }}</p>
+					<p v-if="report.description" class="report-description">
+						{{ report.description }}
+					</p>
+					<label
+						>Status
+						<select
+							:key="report.status + String(busy)"
+							:disabled="busy"
+							:value="report.status"
+							@change="
+								setStatus(
+									report,
+									($event.target as HTMLSelectElement)
+										.value as Report['status']
+								)
+							"
+						>
+							<option value="new">New</option>
+							<option value="reviewed">Reviewed</option>
+							<option value="resolved">Resolved</option>
+						</select></label
 					>
-						Mark {{ status }}
-					</button>
+					<WorkspaceDisclosure
+						><template #label
+							>Diagnostics and sanitized stack</template
+						>
+						<pre>{{
+							JSON.stringify(report.diagnostics, null, 2)
+						}}</pre>
+					</WorkspaceDisclosure>
 				</div>
 			</article>
 			<button
@@ -152,19 +193,40 @@ meta:
 	min-width: 0;
 }
 .report-inbox article {
-	border: 1px solid #64748b;
-	border-radius: 1rem;
-	padding: 1rem;
+	border-bottom: 1px solid var(--color-border);
 	min-width: 0;
 	overflow-wrap: anywhere;
 }
-.report-inbox h2 {
-	font-size: 1.2rem;
+.report-summary {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 16% 25% 13% 1rem;
+	align-items: center;
+	gap: 0.65rem;
+	width: 100%;
+	background: none;
+	border: 0;
+	text-align: left;
 	color: inherit;
+	cursor: pointer;
+	font: inherit;
+	padding: 0.65rem 0;
 }
-.report-inbox p,
-.report-inbox :deep(.workspace-disclosure__trigger) {
-	color: inherit;
+.report-summary[aria-expanded="true"] strong,
+.report-summary:hover strong {
+	color: var(--color-accent);
+}
+.report-summary time,
+.report-detail p {
+	color: var(--color-ink-soft);
+}
+.report-detail {
+	display: grid;
+	gap: 0.6rem;
+	grid-template-columns: minmax(0, 1fr);
+	padding-bottom: 1rem;
+}
+.report-detail p {
+	margin: 0;
 }
 .report-description,
 .report-inbox pre {
@@ -174,42 +236,42 @@ meta:
 .report-inbox pre {
 	max-height: 24rem;
 	overflow: auto;
-	background: #e2e8f0;
-	color: #14243b;
+	background: var(--color-surface-inset);
 	padding: 0.8rem;
 }
 .report-actions {
 	display: flex;
-	flex-wrap: wrap;
-	gap: 0.6rem;
-	margin-top: 0.75rem;
+	gap: 0.5rem;
 }
-.report-inbox button {
-	font: inherit;
-	padding: 0.5rem 0.8rem;
-	border-radius: 0.5rem;
-	background: #16375b;
-	color: white;
-	border: 1px solid #64748b;
-	cursor: pointer;
-}
-.report-inbox input {
+.report-actions input {
+	flex: 1;
 	min-width: 0;
-	max-width: 100%;
-	padding: 0.5rem;
-	background: #fff;
-	color: #14243b;
-	border: 1px solid #64748b;
-	border-radius: 0.5rem;
 }
-.report-inbox label {
-	color: inherit;
+.report-inbox :is(select, input, button:not(.report-summary)) {
 	font: inherit;
-	text-transform: none;
-	letter-spacing: normal;
+	color: inherit;
+	padding: 0.5rem 0.7rem;
+	background: var(--color-surface);
+	border: 1px solid var(--color-border-strong);
+	border-radius: var(--radius-sm);
+}
+.report-inbox > button {
+	justify-self: start;
 }
 .report-inbox button:disabled {
 	opacity: 0.55;
-	cursor: default;
+}
+@media (max-width: 42rem) {
+	.report-summary {
+		grid-template-columns: minmax(0, 1fr) auto 1rem;
+	}
+	.report-summary time {
+		grid-row: 2;
+		grid-column: 1;
+	}
+	.report-summary span:last-child {
+		grid-column: 3;
+		grid-row: 1/3;
+	}
 }
 </style>

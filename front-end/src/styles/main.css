@@ -983,7 +983,6 @@ html.dark body :is(
 	.profile-tabs,
 	.profile-tabs .tab,
 	.admin-shell__action,
-	.admin-shell__nav-link,
 	.wheel-link,
 	.jump-link
 ) {
@@ -994,8 +993,6 @@ html.dark body :is(
 
 html.dark body :is(
 	.tab[aria-selected="true"],
-	.admin-shell__nav-link.is-active,
-	.admin-shell__nav-link:hover,
 	.wheel-link:hover
 ) {
 	background: #eff6ff !important;

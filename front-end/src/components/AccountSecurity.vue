@@ -8,7 +8,9 @@ type Role = "admin" | "tutor" | "user";
 
 const props = defineProps<{ entityId: string; role: Role; email: string }>();
 const emit = defineEmits<{ busy: [busy: boolean] }>();
-const editing = defineModel<boolean>("editing", { default: false });
+const editing = defineModel<false | "email" | "password">("editing", {
+	default: false
+});
 const app = useAppStore();
 const email = ref(props.email);
 const emailStatus = ref("");
@@ -196,14 +198,43 @@ async function signOutAllSessions() {
 			<div>
 				<dt>Email</dt>
 				<dd>{{ props.email }}</dd>
+				<dd>
+					<button
+						type="button"
+						class="btn-secondary btn"
+						aria-label="Edit email"
+						@click="editing = 'email'"
+					>
+						Edit
+					</button>
+				</dd>
 			</div>
 			<div>
 				<dt>Password</dt>
 				<dd aria-label="Password is set">••••••••</dd>
+				<dd>
+					<button
+						type="button"
+						class="btn-secondary btn"
+						aria-label="Edit password"
+						@click="editing = 'password'"
+					>
+						Edit
+					</button>
+				</dd>
 			</div>
 		</dl>
-		<form
+		<button
 			v-if="editing"
+			class="btn-secondary cancel-security btn"
+			:disabled="isPasswordSubmitting || emailSubmitting"
+			type="button"
+			@click="editing = false"
+		>
+			Cancel
+		</button>
+		<form
+			v-if="editing === 'email'"
 			class="security-section email-form"
 			@submit.prevent="updateEmail"
 		>
@@ -245,7 +276,7 @@ async function signOutAllSessions() {
 			{{ emailStatus }}
 		</p>
 
-		<section v-if="editing" class="security-section">
+		<section v-if="editing === 'password'" class="security-section">
 			<h3>Change password</h3>
 			<form
 				:aria-busy="isPasswordSubmitting ? 'true' : 'false'"
@@ -355,12 +386,16 @@ async function signOutAllSessions() {
 	font-size: 1rem;
 	margin: 0 0 0.85rem;
 }
+.cancel-security {
+	justify-self: end;
+}
 .security-values {
 	margin: 0;
 }
 .security-values > div {
 	display: grid;
-	grid-template-columns: 6rem minmax(0, 1fr);
+	grid-template-columns: 5rem minmax(0, 1fr) auto;
+	align-items: center;
 	gap: 0.75rem;
 	padding-block: 0.35rem;
 }

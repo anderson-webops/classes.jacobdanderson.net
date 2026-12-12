@@ -113,12 +113,86 @@ describe("shared learner workspace", () => {
 		await wrapper.get("select").setValue(students[1]._id);
 		await flushPromises();
 		expect(wrapper.text()).toContain("Sam coursework");
-		expect(wrapper.find(".session-tools").exists()).toBe(false);
-		await wrapper.get('input[value="sessions"]').setValue();
-		await flushPromises();
+		expect(wrapper.find(".session-tools").exists()).toBe(true);
+		expect(
+			wrapper.get<HTMLInputElement>('input[value="sessions"]').element
+				.checked
+		).toBe(true);
 		expect(api.get).toHaveBeenCalledWith(
 			`/users/${students[1]._id}/schedule`
 		);
+		wrapper.unmount();
+	});
+	it("keeps unlinked notes separate and uses the selected class time zone without overriding an edited date", async () => {
+		const identity = students[0]._id;
+		const session = {
+			_id: "class-1",
+			title: "Late class",
+			startAt: "2026-11-01T03:30:00.000Z",
+			status: "scheduled",
+			timezone: "America/New_York"
+		};
+		const saved = {
+			_id: "note-1",
+			studentId: identity,
+			subject: "First",
+			sessionDate: "2026-10-31",
+			markdown: "**Completed** work"
+		};
+		vi.mocked(api.get).mockImplementation(async path => ({
+			data: String(path).endsWith("/schedule")
+				? {
+						scheduledSessions: [
+							session,
+							{
+								...session,
+								_id: "class-2",
+								startAt: "2026-11-01T08:00:00Z"
+							}
+						]
+					}
+				: {
+						sessionNotes: [
+							{ ...saved, scheduledSessionId: "class-1" },
+							{
+								...saved,
+								_id: "unlinked",
+								subject: "Independent",
+								scheduledSessionId: null
+							},
+							{
+								...saved,
+								_id: "other",
+								studentId: students[1]._id,
+								subject: "Other student"
+							}
+						]
+					}
+		}));
+		const wrapper = mount(LearnerWorkspace, {
+			props: { modelValue: identity, learners: students },
+			global: { stubs }
+		});
+		await wrapper.get('input[value="sessions"]').setValue();
+		await flushPromises();
+		expect(wrapper.findAll(".linked-note")).toHaveLength(1);
+		expect(wrapper.get(".linked-note").text()).toContain("Completed work");
+		expect(wrapper.get(".is-note").text()).toContain("Independent");
+		expect(wrapper.text()).not.toContain("Other student");
+		await wrapper.get(".add-note").trigger("click");
+		const date = wrapper.get<HTMLInputElement>(
+			'.tool-editor.is-open input[type="date"]'
+		);
+		expect(date.element.value).toBe("2026-10-31");
+		await date.setValue("2026-11-02");
+		await wrapper.get(".tool-editor.is-open select").setValue("class-2");
+		expect(date.element.value).toBe("2026-11-02");
+		expect(wrapper.text()).toContain("The selected class is on 2026-11-01");
+		await wrapper
+			.get(".tool-editor .workspace-disclosure__trigger")
+			.trigger("click");
+		expect(wrapper.findAll(".tool-editor.is-open")).toHaveLength(1);
+		expect(vi.mocked(api.post)).not.toHaveBeenCalled();
 		wrapper.unmount();
 	});
 	it("keeps edits while changing views and requires confirmation to switch students", async () => {
@@ -289,7 +363,7 @@ describe("role-specific parents", () => {
 		await wrapper.findAll('input[type="checkbox"]')[0].setValue(false);
 		await wrapper
 			.findAll("button")
-			.find(button => button.text() === "Cancel edits")!
+			.find(button => button.text() === "Cancel")!
 			.trigger("click");
 		await wrapper
 			.findAll("button")
@@ -330,6 +404,7 @@ describe("role-specific parents", () => {
 		});
 		try {
 			await flushPromises();
+			await wrapper.get('input[value="instructors"]').setValue();
 			const biologyName = getCourseCatalogEntry("intro-to-biology")!.name;
 			expect(
 				wrapper
@@ -340,9 +415,12 @@ describe("role-specific parents", () => {
 			await wrapper
 				.get('button[aria-label="Edit courses for Instructor"]')
 				.trigger("click");
+			await wrapper.get(".course-editor header button").trigger("click");
 			const labels = wrapper
-				.findAll(".course-editor .checkbox-grid label")
-				.map(label => label.text());
+				.findAll(
+					".course-editor .catalog li button, .course-editor .access-row label span"
+				)
+				.map(label => label.text().replace(/^＋\s*/, ""));
 			expect([...labels].sort()).toEqual(
 				listedCourseCatalog.map(({ name }) => name).sort()
 			);
@@ -373,6 +451,7 @@ describe("role-specific parents", () => {
 			global: { stubs }
 		});
 		await flushPromises();
+		await wrapper.get('input[value="instructors"]').setValue();
 		await wrapper
 			.get('button[aria-label="Edit courses for Instructor"]')
 			.trigger("click");
@@ -418,8 +497,10 @@ describe("role-specific parents", () => {
 		expect(wrapper.find(".roster-search").exists()).toBe(false);
 		expect(wrapper.text()).toContain("Write session note");
 		expect(wrapper.text()).toContain("Promote to tutor");
-		expect(wrapper.text()).toContain("Instructor permissions");
 		expect(wrapper.findAll(".learner-course-access").length).toBe(1);
+		expect(wrapper.find(".instructor-selector").exists()).toBe(false);
+		await wrapper.get('input[value="instructors"]').setValue();
+		expect(wrapper.find(".instructor-selector").exists()).toBe(true);
 		wrapper.unmount();
 	});
 });
@@ -480,9 +561,9 @@ describe("shared course access drafts", () => {
 		});
 		const foreign = wrapper
 			.findAll("label")
-			.find(label => label.text() === "Foreign")!;
+			.find(label => label.text().startsWith("Foreign"))!;
 		expect(foreign.get("input").attributes("disabled")).toBeDefined();
-		expect(wrapper.get("select").attributes("disabled")).toBeDefined();
+		expect(wrapper.find(".access-row select").exists()).toBe(false);
 		wrapper.unmount();
 	});
 });

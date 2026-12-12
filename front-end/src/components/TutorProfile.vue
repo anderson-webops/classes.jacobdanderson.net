@@ -7,7 +7,7 @@ import CourseAccessCodeManager from "@/components/CourseAccessCodeManager.vue";
 import LearnerCourseAccess from "@/components/LearnerCourseAccess.vue";
 import LearnerWorkspace from "@/components/LearnerWorkspace.vue";
 import SelfAccountSettings from "@/components/SelfAccountSettings.vue";
-import WorkspaceDisclosure from "@/components/WorkspaceDisclosure.vue";
+import WorkspaceViewToggle from "@/components/WorkspaceViewToggle.vue";
 import { useCourseAccessDrafts } from "@/composables/useCourseAccessDrafts";
 import { cleanCourseStatusMap } from "@/modules/courseAccess";
 import { fetchManagedLearners } from "@/modules/managedLearners";
@@ -24,6 +24,11 @@ const error = ref("");
 const success = ref("");
 const selectedLearnerId = ref("");
 const editingId = ref("");
+const area = ref("students");
+const areas = [
+	{ value: "students", label: "Students" },
+	{ value: "codes", label: "Classroom codes" }
+];
 const isTeachingMode = computed(() => props.mode === "teaching");
 const coursesStore = useCoursesStore();
 const permittedCourses = computed(() => {
@@ -116,7 +121,14 @@ async function saveCourses(userId: string) {
 		/>
 		<template v-if="currentTutor && isTeachingMode">
 			<p v-if="loading" role="status">Loading students…</p>
+			<WorkspaceViewToggle
+				v-model="area"
+				label="Teaching"
+				:options="areas"
+				:disabled="!!editingId || saving"
+			/>
 			<LearnerWorkspace
+				v-show="area === 'students'"
 				v-model="selectedLearnerId"
 				:learners="users"
 				:busy="loading || saving"
@@ -124,22 +136,17 @@ async function saveCourses(userId: string) {
 				@discard="cancelEdit"
 			>
 				<template #default="{ learner }">
-					<div class="course-toolbar">
+					<div
+						v-if="editingId !== learner._id"
+						class="course-toolbar"
+					>
 						<button
 							class="btn-secondary btn"
 							type="button"
 							:disabled="saving"
-							@click="
-								editingId === learner._id
-									? cancelEdit(learner._id)
-									: (editingId = learner._id)
-							"
+							@click="editingId = learner._id"
 						>
-							{{
-								editingId === learner._id
-									? "Cancel edits"
-									: "Edit course access"
-							}}
+							Edit course access
 						</button>
 					</div>
 					<LearnerCourseAccess
@@ -148,6 +155,7 @@ async function saveCourses(userId: string) {
 						:student-name="learner.name"
 						:selected="selections[learner._id] ?? []"
 						:statuses="statuses[learner._id] ?? {}"
+						:disabled="saving"
 						:editable="editingId === learner._id"
 						@toggle="
 							(courseId, checked) =>
@@ -158,21 +166,29 @@ async function saveCourses(userId: string) {
 								setStatus(learner._id, courseId, value)
 						"
 					/>
-					<button
-						v-if="editingId === learner._id"
-						class="btn-primary btn"
-						type="button"
-						:disabled="saving"
-						@click="saveCourses(learner._id)"
-					>
-						{{ saving ? "Saving…" : "Save courses" }}
-					</button>
+					<div v-if="editingId === learner._id" class="edit-actions">
+						<button
+							class="btn-secondary btn"
+							type="button"
+							:disabled="saving"
+							@click="cancelEdit(learner._id)"
+						>
+							Cancel</button
+						><button
+							class="btn-primary btn"
+							type="button"
+							:disabled="saving"
+							@click="saveCourses(learner._id)"
+						>
+							{{ saving ? "Saving…" : "Save courses" }}
+						</button>
+					</div>
 				</template>
 			</LearnerWorkspace>
-			<WorkspaceDisclosure class="classroom-tools">
-				<template #label>Classroom codes</template>
-				<CourseAccessCodeManager :courses="permittedCourses" />
-			</WorkspaceDisclosure>
+			<CourseAccessCodeManager
+				v-if="area === 'codes'"
+				:courses="permittedCourses"
+			/>
 		</template>
 		<p v-if="success" role="status">{{ success }}</p>
 		<p v-if="error" role="alert">
@@ -194,6 +210,15 @@ async function saveCourses(userId: string) {
 	gap: 1rem;
 	min-width: 0;
 	color: var(--color-ink);
+}
+.edit-actions {
+	display: flex;
+	gap: 0.5rem;
+	justify-content: flex-end;
+	position: sticky;
+	bottom: 0;
+	padding: 0.7rem 0;
+	background: var(--color-surface-strong);
 }
 .course-toolbar {
 	display: flex;

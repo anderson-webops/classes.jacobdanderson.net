@@ -13,7 +13,7 @@ vi.mock("@/api", () => ({
 	}
 }));
 
-describe("AccountSecurity", () => {
+describe("accountSecurity", () => {
 	beforeEach(() => {
 		vi.resetAllMocks();
 		setActivePinia(createPinia());
@@ -21,7 +21,12 @@ describe("AccountSecurity", () => {
 
 	function mountPasswordForm(role: "admin" | "tutor" | "user" = "user") {
 		return mount(AccountSecurity, {
-			props: { email: "account@example.com", entityId: "account", role, editing: true }
+			props: {
+				email: "account@example.com",
+				entityId: "account",
+				role,
+				editing: "password"
+			}
 		});
 	}
 
@@ -68,10 +73,13 @@ describe("AccountSecurity", () => {
 				{ signal: expect.any(AbortSignal), timeout: 30_000 }
 			);
 			expectPasswordsCleared(wrapper);
-			expect(wrapper.get(".password-form").attributes("aria-busy")).toBe("true");
+			expect(wrapper.get(".password-form").attributes("aria-busy")).toBe(
+				"true"
+			);
 			expect(
-				wrapper.get<HTMLButtonElement>('.password-form button[type="submit"]').element
-					.disabled
+				wrapper.get<HTMLButtonElement>(
+					'.password-form button[type="submit"]'
+				).element.disabled
 			).toBe(true);
 			resolveRequest();
 			await flushPromises();
@@ -107,8 +115,9 @@ describe("AccountSecurity", () => {
 		expect(wrapper.text()).toContain("Current password is incorrect.");
 		expectPasswordsCleared(wrapper);
 		expect(
-			wrapper.get<HTMLButtonElement>('.password-form button[type="submit"]').element
-				.disabled
+			wrapper.get<HTMLButtonElement>(
+				'.password-form button[type="submit"]'
+			).element.disabled
 		).toBe(false);
 		apiMocks.post.mockResolvedValueOnce({});
 		await fillPasswords(wrapper);
@@ -171,7 +180,7 @@ describe("AccountSecurity", () => {
 				email: "first@example.com",
 				entityId: "first-user",
 				role: "user",
-				editing: true
+				editing: "email"
 			}
 		});
 		const second = mount(AccountSecurity, {
@@ -179,7 +188,7 @@ describe("AccountSecurity", () => {
 				email: "second@example.com",
 				entityId: "second-user",
 				role: "user",
-				editing: true
+				editing: "email"
 			}
 		});
 
@@ -207,7 +216,7 @@ describe("AccountSecurity", () => {
 				email: "student@example.com",
 				entityId: "student-user",
 				role: "user",
-				editing: true
+				editing: false
 			}
 		});
 		const button = wrapper
@@ -221,12 +230,14 @@ describe("AccountSecurity", () => {
 		await button!.trigger("click");
 		await flushPromises();
 
-		expect(wrapper.get(".advanced-settings > button").attributes("aria-expanded")).toBe("true");
+		expect(
+			wrapper
+				.get(".advanced-settings > button")
+				.attributes("aria-expanded")
+		).toBe("true");
 		expect(button!.classes()).toContain("btn-danger");
 		expect(apiMocks.post).toHaveBeenCalledWith("/accounts/signout-all");
-		expect(wrapper.text()).toContain(
-			"All sessions have been signed out."
-		);
+		expect(wrapper.text()).toContain("All sessions have been signed out.");
 		wrapper.unmount();
 	});
 });

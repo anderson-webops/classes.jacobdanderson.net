@@ -8,7 +8,10 @@ import CourseAccessCodeManager from "@/components/CourseAccessCodeManager.vue";
 import LearnerCourseAccess from "@/components/LearnerCourseAccess.vue";
 import LearnerWorkspace from "@/components/LearnerWorkspace.vue";
 import SelfAccountSettings from "@/components/SelfAccountSettings.vue";
+import SessionNoteDraftSettings from "@/components/SessionNoteDraftSettings.vue";
+import StaffCourseEditor from "@/components/StaffCourseEditor.vue";
 import WorkspaceDisclosure from "@/components/WorkspaceDisclosure.vue";
+import WorkspaceViewToggle from "@/components/WorkspaceViewToggle.vue";
 import { useCourseAccessDrafts } from "@/composables/useCourseAccessDrafts";
 import { useDeleteAccount } from "@/composables/useDeleteAccount";
 import { fetchAdminRecipients } from "@/modules/adminRecipients";
@@ -261,16 +264,12 @@ function onTutorCourseToggle(
 	};
 }
 
-function onTutorSelectionChange(userID: string, event: Event) {
-	const target = event.target as HTMLSelectElement;
-	const selected = Array.from(target.selectedOptions).map(
-		option => option.value
-	);
-	userAssignments.value = {
-		...userAssignments.value,
-		[userID]: selected
-	};
-}
+const area = ref("students");
+const areas = [
+	{ value: "students", label: "Students" },
+	{ value: "instructors", label: "Instructors" },
+	{ value: "codes", label: "Classroom codes" }
+];
 
 async function saveTutorCourses(tutorID: string) {
 	if (savingInstructor.value || !currentAdmin.value) return;
@@ -302,7 +301,7 @@ async function demoteTutor(tutorID: string) {
 		error.value = "";
 		await api.post(`/tutors/${tutorID}/demote`);
 		await Promise.all([app.fetchUsers(), app.fetchTutors()]);
-		success.value = "Tutor demoted to user.";
+		success.value = "Tutor demoted to learner.";
 	} catch (e: any) {
 		error.value =
 			e.response?.data?.message ?? e.message ?? "Unable to demote tutor";
@@ -420,7 +419,7 @@ function confirmDemote(tutorID: string) {
 	openConfirmation({
 		title: "Demote tutor to learner?",
 		description: `${name} will lose tutor privileges and return to the learner list.`,
-		confirmLabel: "Demote to user",
+		confirmLabel: "Demote to learner",
 		variant: "danger",
 		onConfirm: () => demoteTutor(tutorID)
 	});
@@ -502,13 +501,36 @@ function confirmDeleteAdmin() {
 				v-if="currentAdmin"
 				:entity="currentAdmin"
 				role="admin"
-			/>
+			>
+				<template #advanced
+					><button
+						class="btn-danger btn"
+						type="button"
+						@click="confirmDeleteAdmin"
+					>
+						Delete admin account
+					</button></template
+				>
+			</SelfAccountSettings>
 		</template>
 
 		<template v-else>
 			<p v-if="loading" role="status">Loading people…</p>
+			<WorkspaceViewToggle
+				v-if="!loading && currentAdmin"
+				v-model="area"
+				label="People"
+				:options="areas"
+				:disabled="
+					savingAssignments ||
+					savingInstructor ||
+					!!userEditing[selectedLearnerId] ||
+					!!tutorEditing[selectedTutorId]
+				"
+			/>
 			<LearnerWorkspace
 				v-if="!loading && currentAdmin"
+				v-show="area === 'students'"
 				v-model="selectedLearnerId"
 				:learners="users"
 				:busy="savingAssignments"
@@ -518,26 +540,19 @@ function confirmDeleteAdmin() {
 			>
 				<template #default="{ learner: u }">
 					<div class="course-toolbar">
+						<p class="assignment-summary">
+							{{ assignedTutorLabel(u._id) }}:
+							{{ assignedTutorNames(u._id).join(", ") || "None" }}
+						</p>
 						<button
+							v-if="!userEditing[u._id]"
 							class="btn-secondary btn"
 							type="button"
-							@click="
-								userEditing[u._id]
-									? cancelUserEdit(u._id)
-									: startUserEdit(u._id)
-							"
+							@click="startUserEdit(u._id)"
 						>
-							{{
-								userEditing[u._id]
-									? "Cancel edits"
-									: "Edit assignments"
-							}}
+							Edit assignments
 						</button>
 					</div>
-					<p class="assignment-summary">
-						{{ assignedTutorLabel(u._id) }}:
-						{{ assignedTutorNames(u._id).join(", ") || "None" }}
-					</p>
 					<LearnerCourseAccess
 						v-if="!userEditing[u._id]"
 						:courses="courseOptions"
@@ -551,43 +566,44 @@ function confirmDeleteAdmin() {
 						class="assignment-editor"
 						@submit.prevent="saveUserEditorChanges(u._id)"
 					>
-						<label
-							>Associated recipient
-							<select v-model="userRecipientNames[u._id]">
-								<option value="">
-									No associated recipient
-								</option>
-								<option
-									v-for="name in recipientOptionsForUser(
-										u._id
-									)"
-									:key="name"
-									:value="name"
+						<WorkspaceDisclosure
+							label="Tutor and recipient settings"
+							><label
+								>Associated recipient
+								<select v-model="userRecipientNames[u._id]">
+									<option value="">
+										No associated recipient
+									</option>
+									<option
+										v-for="name in recipientOptionsForUser(
+											u._id
+										)"
+										:key="name"
+										:value="name"
+									>
+										{{ name }}
+									</option>
+								</select>
+							</label>
+							<p v-if="recipientListError" role="alert">
+								{{ recipientListError }}
+							</p>
+							<fieldset class="assigned-tutors">
+								<legend>Assign tutors</legend>
+								<label v-for="tutor in tutors" :key="tutor._id"
+									><input
+										v-model="userAssignments[u._id]"
+										:value="tutor._id"
+										type="checkbox"
+										:disabled="savingAssignments"
+									/>
+									{{ tutor.name }}</label
 								>
-									{{ name }}
-								</option>
-							</select>
-						</label>
-						<p v-if="recipientListError" role="alert">
-							{{ recipientListError }}
-						</p>
-						<label
-							>Assign tutors
-							<select
-								multiple
-								:value="userAssignments[u._id] ?? []"
-								:disabled="!tutors.length"
-								@change="onTutorSelectionChange(u._id, $event)"
-							>
-								<option
-									v-for="t in tutors"
-									:key="t._id"
-									:value="t._id"
-								>
-									{{ t.name }}
-								</option>
-							</select>
-						</label>
+								<p v-if="!tutors.length">
+									No tutors available.
+								</p>
+							</fieldset></WorkspaceDisclosure
+						>
 						<LearnerCourseAccess
 							editable
 							:courses="courseOptions"
@@ -595,6 +611,7 @@ function confirmDeleteAdmin() {
 							:student-name="u.name"
 							:selected="userCourseSelections[u._id] ?? []"
 							:statuses="userCourseStatuses[u._id] ?? {}"
+							:disabled="savingAssignments"
 							:allowed="userAllowedCourses[u._id] ?? new Set()"
 							@toggle="
 								(courseId, checked) =>
@@ -652,177 +669,132 @@ function confirmDeleteAdmin() {
 					</WorkspaceDisclosure>
 				</template>
 			</LearnerWorkspace>
-			<WorkspaceDisclosure class="tutor-management">
-				<template #label>Instructor permissions</template>
-				<section class="directory-section">
-					<label class="instructor-selector"
-						>Select instructor
-						<select
-							v-model="selectedTutorId"
-							:disabled="savingInstructor"
-						>
-							<option v-if="!tutors.length" value="">
-								No instructors
-							</option>
-							<option
-								v-for="t in tutors"
-								:key="t._id"
-								:value="t._id"
+			<section
+				v-if="currentAdmin && area === 'instructors'"
+				class="directory-section"
+			>
+				<label class="instructor-selector"
+					>Select instructor
+					<select
+						v-model="selectedTutorId"
+						:disabled="
+							savingInstructor || !!tutorEditing[selectedTutorId]
+						"
+					>
+						<option v-if="!tutors.length" value="">
+							No instructors
+						</option>
+						<option v-for="t in tutors" :key="t._id" :value="t._id">
+							{{ t.name }}
+						</option>
+					</select>
+				</label>
+				<div class="directory-grid">
+					<article
+						v-for="t in selectedTutors"
+						:key="t._id"
+						class="directory-card"
+					>
+						<div class="directory-card-header">
+							<div>
+								<p>{{ t.email }}</p>
+							</div>
+							<button
+								v-if="!tutorEditing[t._id]"
+								class="btn-secondary btn"
+								type="button"
+								:disabled="savingInstructor"
+								:aria-label="`Edit courses for ${t.name}`"
+								@click="toggleTutorEdit(t._id)"
 							>
-								{{ t.name }}
-							</option>
-						</select>
-					</label>
-					<div class="directory-grid">
-						<article
-							v-for="t in selectedTutors"
-							:key="t._id"
-							class="directory-card"
+								Edit courses
+							</button>
+						</div>
+
+						<section
+							v-if="!tutorEditing[t._id]"
+							class="summary-block"
 						>
-							<div class="directory-card-header">
-								<div>
-									<h4>{{ t.name }}</h4>
-									<p>{{ t.email }}</p>
-								</div>
+							<h3>Course access</h3>
+							<ul
+								v-if="tutorCourseLabels(t._id).length"
+								class="summary-list"
+							>
+								<li
+									v-for="course in tutorCourseLabels(t._id)"
+									:key="`${t._id}-${course}`"
+								>
+									{{ course }}
+								</li>
+							</ul>
+							<p v-else class="summary-copy is-muted">
+								No course access enabled
+							</p>
+						</section>
+
+						<div v-if="tutorEditing[t._id]" class="course-editor">
+							<StaffCourseEditor
+								:courses="courseOptions"
+								:person="t.name"
+								:selected="tutorCourseSelections[t._id] ?? []"
+								:disabled="savingInstructor"
+								@toggle="
+									(id, checked) =>
+										onTutorCourseToggle(t._id, id, checked)
+								"
+							/>
+							<div class="action-row">
+								<button
+									class="btn-primary btn"
+									type="button"
+									:disabled="savingInstructor"
+									:aria-label="`Save course access for ${t.name}`"
+									@click="saveTutorCourses(t._id)"
+								>
+									{{
+										savingInstructor
+											? "Saving…"
+											: "Save courses"
+									}}
+								</button>
 								<button
 									class="btn-secondary btn"
 									type="button"
+									:aria-label="`Cancel course edits for ${t.name}`"
 									:disabled="savingInstructor"
-									:aria-label="
-										tutorEditing[t._id]
-											? `Close course editor for ${t.name}`
-											: `Edit courses for ${t.name}`
-									"
-									@click="toggleTutorEdit(t._id)"
+									@click="cancelTutorEdit(t._id)"
 								>
-									{{
-										tutorEditing[t._id]
-											? "Close editor"
-											: "Edit courses"
-									}}
+									Cancel
 								</button>
 							</div>
-
-							<WorkspaceDisclosure
-								class="summary-block is-inline is-collapsible"
-								trigger-class="summary-toggle"
-							>
-								<template #label>
-									<span class="summary-label">
-										Course access
-									</span>
-								</template>
-								<ul
-									v-if="tutorCourseLabels(t._id).length"
-									class="summary-list"
+						</div>
+						<WorkspaceDisclosure class="person-advanced">
+							<template #label>Instructor account</template>
+							<div class="action-row">
+								<button
+									class="btn-secondary btn"
+									type="button"
+									@click="confirmDemote(t._id)"
 								>
-									<li
-										v-for="course in tutorCourseLabels(
-											t._id
-										)"
-										:key="`${t._id}-${course}`"
-									>
-										{{ course }}
-									</li>
-								</ul>
-								<p v-else class="summary-copy is-muted">
-									No course access enabled
-								</p>
-							</WorkspaceDisclosure>
-
-							<div
-								v-if="tutorEditing[t._id]"
-								class="course-editor"
-							>
-								<div class="checkbox-grid">
-									<label
-										v-for="course in courseOptions"
-										:key="course.id"
-									>
-										<input
-											:checked="
-												tutorCourseSelections[
-													t._id
-												]?.includes(course.id)
-											"
-											type="checkbox"
-											:disabled="savingInstructor"
-											@change="
-												onTutorCourseToggle(
-													t._id,
-													course.id,
-													(
-														$event.target as HTMLInputElement
-													).checked
-												)
-											"
-										/>
-										{{ course.name }}
-									</label>
-								</div>
-								<div class="action-row">
-									<button
-										class="btn-primary btn"
-										type="button"
-										:disabled="savingInstructor"
-										:aria-label="`Save course access for ${t.name}`"
-										@click="saveTutorCourses(t._id)"
-									>
-										{{
-											savingInstructor
-												? "Saving…"
-												: "Save courses"
-										}}
-									</button>
-									<button
-										class="btn-secondary btn"
-										type="button"
-										:aria-label="`Cancel course edits for ${t.name}`"
-										:disabled="savingInstructor"
-										@click="cancelTutorEdit(t._id)"
-									>
-										Cancel
-									</button>
-								</div>
+									Demote to learner
+								</button>
+								<button
+									class="btn-danger btn"
+									type="button"
+									@click="removeTutor(t._id)"
+								>
+									Delete tutor
+								</button>
 							</div>
-							<WorkspaceDisclosure class="person-advanced">
-								<template #label>Instructor account</template>
-								<div class="action-row">
-									<button
-										class="btn-secondary btn"
-										type="button"
-										@click="confirmDemote(t._id)"
-									>
-										Demote to learner
-									</button>
-									<button
-										class="btn-danger btn"
-										type="button"
-										@click="removeTutor(t._id)"
-									>
-										Delete tutor
-									</button>
-								</div>
-							</WorkspaceDisclosure>
-						</article>
-					</div>
-				</section>
-			</WorkspaceDisclosure>
-			<WorkspaceDisclosure>
-				<template #label>Create or manage classroom codes</template>
-				<CourseAccessCodeManager :courses="courseOptions" />
-			</WorkspaceDisclosure>
-			<WorkspaceDisclosure class="person-advanced">
-				<template #label>Administrator account</template>
-				<button
-					v-if="currentAdmin"
-					class="btn-danger btn"
-					type="button"
-					@click="confirmDeleteAdmin"
-				>
-					Delete admin account
-				</button>
-			</WorkspaceDisclosure>
+						</WorkspaceDisclosure>
+					</article>
+				</div>
+				<SessionNoteDraftSettings />
+			</section>
+			<CourseAccessCodeManager
+				v-if="currentAdmin && area === 'codes'"
+				:courses="courseOptions"
+			/>
 		</template>
 
 		<AccessibleDialog
@@ -833,9 +805,6 @@ function confirmDeleteAdmin() {
 			:title="confirmationTitle"
 			@close="closeConfirmation"
 		>
-			<p class="confirm-copy">
-				{{ confirmationDescription }}
-			</p>
 			<template #footer>
 				<button
 					class="btn-secondary btn"
@@ -927,8 +896,34 @@ function confirmDeleteAdmin() {
 	gap: 0.5rem;
 	max-width: 30rem;
 }
-.assignment-editor select[multiple] {
-	min-height: 6rem;
+.assigned-tutors {
+	border: 0;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 1rem;
+	padding: 0.6rem 0;
+}
+.assigned-tutors label {
+	display: flex;
+	gap: 0.45rem;
+	align-items: center;
+}
+.assigned-tutors input {
+	width: auto;
+	min-height: 0;
+}
+.assignment-editor .action-row,
+.course-editor .action-row {
+	position: sticky;
+	bottom: 0;
+	background: var(--color-surface-strong);
+	padding: 0.7rem 0;
+	justify-content: flex-end;
+	z-index: 2;
+}
+.directory-section {
+	display: grid;
+	gap: 1rem;
 }
 .person-advanced,
 .tutor-management {

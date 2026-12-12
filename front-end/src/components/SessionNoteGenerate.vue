@@ -120,6 +120,11 @@ onBeforeUnmount(() => {
 	cancel();
 });
 
+const chosenClass = computed(() =>
+	candidates.value.find(
+		candidate => candidate.selectionToken === selectionToken.value
+	)
+);
 function classLabel(candidate: Candidate) {
 	return `${new Intl.DateTimeFormat("en-US", {
 		dateStyle: "medium",
@@ -311,6 +316,9 @@ function replaceDraft() {
 						{{ classLabel(candidate) }}
 					</option>
 				</select>
+				<small v-if="chosenClass" class="selected-class">{{
+					classLabel(chosenClass)
+				}}</small>
 			</label>
 			<label class="note-generation__confirmation">
 				<input
@@ -391,6 +399,29 @@ function replaceDraft() {
 .note-generation button:disabled {
 	opacity: 0.45;
 	cursor: not-allowed;
+}
+.selected-class {
+	display: none;
+}
+.note-generation__choice,
+.note-generation__choice label,
+.note-generation__choice select {
+	min-width: 0;
+	max-width: 100%;
+	overflow-wrap: anywhere;
+}
+@media (max-width: 42rem) {
+	.note-generation__choice label:has(select) {
+		flex-direction: column;
+		align-items: stretch;
+		width: 100%;
+	}
+	.note-generation__choice select {
+		width: 100%;
+	}
+	.selected-class {
+		display: block;
+	}
 }
 .note-generation__choice {
 	display: flex;

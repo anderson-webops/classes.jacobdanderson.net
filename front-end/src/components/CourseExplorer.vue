@@ -1043,7 +1043,18 @@ function preferredLearnerIdForCourse(learners: User[], courseId: string) {
 
 function learnerOptionLabel(learner: User, index: number) {
 	const name = learner.name?.trim() || `Learner ${index + 1}`;
-	return name.split(/\s+/)[0];
+	const first = name.split(/\s+/)[0];
+	const matches = managedLearners.value.filter(
+		person =>
+			person.name?.trim().split(/\s+/)[0]?.toLowerCase() ===
+			first.toLowerCase()
+	);
+	if (matches.length < 2 && first.toLowerCase() !== "all") return first;
+	return matches.filter(
+		person => person.name?.trim().toLowerCase() === name.toLowerCase()
+	).length > 1 || name.toLowerCase() === "all"
+		? `${name} · ${learner._id.slice(-6)}`
+		: name;
 }
 
 function moduleIdFromHash(modules: VisibleModule[]) {
@@ -1119,9 +1130,9 @@ async function selectModule(id: string) {
 	if (!outlineOpen.value) return;
 	outlineOpen.value = false;
 	await nextTick();
-	document
-		.getElementById("course-reader-panel")
-		?.focus({ preventScroll: true });
+	const reader = document.getElementById("course-reader-panel");
+	reader?.focus({ preventScroll: true });
+	reader?.scrollIntoView?.({ block: "start" });
 }
 
 function clearSearch() {
@@ -2477,6 +2488,20 @@ function writeStoredValue(key: string, value: string) {
 								{{ activeModule.position }}
 							</p>
 							<h3>{{ activeModule.title }}</h3>
+							<span
+								v-if="
+									isStaffContext &&
+									selectedLearner &&
+									canEditActiveModuleProgress
+								"
+								class="staff-progress-name"
+								>{{
+									learnerOptionLabel(
+										selectedLearner,
+										managedLearners.indexOf(selectedLearner)
+									)
+								}}</span
+							>
 							<label
 								v-if="canEditActiveModuleProgress"
 								class="progress-toggle is-module"
@@ -4253,6 +4278,9 @@ button.resource-link {
 	border-radius: 10px;
 	box-shadow: none;
 }
+.course-reader {
+	scroll-margin-top: 4.5rem;
+}
 .lesson-view-toggle {
 	display: flex;
 	flex-wrap: wrap;
@@ -4271,6 +4299,20 @@ button.resource-link {
 	background: var(--color-accent-soft);
 	border-color: var(--color-accent);
 	color: var(--color-ink);
+}
+@media (max-width: 35rem) {
+	.lesson-view-toggle {
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr) auto;
+		gap: 0.3rem;
+		align-items: stretch;
+	}
+	.lesson-view-toggle button {
+		padding: 0.4rem;
+		line-height: 1.25;
+		min-height: 2.65rem;
+		overflow-wrap: anywhere;
+	}
 }
 .lesson-view-toggle button:focus-visible {
 	outline: 2px solid var(--color-accent);
@@ -4307,6 +4349,12 @@ button.resource-link {
 }
 .lesson-header {
 	gap: 0.65rem;
+}
+.staff-progress-name {
+	display: inline-block;
+	margin-right: 0.75rem;
+	font-weight: 700;
+	color: var(--color-ink);
 }
 .outline-toggle {
 	display: none;

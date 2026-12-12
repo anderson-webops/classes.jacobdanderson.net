@@ -13,7 +13,8 @@ vi.mock("@/modules/pythonIde", () => ({
 	createPythonIdeProjectReview: moduleMocks.createReview,
 	fetchManagedPythonIdeProject: moduleMocks.fetchProject,
 	fetchManagedPythonIdeProjects: moduleMocks.fetchProjects,
-	isPythonIdeBinaryAssetFile: (file: { encoding?: string }) => file.encoding === "base64",
+	isPythonIdeBinaryAssetFile: (file: { encoding?: string }) =>
+		file.encoding === "base64",
 	updatePythonIdeProjectReview: moduleMocks.updateReview
 }));
 
@@ -80,9 +81,10 @@ const refreshedReview = {
 	updatedAt: "2026-06-20T12:31:00.000Z"
 };
 
-function metadataRecord(
-	record: { project: typeof project; review: typeof review | null }
-) {
+function metadataRecord(record: {
+	project: typeof project;
+	review: typeof review | null;
+}) {
 	const { files: _projectFiles, ...projectMetadata } = record.project;
 	const reviewMetadata = record.review
 		? (({ files: _reviewFiles, ...metadata }) => metadata)(record.review)
@@ -101,11 +103,13 @@ function mountTools() {
 }
 
 async function openTools(wrapper: ReturnType<typeof mountTools>) {
-	await wrapper.get(".code-review-tools > .workspace-disclosure__trigger").trigger("click");
+	await wrapper
+		.get(".code-review-tools > .workspace-disclosure__trigger")
+		.trigger("click");
 	await flushPromises();
 }
 
-describe("LearnerCodeReviewTools", () => {
+describe("learnerCodeReviewTools", () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
 		moduleMocks.fetchProjects.mockResolvedValue([
@@ -123,25 +127,34 @@ describe("LearnerCodeReviewTools", () => {
 		expect(moduleMocks.fetchProjects).toHaveBeenCalledWith("student-1");
 		expect(wrapper.text()).toContain("Student current");
 		expect(wrapper.text()).toContain("print('student')");
-		expect(wrapper.text()).toContain("Create a staff copy");
+		expect(wrapper.text()).toContain("Create staff copy");
 
 		await wrapper.find("button.btn-primary").trigger("click");
 		await flushPromises();
 
-		expect(moduleMocks.createReview).toHaveBeenCalledWith("student-1", "project-1");
-		expect((wrapper.find("textarea[aria-label='Edit staff review copy']").element as HTMLTextAreaElement).value)
-			.toContain("Try a loop here");
+		expect(moduleMocks.createReview).toHaveBeenCalledWith(
+			"student-1",
+			"project-1"
+		);
+		expect(
+			(
+				wrapper.find("textarea[aria-label='Edit staff review copy']")
+					.element as HTMLTextAreaElement
+			).value
+		).toContain("Try a loop here");
 	});
 
 	it("uses Code IDE copy when learner projects fail to load", async () => {
-		moduleMocks.fetchProjects.mockRejectedValue(new Error());
+		moduleMocks.fetchProjects.mockRejectedValue({});
 		const wrapper = mountTools();
 		await openTools(wrapper);
 
 		expect(wrapper.text()).toContain(
 			"Unable to load saved Code IDE projects."
 		);
-		expect(wrapper.text()).not.toContain("Unable to load saved Python projects.");
+		expect(wrapper.text()).not.toContain(
+			"Unable to load saved Python projects."
+		);
 	});
 
 	it("saves edits, notes, and learner visibility only to the review copy", async () => {
@@ -152,10 +165,12 @@ describe("LearnerCodeReviewTools", () => {
 		const wrapper = mountTools();
 		await openTools(wrapper);
 
-		await wrapper.find("textarea[aria-label='Edit staff review copy']").setValue(
-			"# Reviewed version\nprint('reviewed')\n"
-		);
-		await wrapper.find(".review-options textarea").setValue("Review before next class.");
+		await wrapper
+			.find("textarea[aria-label='Edit staff review copy']")
+			.setValue("# Reviewed version\nprint('reviewed')\n");
+		await wrapper
+			.find(".review-options textarea")
+			.setValue("Review before next class.");
 		await wrapper.find(".visibility-toggle input").setValue(true);
 		await wrapper.findAll("button").at(-1)?.trigger("click");
 		await flushPromises();
@@ -178,6 +193,67 @@ describe("LearnerCodeReviewTools", () => {
 		);
 	});
 
+	it("retains edits per file and protects feedback and visibility across project changes", async () => {
+		const extra = { name: "level.py", content: "pass", encoding: "text" };
+		const copy = { ...review, files: [...review.files, extra] };
+		moduleMocks.fetchProjects.mockResolvedValue([
+			metadataRecord({ project, review: copy }),
+			metadataRecord({
+				project: { ...project, _id: "project-2" },
+				review: null
+			})
+		]);
+		moduleMocks.fetchProject.mockResolvedValue({ project, review: copy });
+		const wrapper = mountTools();
+		await openTools(wrapper);
+		const file = wrapper.get(".file-select select");
+		const code = () =>
+			wrapper.get<HTMLTextAreaElement>(
+				'textarea[aria-label="Edit staff review copy"]'
+			);
+		await code().setValue("first");
+		await wrapper.get(".review-options textarea").setValue("Feedback");
+		await wrapper.get(".visibility-toggle input").setValue(true);
+		await file.setValue("level.py");
+		await code().setValue("second");
+		await file.setValue("main.py");
+		expect(code().element.value).toBe("first");
+		expect(
+			wrapper.get<HTMLInputElement>(".visibility-toggle input").element
+				.checked
+		).toBe(true);
+		await wrapper.get(".review-controls select").setValue("project-2");
+		await flushPromises();
+		expect(moduleMocks.fetchProject).toHaveBeenCalledTimes(1);
+		const keep = Array.from(document.querySelectorAll("button")).find(
+			button => button.textContent?.trim() === "Keep editing"
+		);
+		expect(keep).toBeTruthy();
+		keep!.click();
+		await flushPromises();
+		await wrapper.get('[aria-label="Save review copy"]').trigger("click");
+		await flushPromises();
+		expect(moduleMocks.updateReview).toHaveBeenCalledWith(
+			"student-1",
+			"project-1",
+			"review-1",
+			expect.objectContaining({
+				note: "Feedback",
+				visibleToStudent: true,
+				files: [
+					expect.objectContaining({
+						name: "main.py",
+						content: "first"
+					}),
+					expect.objectContaining({
+						name: "level.py",
+						content: "second"
+					})
+				]
+			})
+		);
+		wrapper.unmount();
+	});
 	it("warns when the student project changed and refreshes the whole review copy", async () => {
 		moduleMocks.fetchProjects.mockResolvedValue([
 			metadataRecord({ project: staleProject, review })
@@ -203,6 +279,11 @@ describe("LearnerCodeReviewTools", () => {
 		expect(refreshButton).toBeTruthy();
 
 		await refreshButton!.trigger("click");
+		document.querySelector<HTMLButtonElement>(".keep-editing")!.click();
+		await flushPromises();
+		expect(moduleMocks.updateReview).not.toHaveBeenCalled();
+		await refreshButton!.trigger("click");
+		document.querySelector<HTMLButtonElement>(".confirm-replace")!.click();
 		await flushPromises();
 
 		expect(moduleMocks.updateReview).toHaveBeenCalledWith(

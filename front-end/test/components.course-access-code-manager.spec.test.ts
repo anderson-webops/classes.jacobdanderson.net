@@ -28,7 +28,7 @@ const existingCode = {
 	updatedAt: "2026-07-25T12:00:00.000Z"
 };
 
-describe("CourseAccessCodeManager.vue", () => {
+describe("courseAccessCodeManager.vue", () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
 		moduleMocks.fetch.mockResolvedValue([]);
@@ -46,6 +46,7 @@ describe("CourseAccessCodeManager.vue", () => {
 		});
 		await flushPromises();
 
+		await wrapper.get(".manager-heading button").trigger("click");
 		await wrapper.get("input").setValue("Period 2");
 		await wrapper.get("form").trigger("submit.prevent");
 		await flushPromises();
@@ -97,8 +98,14 @@ describe("CourseAccessCodeManager.vue", () => {
 			}
 		});
 		await flushPromises();
-		const details = wrapper.get(".workspace-disclosure");
-		await details.get("select").setValue("code-1");
+		await wrapper
+			.findAll("button")
+			.find(button => button.text() === "Recover workspace")!
+			.trigger("click");
+		const details = wrapper.get(".recovery");
+		expect(details.get<HTMLSelectElement>("select").element.value).toBe(
+			"code-1"
+		);
 		await details.get("input:not([type=checkbox])").setValue("Learner");
 		await details.get("form").trigger("submit.prevent");
 		expect(moduleMocks.recover).not.toHaveBeenCalled();

@@ -1,5 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
 import { flushPromises, mount } from "@vue/test-utils";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import SessionNoteEvidenceReview from "@/components/SessionNoteEvidenceReview.vue";
 
 const mocks = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn(), key: vi.fn() }));
@@ -34,11 +34,16 @@ beforeEach(() => {
 describe("administrator archival review", () => {
 	it("shows archival uncertainty separately from SMTP acceptance", async () => {
 		const wrapper = mount(SessionNoteEvidenceReview);
-		await wrapper.find("button").trigger("click");
 		await flushPromises();
 		expect(wrapper.text()).toContain("smtp_accepted");
 		expect(wrapper.text()).toContain("archive review_required");
+		expect(wrapper.find("form").exists()).toBe(false);
+		await wrapper.get("li button").trigger("click");
 		expect(wrapper.text()).toContain("Pause sending and recovery");
+		expect(wrapper.get<HTMLSelectElement>("select").element.value).toBe("");
+		expect(wrapper.find('option[value="retry_nonaccepted"]').exists()).toBe(
+			false
+		);
 		wrapper.unmount();
 	});
 	it("shows the operator gate for paused queued work without sending", async () => {
@@ -60,7 +65,6 @@ describe("administrator archival review", () => {
 			}
 		});
 		const wrapper = mount(SessionNoteEvidenceReview);
-		await wrapper.find("button").trigger("click");
 		await flushPromises();
 		expect(wrapper.text()).toContain(
 			"Queued operations require operator activation"
@@ -71,17 +75,18 @@ describe("administrator archival review", () => {
 	});
 	it("records protected archival evidence without sending mail", async () => {
 		const wrapper = mount(SessionNoteEvidenceReview);
+		await flushPromises();
+		await wrapper.get("li button").trigger("click");
 		const form = wrapper.find("form");
 		const fields = form.findAll("input");
-		await fields[0].setValue(operationId);
+		expect((fields[0].element as HTMLInputElement).value).toBe(operationId);
+		expect(fields[0].attributes("readonly")).toBeDefined();
 		await fields[1].setValue("a".repeat(64));
 		await form.find("select").setValue("archive_confirmed_present");
 		await form.trigger("submit");
 		await flushPromises();
 		expect(mocks.post).toHaveBeenCalledExactlyOnceWith(
-			"/admin-mail/session-notes/operations/" +
-				operationId +
-				"/disposition",
+			`/admin-mail/session-notes/operations/${operationId}/disposition`,
 			{
 				decision: "archive_confirmed_present",
 				evidenceRef: "a".repeat(64),

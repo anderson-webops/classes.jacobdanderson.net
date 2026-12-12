@@ -1,9 +1,12 @@
 <script setup lang="ts">
 import type { User } from "@/stores/app";
+import { useEventListener } from "@vueuse/core";
 import { computed, ref, watch } from "vue";
+import { onBeforeRouteLeave } from "vue-router";
 import AccessibleDialog from "@/components/AccessibleDialog.vue";
 import LearnerCodeReviewTools from "@/components/LearnerCodeReviewTools.vue";
 import LearnerSessionTools from "@/components/LearnerSessionTools.vue";
+import StaffConfirmation from "@/components/StaffConfirmation.vue";
 import WorkspaceViewToggle from "@/components/WorkspaceViewToggle.vue";
 
 const props = defineProps<{
@@ -13,6 +16,7 @@ const props = defineProps<{
 	canSend?: boolean;
 }>();
 const emit = defineEmits<{ discard: [studentId: string] }>();
+const confirmation = ref<InstanceType<typeof StaffConfirmation>>();
 const selectedId = defineModel<string>({ required: true });
 const selected = computed(() =>
 	props.learners.find(user => user._id === selectedId.value)
@@ -25,6 +29,32 @@ const projects = ref<InstanceType<typeof LearnerCodeReviewTools>>();
 const busy = computed(
 	() => props.busy || sessions.value?.saving || projects.value?.saving
 );
+const hasUnsavedChanges = computed(
+	() =>
+		!!(
+			props.dirty ||
+			sessions.value?.hasUnsavedChanges ||
+			projects.value?.hasUnsavedChanges
+		)
+);
+defineExpose({ hasUnsavedChanges, busy });
+onBeforeRouteLeave(async () => {
+	if (busy.value) return false;
+	if (!hasUnsavedChanges.value) return true;
+	return (
+		(await confirmation.value?.ask(
+			"Leave this student?",
+			"Your unsaved changes will be discarded.",
+			"Discard and leave"
+		)) ?? false
+	);
+});
+useEventListener("beforeunload", event => {
+	if (hasUnsavedChanges.value || busy.value) {
+		event.preventDefault();
+		event.returnValue = true;
+	}
+});
 const options = [
 	{ value: "courses", label: "Courses" },
 	{ value: "projects", label: "Projects" },
@@ -39,8 +69,7 @@ watch(
 	{ immediate: true }
 );
 watch(selectedId, () => {
-	mode.value = "courses";
-	visited.value = ["courses"];
+	visited.value = [mode.value];
 	pendingId.value = null;
 });
 watch(mode, value => {
@@ -62,11 +91,7 @@ function selectLearner(event: Event) {
 	) {
 		return;
 	}
-	if (
-		props.dirty ||
-		sessions.value?.hasUnsavedChanges ||
-		projects.value?.hasUnsavedChanges
-	) {
+	if (hasUnsavedChanges.value) {
 		pendingId.value = nextId;
 		return;
 	}
@@ -148,10 +173,6 @@ function discardAndSwitch() {
 			close-label="Keep editing"
 			@close="pendingId = null"
 		>
-			<p>
-				Save your changes before switching students, or discard them to
-				continue.
-			</p>
 			<template #footer>
 				<button
 					class="btn-secondary btn"
@@ -170,6 +191,7 @@ function discardAndSwitch() {
 				</button>
 			</template>
 		</AccessibleDialog>
+		<StaffConfirmation ref="confirmation" />
 	</section>
 </template>
 
@@ -181,6 +203,10 @@ function discardAndSwitch() {
 	color: var(--color-ink);
 }
 .learner-selector {
+	position: sticky;
+	top: var(--site-header-height, 0px);
+	z-index: 3;
+	background: var(--color-surface);
 	max-width: 26rem;
 	margin: 0;
 }

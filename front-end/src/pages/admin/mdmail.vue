@@ -36,7 +36,6 @@ interface SendMailResponse {
 	ok: boolean;
 }
 
-type DateInputEl = HTMLInputElement & { showPicker?: () => void };
 const to = ref("");
 const subject = ref("");
 const md = ref("");
@@ -66,7 +65,8 @@ const recipientsLoading = ref(false);
 const recipientsError = ref("");
 
 const subjectDate = ref("");
-const dateInput = ref<DateInputEl | null>(null);
+const expandedNote = ref("");
+const historyOpen = ref(false);
 
 const result = ref<{ message: string; success?: boolean } | null>(null);
 const recentSessionNotes = ref<SessionNoteRecord[]>([]);
@@ -235,7 +235,7 @@ const primaryEmail = computed(() => selectedRecipient.value?.emails[0] ?? "");
 const ccEmails = computed(() =>
 	(selectedRecipient.value?.emails.slice(1) ?? []).filter(Boolean)
 );
-const liveRecipients = computed(() => parseRecipients(to.value));
+
 const hasSelectedRecipient = computed(() => !!selectedStudent.value);
 const recentNotesHeading = computed(() =>
 	selectedStudent.value
@@ -341,29 +341,11 @@ function clearRecipient() {
 }
 
 function resetRecentSessionNotes() {
+	expandedNote.value = "";
+	historyOpen.value = false;
 	recentSessionNotes.value = [];
 	recentNotesLoading.value = false;
 	recentNotesError.value = "";
-}
-
-function openDatePicker() {
-	// prefer native date picker when available
-	if (!dateInput.value) return;
-	dateInput.value.focus({ preventScroll: true });
-	if (dateInput.value.showPicker) {
-		dateInput.value.showPicker();
-	} else {
-		dateInput.value.click();
-	}
-}
-
-function handleDateChange(event: Event) {
-	const target = event.target as HTMLInputElement | null;
-	if (target) {
-		subjectDate.value = target.value;
-		requestAnimationFrame(() => target.blur()); // hide native picker after selection
-		setTimeout(() => target.blur(), 50); // fallback for browsers that keep it open
-	}
 }
 
 function parseRecipients(raw: string) {
@@ -386,6 +368,7 @@ function formatSessionSubject(value: string) {
 }
 
 const sessionDateFormatter = new Intl.DateTimeFormat("en-US", {
+	timeZone: "UTC",
 	month: "short",
 	day: "numeric",
 	year: "numeric"
@@ -409,12 +392,6 @@ function formatTimestamp(value: string) {
 	const parsed = new Date(value);
 	if (Number.isNaN(parsed.getTime())) return value;
 	return sessionTimestampFormatter.format(parsed);
-}
-
-function noteRecencyLabel(index: number) {
-	if (index === 0) return "Most recent";
-	if (index === 1) return "2nd most recent";
-	return "3rd most recent";
 }
 
 async function loadRecentSessionNotes() {
@@ -627,22 +604,6 @@ function parseDateIso(value: string): string | null {
 	<AdminWorkspaceShell title="Session notes">
 		<section class="wrap">
 			<div class="mail-card">
-				<p v-if="sendingStatus === 'paused'" class="hint" role="status">
-					Session-note sending was paused when last checked. While it
-					remains paused, submitting a note queues a request; operator
-					activation is required before delivery can be attempted.
-					Check the operation result and do not submit the same note
-					again.
-				</p>
-				<p
-					v-else-if="sendingStatus === 'unavailable'"
-					class="hint"
-					role="status"
-				>
-					Sending status is unavailable. Do not assume a note was
-					emailed; check its operation status before taking further
-					action.
-				</p>
 				<div class="field-grid">
 					<div class="field">
 						<label class="field-label" for="recipient-select"
@@ -677,12 +638,14 @@ function parseDateIso(value: string): string | null {
 							</select>
 							<button
 								v-if="noteStudentId"
-								type="button"
-								class="ghost-btn"
+								class="clear-recipient"
 								:disabled="busy"
+								type="button"
+								aria-label="Clear recipient"
+								title="Clear recipient"
 								@click="clearRecipient"
 							>
-								Clear
+								×
 							</button>
 						</div>
 						<p
@@ -738,43 +701,25 @@ function parseDateIso(value: string): string | null {
 							</div>
 						</div>
 					</div>
+					<div class="field">
+						<label for="subject-date-input">Class date</label>
+						<input
+							id="subject-date-input"
+							v-model="subjectDate"
+							type="date"
+							:disabled="busy"
+						/>
+					</div>
 					<div class="field subject-group">
-						<label class="field-label" for="subject-input"
-							>Subject</label
-						>
-						<div class="subject-row">
-							<button
-								id="pick-subject-date"
-								type="button"
-								class="picker-btn"
-								:disabled="busy"
-								@click="openDatePicker"
-							>
-								{{
-									subjectDate
-										? "Change subject date"
-										: "Pick subject date"
-								}}
-							</button>
-							<input
-								id="subject-date-input"
-								ref="dateInput"
-								v-model="subjectDate"
-								type="date"
-								class="sr-only"
-								aria-label="Pick subject date"
-								:disabled="busy"
-								@change="handleDateChange"
-							/>
-							<input
-								id="subject-input"
-								v-model="subject"
-								class="subject-preview"
-								placeholder="Session Notes (MM/DD)"
-								aria-label="Email subject"
-								:disabled="busy"
-							/>
-						</div>
+						<label for="subject-input">Subject</label>
+						<input
+							id="subject-input"
+							v-model="subject"
+							class="subject-preview"
+							placeholder="Session Notes (MM/DD)"
+							aria-label="Email subject"
+							:disabled="busy"
+						/>
 					</div>
 				</div>
 				<div
@@ -836,18 +781,6 @@ function parseDateIso(value: string): string | null {
 					aria-label="Note preview"
 					data-testid="live-preview"
 				>
-					<div class="preview-meta">
-						<div>
-							<strong>To:</strong> {{ liveRecipients.to || "—" }}
-						</div>
-						<div v-if="liveRecipients.cc.length">
-							<strong>CC:</strong>
-							{{ liveRecipients.cc.join(", ") }}
-						</div>
-						<div>
-							<strong>Subject:</strong> {{ subject || "—" }}
-						</div>
-					</div>
 					<div
 						class="preview-body"
 						data-testid="live-preview-body"
@@ -855,6 +788,29 @@ function parseDateIso(value: string): string | null {
 					/>
 				</div>
 				<div class="mail-card__footer">
+					<p
+						v-if="result"
+						class="result"
+						:role="result.success ? 'status' : 'alert'"
+					>
+						{{ result.message }}
+					</p>
+					<p
+						v-if="sendingStatus === 'paused'"
+						class="hint"
+						role="status"
+					>
+						Sending is paused. Queued email waits until sending
+						resumes.
+					</p>
+					<p
+						v-else-if="sendingStatus === 'unavailable'"
+						class="hint"
+						role="status"
+					>
+						Sending status is unavailable. Check the result before
+						submitting again.
+					</p>
 					<p v-if="sendValidation" id="send-validation" role="alert">
 						{{ sendValidation }}
 					</p>
@@ -901,68 +857,95 @@ function parseDateIso(value: string): string | null {
 									? "Submitting…"
 									: sendingStatus === "not-paused"
 										? "Send"
-										: "Submit note"
+										: sendingStatus === "paused"
+											? "Queue email"
+											: "Submit note"
 							}}
 						</button>
 					</div>
 				</div>
 			</div>
-			<p
-				v-if="result"
-				class="result"
-				:role="result.success ? 'status' : 'alert'"
-			>
-				{{ result.message }}
-			</p>
+
 			<div
 				v-if="hasSelectedRecipient"
 				class="history-card"
 				aria-live="polite"
 			>
-				<div class="history-card__header">
-					<h3>{{ recentNotesHeading }}</h3>
-				</div>
-				<p v-if="recentNotesLoading" class="history-card__empty">
-					Loading recent session notes…
-				</p>
-				<p v-else-if="recentNotesError" class="history-card__empty">
-					{{ recentNotesError }}
-				</p>
-				<p
-					v-else-if="recentSessionNotes.length === 0"
-					class="history-card__empty"
+				<h3>{{ recentNotesHeading }}</h3>
+				<button
+					class="history-toggle ghost-btn"
+					type="button"
+					:aria-expanded="historyOpen"
+					aria-controls="recent-notes"
+					@click="historyOpen = !historyOpen"
 				>
-					No saved session notes were found for this recipient yet.
-				</p>
-				<div v-else class="history-card__list">
-					<article
-						v-for="(note, index) in recentSessionNotes"
-						:key="note._id"
-						class="history-note"
+					{{ historyOpen ? "Hide notes" : recentNotesHeading }}
+				</button>
+				<div id="recent-notes" :class="{ 'is-open': historyOpen }">
+					<p v-if="recentNotesLoading" class="history-card__empty">
+						Loading recent session notes…
+					</p>
+					<p v-else-if="recentNotesError" class="history-card__empty">
+						{{ recentNotesError }}
+					</p>
+					<p
+						v-else-if="recentSessionNotes.length === 0"
+						class="history-card__empty"
 					>
-						<div class="history-note__header">
-							<div>
-								<p class="history-note__eyebrow">
-									{{ formatSessionDate(note.sessionDate) }}
-								</p>
-								<h4>{{ note.subject }}</h4>
-							</div>
-							<span class="history-note__badge">{{
-								noteRecencyLabel(index)
-							}}</span>
-						</div>
-						<p class="history-note__meta">
-							Recipients: {{ note.primaryEmail
-							}}<template v-if="note.ccEmails.length">
-								· CC {{ note.ccEmails.join(", ") }}</template
+						No saved session notes were found for this recipient
+						yet.
+					</p>
+					<div v-else class="history-card__list">
+						<article
+							v-for="note in recentSessionNotes"
+							:key="note._id"
+							class="history-note"
+						>
+							<button
+								class="history-summary"
+								type="button"
+								:aria-expanded="expandedNote === note._id"
+								@click="
+									expandedNote =
+										expandedNote === note._id
+											? ''
+											: note._id
+								"
 							>
-							· saved {{ formatTimestamp(note.createdAt) }}
-						</p>
-						<div
-							class="history-note__body"
-							v-html="renderPreview(note.markdown)"
-						/>
-					</article>
+								<strong>{{
+									formatSessionDate(note.sessionDate)
+								}}</strong>
+								<span aria-hidden="true">{{
+									expandedNote === note._id ? "−" : "+"
+								}}</span>
+								<span
+									v-if="expandedNote !== note._id"
+									class="history-excerpt"
+									>{{
+										note.markdown
+											.replace(/\*\*/g, "")
+											.slice(0, 160)
+									}}</span
+								>
+							</button>
+							<div v-show="expandedNote === note._id">
+								<h4>{{ note.subject }}</h4>
+								<p class="history-note__meta">
+									Recipients: {{ note.primaryEmail
+									}}<template v-if="note.ccEmails.length">
+										· CC
+										{{ note.ccEmails.join(", ") }}</template
+									>
+									· saved
+									{{ formatTimestamp(note.createdAt) }}
+								</p>
+								<div
+									class="history-note__body"
+									v-html="renderPreview(note.markdown)"
+								/>
+							</div>
+						</article>
+					</div>
 				</div>
 			</div>
 		</section>
@@ -971,315 +954,251 @@ function parseDateIso(value: string): string | null {
 
 <style scoped>
 .wrap {
-	max-width: 1000px;
-	margin: 0 auto;
 	display: grid;
-	gap: 1rem;
-}
-
-.mail-card {
-	display: grid;
-	gap: 1.1rem;
-	padding: 1.35rem;
-	border-radius: 24px;
-	border: 1px solid #d8e3ed;
-	background: linear-gradient(
-		180deg,
-		rgba(248, 250, 252, 0.96),
-		rgba(255, 255, 255, 1)
-	);
-	box-shadow: inset 0 0 0 1px rgba(226, 232, 240, 0.5);
-}
-
-.history-card {
-	display: grid;
-	gap: 1rem;
-	padding: 1.25rem 1.35rem;
-	border-radius: 24px;
-	border: 1px solid #d8e3ed;
-	background: #fff;
-	box-shadow: inset 0 0 0 1px rgba(226, 232, 240, 0.45);
-}
-
-.history-card__header {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: end;
-	justify-content: space-between;
-	gap: 0.75rem;
-}
-
-.history-card__header h3 {
-	margin: 0;
-	font-size: 1.3rem;
-}
-
-.history-card__empty {
-	margin: 0;
-	color: #526779;
-	line-height: 1.6;
-}
-
-.history-card__list {
-	display: grid;
-	gap: 0.9rem;
-}
-
-.history-note {
-	display: grid;
-	gap: 0.75rem;
-	padding: 1rem 1.05rem;
-	border-radius: 18px;
-	border: 1px solid #e2e8f0;
-	background: linear-gradient(
-		180deg,
-		rgba(248, 250, 252, 0.95),
-		rgba(255, 255, 255, 1)
-	);
-}
-
-.history-note__header {
-	display: flex;
-	flex-wrap: wrap;
 	align-items: start;
-	justify-content: space-between;
-	gap: 0.75rem;
+	gap: 1.5rem;
+	grid-template-columns: minmax(0, 1fr);
+	margin-inline: auto;
+	max-width: 80rem;
+	color: var(--color-ink);
 }
-
-.history-note__header h4 {
-	margin: 0;
-	font-size: 1.05rem;
+.mail-card,
+.note-editor,
+.history-card,
+.field,
+.recipient-row,
+.history-card__list {
+	min-width: 0;
+	display: grid;
+	gap: 0.55rem;
 }
-
-.history-note__eyebrow {
-	margin: 0 0 0.2rem;
-	font-size: 0.72rem;
-	font-weight: 800;
-	letter-spacing: 0.12em;
-	text-transform: uppercase;
-	color: #2563eb;
+.mail-card,
+.history-card {
+	gap: 0.9rem;
+	overflow-wrap: anywhere;
 }
-
-.history-note__badge {
-	display: inline-flex;
-	align-items: center;
-	padding: 0.35rem 0.7rem;
-	border-radius: 999px;
-	background: #e0ebff;
-	color: #1d4ed8;
-	font-size: 0.82rem;
-	font-weight: 700;
-}
-
-.history-note__meta {
-	margin: 0;
-	color: #526779;
-	font-size: 0.92rem;
-	line-height: 1.5;
-}
-
-.history-note__body {
-	padding-top: 0.15rem;
-	color: #0f172a;
-}
-
-.history-note__body :deep(ul),
-.history-note__body :deep(ol) {
-	margin: 0.75em 0 0.75em 0.25rem;
-	padding-inline-start: 1.65rem;
-	list-style-position: outside;
-}
-
-.history-note__body :deep(li) {
-	padding-inline-start: 0.25rem;
-}
-
-.history-note__body :deep(li + li) {
-	margin-top: 0.4em;
-}
-
-.mail-card__footer {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	justify-content: space-between;
-	gap: 1rem;
-}
-
-.mail-card__actions {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 0.6rem;
-	margin-inline-start: auto;
-}
-
 .field-grid {
 	display: grid;
-	grid-template-columns: minmax(0, 1fr);
-	gap: 1rem;
+	grid-template-columns: minmax(0, 1fr) minmax(9.25rem, 30%);
+	gap: 0.65rem 1rem;
+	align-items: start;
 }
-
-.preview-pane {
-	min-height: 320px;
-	box-sizing: border-box;
-	border: 1px solid #e2e8f0;
-	border-radius: 18px;
-	padding: 1rem;
-	background: #fff;
+.subject-group {
+	grid-column: 1/-1;
 }
-
-.composer-view-controls {
-	display: flex;
-	gap: 0.25rem;
-}
-
-.composer-view-controls button {
-	padding: 0.5rem 0.85rem;
-	border: 1px solid var(--color-border);
-	border-radius: var(--radius-sm);
-	background: transparent;
-	color: var(--color-ink-soft);
-	font: inherit;
-	cursor: pointer;
-}
-
-.composer-view-controls button[aria-pressed="true"] {
-	border-color: var(--color-accent);
-	background: var(--color-accent-soft);
-	color: var(--color-ink);
-	font-weight: 700;
-}
-
 label {
-	display: block;
-	margin: 0 0 6px;
 	font-weight: 600;
 }
 input,
+select,
 textarea,
-select {
+.preview-pane {
+	min-width: 0;
 	width: 100%;
-	padding: 0.8rem 0.95rem;
 	box-sizing: border-box;
-	border: 1px solid #d6dee8;
-	border-radius: 14px;
-	background: #fff;
+	border: 1px solid var(--color-border-strong);
+	border-radius: var(--radius-sm);
+	background: var(--color-surface);
+	color: inherit;
+	padding: 0.55rem 0.7rem;
+	font: inherit;
+}
+textarea,
+.preview-pane {
+	height: clamp(12rem, calc(100dvh - 35rem), 32rem);
+	resize: vertical;
+	line-height: 1.55;
+	overflow: auto;
 }
 textarea {
-	height: 320px;
 	font-family: ui-monospace, Menlo, Consolas, monospace;
-	line-height: 1.55;
+}
+.recipient-preview,
+.hint,
+.history-note__meta,
+.history-card__empty,
+.history-excerpt {
+	color: var(--color-ink-soft);
+	font-size: 0.92rem;
+	line-height: 1.45;
+	margin: 0;
+}
+.composer-view-controls,
+.mail-card__actions,
+.student-context-confirmation,
+.mail-card__footer {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+}
+.student-context-confirmation p,
+.mail-card__footer p {
+	margin: 0;
+	flex-basis: 100%;
+}
+.mail-card__footer {
+	position: sticky;
+	bottom: 0;
+	z-index: 2;
+	padding: 0.6rem 0 calc(0.6rem + env(safe-area-inset-bottom));
+	background: var(--color-surface-strong);
+	border-top: 1px solid var(--color-border);
+}
+.mail-card__actions {
+	margin-inline-start: auto;
+}
+button {
+	border: 1px solid var(--color-border-strong);
+	border-radius: var(--radius-sm);
+	color: inherit;
+	background: transparent;
+	cursor: pointer;
+	padding: 0.5rem 0.85rem;
+	font: inherit;
+	font-weight: 600;
+}
+button:hover,
+.composer-view-controls [aria-pressed="true"] {
+	background: var(--color-accent-soft);
+	color: var(--color-accent);
+	border-color: var(--color-accent);
+}
+.student-context-confirmation button:first-of-type {
+	color: var(--color-danger, #bb4040);
+}
+.send-btn,
+.send-btn:hover {
+	background: #1f639b;
+	color: white;
+	min-width: 6rem;
+}
+button:disabled {
+	opacity: 0.65;
+	cursor: not-allowed;
+}
+.history-note {
+	border-top: 1px solid var(--color-border);
+	padding-block: 0.65rem;
+}
+.history-summary {
+	width: 100%;
+	display: grid;
+	grid-template-columns: 1fr auto;
+	gap: 0.4rem;
+	text-align: left;
+	border: 0;
+	padding: 0.45rem;
+	color: var(--color-accent);
+}
+.history-excerpt {
+	grid-column: 1/-1;
+	font-weight: 400;
+	display: -webkit-box;
+	-webkit-line-clamp: 2;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
 }
 .recipient-row {
-	display: flex;
-	align-items: center;
-	gap: 8px;
+	grid-template-columns: minmax(0, 1fr) auto;
+	gap: 0.25rem;
 }
-.recipient-row select {
-	flex: 1;
-	min-width: 0;
+.recipient-row .clear-recipient {
+	padding: 0 0.45rem;
+	font-size: 1.25rem;
+	border-color: transparent;
+	color: var(--color-ink-soft);
 }
 .recipient-preview {
-	background: #f8fafc;
-	border: 1px solid #e5e7eb;
-	border-radius: 14px;
-	padding: 0.8rem 0.95rem;
-	margin-top: 8px;
-	color: #374151;
-}
-.recipient-preview strong {
-	color: #111827;
-}
-.subject-row {
 	display: flex;
-	align-items: center;
-	gap: 12px;
+	flex-wrap: wrap;
+	gap: 0.2rem 1rem;
+	padding: 0.25rem 0.4rem;
+	border-radius: 0.35rem;
 }
-.subject-preview {
-	flex: 1;
-	min-width: 240px;
-	background: #f8fafc;
-	border: 1px solid #d8e3ed;
-	border-radius: 14px;
-	padding: 0.8rem 0.95rem;
-	color: #0f172a;
-}
-.picker-btn,
-.ghost-btn {
-	padding: 0.8rem 1rem;
-	margin-top: 0;
-	border-radius: 14px;
-	cursor: pointer;
-}
-.picker-btn {
-	background: linear-gradient(135deg, #2563eb, #1d4ed8);
-	border: 1px solid #2563eb;
-	color: #fff;
-	font-weight: 700;
-	box-shadow: 0 12px 24px rgba(37, 99, 235, 0.18);
-}
-.ghost-btn {
-	background: transparent;
-	border: 1px solid #d6dee8;
-	color: #111827;
-}
-.ghost-btn:hover {
-	background: #f3f4f6;
-}
-.send-btn {
-	padding: 0.85rem 1.25rem;
-	background: linear-gradient(135deg, #2563eb, #1d4ed8);
-	border: 1px solid #2563eb;
-	color: #fff;
-	border-radius: 999px;
-	font-weight: 700;
-	cursor: pointer;
-	box-shadow: 0 14px 28px rgba(37, 99, 235, 0.22);
-}
-.send-btn:disabled {
-	background: #9ca3af;
-	border-color: #9ca3af;
-	cursor: not-allowed;
-	box-shadow: none;
-}
-.result {
+.history-card h3 {
+	font: 600 1.1rem/1.4 var(--font-sans);
 	margin: 0;
 }
-.hint {
-	margin: 4px 0 0;
-	font-weight: 400;
-	color: #6b7280;
+.history-toggle {
+	display: none;
 }
-.field {
-	margin: 0;
+.history-note__body {
+	margin-top: 0.75rem;
 }
-
-.field-label {
-	display: block;
-	margin-bottom: 6px;
-	font-weight: 700;
-	color: #0f172a;
+.history-note__body :deep(pre),
+.preview-body :deep(pre) {
+	overflow: auto;
 }
-.sr-only {
-	position: absolute;
-	width: 1px;
-	height: 1px;
-	padding: 0;
-	margin: -1px;
-	overflow: hidden;
-	clip: rect(0, 0, 0, 0);
-	border: 0;
+@media (min-width: 58rem) {
+	.wrap:has(.history-card) {
+		grid-template-columns: minmax(0, 1fr) minmax(16rem, 24%);
+	}
+	.history-card {
+		border-left: 1px solid var(--color-border);
+		padding-left: 1rem;
+	}
 }
-.preview-meta {
-	font-size: 0.95rem;
-	color: #444;
-	margin-bottom: 12px;
+@media (max-width: 57.99rem) {
+	.history-card h3,
+	#recent-notes:not(.is-open) {
+		display: none;
+	}
+	.history-toggle {
+		display: block;
+	}
+}
+@media (max-width: 35rem) {
+	.field-grid {
+		gap: 0.5rem;
+	}
+	input,
+	select,
+	button {
+		padding: 0.55rem 0.4rem;
+	}
+	.recipient-preview {
+		font-size: 0.875rem;
+	}
+	.field:first-child {
+		display: contents;
+	}
+	.field:first-child > :not(label, .recipient-row) {
+		grid-column: 1/-1;
+	}
+	.field:nth-child(2) {
+		grid-column: 2;
+		grid-row: 1/3;
+		align-self: start;
+	}
+	.recipient-row {
+		grid-row: 2;
+		grid-column: 1;
+	}
+	.mail-card__actions {
+		width: 100%;
+	}
+	.mail-card__actions button {
+		flex: auto;
+	}
+}
+@media (max-width: 21rem) {
+	.field-grid {
+		display: flex;
+		flex-direction: column;
+		align-items: stretch;
+	}
+	.field:first-child {
+		display: grid;
+	}
 }
 .preview-body :deep(p),
 .preview-body :deep(blockquote) {
 	margin: 0.6em 0;
 }
 
+.history-note__body :deep(ul),
+.history-note__body :deep(ol),
 .preview-body :deep(ul),
 .preview-body :deep(ol) {
 	margin: 0.75em 0 0.75em 0.25rem;
@@ -1318,42 +1237,6 @@ textarea {
 	font-family:
 		ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono",
 		monospace;
-}
-@media (max-width: 700px) {
-	.mail-card {
-		padding: 1rem;
-	}
-
-	.mail-card__footer,
-	.subject-row {
-		flex-direction: column;
-		align-items: stretch;
-	}
-
-	.subject-preview {
-		min-width: 0;
-	}
-
-	.mail-card__actions {
-		margin-inline-start: 0;
-	}
-
-	.send-btn,
-	.picker-btn,
-	.ghost-btn {
-		width: 100%;
-	}
-
-	.recipient-row .ghost-btn {
-		width: auto;
-	}
-}
-
-@media (min-width: 900px) {
-	.field-grid {
-		grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.95fr);
-		align-items: start;
-	}
 }
 </style>
 

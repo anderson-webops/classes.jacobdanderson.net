@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import { computed, onMounted, ref } from "vue";
 import { api } from "@/api";
-import WorkspaceDisclosure from "@/components/WorkspaceDisclosure.vue";
+
 import { retainEvidenceActionKey } from "@/modules/sessionNoteSendIntent";
 
 interface Operation {
@@ -30,7 +30,41 @@ const message = ref("");
 const loading = ref(false);
 const selectedOperation = ref("");
 const evidenceRef = ref("");
-const decision = ref("keep_unconfirmed");
+const decision = ref("");
+const action = ref<
+	"archive" | "delivery" | "writer" | "association" | "external" | null
+>(null);
+const current = computed(() =>
+	operations.value.find(item => item.operationId === selectedOperation.value)
+);
+const pending = ref(false);
+function openOperation(item: Operation, kind: "delivery" | "archive") {
+	selectedOperation.value = item.operationId;
+	decision.value = "";
+	evidenceRef.value = "";
+	action.value = kind;
+}
+function canRetry(item: Operation) {
+	return (
+		item.evidenceStatus === "smtp_rejected" ||
+		(item.evidenceStatus === "send_failed" &&
+			[
+				"smtp_nonacceptance",
+				"dispatch_identity_changed",
+				"confirmed_not_accepted"
+			].includes(item.statusReason))
+	);
+}
+async function submitCase(save: () => Promise<void>) {
+	if (pending.value || loading.value) return;
+	pending.value = true;
+	try {
+		await save();
+	} finally {
+		pending.value = false;
+	}
+}
+onMounted(loadReview);
 const association = ref({ noteId: "", studentId: "", scheduledSessionId: "" });
 const registration = ref({
 	studentId: "",
@@ -44,6 +78,7 @@ const registration = ref({
 });
 async function loadReview() {
 	loading.value = true;
+	action.value = null;
 	try {
 		const { data } = await api.get("/admin-mail/session-notes/review");
 		operations.value = data.operations;
@@ -60,6 +95,13 @@ async function loadReview() {
 	}
 }
 async function disposition() {
+	if (
+		!decision.value ||
+		!current.value ||
+		decision.value.startsWith("archive_") !== (action.value === "archive")
+	) {
+		return;
+	}
 	try {
 		await api.post(
 			`/admin-mail/session-notes/operations/${selectedOperation.value}/disposition`,
@@ -163,180 +205,386 @@ async function registerEvidence() {
 </script>
 
 <template>
-	<WorkspaceDisclosure
-		class="evidence-review"
-		@toggle="open => open && loadReview()"
-	>
-		<template #label>Session-note evidence review</template>
-		<p>
-			Use verified student and session IDs. Dates and shared mailboxes do
-			not identify a class. A proven-nonacceptance retry queues delivery;
-			uncertain outcomes remain blocked.
-		</p>
+	<section class="evidence-review">
+		<h2>Session-note recovery</h2>
 		<p v-if="sendingPaused === true" role="status">
 			Session-note sending is paused. Queued operations require operator
 			activation before they can attempt SMTP; do not submit duplicate
 			sends.
 		</p>
-		<button type="button" :disabled="loading" @click="loadReview">
-			Refresh review queue
-		</button>
 		<p role="status">{{ message }}</p>
-		<ul>
-			<li v-for="operation in operations" :key="operation.operationId">
-				{{ operation.operationId }} · {{ operation.evidenceStatus }} ·
-				{{ operation.statusReason }} · note {{ operation.noteId }} ·
-				archive {{ operation.archivalStatus }}
-			</li>
-			<li v-for="note in unlinked" :key="note.noteId">
-				Unlinked note {{ note.noteId }} · student {{ note.studentId }}
-			</li>
-			<li v-for="item in external" :key="item.recordId">
-				External {{ item.recordId }} · student {{ item.studentId }} ·
-				{{ item.evidenceStatus }}
-			</li>
-			<li v-for="item in writers" :key="item.writerId">
-				Writer {{ item.writerId }} · student {{ item.studentId }} ·
-				since {{ item.startedAt }} ·
-				{{ item.active ? "active" : "requires process review" }}
-			</li>
-		</ul>
-		<form v-if="writers.length" @submit.prevent="releaseWriter">
-			<h3>Review a stopped writer</h3>
-			<p>
-				Pause sending and recovery first. Verify that the old process
-				has stopped using protected operational evidence. Time alone
-				cannot prove it stopped; active writers cannot be cleared.
-			</p>
-			<label
-				>Student ID <input v-model="writer.studentId" required
-			/></label>
-			<label
-				>Writer ID <input v-model="writer.writerId" required
-			/></label>
-			<label
-				>Protected evidence reference (SHA-256)
-				<input
-					v-model="writer.evidenceRef"
-					required
-					pattern="[a-f0-9]{64}"
-			/></label>
-			<button type="submit">Record stopped-process disposition</button>
-		</form>
-		<form @submit.prevent="disposition">
-			<h3>Resolve an uncertain send or archive</h3>
-			<label
-				>Operation ID <input v-model="selectedOperation" required
-			/></label>
-			<label
-				>Protected evidence reference (SHA-256)
-				<input v-model="evidenceRef" required pattern="[a-f0-9]{64}"
-			/></label>
-			<label
-				>Disposition
-				<select v-model="decision">
-					<option value="retry_nonaccepted">
-						Queue a retry after proven nonacceptance
-					</option>
-					<option value="keep_unconfirmed">
-						Keep outcome unconfirmed
-					</option>
-					<option value="confirmed_not_accepted">
-						Evidence establishes nonacceptance
-					</option>
-					<option value="archive_confirmed_present">
-						Archive: evidence confirms the Sent copy exists
-					</option>
-					<option value="archive_confirmed_absent">
-						Archive: proven absent, queue an archive-only retry
-					</option>
-					<option value="archive_keep_unconfirmed">
-						Archive: keep the append outcome unconfirmed
-					</option>
-				</select></label
+		<fieldset :disabled="loading || pending">
+			<legend>Review queue</legend>
+			<div class="review-actions">
+				<button
+					type="button"
+					@click="
+						message = '';
+						loadReview();
+					"
+				>
+					Refresh review queue
+				</button>
+				<button
+					v-if="!action"
+					type="button"
+					@click="action = 'external'"
+				>
+					Register outside evidence
+				</button>
+				<button
+					v-if="!action"
+					type="button"
+					@click="
+						association = {
+							noteId: '',
+							studentId: '',
+							scheduledSessionId: ''
+						};
+						action = 'association';
+					"
+				>
+					Correct a session
+				</button>
+				<button v-if="action" type="button" @click="action = null">
+					Back to cases
+				</button>
+			</div>
+			<template v-if="!action">
+				<p v-if="loading" role="status">Loading…</p>
+				<p
+					v-else-if="
+						!message &&
+						!operations.length &&
+						!unlinked.length &&
+						!external.length &&
+						!writers.length
+					"
+				>
+					No cases awaiting review.
+				</p>
+				<ul>
+					<li
+						v-for="operation in operations"
+						:key="operation.operationId"
+					>
+						<strong>{{ operation.evidenceStatus }}</strong> ·
+						{{ operation.statusReason }} · archive
+						{{ operation.archivalStatus }}
+						<small
+							>Operation {{ operation.operationId }} · note
+							{{ operation.noteId }}</small
+						>
+						<div class="review-actions">
+							<button
+								v-if="
+									operation.archivalStatus ===
+									'review_required'
+								"
+								type="button"
+								@click="openOperation(operation, 'archive')"
+							>
+								Review archive
+							</button>
+							<button
+								v-if="
+									[
+										'preparing',
+										'queued',
+										'delivery_unconfirmed',
+										'send_failed',
+										'smtp_rejected'
+									].includes(operation.evidenceStatus)
+								"
+								type="button"
+								@click="openOperation(operation, 'delivery')"
+							>
+								Review delivery
+							</button>
+						</div>
+					</li>
+					<li v-for="note in unlinked" :key="note.noteId">
+						Unlinked note {{ note.noteId }} · student
+						{{ note.studentId || "unverified" }}
+						<button
+							type="button"
+							@click="
+								association = {
+									noteId: note.noteId,
+									studentId: note.studentId || '',
+									scheduledSessionId: ''
+								};
+								action = 'association';
+							"
+						>
+							Verify session
+						</button>
+					</li>
+					<li v-for="item in writers" :key="item.writerId">
+						Writer {{ item.writerId }} · student
+						{{ item.studentId }} · since {{ item.startedAt }}
+						<strong v-if="item.active">Active</strong>
+						<button
+							v-else
+							type="button"
+							@click="
+								writer = {
+									studentId: item.studentId,
+									writerId: item.writerId,
+									evidenceRef: ''
+								};
+								action = 'writer';
+							"
+						>
+							Review stopped writer
+						</button>
+					</li>
+					<li v-for="item in external" :key="item.recordId">
+						Outside evidence · {{ item.evidenceStatus
+						}}<small
+							>{{ item.recordId }} · student
+							{{ item.studentId }}</small
+						>
+					</li>
+				</ul>
+			</template>
+			<form
+				v-if="action === 'writer'"
+				@submit.prevent="submitCase(releaseWriter)"
 			>
-			<p>
-				A Sent item can be registered below. Manual review cannot
-				manufacture an SMTP acceptance timestamp. Pause sending and
-				recovery before resolving an archive, and verify its outcome
-				against protected mailbox evidence.
-			</p>
-			<button type="submit">Record disposition</button>
-		</form>
-		<form @submit.prevent="correctAssociation">
-			<h3>Verify or correct a note’s session</h3>
-			<label
-				>Note ID <input v-model="association.noteId" required
-			/></label>
-			<label
-				>Student ID <input v-model="association.studentId" required
-			/></label>
-			<label
-				>Actual scheduled session ID
-				<input v-model="association.scheduledSessionId" required
-			/></label>
-			<button type="submit">Record session correction</button>
-		</form>
-		<form @submit.prevent="registerEvidence">
-			<h3>Register mail sent outside Classes</h3>
-			<label
-				>Student ID <input v-model="registration.studentId" required
-			/></label>
-			<label
-				>Scheduled session ID
-				<input
-					v-model="registration.scheduledSessionId"
-					:disabled="registration.unlinked"
-			/></label>
-			<label
-				><input
-					v-model="registration.unlinked"
-					type="checkbox"
-					@change="registration.scheduledSessionId = ''"
-				/>
-				No verified session; review required</label
+				<h3>Review a stopped writer</h3>
+				<p>
+					Pause sending and recovery first. Verify that the old
+					process has stopped using protected operational evidence.
+					Time alone cannot prove it stopped; active writers cannot be
+					cleared.
+				</p>
+				<label
+					>Student ID
+					<input v-model="writer.studentId" readonly required
+				/></label>
+				<label
+					>Writer ID
+					<input v-model="writer.writerId" readonly required
+				/></label>
+				<label
+					>Protected evidence reference (SHA-256)
+					<input
+						v-model="writer.evidenceRef"
+						required
+						pattern="[a-f0-9]{64}"
+				/></label>
+				<button type="submit">
+					Record stopped-process disposition
+				</button>
+			</form>
+			<form
+				v-if="
+					(action === 'delivery' || action === 'archive') && current
+				"
+				@submit.prevent="submitCase(disposition)"
 			>
-			<label
-				>Saved note ID (optional) <input v-model="registration.noteId"
-			/></label>
-			<label
-				>Class date
-				<input v-model="registration.classDate" type="date" required
-			/></label>
-			<label
-				>Observed send timestamp (ISO 8601 with timezone)
-				<input
-					v-model="registration.observedSendAt"
-					placeholder="2026-10-04T15:00:00Z"
-					required
-			/></label>
-			<label
-				>Evidence source
-				<select v-model="registration.source">
-					<option value="admin_attestation">
-						Administrator attestation
-					</option>
-					<option value="mac_sent_item">Observed Sent item</option>
-				</select></label
+				<h3>
+					{{
+						action === "archive"
+							? "Archive review"
+							: "Delivery review"
+					}}
+				</h3>
+				<p>
+					{{ current.evidenceStatus }} · archive
+					{{ current.archivalStatus }} · note {{ current.noteId }}
+				</p>
+				<label
+					>Operation ID
+					<input v-model="selectedOperation" readonly required
+				/></label>
+				<label
+					>Protected evidence reference (SHA-256)
+					<input
+						v-model="evidenceRef"
+						required
+						pattern="[a-f0-9]{64}"
+				/></label>
+				<label
+					>Disposition
+					<select v-model="decision" required>
+						<option disabled value="">Choose a disposition</option>
+						<template v-if="action === 'delivery'">
+							<option
+								v-if="canRetry(current)"
+								value="retry_nonaccepted"
+							>
+								Queue a retry after proven nonacceptance
+							</option>
+							<option value="keep_unconfirmed">
+								Keep outcome unconfirmed
+							</option>
+							<option value="confirmed_not_accepted">
+								Evidence establishes nonacceptance
+							</option> </template
+						><template v-else
+							><option value="archive_confirmed_present">
+								Archive: evidence confirms the Sent copy exists
+							</option>
+							<option value="archive_confirmed_absent">
+								Archive: proven absent, queue an archive-only
+								retry
+							</option>
+							<option value="archive_keep_unconfirmed">
+								Archive: keep the append outcome unconfirmed
+							</option></template
+						>
+					</select></label
+				>
+				<p v-if="action === 'archive'">
+					Pause sending and recovery before resolving the archive.
+					Verify the Sent copy against protected mailbox evidence.
+					This changes only the archive.
+				</p>
+				<p v-else>
+					Queue a retry only with proof of nonacceptance. A Sent item
+					cannot establish an SMTP acceptance timestamp.
+				</p>
+				<button type="submit" :disabled="!decision">
+					Record disposition
+				</button>
+			</form>
+			<form
+				v-if="action === 'association'"
+				@submit.prevent="submitCase(correctAssociation)"
 			>
-			<label
-				>Opaque local evidence reference (SHA-256)
-				<input
-					v-model="registration.evidenceRef"
-					pattern="[a-f0-9]{64}"
-					required
-			/></label>
-			<p>
-				Submit metadata only. Keep note contents, subjects, addresses
-				and mailbox identifiers private.
-			</p>
-			<button type="submit">Register evidence</button>
-		</form>
-	</WorkspaceDisclosure>
+				<p>
+					Verify the student and session IDs independently. Dates and
+					shared mailboxes do not identify a class.
+				</p>
+				<h3>Verify or correct a note’s session</h3>
+				<label
+					>Note ID <input v-model="association.noteId" required
+				/></label>
+				<label
+					>Student ID <input v-model="association.studentId" required
+				/></label>
+				<label
+					>Actual scheduled session ID
+					<input v-model="association.scheduledSessionId" required
+				/></label>
+				<button type="submit">Record session correction</button>
+			</form>
+			<form
+				v-if="action === 'external'"
+				@submit.prevent="submitCase(registerEvidence)"
+			>
+				<h3>Register mail sent outside Classes</h3>
+				<label
+					>Student ID
+					<input v-model="registration.studentId" required
+				/></label>
+				<label
+					>Scheduled session ID
+					<input
+						v-model="registration.scheduledSessionId"
+						:disabled="registration.unlinked"
+				/></label>
+				<label
+					><input
+						v-model="registration.unlinked"
+						type="checkbox"
+						@change="registration.scheduledSessionId = ''"
+					/>
+					No verified session; review required</label
+				>
+				<label
+					>Saved note ID (optional)
+					<input v-model="registration.noteId"
+				/></label>
+				<label
+					>Class date
+					<input
+						v-model="registration.classDate"
+						type="date"
+						required
+				/></label>
+				<label
+					>Observed send timestamp (ISO 8601 with timezone)
+					<input
+						v-model="registration.observedSendAt"
+						placeholder="2026-10-04T15:00:00Z"
+						required
+				/></label>
+				<label
+					>Evidence source
+					<select v-model="registration.source">
+						<option value="admin_attestation">
+							Administrator attestation
+						</option>
+						<option value="mac_sent_item">
+							Observed Sent item
+						</option>
+					</select></label
+				>
+				<label
+					>Opaque local evidence reference (SHA-256)
+					<input
+						v-model="registration.evidenceRef"
+						pattern="[a-f0-9]{64}"
+						required
+				/></label>
+				<p>
+					Submit metadata only. Keep note contents, subjects,
+					addresses and mailbox identifiers private.
+				</p>
+				<button type="submit">Register evidence</button>
+			</form>
+		</fieldset>
+	</section>
 </template>
 
 <style scoped>
+.review-actions {
+	display: flex;
+	gap: 0.6rem;
+	flex-wrap: wrap;
+}
+fieldset {
+	min-width: 0;
+	padding: 0;
+	border: 0;
+}
+legend {
+	font-weight: 600;
+	margin-block: 0.7rem;
+}
+ul {
+	list-style: none;
+	padding: 0;
+}
+li {
+	border-bottom: 1px solid var(--color-border);
+	padding: 0.75rem 0;
+}
+small {
+	display: block;
+	color: var(--color-ink-soft);
+	margin-block: 0.4rem;
+}
+button,
+select,
+input {
+	padding: 0.5rem;
+	border-radius: var(--radius-sm);
+	color: inherit;
+	background: var(--color-surface);
+	border: 1px solid var(--color-border-strong);
+	max-width: 100%;
+	min-width: 0;
+}
+button {
+	cursor: pointer;
+}
 .evidence-review {
+	max-width: 56rem;
+	overflow-wrap: anywhere;
 	margin: 1.5rem 0;
 }
 form {

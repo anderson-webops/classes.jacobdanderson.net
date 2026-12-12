@@ -41,7 +41,10 @@ function isActive(path: string) {
 <template>
 	<section class="admin-shell">
 		<div class="admin-shell__frame">
-			<WorkspaceHeader :title="title">
+			<WorkspaceHeader
+				:title="title"
+				:class="{ 'sr-only': !action && !hasActionSlot }"
+			>
 				<div
 					v-if="action || hasActionSlot"
 					class="admin-shell__actions"
@@ -132,13 +135,9 @@ function isActive(path: string) {
 	border-color: var(--color-accent);
 }
 .admin-shell__body {
-	padding: clamp(1rem, 3vw, 1.75rem);
-	border-radius: var(--radius-md);
+	padding: 0.75rem 0;
 	min-width: 0;
-	background: var(--color-surface);
 	color: var(--color-ink);
-	border: 1px solid var(--color-border);
-	box-shadow: var(--shadow-soft);
 }
 @media (max-width: 640px) {
 	.admin-shell {
@@ -151,10 +150,17 @@ function isActive(path: string) {
 
 .admin-shell__nav-link {
 	min-height: 2.75rem;
+	border-radius: 0;
 	padding: 0.35rem 0.65rem;
 	border-color: transparent;
 	background: transparent;
 	font-size: 0.9rem;
+}
+.admin-shell__nav .admin-shell__nav-link.is-active {
+	background: transparent;
+	border-color: transparent;
+	border-bottom: 3px solid var(--color-accent);
+	color: var(--color-ink);
 }
 .admin-shell__nav {
 	border-bottom: 1px solid var(--color-border);

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { CourseAccessCodeSummary } from "@/modules/courseAccessCodes";
-import { computed, onMounted, ref, watch } from "vue";
-import WorkspaceDisclosure from "@/components/WorkspaceDisclosure.vue";
+import { computed, nextTick, onMounted, ref, watch } from "vue";
+
 import {
 	createCourseAccessCode,
 	fetchCourseAccessCodes,
@@ -32,6 +32,16 @@ const recoveryUsername = ref("");
 const recoveryConfirmed = ref(false);
 const recoveryPassword = ref("");
 const recovering = ref(false);
+const creatingCode = ref(false);
+const recoveryForm = ref<HTMLFormElement>();
+async function startRecovery(id: string) {
+	recoveryUsername.value = "";
+	recoveryConfirmed.value = false;
+	recoveryPassword.value = "";
+	recoveryCodeID.value = id;
+	await nextTick();
+	recoveryForm.value?.querySelector("input")?.focus();
+}
 
 watch([recoveryCodeID, recoveryUsername], () => {
 	recoveryConfirmed.value = false;
@@ -171,18 +181,23 @@ onMounted(loadCodes);
 <template>
 	<section class="course-code-manager">
 		<div class="manager-heading">
-			<div>
-				<p class="manager-eyebrow">Email-free classroom access</p>
-				<h3>Course access codes</h3>
-			</div>
-			<p>
-				Issue a code for one course. Learners use that code with a
-				classroom username and private password to reopen the course and
-				their saved IDE projects without creating an email account.
-			</p>
+			<h3>Classroom codes</h3>
+			<button
+				type="button"
+				class="manager-button"
+				:disabled="submitting"
+				:aria-expanded="creatingCode"
+				@click="creatingCode = !creatingCode"
+			>
+				{{ creatingCode ? "Close" : "New code" }}
+			</button>
 		</div>
 
-		<form class="code-creation-form" @submit.prevent="issueCode">
+		<form
+			v-if="creatingCode"
+			class="code-creation-form"
+			@submit.prevent="issueCode"
+		>
 			<label>
 				<span>Course</span>
 				<select v-model="selectedCourseID" :disabled="!courses.length">
@@ -268,6 +283,14 @@ onMounted(loadCodes);
 					</p>
 				</div>
 				<button
+					type="button"
+					class="manager-button"
+					:disabled="recovering"
+					@click="startRecovery(accessCode._id)"
+				>
+					Recover workspace
+				</button>
+				<button
 					class="manager-button"
 					:class="{ 'is-danger': accessCode.active }"
 					:disabled="updatingCodeID === accessCode._id"
@@ -285,8 +308,8 @@ onMounted(loadCodes);
 			</article>
 		</div>
 
-		<WorkspaceDisclosure v-if="codes.length">
-			<template #label>Recover an existing learner workspace</template>
+		<section v-if="recoveryCodeID" class="recovery">
+			<h4>Recover workspace</h4>
 			<p class="privacy-note">
 				Confirm the learner's identity using your existing class records
 				or a private conversation. A shared course code or claimed
@@ -294,7 +317,11 @@ onMounted(loadCodes);
 				password and signs out existing sessions, without deleting
 				projects.
 			</p>
-			<form class="code-creation-form" @submit.prevent="recoverLearner">
+			<form
+				ref="recoveryForm"
+				class="code-creation-form"
+				@submit.prevent="recoverLearner"
+			>
 				<label>
 					<span>Workspace course code</span>
 					<select
@@ -321,7 +348,7 @@ onMounted(loadCodes);
 						required
 					/>
 				</label>
-				<label>
+				<label class="verify-identity">
 					<input
 						v-model="recoveryConfirmed"
 						type="checkbox"
@@ -356,12 +383,15 @@ onMounted(loadCodes);
 					Hide password
 				</button>
 			</div>
-		</WorkspaceDisclosure>
-		<p class="privacy-note">
-			Course codes enroll learners; only their private passwords reopen
-			saved workspaces. Use separate codes for separate classes and
-			disable a code when the class ends.
-		</p>
+			<button
+				class="manager-button"
+				type="button"
+				:disabled="recovering"
+				@click="startRecovery('')"
+			>
+				Close recovery
+			</button>
+		</section>
 	</section>
 </template>
 
@@ -431,9 +461,11 @@ onMounted(loadCodes);
 }
 
 .manager-heading {
-	display: grid;
-	grid-template-columns: minmax(0, 0.8fr) minmax(18rem, 1.2fr);
-	gap: 1rem 2rem;
+	display: flex;
+	gap: 0.75rem;
+	align-items: center;
+	justify-content: space-between;
+	flex-wrap: wrap;
 }
 
 .manager-heading > div,
@@ -633,9 +665,55 @@ onMounted(loadCodes);
 }
 
 @media (max-width: 620px) {
-	.code-card {
-		align-items: stretch;
-		flex-direction: column;
+	.code-list .code-card .code-card-copy {
+		flex-basis: 100%;
+		gap: 0.3rem;
 	}
+	.code-list .code-card .manager-button {
+		font-size: 0.95rem;
+		min-height: 2.5rem;
+		padding: 0.45rem 0.6rem;
+	}
+	.code-card-title {
+		justify-content: start;
+	}
+}
+.course-code-manager {
+	padding: 0;
+	border: 0;
+	background: transparent;
+	box-shadow: none;
+}
+.code-list .code-card {
+	display: flex;
+	gap: 0.65rem;
+	align-items: center;
+	flex-wrap: wrap;
+	border: 0;
+	border-radius: 0;
+	border-bottom: 1px solid var(--color-border);
+	padding: 1rem 0;
+	background: transparent;
+}
+.code-card-copy {
+	flex: 1 1 18rem;
+}
+.code-creation-form .verify-identity {
+	grid-column: 1/-1;
+	display: flex;
+	align-items: center;
+	gap: 0.7rem;
+}
+.code-creation-form .verify-identity input[type="checkbox"] {
+	padding: 0;
+	width: 1.15rem;
+	min-height: 0;
+	height: 1.15rem;
+	flex-shrink: 0;
+}
+.recovery {
+	display: grid;
+	gap: 0.8rem;
+	scroll-margin-top: 5rem;
 }
 </style>

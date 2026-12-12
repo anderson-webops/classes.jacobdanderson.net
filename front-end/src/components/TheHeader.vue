@@ -491,7 +491,7 @@ function isLinkActive(link: NavLink) {
 	gap: 0.5rem;
 }
 @media (max-width: 1199px) {
-	.site-account-menu :deep(.workspace-disclosure__content) {
+	.site-account-menu.is-popover :deep(.workspace-disclosure__content) {
 		position: static;
 		margin-top: 0.4rem;
 	}

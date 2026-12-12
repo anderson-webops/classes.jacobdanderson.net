@@ -2,7 +2,7 @@
 import { onBeforeUnmount, ref, watch } from "vue";
 import { api } from "@/api";
 import AccountSecurity from "@/components/AccountSecurity.vue";
-import SessionNoteDraftSettings from "@/components/SessionNoteDraftSettings.vue";
+
 import { useAppStore } from "@/stores/app";
 
 const props = defineProps<{
@@ -12,6 +12,7 @@ const props = defineProps<{
 const app = useAppStore();
 const name = ref(props.entity.name);
 const editing = ref(false);
+const securityField = ref<false | "email" | "password">(false);
 const securityBusy = ref(false);
 const status = ref("");
 const error = ref("");
@@ -28,6 +29,7 @@ watch(
 	() => {
 		nameRequest?.abort();
 		nameRequest = null;
+		securityField.value = false;
 		busy.value = editing.value = securityBusy.value = false;
 		name.value = props.entity.name;
 		status.value = error.value = "";
@@ -89,6 +91,8 @@ async function saveName() {
 		<header class="profile-heading">
 			<h2>Profile</h2>
 			<button
+				v-if="!securityField"
+				:aria-label="editing ? 'Cancel name change' : 'Edit name'"
 				class="btn-secondary btn"
 				type="button"
 				:disabled="busy || securityBusy"
@@ -126,15 +130,14 @@ async function saveName() {
 		<p v-if="status" role="status">{{ status }}</p>
 		<p v-if="error" role="alert">{{ error }}</p>
 		<AccountSecurity
-			v-model:editing="editing"
+			v-show="!editing"
+			v-model:editing="securityField"
 			:entity-id="entity._id"
 			:email="entity.email"
 			:role="role"
 			@busy="securityBusy = $event"
 		>
-			<template #advanced
-				><SessionNoteDraftSettings v-if="role === 'admin'"
-			/></template>
+			<template #advanced><slot name="advanced" /></template>
 		</AccountSecurity>
 	</section>
 </template>

@@ -18,7 +18,7 @@ function mountSettings(role: "admin" | "tutor" | "user" = "user") {
 	});
 }
 
-describe("SelfAccountSettings", () => {
+describe("selfAccountSettings", () => {
 	beforeEach(() => {
 		vi.resetAllMocks();
 		setActivePinia(createPinia());
@@ -37,7 +37,8 @@ describe("SelfAccountSettings", () => {
 			).toBe("false");
 			await wrapper.get(".profile-heading button").trigger("click");
 			await wrapper.get('[name="profile-name"]').setValue("Not saved");
-			await wrapper.get('[name="new-password"]').setValue("private-test");
+			expect(wrapper.find('[name="new-password"]').exists()).toBe(false);
+			expect(wrapper.find(".email-form").exists()).toBe(false);
 			await wrapper.get(".profile-heading button").trigger("click");
 			expect(wrapper.find("input").exists()).toBe(false);
 			expect(wrapper.text()).toContain(entity.name);
@@ -48,6 +49,12 @@ describe("SelfAccountSettings", () => {
 				wrapper.get<HTMLInputElement>('[name="profile-name"]').element
 					.value
 			).toBe(entity.name);
+			await wrapper.get(".profile-heading button").trigger("click");
+			await wrapper.get('[aria-label="Edit password"]').trigger("click");
+			expect(wrapper.find(".email-form").exists()).toBe(false);
+			await wrapper.get('[name="new-password"]').setValue("private-test");
+			await wrapper.get(".cancel-security").trigger("click");
+			await wrapper.get('[aria-label="Edit password"]').trigger("click");
 			expect(
 				wrapper.get<HTMLInputElement>('[name="new-password"]').element
 					.value
@@ -120,7 +127,8 @@ describe("SelfAccountSettings", () => {
 			data: { message: "Check your new email to verify the change." }
 		});
 		const wrapper = mountSettings();
-		await wrapper.get(".profile-heading button").trigger("click");
+		await wrapper.get('[aria-label="Edit email"]').trigger("click");
+		expect(wrapper.find(".password-form").exists()).toBe(false);
 		await wrapper
 			.get('[name="account-email"]')
 			.setValue("new@example.invalid");
