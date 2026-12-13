@@ -420,6 +420,9 @@ context("Compact content-first workspaces", () => {
 				expect(Math.abs(tools.top - canvas.top)).to.be.at.most(2);
 			});
 			cy.get('[aria-label="Graph settings"]').click();
+			cy.contains(".graph-inspector__tabs button", "Style")
+				.click()
+				.should("have.attr", "aria-selected", "true");
 			cy.get('[aria-label="Close graph settings"]')
 				.should("be.visible")
 				.click();

@@ -3579,14 +3579,15 @@ onBeforeUnmount(() => {
 	min-width: 0;
 	border-left: 1px solid var(--graph-border);
 	display: grid;
-	grid-template-rows: auto minmax(0, 1fr);
+	grid-template-columns: minmax(0, 1fr);
+	align-content: start;
 }
 
 .graph-inspector__tabs {
 	padding: 0.65rem;
 	border-bottom: 1px solid var(--graph-border);
 	display: grid;
-	grid-template-columns: repeat(4, 1fr);
+	grid-template-columns: repeat(auto-fit, minmax(3.25rem, 1fr));
 	gap: 0.3rem;
 }
 

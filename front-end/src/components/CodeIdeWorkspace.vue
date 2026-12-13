@@ -10091,9 +10091,9 @@ html.dark .bluej-integration-link:focus-visible {
 html.dark .icon-action,
 html.dark .file-tool-toggle,
 html.dark .sidebar-collapse-toggle {
-	border-color: rgba(148, 163, 184, 0.4);
-	background: #e2e8f0;
-	color: #0f172a;
+	border-color: var(--color-field-border);
+	background: var(--color-surface-strong);
+	color: var(--color-ink);
 }
 
 html.dark .project-button,
@@ -10138,7 +10138,7 @@ html.dark .file-delete {
 }
 
 html.dark .file-tool-toggle-icon::before {
-	background: #e2e8f0;
+	background: var(--color-surface-strong);
 }
 
 .project-button span,
@@ -10279,16 +10279,15 @@ html.dark .file-delete:disabled::after {
 	display: grid;
 	gap: 0.45rem;
 	padding: 0.75rem;
-	border: 1px dashed rgba(15, 118, 110, 0.4);
+	border: 1px dashed var(--color-field-border);
 	border-radius: 12px;
-	background: rgba(240, 253, 250, 0.56);
 	color: var(--color-ink);
 	font-weight: 800;
 }
 
 .file-import-row input {
 	width: 100%;
-	color: var(--color-ink-muted);
+	color: var(--color-ink-soft);
 	font-size: 0.84rem;
 	font-weight: 600;
 }
@@ -10303,7 +10302,7 @@ html.dark .file-delete:disabled::after {
 }
 
 .file-export-row a {
-	color: #0f766e;
+	color: var(--color-link);
 	font-size: 0.78rem;
 	font-weight: 800;
 	text-decoration: none;
@@ -10568,9 +10567,9 @@ html.dark .file-delete:disabled::after {
 	display: grid;
 	gap: 0.9rem;
 	padding: 1rem;
-	border: 1px solid rgba(20, 184, 166, 0.28);
+	border: 1px solid var(--color-border);
 	border-radius: 18px;
-	background: rgba(240, 253, 250, 0.74);
+	background: var(--color-surface);
 }
 
 .visible-review-header {
@@ -10599,7 +10598,7 @@ html.dark .file-delete:disabled::after {
 }
 
 .visible-review-eyebrow {
-	color: #0f766e;
+	color: var(--color-accent);
 	font-size: 0.74rem;
 	font-weight: 900;
 	letter-spacing: 0.12em;
@@ -10617,10 +10616,7 @@ html.dark .file-delete:disabled::after {
 .visible-review-header select {
 	width: 100%;
 	padding: 0.62rem 0.72rem;
-	border: 1px solid var(--color-border);
 	border-radius: 12px;
-	background: #fff;
-	color: var(--color-ink-strong);
 	font: inherit;
 }
 
