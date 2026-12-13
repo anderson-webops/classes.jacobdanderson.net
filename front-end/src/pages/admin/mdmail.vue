@@ -132,7 +132,7 @@ onBeforeRouteLeave(async () => {
 		(await leaveConfirmation.value?.ask(
 			"Leave this note?",
 			selectedStudent.value && canSaveOnExit()
-				? `Save this note to ${recipientLabel(selectedStudent.value)}’s profile before leaving?`
+				? `Save this note for ${recipientLabel(selectedStudent.value)} before leaving?`
 				: "Leaving discards this draft and any send reference.",
 			"Discard and leave"
 		)) ?? false
@@ -751,6 +751,7 @@ function parseDateIso(value: string): string | null {
 								Save without email and switch
 							</button>
 							<button
+								class="discard-recipient"
 								type="button"
 								@click="applyNoteStudent(pendingStudentId!)"
 							>
@@ -1176,7 +1177,7 @@ button:hover,
 	color: var(--color-accent);
 	border-color: var(--color-accent);
 }
-.student-context-confirmation button:first-of-type {
+.student-context-confirmation .discard-recipient {
 	color: var(--color-danger, #bb4040);
 }
 .send-btn,

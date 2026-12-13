@@ -50,3 +50,11 @@ defineExpose({ ask });
 		</template>
 	</AccessibleDialog>
 </template>
+
+<style scoped>
+@media (max-width: 520px) {
+	.confirm-replace {
+		order: -1;
+	}
+}
+</style>
