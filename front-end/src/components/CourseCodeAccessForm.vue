@@ -238,7 +238,7 @@ async function redeemCode() {
 
 .course-code-status.is-error {
 	background: color-mix(in srgb, #ef4444 14%, transparent);
-	color: var(--color-danger, #b42318);
+	color: var(--color-error-text);
 }
 
 .course-code-note {

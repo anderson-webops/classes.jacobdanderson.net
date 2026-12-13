@@ -168,7 +168,7 @@ async function openLogin() {
 
 .notice {
 	margin: 0;
-	color: #b91c1c;
+	color: var(--color-error-text);
 	font-weight: 800;
 }
 
@@ -178,7 +178,7 @@ async function openLogin() {
 
 .success-state p {
 	margin: 0;
-	color: #047857;
+	color: var(--color-success-text);
 	font-weight: 800;
 }
 

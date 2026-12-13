@@ -419,6 +419,6 @@ watch(
 	margin: 0.75rem 0;
 }
 .error-copy {
-	color: var(--color-danger, #b91c1c);
+	color: var(--color-error-text);
 }
 </style>

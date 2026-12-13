@@ -182,15 +182,18 @@ function discardAndSwitch() {
 					:user-name="selected.name"
 					:user-email="selected.email"
 				/>
-				<LearnerSessionTools
+				<div
 					v-if="visited.includes('sessions')"
 					v-show="mode === 'sessions'"
-					ref="sessions"
-					embedded
-					:user-id="selected._id"
-					:user-name="selected.name"
-					:user-email="selected.email"
-				/>
+				>
+					<LearnerSessionTools
+						ref="sessions"
+						embedded
+						:user-id="selected._id"
+						:user-name="selected.name"
+						:user-email="selected.email"
+					/>
+				</div>
 			</div>
 		</template>
 		<AccessibleDialog

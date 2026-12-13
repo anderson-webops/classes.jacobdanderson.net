@@ -839,9 +839,13 @@ async function createSessionNote() {
 .tool-form label:has(input[type="checkbox"]) {
 	display: flex;
 	align-items: center;
+	align-self: end;
+	gap: 0.55rem;
+	min-height: 2.75rem;
 }
-.tool-form :is(input, select, textarea),
 .tool-form .is-wide {
+	display: grid;
+	gap: 0.5rem;
 	min-width: 0;
 }
 .inline-editor {
@@ -912,20 +916,15 @@ async function createSessionNote() {
 .tool-form button {
 	grid-column: 1 / -1;
 }
-.tool-form :is(input, textarea, select),
+.tool-form :is(input:not([type="checkbox"]), textarea, select),
 .record-item select {
 	width: 100%;
-	box-sizing: border-box;
-	padding: 0.5rem;
-	border: 1px solid var(--color-border);
-	border-radius: var(--radius-sm);
-	background: var(--color-surface);
-	color: var(--color-ink);
-	font: inherit;
 }
 .tool-form input[type="checkbox"] {
-	width: auto;
-	justify-self: start;
+	flex: none;
+	width: 1rem;
+	height: 1rem;
+	margin: 0;
 }
 .tool-form textarea {
 	resize: vertical;
@@ -959,10 +958,10 @@ async function createSessionNote() {
 	margin: 0;
 }
 .error-copy {
-	color: var(--color-danger, #b91c1c);
+	color: var(--color-error-text);
 }
 .success-copy {
-	color: var(--color-accent);
+	color: var(--color-success-text);
 }
 .session-tools.is-embedded {
 	border: 0;

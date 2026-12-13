@@ -431,14 +431,8 @@ function replaceDraft() {
 	gap: 0.5rem;
 	align-items: center;
 }
-.note-generation__choice :is(select, input:not([type="checkbox"])) {
-	padding: 0.35rem 0.5rem;
+.note-generation__choice input {
 	max-width: 100%;
-	color: var(--color-ink);
-	background: var(--color-surface);
-	border: 1px solid var(--color-border);
-	border-radius: var(--radius-sm);
-	font: inherit;
 }
 .note-generation__confirmation input {
 	width: auto;

@@ -659,7 +659,7 @@ async function addSignup() {
 .text-button {
 	border: none;
 	background: transparent;
-	color: #1d4ed8;
+	color: var(--color-link);
 	padding: 0;
 	font: inherit;
 	font-weight: 800;
@@ -689,18 +689,18 @@ async function addSignup() {
 }
 
 .auth-help a {
-	color: #1d4ed8;
+	color: var(--color-link);
 	font-weight: bold;
 }
 
 .error,
 .passwordMatchError {
-	color: #b91c1c;
+	color: var(--color-error-text);
 	font-weight: 800;
 }
 
 .success {
-	color: #047857;
+	color: var(--color-success-text);
 	font-weight: 800;
 }
 
@@ -713,10 +713,6 @@ async function addSignup() {
 .oauth-button:hover,
 .text-button:hover {
 	filter: brightness(0.96);
-}
-
-html.dark .text-button {
-	color: #bfdbfe;
 }
 
 html.dark .text-button:hover {

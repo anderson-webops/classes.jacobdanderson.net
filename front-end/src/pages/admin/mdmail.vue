@@ -1085,14 +1085,6 @@ input,
 select {
 	height: 2.75rem;
 }
-input[type="date"] {
-	-webkit-text-fill-color: var(--color-ink);
-	text-align: left;
-}
-input[type="date"]::-webkit-date-and-time-value {
-	color: var(--color-ink);
-	text-align: left;
-}
 .editor-toolbar {
 	display: grid;
 	grid-template-columns: auto minmax(0, 1fr);

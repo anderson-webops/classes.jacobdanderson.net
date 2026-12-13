@@ -20,6 +20,7 @@
 	--color-ink-strong: #0f172a;
 	--color-ink-soft: #4c6178;
 	--color-ink-muted: #64748b;
+	--color-field-border: color-mix(in srgb, var(--color-ink-soft) 70%, transparent);
 	--color-accent: #1f5c91;
 	--color-accent-strong: #17476f;
 	--color-accent-soft: rgba(31, 92, 145, 0.1);
@@ -304,6 +305,15 @@ html.dark ::selection {
 	border-radius: var(--radius-sm);
 }
 
+:root .btn-primary {
+	--bs-btn-bg: var(--color-accent);
+	--bs-btn-border-color: var(--color-accent);
+	--bs-btn-hover-bg: var(--color-accent-strong);
+	--bs-btn-hover-border-color: var(--color-accent-strong);
+	--bs-btn-disabled-bg: var(--color-accent);
+	--bs-btn-disabled-border-color: var(--color-accent);
+}
+
 :is(.admin-workspace, .self-account-settings) .btn-secondary {
 	background: var(--color-button-secondary-bg);
 	color: var(--color-ink);
@@ -532,66 +542,86 @@ html.dark ::selection {
 	text-decoration: underline;
 }
 
-html.dark body :is(input:not([type="checkbox"]):not([type="radio"]), textarea, select) {
-	background-color: rgba(8, 17, 31, 0.9);
-	border-color: rgba(148, 163, 184, 0.34);
-	color: var(--color-ink);
-}
-
-html.dark body :is(.field-input, .editor-select, .tool-form input, .tool-form textarea, .record-item select) {
-	background-color: rgba(8, 17, 31, 0.9);
-	border-color: rgba(148, 163, 184, 0.34);
-	color: var(--color-ink);
-}
-
-html.dark body :is(input:not([type="checkbox"]):not([type="radio"]), textarea)::placeholder {
-	color: rgba(168, 187, 207, 0.72);
-}
-
-html.dark body :is(select) {
-	color-scheme: dark;
-}
-
-:root .site-main :is(
-	select.staff-select,
-	.mail-card .field input,
-	.mail-card textarea,
-	.mail-card .preview-pane,
-	.security-card .field input,
-	.profile-name-form input
-) {
+:root :is(.site-main, .dialog-panel, .modal-content, .auth-form) :is(
+	input:not([type]),
+	input[type="text"],
+	input[type="search"],
+	input[type="number"],
+	input[type="email"],
+	input[type="password"],
+	input[type="url"],
+	input[type="tel"],
+	input[type="date"],
+	input[type="time"],
+	input[type="datetime-local"],
+	select,
+	textarea,
+	.preview-pane
+):not(:where(.cm-editor *, .code-pane *, .graph-data-table *)) {
 	color: var(--color-ink);
 	background-color: var(--color-surface-strong);
-	border: 1px solid color-mix(in srgb, var(--color-ink-soft) 62%, transparent);
-	border-radius: var(--radius-sm);
-	font-size: 1rem;
+	border: 1px solid var(--color-field-border);
+
+	&:not(:where(.code-ide-page *, .graph-sketcher-page *, .scratch-workspace *)) {
+		min-width: 0;
+		border-radius: var(--radius-sm);
+		font-size: 1rem;
+
+		&:is(input, select) {
+			min-height: 2.75rem;
+			padding: 0.5rem 0.75rem;
+		}
+	}
+
+	&::placeholder {
+		color: var(--color-ink-muted);
+		opacity: 1;
+	}
+
+	&[aria-invalid="true"] {
+		border-color: var(--color-error-text);
+	}
+
+	&:is([type="date"], [type="time"], [type="datetime-local"]):enabled {
+		-webkit-text-fill-color: currentColor;
+		text-align: left;
+	}
+
+	&::-webkit-date-and-time-value {
+		color: inherit;
+		text-align: left;
+	}
+
+	@media (forced-colors: none) {
+		&:is(select:not([multiple], [size])) {
+			appearance: none;
+			padding-right: 2.25rem;
+			background-image:
+				linear-gradient(45deg, transparent 36%, currentColor 38% 62%, transparent 64%),
+				linear-gradient(135deg, transparent 36%, currentColor 38% 62%, transparent 64%);
+			background-position: right 17px center, right 12px center;
+			background-size: 6px 6px;
+			background-repeat: no-repeat;
+		}
+	}
 }
 
 .site-main select.staff-select,
 .site-main .security-card .field input,
 .site-main .profile-name-form input {
 	width: 100%;
-	min-width: 0;
-	min-height: 2.75rem;
-	padding: 0 0.75rem;
 }
 
-.site-main select.staff-select {
-	font: inherit;
+:root :is(input[type="checkbox"], input[type="radio"]) {
+	accent-color: var(--color-accent);
+}
+
+select:enabled {
 	cursor: pointer;
 }
 
-@media (forced-colors: none) {
-	.site-main select.staff-select:not([multiple]) {
-		appearance: none;
-		padding-right: 2.25rem;
-		background-image:
-			linear-gradient(45deg, transparent 36%, currentColor 38% 62%, transparent 64%),
-			linear-gradient(135deg, transparent 36%, currentColor 38% 62%, transparent 64%);
-		background-position: right 17px center, right 12px center;
-		background-size: 6px 6px;
-		background-repeat: no-repeat;
-	}
+html.dark body {
+	--bs-code-color: #f9a8d4;
 }
 
 html.dark .site-button--primary {
@@ -709,13 +739,13 @@ html.dark .course-explorer {
 	--course-shadow: 0 22px 46px -34px rgba(0, 0, 0, 0.72);
 }
 
-html.dark body :is(.course-toolbar, .staff-context-bar, .course-workspace, .course-outline, .reader-empty, .course-empty) {
+html.dark body .course-explorer :is(.staff-context-bar, .course-workspace, .course-outline, .reader-empty, .course-empty) {
 	background: var(--course-panel);
 	border-color: var(--course-border);
 	box-shadow: var(--course-shadow);
 }
 
-html.dark body :is(.course-stats, .stat, .search-shell, .course-select, .course-search, .outline-button, .resource-link, .item-media, .lesson-index, .progress-save-status, .retry-save, .progress-toggle) {
+html.dark body .course-explorer :is(.outline-button, .resource-link, .item-media, .lesson-index, .progress-save-status, .retry-save, .progress-toggle) {
 	background: var(--course-panel-soft);
 	border-color: var(--course-border);
 	color: var(--course-text);
@@ -743,14 +773,14 @@ html.dark body .course-explorer :is(.progress-save-status.is-saving, .progress-s
 	color: #fde68a;
 }
 
-html.dark body :is(.workspace-header, .workspace-sheet, .section-heading, .history-section, .history-panel, .session-tools, .tool-panel, .learner-progress-editor, .preview, .dialog-panel, .wheel-fallback) {
+html.dark body :is(.dialog-panel, .wheel-fallback) {
 	background: var(--color-surface);
 	border-color: var(--color-border);
 	box-shadow: 0 28px 58px -40px rgba(0, 0, 0, 0.74);
 	color: var(--color-ink);
 }
 
-html.dark body :is(.workspace-stats, .sheet-panel, .stat-pill, .code-review-tools, .record-card, .record-item, .progress-outline, .progress-module, .association-summary, .status-banner, .modal-content, .container, .dialog-close) {
+html.dark body :is(.stat-pill, .dialog-close) {
 	background: var(--color-surface-muted);
 	border-color: var(--color-border);
 	box-shadow: var(--shadow-inset-soft);
@@ -803,7 +833,7 @@ html.dark body .course-chip-list li {
 	color: #f8fafc;
 }
 
-html.dark body :is(.workspace-header p:last-child, .section-copy, .security-copy, .helper-copy, .helper-text, .hint, .muted-copy, .empty-copy, .summary-copy.is-muted, .record-subcopy, .record-meta, .progress-helper, .field-stack span, .history-card__meta, .history-card__empty, .history-note__meta, .preview-meta, .association-copy, .stat-pill span, .directory-card-header p, .recipient-association, .tool-form label, .progress-check.is-item, .record-item small, .record-item span, .tools-summary small, .profile-card p, .profile-empty p, .tool-card p, .tuition-card p:not(.payment-policy), .scheduler-loading-kicker, .dialog-description, .confirm-copy, .auth-switch, .auth-help, .scheduler-direct, .scheduler-fallback, .wheel-fallback p) {
+html.dark body :is(.workspace-header p:last-child, .section-copy, .security-copy, .helper-copy, .helper-text, .hint, .muted-copy, .empty-copy, .summary-copy.is-muted, .record-subcopy, .record-meta, .progress-helper, .field-stack span, .history-card__meta, .history-card__empty, .history-note__meta, .preview-meta, .association-copy, .stat-pill span, .directory-card-header p, .recipient-association, .progress-check.is-item, .tools-summary small, .profile-card p, .profile-empty p, .tool-card p, .tuition-card p:not(.payment-policy), .scheduler-loading-kicker, .dialog-description, .confirm-copy, .auth-switch, .auth-help, .scheduler-direct, .scheduler-fallback, .wheel-fallback p) {
 	color: var(--color-ink-soft);
 }
 
@@ -814,12 +844,6 @@ html.dark body :is(.tools-summary, .record-summary, .summary-toggle) {
 html.dark body :is(.summary-count, .count-pill, .history-note__badge, .recipient-association) {
 	background: rgba(125, 199, 255, 0.14);
 	color: var(--color-accent-strong);
-}
-
-html.dark body :is(.progress-check, .tool-form label, .manual-recipient, .field-item, .field-row, .profile-field) {
-	background: var(--color-surface-inset);
-	border-color: var(--color-border);
-	color: var(--color-ink);
 }
 
 html.dark body :is(.assignment-editor, .course-editor, .editor-block),
@@ -839,8 +863,8 @@ html.dark
 	body
 	:is(.admin-workspace, .profile-workspace)
 	select:is(.editor-select, .course-status-select) {
-	background-color: var(--color-surface-muted);
-	border-color: var(--color-border-strong);
+	background-color: var(--color-surface-strong);
+	border-color: var(--color-field-border);
 	color: var(--color-ink);
 }
 
@@ -868,25 +892,25 @@ html.dark body :is(.btn-danger) {
 	color: #fecaca;
 }
 
-html.dark body :is(.status, .success-copy, .status-banner.is-success) {
+html.dark body .status-banner.is-success {
 	background: var(--color-success-surface);
 	border-color: var(--color-success-border);
 	color: var(--color-success-text);
 }
 
-html.dark body :is(.error, .error-copy, .status-banner.is-error) {
+html.dark body .status-banner.is-error {
 	background: var(--color-error-surface);
 	border-color: var(--color-error-border);
 	color: var(--color-error-text);
 }
 
-html.dark body :is(.result, pre) {
+html.dark body pre {
 	background: rgba(8, 17, 31, 0.86);
 	border-color: rgba(148, 163, 184, 0.26);
 	color: var(--color-ink);
 }
 
-html.dark body :is(.profile-card, .profile-empty, .empty-card, .profile-details-card, .profile-field, .field-row, .scheduler-loading, .shell-panel, .accordion-item, .accordion-button, .accordion-body, .note, .tuition-card, .tool-card, .iframe-wrap) {
+html.dark body :is(.profile-empty, .empty-card, .scheduler-loading, .shell-panel, .accordion-item, .accordion-button, .accordion-body, .note, .tuition-card, .tool-card, .iframe-wrap) {
 	background: var(--color-surface);
 	border-color: var(--color-border);
 	color: var(--color-ink);
@@ -927,26 +951,7 @@ html.dark body :is(.modal-content) {
 	color: var(--color-ink);
 }
 
-html.dark body .modal-content .container {
-	background: rgba(15, 25, 42, 0.72) !important;
-	color: var(--color-ink);
-}
-
 html.dark body :is(
-	.page-hero,
-	.home-section,
-	.section-heading,
-	.profile-page,
-	.profile-content,
-	.profile-header,
-	.course-hero,
-	.course-stats,
-	.stat,
-	.workspace-header,
-	.admin-shell,
-	.admin-shell__hero,
-	.admin-shell__copy,
-	.admin-shell__nav,
 	.WheelPage,
 	.wheel-panel,
 	.wheel-heading,
@@ -960,12 +965,10 @@ html.dark body :is(
 html.dark body :is(
 	.site-surface,
 	.site-nav__inner,
-	.course-toolbar,
 	.course-workspace,
 	.course-outline,
 	.reader-empty,
 	.course-empty,
-	.workspace-sheet,
 	.profile-empty,
 	.tuition-card,
 	.tool-card,
@@ -981,23 +984,14 @@ html.dark body :is(
 
 html.dark body :is(
 	.site-surface--soft,
-	.site-button--secondary,
 	.site-chip,
 	.course-stats,
 	.stat,
-	.search-shell,
-	.course-select,
-	.course-search,
 	.outline-button,
 	.lesson-index,
 	.item-media,
 	.tab,
-	.tab-btn,
-	.profile-field,
-	.field-row,
-	.sheet-panel,
-	.record-card,
-	.record-item
+	.tab-btn
 ) {
 	background-color: var(--color-surface-inset) !important;
 	background-image: none !important;
@@ -1024,7 +1018,7 @@ html.dark body :is(
 	.send-btn:hover,
 	.button:not(.secondary):hover
 ) {
-	background: #287eb8 !important;
+	background: #195987 !important;
 	color: var(--color-button-primary-text) !important;
 }
 
@@ -1049,7 +1043,6 @@ html.dark body :is(
 	.profile-card h3,
 	.wheel-fallback h2
 ) {
-	background-color: inherit !important;
 	color: var(--color-ink-strong) !important;
 }
 
@@ -1065,7 +1058,6 @@ html.dark body :is(
 	.profile-card small,
 	.wheel-fallback p
 ) {
-	background-color: inherit !important;
 	color: var(--color-ink-soft) !important;
 }
 
@@ -1091,7 +1083,6 @@ html.dark body :is(
 }
 
 html.dark body .course-explorer :is(.stat dt, .reader-link-heading, .outline-button, .outline-button span, .outline-button strong, .outline-button small) {
-	background-color: inherit !important;
 	color: var(--course-text) !important;
 }
 
@@ -1186,7 +1177,6 @@ html.dark body .course-explorer .lesson-index.is-supplemental {
 }
 
 html.dark body .course-explorer :is(.resource-link, .resource-link-label, .resource-link-host) {
-	background-color: inherit !important;
 	color: inherit !important;
 }
 

@@ -263,7 +263,7 @@ meta:
 	flex: 1;
 	min-width: 0;
 }
-.report-inbox :is(select, input, button:not(.report-summary)) {
+.report-inbox button:not(.report-summary) {
 	font: inherit;
 	color: inherit;
 	padding: 0.5rem 0.7rem;

@@ -676,8 +676,8 @@ onBeforeUnmount(() => {
 .code-review-tools {
 	margin-top: 1rem;
 	border-radius: 18px;
-	background: rgba(248, 250, 252, 0.8);
-	box-shadow: inset 0 0 0 1px rgba(203, 213, 225, 0.7);
+	background: var(--color-surface);
+	box-shadow: inset 0 0 0 1px var(--color-border);
 }
 
 :deep(.tools-summary) {
@@ -866,7 +866,7 @@ onBeforeUnmount(() => {
 }
 
 .error-copy {
-	color: #b42318;
+	color: var(--color-error-text);
 }
 
 .success-copy {

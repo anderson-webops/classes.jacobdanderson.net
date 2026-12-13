@@ -98,6 +98,63 @@ context("Compact content-first workspaces", () => {
 		cy.contains("Course workspace").should("not.exist");
 		cy.screenshot("people-compact", { capture: "viewport" });
 	});
+	for (const theme of ["dark", "light"]) {
+		it(`keeps embedded note forms on the page surface in ${theme} mode`, () => {
+			cy.intercept("GET", "**/api/users/*/schedule", {
+				body: { scheduledSessions: [] }
+			});
+			cy.intercept("GET", "**/api/users/*/session-notes/recent", {
+				body: { sessionNotes: [] }
+			});
+			cy.visit("/admin/people", {
+				onBeforeLoad(window) {
+					window.localStorage.setItem("vueuse-color-scheme", theme);
+				}
+			});
+			cy.get("html").should("have.css", "color-scheme", theme);
+			cy.get(".learner-selector select").select("synthetic-student");
+			const tabs = ".learner-toolbar label";
+			cy.contains(tabs, "Sessions & notes").click();
+			cy.contains("button", "Save a note without email").click();
+			const markdown = "#note-markdown-synthetic-student";
+			cy.get(markdown).should("be.visible").type("Draft");
+			cy.get(".session-tools.is-embedded, .tool-panel, .tool-form label")
+				.filter(":visible")
+				.each(element => {
+					expect(element.css("background-color")).to.equal(
+						"rgba(0, 0, 0, 0)"
+					);
+					expect(element.css("box-shadow")).to.equal("none");
+				});
+			cy.get(".learner-selector select").then(reference => {
+				cy.get(
+					".tool-form :is(select, input[type=date], input[type=text], textarea)"
+				)
+					.filter(":visible")
+					.should("have.length", 4)
+					.each(field => {
+						for (const property of [
+							"background-color",
+							"border-top-color",
+							"color"
+						]) {
+							expect(field.css(property)).to.equal(
+								reference.css(property)
+							);
+						}
+						if (!field.is("textarea")) {
+							expect(field.outerHeight()).to.equal(
+								reference.outerHeight()
+							);
+						}
+					});
+			});
+			cy.contains(tabs, "Courses").click();
+			cy.get(".session-tools").should("not.be.visible");
+			cy.contains(tabs, "Sessions & notes").click();
+			cy.get(markdown).should("have.value", "Draft");
+		});
+	}
 	it("sends a complete unlinked note directly while every write is intercepted", () => {
 		const studentId = "a".repeat(24);
 		const noteId = "c".repeat(24);

@@ -145,7 +145,7 @@ watch(
 }
 
 .course-resource-error {
-	color: var(--color-danger-text, #991b1b);
+	color: var(--color-error-text);
 }
 
 @media (max-width: 720px) {

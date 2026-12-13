@@ -3213,28 +3213,7 @@ function writeStoredValue(key: string, value: string) {
 .course-select,
 .course-search {
 	width: 100%;
-	min-height: 3.8rem;
-	border-radius: 14px;
-	border: 1px solid var(--course-border-strong);
-	background: var(--course-panel);
-	color: var(--course-text);
-	font-size: 1rem;
 	line-height: 1.35;
-	padding: 0.9rem 1rem;
-	box-shadow: 0 12px 24px -22px rgba(15, 23, 42, 0.16);
-}
-
-.course-select {
-	appearance: none;
-	padding-right: 3rem;
-	background-image:
-		linear-gradient(45deg, transparent 50%, #64748b 50%),
-		linear-gradient(135deg, #64748b 50%, transparent 50%);
-	background-position:
-		calc(100% - 1.4rem) calc(50% - 0.15rem),
-		calc(100% - 1rem) calc(50% - 0.15rem);
-	background-size: 0.45rem 0.45rem;
-	background-repeat: no-repeat;
 }
 
 .search-shell {
@@ -4176,17 +4155,6 @@ button.resource-link {
 	text-transform: none;
 	letter-spacing: 0;
 }
-.course-select,
-.course-search {
-	min-height: 2.75rem;
-	padding: 0.5rem 0.75rem;
-	border-radius: 8px;
-	font-size: 0.9rem;
-	box-shadow: none;
-}
-.course-select {
-	padding-right: 2.5rem;
-}
 .staff-context-status {
 	justify-content: flex-start;
 	flex-direction: row;
@@ -4429,12 +4397,6 @@ button.resource-link {
 	justify-self: end;
 	width: min(100%, 26rem);
 }
-.course-select,
-.course-search {
-	min-height: 2.65rem;
-	padding: 0.4rem 0.65rem;
-	border-radius: 6px;
-}
 @media (max-width: 640px) {
 	.course-toolbar,
 	.course-toolbar.has-learner {
@@ -4444,11 +4406,6 @@ button.resource-link {
 		grid-column: 1;
 		grid-row: auto;
 	}
-}
-.course-toolbar select.course-select {
-	appearance: auto;
-	background-image: none;
-	padding-inline-end: 0.6rem;
 }
 .progress-toggle.is-module {
 	flex-wrap: wrap;
