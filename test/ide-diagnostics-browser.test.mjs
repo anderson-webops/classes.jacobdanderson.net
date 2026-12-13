@@ -351,7 +351,19 @@ test(
 			await admin.goto(`${origin}/admin/ide-reports`, {
 				waitUntil: "networkidle2"
 			});
-			await admin.waitForSelector(".report-inbox article");
+			const summary = ".report-inbox article .report-summary";
+			await admin.waitForSelector(summary, { visible: true });
+			assert.equal(await admin.$(".report-description"), null);
+			assert.equal(
+				await admin.$eval(summary, element => element.getAttribute("aria-expanded")),
+				"false"
+			);
+			const heading = await admin.$eval(summary, element => element.textContent);
+			assert.match(heading, /Likely programming error/);
+			assert.match(heading, /NameError/);
+			assert.doesNotMatch(heading, /<img|REPORT_XSS/);
+			await admin.click(summary);
+			await admin.waitForSelector(".report-description", { visible: true });
 			assert.ok(
 				await admin.$eval(".report-description", element =>
 					element.textContent.includes("<img")
@@ -362,6 +374,8 @@ test(
 				undefined
 			);
 			assert.equal(await admin.$(".report-description img"), null);
+			await admin.click(summary);
+			await admin.waitForSelector(".report-description", { hidden: true });
 			await admin.close();
 		} finally {
 			await browser?.close();
