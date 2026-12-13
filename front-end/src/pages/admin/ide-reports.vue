@@ -112,10 +112,20 @@ onMounted(() => load());
 								: report.referenceID
 					"
 				>
-					<strong>{{
-						report.diagnostics.errorType ||
-						ideCategoryLabels[report.diagnostics.category]
-					}}</strong>
+					<span class="report-topic"
+						><strong>{{
+							ideCategoryLabels[report.diagnostics.category]
+						}}</strong
+						><small
+							v-if="
+								report.diagnostics.errorType &&
+								!['None', 'UnknownError'].includes(
+									report.diagnostics.errorType
+								)
+							"
+							>{{ report.diagnostics.errorType }}</small
+						></span
+					>
 					<span>{{ report.diagnostics.mode }}</span>
 					<time :datetime="report.createdAt">{{
 						new Date(report.createdAt).toLocaleString()
@@ -199,7 +209,7 @@ meta:
 }
 .report-summary {
 	display: grid;
-	grid-template-columns: minmax(0, 1fr) 16% 25% 13% 1rem;
+	grid-template-columns: minmax(0, 1fr) 16% 25% minmax(5rem, 13%) 1rem;
 	align-items: center;
 	gap: 0.65rem;
 	width: 100%;
@@ -215,6 +225,12 @@ meta:
 .report-summary:hover strong {
 	color: var(--color-accent);
 }
+.report-topic {
+	display: grid;
+	gap: 0.15rem;
+	overflow-wrap: anywhere;
+}
+.report-topic small,
 .report-summary time,
 .report-detail p {
 	color: var(--color-ink-soft);

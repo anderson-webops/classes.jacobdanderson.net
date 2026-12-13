@@ -1,12 +1,14 @@
 <script lang="ts" setup>
 import type { AdminRecipient } from "@/modules/adminRecipients";
+import { useEventListener } from "@vueuse/core";
 import DOMPurify from "dompurify";
 import { marked } from "marked";
 import { computed, inject, nextTick, onMounted, ref, watch } from "vue";
-import { routeLocationKey } from "vue-router";
+import { onBeforeRouteLeave, routeLocationKey } from "vue-router";
 import { api } from "@/api";
 import AdminWorkspaceShell from "@/components/AdminWorkspaceShell.vue";
 import SessionNoteGenerate from "@/components/SessionNoteGenerate.vue";
+import StaffConfirmation from "@/components/StaffConfirmation.vue";
 import { fetchAdminRecipients } from "@/modules/adminRecipients";
 import { retainNoteSendIntent } from "@/modules/sessionNoteSendIntent";
 
@@ -83,6 +85,33 @@ const draftSignature = computed(() =>
 	])
 );
 let trackedDraftSignature = "";
+const leaveConfirmation = ref<InstanceType<typeof StaffConfirmation>>();
+const hasDraft = computed(() =>
+	Boolean(
+		md.value.trim() ||
+		subjectDate.value ||
+		subject.value.trim() ||
+		pendingNoteSend ||
+		(noteOperation.value && !isConfirmedSend(noteOperation.value))
+	)
+);
+onBeforeRouteLeave(async () => {
+	if (busy.value || draftGenerating.value) return false;
+	if (!hasDraft.value) return true;
+	return (
+		(await leaveConfirmation.value?.ask(
+			"Leave this note?",
+			"Leaving discards the draft and any send reference. Keep editing to save without email or check a send.",
+			"Discard and leave"
+		)) ?? false
+	);
+});
+useEventListener("beforeunload", event => {
+	if (busy.value || draftGenerating.value || hasDraft.value) {
+		event.preventDefault();
+		event.returnValue = true;
+	}
+});
 
 function clearComposer() {
 	md.value = "";
@@ -107,12 +136,7 @@ function requestNoteStudent(studentId: string) {
 	}
 	requestedStudentInvalid.value = false;
 	if (studentId === noteStudentId.value) return;
-	if (
-		noteStudentId.value &&
-		(md.value.trim() ||
-			pendingNoteSend ||
-			(noteOperation.value && !isConfirmedSend(noteOperation.value)))
-	) {
+	if (noteStudentId.value && hasDraft.value) {
 		pendingStudentId.value = studentId;
 		return;
 	}
@@ -237,6 +261,12 @@ const ccEmails = computed(() =>
 );
 
 const hasSelectedRecipient = computed(() => !!selectedStudent.value);
+const duplicateRecipient = computed(() => {
+	const student = selectedStudent.value;
+	return student && recipientLabel(student) !== student.name
+		? recipientLabel(student)
+		: "";
+});
 const recentNotesHeading = computed(() =>
 	selectedStudent.value
 		? `Recent session notes for ${selectedStudent.value.name}`
@@ -268,12 +298,13 @@ watch(
 
 watch(
 	subjectDate,
-	value => {
-		if (!value) {
-			subject.value = "";
-			return;
+	(value, previous) => {
+		if (
+			!subject.value.trim() ||
+			subject.value === formatSessionSubject(previous)
+		) {
+			subject.value = formatSessionSubject(value);
 		}
-		subject.value = formatSessionSubject(value);
 	},
 	{ flush: "sync" }
 );
@@ -435,12 +466,15 @@ async function loadRecentSessionNotes() {
 	}
 }
 
-watch([to, subject, md, noteStudentId, pendingStudentId], () => {
+const invalidField = ref("");
+watch([to, subject, subjectDate, md, noteStudentId, pendingStudentId], () => {
 	sendValidation.value = "";
+	invalidField.value = "";
 });
 
 async function showNoteValidation(message: string, fieldId: string) {
 	sendValidation.value = message;
+	invalidField.value = fieldId;
 	if (fieldId === "markdown-input") previewOpen.value = false;
 	await nextTick();
 	document.getElementById(fieldId)?.focus();
@@ -477,8 +511,8 @@ async function submitNote(action: "save" | "send") {
 	const sessionDateIso = parseDateIso(subjectDate.value);
 	if (!sessionDateIso) {
 		return showNoteValidation(
-			`Choose the note's subject date before ${actionLabel}.`,
-			"pick-subject-date"
+			`Choose a class date before ${actionLabel}.`,
+			"subject-date-input"
 		);
 	}
 	if (action === "send" && !subject.value.trim()) {
@@ -602,6 +636,7 @@ function parseDateIso(value: string): string | null {
 
 <template>
 	<AdminWorkspaceShell title="Session notes">
+		<StaffConfirmation ref="leaveConfirmation" />
 		<section class="wrap">
 			<div class="mail-card">
 				<div class="field-grid">
@@ -706,9 +741,27 @@ function parseDateIso(value: string): string | null {
 						<input
 							id="subject-date-input"
 							v-model="subjectDate"
+							:aria-invalid="
+								invalidField === 'subject-date-input'
+							"
+							:aria-describedby="
+								invalidField === 'subject-date-input'
+									? 'send-validation'
+									: undefined
+							"
 							type="date"
 							:disabled="busy"
 						/>
+						<p
+							v-if="
+								invalidField === 'subject-date-input' &&
+								sendValidation
+							"
+							id="send-validation"
+							role="alert"
+						>
+							{{ sendValidation }}
+						</p>
 					</div>
 					<div class="field subject-group">
 						<label for="subject-input">Subject</label>
@@ -811,7 +864,14 @@ function parseDateIso(value: string): string | null {
 						Sending status is unavailable. Check the result before
 						submitting again.
 					</p>
-					<p v-if="sendValidation" id="send-validation" role="alert">
+					<p
+						v-if="
+							sendValidation &&
+							invalidField !== 'subject-date-input'
+						"
+						id="send-validation"
+						role="alert"
+					>
 						{{ sendValidation }}
 					</p>
 					<button
@@ -827,6 +887,9 @@ function parseDateIso(value: string): string | null {
 					>
 						Check send status
 					</button>
+					<strong v-if="duplicateRecipient">{{
+						duplicateRecipient
+					}}</strong>
 					<div class="mail-card__actions">
 						<button
 							type="button"
@@ -879,7 +942,13 @@ function parseDateIso(value: string): string | null {
 					aria-controls="recent-notes"
 					@click="historyOpen = !historyOpen"
 				>
-					{{ historyOpen ? "Hide notes" : recentNotesHeading }}
+					{{
+						historyOpen
+							? "Hide notes"
+							: recentNotesError
+								? "Recent notes unavailable"
+								: recentNotesHeading
+					}}
 				</button>
 				<div id="recent-notes" :class="{ 'is-open': historyOpen }">
 					<p v-if="recentNotesLoading" class="history-card__empty">
@@ -1150,6 +1219,7 @@ button:disabled {
 }
 @media (max-width: 35rem) {
 	.field-grid {
+		grid-template-columns: minmax(0, 1fr);
 		gap: 0.5rem;
 	}
 	input,
@@ -1159,21 +1229,6 @@ button:disabled {
 	}
 	.recipient-preview {
 		font-size: 0.875rem;
-	}
-	.field:first-child {
-		display: contents;
-	}
-	.field:first-child > :not(label, .recipient-row) {
-		grid-column: 1/-1;
-	}
-	.field:nth-child(2) {
-		grid-column: 2;
-		grid-row: 1/3;
-		align-self: start;
-	}
-	.recipient-row {
-		grid-row: 2;
-		grid-column: 1;
 	}
 	.mail-card__actions {
 		width: 100%;

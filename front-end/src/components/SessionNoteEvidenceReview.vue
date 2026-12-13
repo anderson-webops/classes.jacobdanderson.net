@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
 import { api } from "@/api";
+import WorkspaceDisclosure from "@/components/WorkspaceDisclosure.vue";
 
 import { retainEvidenceActionKey } from "@/modules/sessionNoteSendIntent";
 
@@ -10,6 +11,23 @@ interface Operation {
 	evidenceStatus: string;
 	statusReason: string;
 	archivalStatus: string;
+}
+function stateLabel(code: string) {
+	const labels: Record<string, string> = {
+		smtp_accepted: "Accepted by SMTP",
+		smtp_rejected: "Rejected by SMTP",
+		send_failed: "Send failed",
+		delivery_unconfirmed: "Send outcome unknown",
+		review_required: "Check the Sent copy",
+		not_applicable: "Not required",
+		queued: "Send queued",
+		preparing: "Preparing to send",
+		dispatch_identity_changed: "Recipient changed",
+		confirmed_not_accepted: "Nonacceptance confirmed",
+		smtp_nonacceptance: "SMTP did not accept the message",
+		tracking_reconciliation_required: "Verify mail evidence"
+	};
+	return labels[code] ?? (code || "Unknown").replaceAll("_", " ");
 }
 const operations = ref<Operation[]>([]);
 const sendingPaused = ref<boolean | null>(null);
@@ -268,12 +286,15 @@ async function registerEvidence() {
 						v-for="operation in operations"
 						:key="operation.operationId"
 					>
-						<strong>{{ operation.evidenceStatus }}</strong> ·
-						{{ operation.statusReason }} · archive
-						{{ operation.archivalStatus }}
+						<strong>{{
+							operation.archivalStatus === "review_required"
+								? "Check the Sent copy"
+								: "Verify the send outcome"
+						}}</strong>
 						<small
-							>Operation {{ operation.operationId }} · note
-							{{ operation.noteId }}</small
+							>{{ stateLabel(operation.evidenceStatus) }} · …{{
+								operation.operationId.slice(-8)
+							}}</small
 						>
 						<div class="review-actions">
 							<button
@@ -304,8 +325,15 @@ async function registerEvidence() {
 						</div>
 					</li>
 					<li v-for="note in unlinked" :key="note.noteId">
-						Unlinked note {{ note.noteId }} · student
-						{{ note.studentId || "unverified" }}
+						<strong>Match note to a class</strong
+						><small
+							>Note …{{ note.noteId.slice(-8) }} ·
+							{{
+								note.studentId
+									? `Student …${note.studentId.slice(-6)}`
+									: "Student unverified"
+							}}</small
+						>
 						<button
 							type="button"
 							@click="
@@ -321,9 +349,25 @@ async function registerEvidence() {
 						</button>
 					</li>
 					<li v-for="item in writers" :key="item.writerId">
-						Writer {{ item.writerId }} · student
-						{{ item.studentId }} · since {{ item.startedAt }}
-						<strong v-if="item.active">Active</strong>
+						<strong
+							>Check writer …{{ item.writerId.slice(-8) }}</strong
+						>
+						<small
+							>Since
+							{{
+								new Date(item.startedAt).toLocaleString()
+							}}</small
+						>
+						<WorkspaceDisclosure
+							v-if="item.active"
+							label="Active writer references"
+							><small
+								>Writer <code>{{ item.writerId }}</code></small
+							><small
+								>Student
+								<code>{{ item.studentId }}</code></small
+							></WorkspaceDisclosure
+						>
 						<button
 							v-else
 							type="button"
@@ -340,10 +384,17 @@ async function registerEvidence() {
 						</button>
 					</li>
 					<li v-for="item in external" :key="item.recordId">
-						Outside evidence · {{ item.evidenceStatus
-						}}<small
-							>{{ item.recordId }} · student
-							{{ item.studentId }}</small
+						<WorkspaceDisclosure
+							:label="`Outside evidence · ${stateLabel(
+								item.evidenceStatus
+							)} · …${item.recordId.slice(-8)}`"
+						>
+							<small
+								>Record <code>{{ item.recordId }}</code></small
+							><small
+								>Student
+								<code>{{ item.studentId }}</code></small
+							></WorkspaceDisclosure
 						>
 					</li>
 				</ul>
@@ -392,8 +443,19 @@ async function registerEvidence() {
 					}}
 				</h3>
 				<p>
-					{{ current.evidenceStatus }} · archive
-					{{ current.archivalStatus }} · note {{ current.noteId }}
+					{{ stateLabel(current.evidenceStatus)
+					}}<span
+						v-if="current.statusReason !== current.evidenceStatus"
+					>
+						· {{ stateLabel(current.statusReason) }}</span
+					>
+					<small
+						>Archive:
+						{{ stateLabel(current.archivalStatus) }}</small
+					>
+					<small
+						>Note ID: <code>{{ current.noteId }}</code></small
+					>
 				</p>
 				<label
 					>Operation ID
@@ -562,6 +624,10 @@ ul {
 li {
 	border-bottom: 1px solid var(--color-border);
 	padding: 0.75rem 0;
+}
+code,
+input[readonly] {
+	user-select: all;
 }
 small {
 	display: block;

@@ -6,12 +6,20 @@ import { useAppStore } from "@/stores/app";
 
 type Role = "admin" | "tutor" | "user";
 
-const props = defineProps<{ entityId: string; role: Role; email: string }>();
+const props = defineProps<{
+	entityId: string;
+	role: Role;
+	email: string;
+	disabled?: boolean;
+}>();
 const emit = defineEmits<{ busy: [busy: boolean] }>();
 const editing = defineModel<false | "email" | "password">("editing", {
 	default: false
 });
 const app = useAppStore();
+const emailButton = ref<HTMLButtonElement>();
+const passwordButton = ref<HTMLButtonElement>();
+const emailInput = ref<HTMLInputElement>();
 const email = ref(props.email);
 const emailStatus = ref("");
 const emailError = ref("");
@@ -25,6 +33,23 @@ const confirmPassword = ref("");
 const currentPasswordInput = ref<HTMLInputElement | null>(null);
 const newPasswordInput = ref<HTMLInputElement | null>(null);
 const confirmPasswordInput = ref<HTMLInputElement | null>(null);
+watch(
+	editing,
+	(field, previous) => {
+		if (field) {
+			(field === "email"
+				? emailInput
+				: currentPasswordInput
+			).value?.focus();
+		} else if (previous) {
+			(previous === "email"
+				? emailButton
+				: passwordButton
+			).value?.focus();
+		}
+	},
+	{ flush: "post" }
+);
 const passwordStatus = ref("");
 const passwordError = ref("");
 const isPasswordSubmitting = ref(false);
@@ -194,14 +219,16 @@ async function signOutAllSessions() {
 
 <template>
 	<section class="security-card">
-		<dl v-if="!editing" class="security-values">
+		<dl v-if="editing !== 'email'" class="security-values">
 			<div>
 				<dt>Email</dt>
 				<dd>{{ props.email }}</dd>
 				<dd>
 					<button
+						ref="emailButton"
 						type="button"
 						class="btn-secondary btn"
+						:disabled="disabled || !!editing"
 						aria-label="Edit email"
 						@click="editing = 'email'"
 					>
@@ -209,30 +236,7 @@ async function signOutAllSessions() {
 					</button>
 				</dd>
 			</div>
-			<div>
-				<dt>Password</dt>
-				<dd aria-label="Password is set">••••••••</dd>
-				<dd>
-					<button
-						type="button"
-						class="btn-secondary btn"
-						aria-label="Edit password"
-						@click="editing = 'password'"
-					>
-						Edit
-					</button>
-				</dd>
-			</div>
 		</dl>
-		<button
-			v-if="editing"
-			class="btn-secondary cancel-security btn"
-			:disabled="isPasswordSubmitting || emailSubmitting"
-			type="button"
-			@click="editing = false"
-		>
-			Cancel
-		</button>
 		<form
 			v-if="editing === 'email'"
 			class="security-section email-form"
@@ -243,6 +247,7 @@ async function signOutAllSessions() {
 				<label :for="`${idPrefix}-email`">Email</label>
 				<input
 					:id="`${idPrefix}-email`"
+					ref="emailInput"
 					v-model="email"
 					name="account-email"
 					type="email"
@@ -261,13 +266,22 @@ async function signOutAllSessions() {
 					:disabled="emailSubmitting"
 				/>
 			</div>
-			<button
-				class="btn-secondary btn"
-				type="submit"
-				:disabled="emailSubmitting"
-			>
-				Send verification
-			</button>
+			<div class="security-actions">
+				<button
+					class="btn-secondary btn"
+					type="submit"
+					:disabled="emailSubmitting"
+				>
+					Send verification</button
+				><button
+					class="btn-secondary cancel-security btn"
+					:disabled="isPasswordSubmitting || emailSubmitting"
+					type="button"
+					@click="editing = false"
+				>
+					Cancel
+				</button>
+			</div>
 			<p v-if="emailError" class="error" role="alert">
 				{{ emailError }}
 			</p>
@@ -276,6 +290,24 @@ async function signOutAllSessions() {
 			{{ emailStatus }}
 		</p>
 
+		<dl v-if="editing !== 'password'" class="security-values">
+			<div>
+				<dt>Password</dt>
+				<dd aria-label="Password is set">••••••••</dd>
+				<dd>
+					<button
+						ref="passwordButton"
+						type="button"
+						class="btn-secondary btn"
+						:disabled="disabled || !!editing"
+						aria-label="Edit password"
+						@click="editing = 'password'"
+					>
+						Edit
+					</button>
+				</dd>
+			</div>
+		</dl>
 		<section v-if="editing === 'password'" class="security-section">
 			<h3>Change password</h3>
 			<form
@@ -329,13 +361,25 @@ async function signOutAllSessions() {
 						type="password"
 					/>
 				</div>
-				<button
-					class="btn-primary btn"
-					:disabled="isPasswordSubmitting"
-					type="submit"
-				>
-					{{ isPasswordSubmitting ? "Updating…" : "Update password" }}
-				</button>
+				<div class="security-actions">
+					<button
+						class="btn-primary btn"
+						:disabled="isPasswordSubmitting"
+						type="submit"
+					>
+						{{
+							isPasswordSubmitting
+								? "Updating…"
+								: "Update password"
+						}}</button><button
+						class="btn-secondary cancel-security btn"
+						:disabled="isPasswordSubmitting || emailSubmitting"
+						type="button"
+						@click="editing = false"
+					>
+						Cancel
+					</button>
+				</div>
 				<p v-if="passwordError" class="error" role="alert">
 					{{ passwordError }}
 				</p>
@@ -367,7 +411,9 @@ async function signOutAllSessions() {
 			<p v-if="sessionError" class="status error" role="alert">
 				{{ sessionError }}
 			</p>
-			<slot name="advanced" />
+			<div v-if="$slots.advanced" class="account-danger">
+				<slot name="advanced" />
+			</div>
 		</WorkspaceDisclosure>
 	</section>
 </template>
@@ -386,8 +432,15 @@ async function signOutAllSessions() {
 	font-size: 1rem;
 	margin: 0 0 0.85rem;
 }
-.cancel-security {
-	justify-self: end;
+.security-actions {
+	display: flex;
+	gap: 0.5rem;
+	flex-wrap: wrap;
+}
+.account-danger:not(:empty) {
+	margin-top: 2rem;
+	border-top: 1px solid var(--color-border);
+	padding-top: 1.5rem;
 }
 .security-values {
 	margin: 0;

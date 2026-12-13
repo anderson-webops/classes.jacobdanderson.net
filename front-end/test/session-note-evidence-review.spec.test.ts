@@ -35,8 +35,9 @@ describe("administrator archival review", () => {
 	it("shows archival uncertainty separately from SMTP acceptance", async () => {
 		const wrapper = mount(SessionNoteEvidenceReview);
 		await flushPromises();
-		expect(wrapper.text()).toContain("smtp_accepted");
-		expect(wrapper.text()).toContain("archive review_required");
+		expect(wrapper.text()).toContain("Accepted by SMTP");
+		expect(wrapper.text()).not.toContain(operationId);
+		expect(wrapper.text()).toContain("Check the Sent copy");
 		expect(wrapper.find("form").exists()).toBe(false);
 		await wrapper.get("li button").trigger("click");
 		expect(wrapper.text()).toContain("Pause sending and recovery");
@@ -44,6 +45,12 @@ describe("administrator archival review", () => {
 		expect(wrapper.find('option[value="retry_nonaccepted"]').exists()).toBe(
 			false
 		);
+		await wrapper
+			.findAll("button")
+			.find(button => button.text() === "Back to cases")!
+			.trigger("click");
+		expect(mocks.post).not.toHaveBeenCalled();
+		expect(wrapper.find("form").exists()).toBe(false);
 		wrapper.unmount();
 	});
 	it("shows the operator gate for paused queued work without sending", async () => {

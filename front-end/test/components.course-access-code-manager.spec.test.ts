@@ -47,6 +47,10 @@ describe("courseAccessCodeManager.vue", () => {
 		await flushPromises();
 
 		await wrapper.get(".manager-heading button").trigger("click");
+		await wrapper.get("form").trigger("submit.prevent");
+		expect(moduleMocks.create).not.toHaveBeenCalled();
+		await wrapper.get(".catalog input").setValue("python");
+		await wrapper.get(".catalog button").trigger("click");
 		await wrapper.get("input").setValue("Period 2");
 		await wrapper.get("form").trigger("submit.prevent");
 		await flushPromises();
@@ -60,6 +64,33 @@ describe("courseAccessCodeManager.vue", () => {
 		expect(wrapper.text()).toContain("Code ending in ABCD");
 	});
 
+	it("keeps an unfinished code separate from recovery", async () => {
+		moduleMocks.fetch.mockResolvedValue([existingCode]);
+		const wrapper = mount(CourseAccessCodeManager, {
+			props: {
+				courses: [{ id: "python-level-1", name: "Python Level 1" }]
+			}
+		});
+		await flushPromises();
+		const toggle = wrapper.get(".manager-heading button");
+		await toggle.trigger("click");
+		await wrapper.get(".catalog button").trigger("click");
+		await wrapper.get(".code-creation-form input").setValue("Period 2");
+		await wrapper
+			.findAll("button")
+			.find(button => button.text() === "Recover workspace")!
+			.trigger("click");
+		expect(wrapper.find(".course-picker").exists()).toBe(false);
+		expect(wrapper.get(".recovery").text()).toContain("Python Level 1");
+		await toggle.trigger("click");
+		expect(wrapper.find(".recovery").exists()).toBe(false);
+		expect(
+			wrapper.get<HTMLInputElement>(".code-creation-form input").element
+				.value
+		).toBe("Period 2");
+		expect(moduleMocks.create).not.toHaveBeenCalled();
+		wrapper.unmount();
+	});
 	it("lets staff disable an active code and explains the project effect", async () => {
 		moduleMocks.fetch.mockResolvedValue([existingCode]);
 		moduleMocks.update.mockResolvedValue({

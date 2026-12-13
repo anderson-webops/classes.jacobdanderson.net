@@ -53,7 +53,7 @@ async function setAccess(value: boolean) {
 			</button>
 		</div>
 		<fieldset v-if="available" :disabled="saving || loading">
-			<legend>Allow tutors to generate drafts</legend>
+			<legend>Allow all tutors to generate drafts</legend>
 			<label
 				><input
 					v-model="chosenAccess"

@@ -21,6 +21,7 @@ const sectionKinds: Record<string, LessonContentSection["kind"]> = {
 	concepts: "learn",
 	"key concepts": "learn",
 	"key blocks": "learn",
+	"block guide": "learn",
 	vocabulary: "learn",
 	background: "learn",
 	overview: "learn",

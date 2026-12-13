@@ -120,11 +120,6 @@ onBeforeUnmount(() => {
 	cancel();
 });
 
-const chosenClass = computed(() =>
-	candidates.value.find(
-		candidate => candidate.selectionToken === selectionToken.value
-	)
-);
 function classLabel(candidate: Candidate) {
 	return `${new Intl.DateTimeFormat("en-US", {
 		dateStyle: "medium",
@@ -271,18 +266,6 @@ function replaceDraft() {
 
 <template>
 	<div class="note-generation">
-		<div class="note-generation__header">
-			<label :for="editorId">Markdown</label>
-			<button
-				v-if="available"
-				type="button"
-				:disabled="!canGenerate"
-				title="Create an editable draft using the Zoom transcript and AI"
-				@click="generate"
-			>
-				{{ busy ? "Generating…" : "Generate" }}
-			</button>
-		</div>
 		<div v-if="loadError" class="note-generation__choice" role="alert">
 			<span>{{ loadError }}</span>
 			<button
@@ -316,9 +299,6 @@ function replaceDraft() {
 						{{ classLabel(candidate) }}
 					</option>
 				</select>
-				<small v-if="chosenClass" class="selected-class">{{
-					classLabel(chosenClass)
-				}}</small>
 			</label>
 			<label class="note-generation__confirmation">
 				<input
@@ -342,6 +322,18 @@ function replaceDraft() {
 				:disabled="busy"
 			/>
 		</label>
+		<div class="note-generation__header">
+			<label :for="editorId">Markdown</label>
+			<button
+				v-if="available"
+				type="button"
+				:disabled="!canGenerate"
+				title="Create an editable draft using the Zoom transcript and AI"
+				@click="generate"
+			>
+				{{ busy ? "Generating…" : "Generate" }}
+			</button>
+		</div>
 		<p v-if="available && error" role="alert">{{ error }}</p>
 		<div
 			v-if="available && diagnostic"
@@ -400,9 +392,6 @@ function replaceDraft() {
 	opacity: 0.45;
 	cursor: not-allowed;
 }
-.selected-class {
-	display: none;
-}
 .note-generation__choice,
 .note-generation__choice label,
 .note-generation__choice select {
@@ -418,9 +407,6 @@ function replaceDraft() {
 	}
 	.note-generation__choice select {
 		width: 100%;
-	}
-	.selected-class {
-		display: block;
 	}
 }
 .note-generation__choice {

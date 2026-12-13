@@ -13,6 +13,7 @@ const entity = {
 };
 function mountSettings(role: "admin" | "tutor" | "user" = "user") {
 	return mount(SelfAccountSettings, {
+		attachTo: document.body,
 		props: { entity, role },
 		global: { stubs: { SessionNoteDraftSettings: true } }
 	});
@@ -35,25 +36,38 @@ describe("selfAccountSettings", () => {
 					.get(".advanced-settings > button")
 					.attributes("aria-expanded")
 			).toBe("false");
-			await wrapper.get(".profile-heading button").trigger("click");
+			await wrapper.get('[aria-label="Edit name"]').trigger("click");
+			expect(document.activeElement).toBe(
+				wrapper.get('[name="profile-name"]').element
+			);
+			expect(wrapper.text()).toContain(entity.email);
 			await wrapper.get('[name="profile-name"]').setValue("Not saved");
 			expect(wrapper.find('[name="new-password"]').exists()).toBe(false);
 			expect(wrapper.find(".email-form").exists()).toBe(false);
-			await wrapper.get(".profile-heading button").trigger("click");
+			await wrapper
+				.get('[aria-label="Cancel name change"]')
+				.trigger("click");
 			expect(wrapper.find("input").exists()).toBe(false);
 			expect(wrapper.text()).toContain(entity.name);
 			expect(mocks.put).not.toHaveBeenCalled();
 			expect(mocks.post).not.toHaveBeenCalled();
-			await wrapper.get(".profile-heading button").trigger("click");
+			await wrapper.get('[aria-label="Edit name"]').trigger("click");
 			expect(
 				wrapper.get<HTMLInputElement>('[name="profile-name"]').element
 					.value
 			).toBe(entity.name);
-			await wrapper.get(".profile-heading button").trigger("click");
+			await wrapper
+				.get('[aria-label="Cancel name change"]')
+				.trigger("click");
 			await wrapper.get('[aria-label="Edit password"]').trigger("click");
 			expect(wrapper.find(".email-form").exists()).toBe(false);
 			await wrapper.get('[name="new-password"]').setValue("private-test");
+			expect(wrapper.text()).toContain(entity.email);
 			await wrapper.get(".cancel-security").trigger("click");
+			await flushPromises();
+			expect(document.activeElement).toBe(
+				wrapper.get('[aria-label="Edit password"]').element
+			);
 			await wrapper.get('[aria-label="Edit password"]').trigger("click");
 			expect(
 				wrapper.get<HTMLInputElement>('[name="new-password"]').element
@@ -74,7 +88,7 @@ describe("selfAccountSettings", () => {
 				.spyOn(useAppStore(), refresh)
 				.mockResolvedValue();
 			const wrapper = mountSettings(role);
-			await wrapper.get(".profile-heading button").trigger("click");
+			await wrapper.get('[aria-label="Edit name"]').trigger("click");
 			await wrapper
 				.get('[name="profile-name"]')
 				.setValue(" Updated Name ");
@@ -94,7 +108,7 @@ describe("selfAccountSettings", () => {
 	it("keeps failed changes editable and ignores obsolete name responses", async () => {
 		mocks.put.mockRejectedValueOnce(new Error("offline"));
 		const wrapper = mountSettings();
-		await wrapper.get(".profile-heading button").trigger("click");
+		await wrapper.get('[aria-label="Edit name"]').trigger("click");
 		await wrapper.get('[name="profile-name"]').setValue("Draft Name");
 		await wrapper.get("form").trigger("submit");
 		await flushPromises();

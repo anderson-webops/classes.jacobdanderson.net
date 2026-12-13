@@ -35,7 +35,7 @@ import {
 	isLessonLearningItem,
 	lessonContentSections
 } from "@/modules/courseLessonPresentation";
-import { coursePathwayMaps } from "@/modules/coursePathwayMaps";
+import { groupByPathway } from "@/modules/coursePathwayMaps";
 import { unmatchedCourseProgress } from "@/modules/courseProgressHistory";
 import { visibleCourseModules } from "@/modules/courseVisibility";
 import { cppOptionalStudioProjectKey } from "@/modules/cppOptionalStudioResources";
@@ -351,29 +351,7 @@ const courseGroups = computed(() => {
 		].filter(group => group.courses.length > 0);
 	}
 
-	if (isAllLearnersContext.value) {
-		const remaining = new Map(
-			courseList.value.map(course => [course.id, course])
-		);
-		const groups = coursePathwayMaps.map(pathway => ({
-			key: pathway.id,
-			label: pathway.title,
-			courses: pathway.stages.flatMap(stage =>
-				stage.courseIds.flatMap(id => {
-					const course = remaining.get(id);
-					if (!course) return [];
-					remaining.delete(id);
-					return [course];
-				})
-			)
-		}));
-		groups.push({
-			key: "other",
-			label: "Other courses",
-			courses: [...remaining.values()]
-		});
-		return groups.filter(group => group.courses.length);
-	}
+	if (isAllLearnersContext.value) return groupByPathway(courseList.value);
 
 	return groupCoursesByLearnerStatus(
 		courseList.value,
@@ -2510,18 +2488,15 @@ function writeStoredValue(key: string, value: string) {
 								{{ activeModule.position }}
 							</p>
 							<h3>{{ activeModule.title }}</h3>
-							<span
-								v-if="
-									progressLearnerLabel &&
-									canEditActiveModuleProgress
-								"
-								class="staff-progress-name"
-								>{{ progressLearnerLabel }}</span
-							>
 							<label
 								v-if="canEditActiveModuleProgress"
 								class="progress-toggle is-module"
 							>
+								<span
+									v-if="progressLearnerLabel"
+									class="staff-progress-name"
+									>{{ progressLearnerLabel }}</span
+								>
 								<input
 									:checked="isModuleComplete(activeModule)"
 									type="checkbox"
@@ -4468,6 +4443,21 @@ button.resource-link {
 	.course-toolbar .search-block {
 		grid-column: 1;
 		grid-row: auto;
+	}
+}
+.course-toolbar select.course-select {
+	appearance: auto;
+	background-image: none;
+	padding-inline-end: 0.6rem;
+}
+.progress-toggle.is-module {
+	flex-wrap: wrap;
+}
+@media (max-width: 800px) {
+	.course-toolbar.has-learner .search-block {
+		grid-column: 1;
+		grid-row: auto;
+		width: 100%;
 	}
 }
 </style>

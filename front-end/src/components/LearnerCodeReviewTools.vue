@@ -598,26 +598,6 @@ onBeforeUnmount(() => {
 							/>Visible to learner</label
 						>
 						<button
-							class="btn-secondary btn"
-							:disabled="
-								saving ||
-								!selectedStudentFile ||
-								!canEditSelectedFile
-							"
-							type="button"
-							@click="resetFileFromStudent"
-						>
-							Reset file from student
-						</button>
-						<button
-							class="btn-secondary btn"
-							:disabled="saving || hasUnsavedChanges"
-							type="button"
-							@click="refreshReviewCopyFromStudent"
-						>
-							Refresh copy from student
-						</button>
-						<button
 							class="btn-primary btn"
 							:disabled="saving"
 							type="button"
@@ -627,6 +607,30 @@ onBeforeUnmount(() => {
 							{{ saving ? "Saving..." : "Save review copy" }}
 						</button>
 					</div>
+					<WorkspaceDisclosure label="Restore from student">
+						<div class="restore-actions">
+							<button
+								class="btn-secondary btn"
+								:disabled="
+									saving ||
+									!selectedStudentFile ||
+									!canEditSelectedFile
+								"
+								type="button"
+								@click="resetFileFromStudent"
+							>
+								Restore this file
+							</button>
+							<button
+								class="btn-secondary btn"
+								:disabled="saving || hasUnsavedChanges"
+								type="button"
+								@click="refreshReviewCopyFromStudent"
+							>
+								Restore entire copy
+							</button>
+						</div>
+					</WorkspaceDisclosure>
 				</div>
 				<AccessibleDialog
 					dialog-id="review-project-change"
@@ -730,7 +734,13 @@ onBeforeUnmount(() => {
 	gap: 1rem;
 }
 
-.review-controls,
+.review-controls {
+	display: grid;
+	grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) auto;
+	gap: 0.75rem;
+	align-items: end;
+}
+.restore-actions,
 .action-row {
 	display: flex;
 	flex-wrap: wrap;
@@ -747,11 +757,6 @@ onBeforeUnmount(() => {
 	font-size: 0.82rem;
 	font-weight: 700;
 	color: var(--color-ink);
-}
-
-.review-controls label {
-	min-width: min(100%, 18rem);
-	flex: 1;
 }
 
 .review-controls select,
@@ -787,6 +792,7 @@ onBeforeUnmount(() => {
 }
 
 .project-meta {
+	color: var(--color-ink-soft);
 	display: flex;
 	flex-wrap: wrap;
 	gap: 0.45rem;
@@ -886,8 +892,13 @@ onBeforeUnmount(() => {
 .review-options {
 	min-width: 0;
 }
-.review-controls label {
-	flex: 1 1 16rem;
+@media (max-width: 650px) {
+	.review-controls {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.review-controls .btn {
+		justify-self: start;
+	}
 }
 .project-meta span {
 	padding: 0 0.5rem;

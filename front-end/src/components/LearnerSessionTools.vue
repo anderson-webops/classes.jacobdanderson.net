@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import { createReusableTemplate } from "@vueuse/core";
 import { computed, nextTick, onMounted, ref } from "vue";
 import { api } from "@/api";
 import SessionNoteGenerate from "@/components/SessionNoteGenerate.vue";
@@ -64,6 +65,10 @@ const scheduleForm = ref({
 	timezone,
 	notes: ""
 });
+const [DefineNoteForm, NoteForm] = createReusableTemplate();
+const statusEdit = ref<{ id: string; status: ScheduledSessionStatus } | null>(
+	null
+);
 const editor = ref<"class" | "note" | null>(null);
 const dateEdited = ref(false);
 const statusFeedback = ref({ id: "", message: "" });
@@ -101,29 +106,61 @@ const selectedDay = computed(() => {
 	}
 });
 
-function selectSession(id: string) {
-	noteSessionId.value = id;
-	noteUnlinked.value = false;
-	if (selectedDay.value && !dateEdited.value)
-		noteForm.value.sessionDate = selectedDay.value;
+const inlineNote = computed(
+	() => editor.value === "note" && !!noteSessionId.value
+);
+function classLabel(id: string, unlinked: boolean) {
+	const session = scheduledSessions.value.find(item => item._id === id);
+	return session
+		? `${formatDateTime(session.startAt, session.timezone)} · ${id.slice(-6)}`
+		: unlinked
+			? "Unlinked"
+			: "No class selected";
 }
 
-async function startNote(id: string) {
+async function startNote(id: string, unlinked = false) {
 	if (
-		noteSessionId.value !== id &&
+		saving.value ||
+		draftGenerating.value ||
+		(id && !scheduledSessions.value.some(item => item._id === id))
+	) {
+		return;
+	}
+	if (
+		(noteSessionId.value !== id || noteUnlinked.value !== unlinked) &&
 		(noteForm.value.markdown.trim() || noteForm.value.subject.trim()) &&
 		!(await confirmation.value?.ask(
 			"Move this draft?",
-			"The note will be linked to the selected class.",
+			`${props.userName}: ${classLabel(noteSessionId.value, noteUnlinked.value)} → ${classLabel(id, unlinked)}`,
 			"Move draft"
 		))
 	) {
 		return;
 	}
-	selectSession(id);
+	noteSessionId.value = id;
+	noteUnlinked.value = unlinked;
+	if (selectedDay.value && !dateEdited.value)
+		noteForm.value.sessionDate = selectedDay.value;
 	editor.value = "note";
 	await nextTick();
-	document.getElementById(`note-session-${props.userId}`)?.focus();
+	const field = document.getElementById(`note-session-${props.userId}`);
+	const focusTarget = unlinked
+		? document.getElementById(`unlink-${props.userId}`)
+		: field;
+	focusTarget?.focus({ preventScroll: true });
+	if (id)
+		field?.closest(".record-item")?.scrollIntoView?.({ block: "start" });
+}
+function changeClass(event: Event) {
+	const select = event.target as HTMLSelectElement;
+	const proposed = select.value;
+	select.value = noteSessionId.value;
+	void startNote(proposed);
+}
+function changeUnlinked(event: Event) {
+	const input = event.target as HTMLInputElement;
+	input.checked = noteUnlinked.value;
+	void startNote("", !noteUnlinked.value);
 }
 function studentNotes(notes: SessionNoteRecord[] = []) {
 	return notes.filter(note => note.studentId === props.userId);
@@ -133,6 +170,12 @@ let savedScheduleDraft = JSON.stringify(scheduleForm.value);
 const hasUnsavedChanges = computed(
 	() =>
 		JSON.stringify(scheduleForm.value) !== savedScheduleDraft ||
+		(statusEdit.value &&
+			scheduledSessions.value.some(
+				item =>
+					item._id === statusEdit.value?.id &&
+					item.status !== statusEdit.value?.status
+			)) ||
 		!!noteForm.value.subject.trim() ||
 		!!noteForm.value.markdown.trim()
 );
@@ -174,7 +217,8 @@ function formatDateTime(value: string, timeZone: string) {
 			day: "numeric",
 			year: "numeric",
 			hour: "numeric",
-			minute: "2-digit"
+			minute: "2-digit",
+			timeZoneName: "short"
 		}).format(date);
 	} catch {
 		return date.toISOString();
@@ -313,6 +357,7 @@ async function updateSessionStatus(
 		scheduledSessions.value = scheduledSessions.value.map(existing =>
 			existing._id === session._id ? data.scheduledSession : existing
 		);
+		statusEdit.value = null;
 		statusFeedback.value = { id: session._id, message: "Status saved." };
 	} catch (err: any) {
 		error.value =
@@ -387,6 +432,104 @@ async function createSessionNote() {
 </script>
 
 <template>
+	<DefineNoteForm
+		><form class="tool-form" @submit.prevent="createSessionNote">
+			<label
+				>Actual session
+				<select
+					:id="`note-session-${userId}`"
+					:value="noteSessionId"
+					:disabled="noteUnlinked || saving || draftGenerating"
+					@change="changeClass"
+				>
+					<option value="">Select a scheduled session</option>
+					<option
+						v-for="session in scheduledSessions"
+						:key="session._id"
+						:value="session._id"
+					>
+						{{ classLabel(session._id, false) }}
+					</option>
+				</select>
+			</label>
+			<label
+				><input
+					:id="`unlink-${userId}`"
+					:checked="noteUnlinked"
+					:disabled="saving || draftGenerating"
+					type="checkbox"
+					@change="changeUnlinked"
+				/>
+				No verified session available; operator review required</label
+			>
+			<label>
+				Session date
+				<input
+					v-model="noteForm.sessionDate"
+					:disabled="saving || draftGenerating"
+					type="date"
+					required
+					@input="dateEdited = true"
+				/>
+			</label>
+			<label>
+				Subject
+				<input
+					v-model="noteForm.subject"
+					:disabled="saving"
+					placeholder="Optional"
+					type="text"
+				/>
+			</label>
+			<div class="is-wide">
+				<p v-if="noteSessionId && !selectedDay" role="alert">
+					Check the class timezone and note date before continuing.
+				</p>
+				<p
+					v-else-if="
+						selectedDay && noteForm.sessionDate !== selectedDay
+					"
+					role="alert"
+				>
+					The selected class is on {{ selectedDay }}. The note and
+					Zoom search use {{ noteForm.sessionDate }}.
+					<button
+						type="button"
+						:disabled="saving || draftGenerating"
+						@click="
+							dateEdited = false;
+							noteForm.sessionDate = selectedDay;
+						"
+					>
+						Use class date
+					</button>
+				</p>
+				<SessionNoteGenerate
+					:student-id="userId"
+					:student-name="userName"
+					:class-date="noteForm.sessionDate"
+					:markdown="noteForm.markdown"
+					:editor-id="`note-markdown-${userId}`"
+					:disabled="saving"
+					@generated="noteForm.markdown = $event"
+					@busy="draftGenerating = $event"
+				/>
+				<textarea
+					:id="`note-markdown-${userId}`"
+					v-model="noteForm.markdown"
+					rows="6"
+					:disabled="saving"
+				/>
+			</div>
+			<button
+				class="btn-primary btn"
+				:disabled="saving || draftGenerating"
+				type="submit"
+			>
+				Save note only
+			</button>
+		</form></DefineNoteForm
+	>
 	<WorkspaceDisclosure
 		:id="`learner-${userId}-sessions`"
 		:embedded="embedded"
@@ -435,43 +578,74 @@ async function createSessionNote() {
 						>
 							<div>
 								<strong>{{ session.title }}</strong>
-								<span
-									>{{
-										formatDateTime(
-											session.startAt,
-											session.timezone
-										)
-									}}
-									- {{ session.timezone }}</span
-								>
+								<span>{{
+									formatDateTime(
+										session.startAt,
+										session.timezone
+									)
+								}}</span>
 								<small v-if="session.notes"
 									>Internal: {{ session.notes }}</small
 								>
 							</div>
 							<div>
-								<select
-									:key="
-										session.status + statusFeedback.message
-									"
-									:value="session.status"
-									:aria-label="statusSelectLabel(session)"
-									:disabled="saving"
-									@change="
+								<form
+									v-if="statusEdit?.id === session._id"
+									class="status-edit"
+									@submit.prevent="
 										updateSessionStatus(
 											session,
-											($event.target as HTMLSelectElement)
-												.value as ScheduledSessionStatus
+											statusEdit.status
 										)
 									"
 								>
-									<option
-										v-for="status in statusChoices"
-										:key="status"
-										:value="status"
+									<select
+										v-model="statusEdit.status"
+										:aria-label="statusSelectLabel(session)"
+										:disabled="saving"
 									>
-										{{ status }}
-									</option>
-								</select>
+										<option
+											v-for="status in statusChoices"
+											:key="status"
+											:value="status"
+										>
+											{{ status }}
+										</option>
+									</select>
+									<button
+										type="submit"
+										:disabled="
+											saving ||
+											statusEdit.status === session.status
+										"
+										class="btn-primary btn"
+									>
+										Save status
+									</button>
+									<button
+										type="button"
+										:disabled="saving"
+										class="btn-secondary btn"
+										@click="statusEdit = null"
+									>
+										Cancel
+									</button>
+								</form>
+								<button
+									v-else
+									type="button"
+									class="edit-status"
+									:aria-label="statusSelectLabel(session)"
+									:disabled="saving"
+									@click="
+										statusEdit = {
+											id: session._id,
+											status: session.status
+										}
+									"
+								>
+									{{ session.status }} · Edit
+								</button>
 								<small
 									v-if="statusFeedback.id === session._id"
 									role="status"
@@ -481,9 +655,19 @@ async function createSessionNote() {
 									type="button"
 									class="add-note"
 									:disabled="saving || draftGenerating"
-									@click="startNote(session._id)"
+									@click="
+										inlineNote &&
+										noteSessionId === session._id
+											? (editor = null)
+											: startNote(session._id)
+									"
 								>
-									Add note
+									{{
+										inlineNote &&
+										noteSessionId === session._id
+											? "Close note"
+											: "Add note"
+									}}
 								</button>
 							</div>
 							<div
@@ -496,6 +680,14 @@ async function createSessionNote() {
 							>
 								<strong>{{ note.subject }}</strong>
 								<small>{{ notePreview(note.markdown) }}</small>
+							</div>
+							<div
+								v-if="
+									inlineNote && noteSessionId === session._id
+								"
+								class="tool-editor is-open inline-editor"
+							>
+								<NoteForm />
 							</div>
 						</li>
 					</ul>
@@ -577,129 +769,17 @@ async function createSessionNote() {
 				</WorkspaceDisclosure>
 
 				<WorkspaceDisclosure
+					v-if="!inlineNote"
 					class="tool-panel tool-editor"
 					:open="editor === 'note'"
 					@update:open="editor = $event ? 'note' : null"
 				>
-					<template #label>Save a note without email</template>
-					<form class="tool-form" @submit.prevent="createSessionNote">
-						<label
-							>Actual session
-							<select
-								:id="`note-session-${userId}`"
-								:value="noteSessionId"
-								:disabled="
-									noteUnlinked || saving || draftGenerating
-								"
-								@change="
-									selectSession(
-										($event.target as HTMLSelectElement)
-											.value
-									)
-								"
-							>
-								<option value="">
-									Select a scheduled session
-								</option>
-								<option
-									v-for="session in scheduledSessions"
-									:key="session._id"
-									:value="session._id"
-								>
-									{{
-										formatDateTime(
-											session.startAt,
-											session.timezone
-										)
-									}}
-									· {{ session.timezone }} ·
-									{{ session._id.slice(-6) }}
-								</option>
-							</select>
-						</label>
-						<label
-							><input
-								v-model="noteUnlinked"
-								:disabled="saving || draftGenerating"
-								type="checkbox"
-								@change="noteSessionId = ''"
-							/>
-							No verified session available; operator review
-							required</label
-						>
-						<label>
-							Session date
-							<input
-								v-model="noteForm.sessionDate"
-								:disabled="saving || draftGenerating"
-								type="date"
-								required
-								@input="dateEdited = true"
-							/>
-						</label>
-						<label>
-							Subject
-							<input
-								v-model="noteForm.subject"
-								:disabled="saving"
-								placeholder="Optional"
-								type="text"
-							/>
-						</label>
-						<div class="is-wide">
-							<p
-								v-if="noteSessionId && !selectedDay"
-								role="alert"
-							>
-								Check the class timezone and note date before
-								continuing.
-							</p>
-							<p
-								v-else-if="
-									selectedDay &&
-									noteForm.sessionDate !== selectedDay
-								"
-								role="alert"
-							>
-								The selected class is on {{ selectedDay }}. The
-								note and Zoom search use
-								{{ noteForm.sessionDate }}.
-								<button
-									type="button"
-									:disabled="saving || draftGenerating"
-									@click="
-										dateEdited = false;
-										noteForm.sessionDate = selectedDay;
-									"
-								>
-									Use class date
-								</button>
-							</p>
-							<SessionNoteGenerate
-								:student-id="userId"
-								:student-name="userName"
-								:class-date="noteForm.sessionDate"
-								:markdown="noteForm.markdown"
-								:editor-id="`note-markdown-${userId}`"
-								:disabled="saving"
-								@generated="noteForm.markdown = $event"
-								@busy="draftGenerating = $event"
-							/>
-							<textarea
-								:id="`note-markdown-${userId}`"
-								v-model="noteForm.markdown"
-								rows="6"
-								:disabled="saving"
-							/>
-						</div>
-						<button
-							class="btn-primary btn"
-							:disabled="saving || draftGenerating"
-							type="submit"
-						>
-							Save note only
-						</button>
-					</form>
+					<template #label>{{
+						noteForm.markdown || noteForm.subject
+							? "Resume note"
+							: "Save a note without email"
+					}}</template>
+					<NoteForm />
 				</WorkspaceDisclosure>
 			</div>
 		</div>
@@ -764,6 +844,23 @@ async function createSessionNote() {
 .tool-form .is-wide {
 	min-width: 0;
 }
+.inline-editor {
+	grid-column: 1/-1;
+}
+.status-edit {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.4rem;
+}
+.edit-status {
+	font: inherit;
+	text-transform: capitalize;
+	border: 0;
+	background: transparent;
+	color: var(--color-ink-soft);
+	cursor: pointer;
+	padding: 0.35rem;
+}
 .add-note {
 	color: var(--color-accent);
 	cursor: pointer;
@@ -772,6 +869,7 @@ async function createSessionNote() {
 	background: transparent;
 }
 .record-item {
+	scroll-margin-top: calc(var(--site-header-height, 0px) + 4rem);
 	overflow-wrap: anywhere;
 }
 .tool-panel {
@@ -850,7 +948,7 @@ async function createSessionNote() {
 .record-item.is-note {
 	grid-template-columns: 1fr;
 }
-.record-item div {
+.record-item > div {
 	display: grid;
 	gap: 0.2rem;
 	min-width: 0;

@@ -371,3 +371,26 @@ export const coursePathwayMaps: CoursePathwayMap[] = [
 		]
 	}
 ];
+export function groupByPathway<Course extends { id: string }>(
+	courses: readonly Course[]
+) {
+	const remaining = new Map(courses.map(course => [course.id, course]));
+	const groups = coursePathwayMaps.map(pathway => ({
+		key: pathway.id,
+		label: pathway.title,
+		courses: pathway.stages.flatMap(stage =>
+			stage.courseIds.flatMap(id => {
+				const course = remaining.get(id);
+				if (!course) return [];
+				remaining.delete(id);
+				return [course];
+			})
+		)
+	}));
+	groups.push({
+		key: "other",
+		label: "Other courses",
+		courses: [...remaining.values()]
+	});
+	return groups.filter(group => group.courses.length);
+}

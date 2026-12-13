@@ -35,7 +35,7 @@ const permittedCourses = computed(() => {
 	const allowed = new Set(currentTutor.value?.coursePermissions ?? []);
 	return coursesStore.courses.filter(course => allowed.has(course.id));
 });
-const { selections, statuses, reset, toggle, setStatus } =
+const { selections, statuses, reset, toggle, setStatus, changed } =
 	useCourseAccessDrafts(users);
 let loadRun = 0;
 let loadController: AbortController | null = null;
@@ -128,11 +128,12 @@ async function saveCourses(userId: string) {
 				:disabled="!!editingId || saving"
 			/>
 			<LearnerWorkspace
+				v-if="!loading && (!error || users.length)"
 				v-show="area === 'students'"
 				v-model="selectedLearnerId"
 				:learners="users"
 				:busy="loading || saving"
-				:dirty="!!editingId"
+				:dirty="!!editingId && changed(editingId)"
 				@discard="cancelEdit"
 			>
 				<template #default="{ learner }">

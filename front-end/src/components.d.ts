@@ -48,6 +48,7 @@ declare module 'vue' {
     SessionNoteEvidenceReview: typeof import('./components/SessionNoteEvidenceReview.vue')['default']
     SessionNoteGenerate: typeof import('./components/SessionNoteGenerate.vue')['default']
     StaffConfirmation: typeof import('./components/StaffConfirmation.vue')['default']
+    StaffCourseCatalog: typeof import('./components/StaffCourseCatalog.vue')['default']
     StaffCourseEditor: typeof import('./components/StaffCourseEditor.vue')['default']
     TheFooter: typeof import('./components/TheFooter.vue')['default']
     TheHeader: typeof import('./components/TheHeader.vue')['default']

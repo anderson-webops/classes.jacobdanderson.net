@@ -16,6 +16,7 @@ import { useCourseAccessDrafts } from "@/composables/useCourseAccessDrafts";
 import { useDeleteAccount } from "@/composables/useDeleteAccount";
 import { fetchAdminRecipients } from "@/modules/adminRecipients";
 import { cleanCourseStatusMap } from "@/modules/courseAccess";
+import { groupByPathway } from "@/modules/coursePathwayMaps";
 import { useAppStore } from "@/stores/app";
 import { useCoursesStore } from "@/stores/courses";
 import { isListedCourse } from "@/stores/courses/index";
@@ -41,6 +42,7 @@ watch(
 	{ immediate: true }
 );
 const loading = ref(false);
+const rosterFailed = ref(false);
 const savingAssignments = ref(false);
 const savingInstructor = ref(false);
 const error = ref("");
@@ -54,6 +56,7 @@ const tutorCourseSelections = ref<Record<string, string[]>>({});
 const {
 	selections: userCourseSelections,
 	statuses: userCourseStatuses,
+	changed: coursesChanged,
 	reset: resetCourseDraft,
 	toggle: onUserCourseToggle,
 	setStatus: onUserCourseStatusChange
@@ -103,6 +106,8 @@ const isAccountMode = computed(() => !isPeopleMode.value);
 
 /* fetch everything once */
 async function loadAll() {
+	rosterFailed.value = false;
+	error.value = "";
 	if (isAccountMode.value) {
 		await app.refreshCurrentAdmin();
 		return;
@@ -128,7 +133,8 @@ async function loadAll() {
 			recipientListRequest
 		]);
 	} catch {
-		error.value = "Unable to load people. Refresh to try again.";
+		rosterFailed.value = true;
+		error.value = "Unable to load people.";
 	} finally {
 		loading.value = false;
 	}
@@ -188,11 +194,12 @@ function assignedTutorLabel(userID: string) {
 		: "Assigned tutors";
 }
 
-function tutorCourseLabels(tutorID: string) {
-	const list = tutorCourseSelections.value[tutorID] ?? [];
-	const names = courseNameMap.value ?? {};
-	return list.map(id => names[id] ?? id);
-}
+const tutorCourseGroups = computed(() => {
+	const list = tutorCourseSelections.value[selectedTutorId.value] ?? [];
+	return groupByPathway(
+		list.map(id => ({ id, name: courseNameMap.value[id] ?? id }))
+	);
+});
 
 function recipientOptionsForUser(userID: string) {
 	const currentValue = userRecipientNames.value[userID]?.trim();
@@ -201,6 +208,33 @@ function recipientOptionsForUser(userID: string) {
 	}
 	return [...adminRecipientNames.value, currentValue];
 }
+
+const instructorChanges = computed(() => {
+	const id = selectedTutorId.value;
+	if (!tutorEditing.value[id]) return false;
+	const saved =
+		tutors.value.find(person => person._id === id)?.coursePermissions ?? [];
+	const draft = tutorCourseSelections.value[id] ?? [];
+	return (
+		saved.length !== draft.length ||
+		saved.some(course => !draft.includes(course))
+	);
+});
+const userChanges = computed(() => {
+	const id = selectedLearnerId.value;
+	const saved = users.value.find(learner => learner._id === id);
+	if (!userEditing.value[id] || !saved) return false;
+	const tutors = (saved.tutors ?? []).map(tutor =>
+		typeof tutor === "string" ? tutor : tutor._id
+	);
+	const assigned = userAssignments.value[id] ?? [];
+	return (
+		coursesChanged(id) ||
+		(saved.recipientName ?? "") !== userRecipientNames.value[id] ||
+		tutors.length !== assigned.length ||
+		tutors.some(tutor => !assigned.includes(tutor))
+	);
+});
 
 function startUserEdit(userID: string) {
 	userEditing.value = { ...userEditing.value, [userID]: true };
@@ -493,7 +527,15 @@ function confirmDeleteAdmin() {
 			{{ success }}
 		</p>
 		<p v-if="error" class="status-banner is-error" role="alert">
-			{{ error }}
+			{{ error
+			}}<button
+				v-if="rosterFailed"
+				type="button"
+				class="btn-secondary btn"
+				@click="loadAll"
+			>
+				Retry
+			</button>
 		</p>
 
 		<template v-if="isAccountMode">
@@ -512,12 +554,13 @@ function confirmDeleteAdmin() {
 					</button></template
 				>
 			</SelfAccountSettings>
+			<SessionNoteDraftSettings v-if="currentAdmin" />
 		</template>
 
 		<template v-else>
 			<p v-if="loading" role="status">Loading people…</p>
 			<WorkspaceViewToggle
-				v-if="!loading && currentAdmin"
+				v-if="!loading && !rosterFailed && currentAdmin"
 				v-model="area"
 				label="People"
 				:options="areas"
@@ -529,12 +572,12 @@ function confirmDeleteAdmin() {
 				"
 			/>
 			<LearnerWorkspace
-				v-if="!loading && currentAdmin"
+				v-if="!loading && !rosterFailed && currentAdmin"
 				v-show="area === 'students'"
 				v-model="selectedLearnerId"
 				:learners="users"
-				:busy="savingAssignments"
-				:dirty="!!userEditing[selectedLearnerId]"
+				:busy="savingAssignments || savingInstructor"
+				:dirty="userChanges || instructorChanges"
 				can-send
 				@discard="cancelUserEdit"
 			>
@@ -550,7 +593,7 @@ function confirmDeleteAdmin() {
 							type="button"
 							@click="startUserEdit(u._id)"
 						>
-							Edit assignments
+							Edit course access
 						</button>
 					</div>
 					<LearnerCourseAccess
@@ -670,7 +713,7 @@ function confirmDeleteAdmin() {
 				</template>
 			</LearnerWorkspace>
 			<section
-				v-if="currentAdmin && area === 'instructors'"
+				v-if="currentAdmin && !rosterFailed && area === 'instructors'"
 				class="directory-section"
 			>
 				<label class="instructor-selector"
@@ -704,10 +747,10 @@ function confirmDeleteAdmin() {
 								class="btn-secondary btn"
 								type="button"
 								:disabled="savingInstructor"
-								:aria-label="`Edit courses for ${t.name}`"
+								:aria-label="`Edit course access for ${t.name}`"
 								@click="toggleTutorEdit(t._id)"
 							>
-								Edit courses
+								Edit course access
 							</button>
 						</div>
 
@@ -716,17 +759,27 @@ function confirmDeleteAdmin() {
 							class="summary-block"
 						>
 							<h3>Course access</h3>
-							<ul
-								v-if="tutorCourseLabels(t._id).length"
-								class="summary-list"
+							<div
+								v-if="tutorCourseGroups.length"
+								class="instructor-courses"
 							>
-								<li
-									v-for="course in tutorCourseLabels(t._id)"
-									:key="`${t._id}-${course}`"
+								<section
+									v-for="group in tutorCourseGroups"
+									:key="group.key"
 								>
-									{{ course }}
-								</li>
-							</ul>
+									<h4 v-if="tutorCourseGroups.length > 1">
+										{{ group.label }}
+									</h4>
+									<ul class="summary-list">
+										<li
+											v-for="course in group.courses"
+											:key="course.id"
+										>
+											{{ course.name }}
+										</li>
+									</ul>
+								</section>
+							</div>
 							<p v-else class="summary-copy is-muted">
 								No course access enabled
 							</p>
@@ -789,7 +842,6 @@ function confirmDeleteAdmin() {
 						</WorkspaceDisclosure>
 					</article>
 				</div>
-				<SessionNoteDraftSettings />
 			</section>
 			<CourseAccessCodeManager
 				v-if="currentAdmin && area === 'codes'"
@@ -985,5 +1037,14 @@ function confirmDeleteAdmin() {
 	.course-toolbar {
 		align-items: start;
 	}
+}
+.instructor-courses {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+	gap: 1rem;
+}
+.instructor-courses h4 {
+	margin: 0 0 0.5rem;
+	font: 600 1rem var(--font-sans);
 }
 </style>

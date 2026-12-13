@@ -2,6 +2,7 @@
 import type { CourseAccessCodeSummary } from "@/modules/courseAccessCodes";
 import { computed, nextTick, onMounted, ref, watch } from "vue";
 
+import StaffCourseCatalog from "@/components/StaffCourseCatalog.vue";
 import {
 	createCourseAccessCode,
 	fetchCourseAccessCodes,
@@ -33,8 +34,17 @@ const recoveryConfirmed = ref(false);
 const recoveryPassword = ref("");
 const recovering = ref(false);
 const creatingCode = ref(false);
+const recoveryCourse = computed(
+	() => codes.value.find(code => code._id === recoveryCodeID.value)?.courseID
+);
+function toggleCreate() {
+	if (recovering.value || recoveryPassword.value) return;
+	if (recoveryCodeID.value) void startRecovery("");
+	creatingCode.value = !creatingCode.value;
+}
 const recoveryForm = ref<HTMLFormElement>();
 async function startRecovery(id: string) {
+	if (id) creatingCode.value = false;
 	recoveryUsername.value = "";
 	recoveryConfirmed.value = false;
 	recoveryPassword.value = "";
@@ -79,7 +89,12 @@ const courseNameMap = computed(
 	() =>
 		new Map(props.courses.map(course => [course.id, course.name] as const))
 );
-const canCreate = computed(() => !!selectedCourseID.value && !submitting.value);
+const canCreate = computed(
+	() =>
+		creatingCode.value &&
+		courseNameMap.value.has(selectedCourseID.value) &&
+		!submitting.value
+);
 
 watch(
 	() => props.courses,
@@ -88,7 +103,7 @@ watch(
 			!selectedCourseID.value ||
 			!courseOptions.some(course => course.id === selectedCourseID.value)
 		) {
-			selectedCourseID.value = courseOptions[0]?.id ?? "";
+			selectedCourseID.value = "";
 		}
 	},
 	{ immediate: true }
@@ -125,6 +140,8 @@ async function issueCode() {
 			...codes.value.filter(code => code._id !== created.accessCode._id)
 		];
 		newCode.value = created.code;
+		selectedCourseID.value = "";
+		creatingCode.value = false;
 		label.value = "";
 		success.value =
 			"Code created. Copy it now; the full code cannot be recovered later, and only its final four characters will be shown for identification.";
@@ -185,9 +202,9 @@ onMounted(loadCodes);
 			<button
 				type="button"
 				class="manager-button"
-				:disabled="submitting"
+				:disabled="submitting || recovering || !!recoveryPassword"
 				:aria-expanded="creatingCode"
-				@click="creatingCode = !creatingCode"
+				@click="toggleCreate"
 			>
 				{{ creatingCode ? "Close" : "New code" }}
 			</button>
@@ -198,19 +215,28 @@ onMounted(loadCodes);
 			class="code-creation-form"
 			@submit.prevent="issueCode"
 		>
-			<label>
-				<span>Course</span>
-				<select v-model="selectedCourseID" :disabled="!courses.length">
-					<option disabled value="">Choose a course</option>
-					<option
-						v-for="course in courses"
-						:key="course.id"
-						:value="course.id"
-					>
-						{{ course.name }}
-					</option>
-				</select>
-			</label>
+			<div class="course-picker">
+				<strong>{{
+					selectedCourseID
+						? courseNameMap.get(selectedCourseID)
+						: "Choose a course"
+				}}</strong>
+				<button
+					v-if="selectedCourseID"
+					type="button"
+					class="manager-button"
+					:disabled="submitting"
+					@click="selectedCourseID = ''"
+				>
+					Change course
+				</button>
+				<StaffCourseCatalog
+					v-else
+					:courses="courses"
+					:disabled="submitting"
+					@choose="selectedCourseID = $event"
+				/>
+			</div>
 			<label>
 				<span>Label <small>(optional)</small></span>
 				<input
@@ -285,7 +311,7 @@ onMounted(loadCodes);
 				<button
 					type="button"
 					class="manager-button"
-					:disabled="recovering"
+					:disabled="recovering || submitting || !!recoveryPassword"
 					@click="startRecovery(accessCode._id)"
 				>
 					Recover workspace
@@ -310,6 +336,9 @@ onMounted(loadCodes);
 
 		<section v-if="recoveryCodeID" class="recovery">
 			<h4>Recover workspace</h4>
+			<strong v-if="recoveryCourse">{{
+				courseNameMap.get(recoveryCourse) || recoveryCourse
+			}}</strong>
 			<p class="privacy-note">
 				Confirm the learner's identity using your existing class records
 				or a private conversation. A shared course code or claimed
@@ -504,6 +533,15 @@ onMounted(loadCodes);
 	line-height: 1.6;
 }
 
+.course-picker {
+	min-width: 0;
+	display: grid;
+	gap: 0.4rem;
+	align-self: start;
+}
+.code-creation-form:has(.catalog) .course-picker {
+	grid-column: 1/-1;
+}
 .code-creation-form {
 	display: grid;
 	grid-template-columns: minmax(14rem, 1fr) minmax(14rem, 1fr) auto;

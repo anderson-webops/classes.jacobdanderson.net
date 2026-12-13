@@ -46,5 +46,20 @@ export function useCourseAccessDrafts(learners: Ref<User[]>) {
 			}
 		);
 	}
-	return { selections, statuses, reset, toggle, setStatus };
+	function changed(userId: string) {
+		const learner = learners.value.find(user => user._id === userId);
+		if (!learner) return false;
+		const saved = learner.courseAccess ?? [];
+		const draft = selections.value[userId] ?? [];
+		const original = cleanCourseStatusMap(saved, learner.courseStatus);
+		return (
+			saved.length !== draft.length ||
+			saved.some(
+				id =>
+					!draft.includes(id) ||
+					original[id] !== statuses.value[userId]?.[id]
+			)
+		);
+	}
+	return { selections, statuses, reset, toggle, setStatus, changed };
 }

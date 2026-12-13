@@ -111,6 +111,26 @@ function expectClearedComposer() {
 }
 
 describe("save without email", () => {
+	it("protects unsaved work through validation and releases the guard after a confirmed save", async () => {
+		await compose();
+		function permitsExit() {
+			return window.dispatchEvent(
+				new Event("beforeunload", { cancelable: true })
+			);
+		}
+		expect(permitsExit()).toBe(false);
+		await wrapper.get("#subject-date-input").setValue("");
+		await wrapper.get(".save-note-btn").trigger("click");
+		await flushPromises();
+		expect(document.activeElement?.id).toBe("subject-date-input");
+		expect(wrapper.get("#send-validation").text()).toMatch(/class date/i);
+		expect(api.post).not.toHaveBeenCalled();
+		await wrapper.get("#subject-date-input").setValue("2026-09-30");
+		await wrapper.get(".save-note-btn").trigger("click");
+		await flushPromises();
+		expectClearedComposer();
+		expect(permitsExit()).toBe(true);
+	});
 	it("saves to the selected profile even without an email mapping", async () => {
 		vi.mocked(fetchAdminRecipients).mockResolvedValue([]);
 		await compose();

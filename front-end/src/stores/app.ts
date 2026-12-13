@@ -82,6 +82,7 @@ export const useAppStore = defineStore("app", {
 		currentTutor: null as Tutor | null,
 		currentAdmin: null as Admin | null,
 		currentCourseLearner: null as CourseCodeLearner | null,
+		staffWorkspace: null as { studentId: string; tab: string } | null,
 		sessionBootstrapStatus: "pending" as "pending" | "ready",
 
 		loginBlock: false,
@@ -165,6 +166,7 @@ export const useAppStore = defineStore("app", {
 		}, */
 		setCurrentUser(u: User | null) {
 			if (this.currentUser?._id !== u?._id) {
+				this.staffWorkspace = null;
 				this.users = [];
 				this.tutors = [];
 			}
@@ -172,6 +174,7 @@ export const useAppStore = defineStore("app", {
 		},
 		setCurrentTutor(t: Tutor | null) {
 			if (this.currentTutor?._id !== t?._id) {
+				this.staffWorkspace = null;
 				this.users = [];
 				this.tutors = [];
 			}
@@ -179,6 +182,7 @@ export const useAppStore = defineStore("app", {
 		},
 		setCurrentAdmin(a: Admin | null) {
 			if (this.currentAdmin?._id !== a?._id) {
+				this.staffWorkspace = null;
 				this.users = [];
 				this.tutors = [];
 			}
@@ -186,6 +190,7 @@ export const useAppStore = defineStore("app", {
 		},
 		setCurrentCourseLearner(learner: CourseCodeLearner | null) {
 			if (this.currentCourseLearner?._id !== learner?._id) {
+				this.staffWorkspace = null;
 				this.users = [];
 				this.tutors = [];
 			}

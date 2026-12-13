@@ -172,7 +172,7 @@ describe("learnerCodeReviewTools", () => {
 			.find(".review-options textarea")
 			.setValue("Review before next class.");
 		await wrapper.find(".visibility-toggle input").setValue(true);
-		await wrapper.findAll("button").at(-1)?.trigger("click");
+		await wrapper.get('[aria-label="Save review copy"]').trigger("click");
 		await flushPromises();
 
 		expect(moduleMocks.updateReview).toHaveBeenCalledWith(
@@ -273,9 +273,13 @@ describe("learnerCodeReviewTools", () => {
 			"Student code changed after this review copy was created"
 		);
 
+		await wrapper
+			.findAll("button")
+			.find(button => button.text().includes("Restore from student"))!
+			.trigger("click");
 		const refreshButton = wrapper
 			.findAll("button")
-			.find(button => button.text() === "Refresh copy from student");
+			.find(button => button.text() === "Restore entire copy");
 		expect(refreshButton).toBeTruthy();
 
 		await refreshButton!.trigger("click");

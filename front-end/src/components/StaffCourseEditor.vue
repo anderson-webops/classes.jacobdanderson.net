@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { CourseStatusMap } from "@/modules/courseAccess";
 import { computed, ref } from "vue";
+import StaffCourseCatalog from "@/components/StaffCourseCatalog.vue";
 
 const props = defineProps<{
 	courses: { id: string; name: string }[];
@@ -14,7 +15,7 @@ const emit = defineEmits<{
 	toggle: [id: string, checked: boolean];
 	status: [id: string, value: string];
 }>();
-const query = ref("");
+
 const adding = ref(false);
 const initial = new Set(props.selected);
 const initialStatuses = { ...props.statuses };
@@ -28,8 +29,7 @@ const candidates = computed(() =>
 		course =>
 			!initial.has(course.id) &&
 			!props.selected.includes(course.id) &&
-			(!props.allowed || props.allowed.has(course.id)) &&
-			course.name.toLowerCase().includes(query.value.trim().toLowerCase())
+			(!props.allowed || props.allowed.has(course.id))
 	)
 );
 const blocked = (id: string) => !!props.allowed && !props.allowed.has(id);
@@ -55,32 +55,12 @@ function changed(id: string) {
 				{{ adding ? "Close catalog" : "Add course" }}
 			</button>
 		</header>
-		<div v-if="adding" class="catalog">
-			<input
-				v-model="query"
-				type="search"
-				aria-label="Find a course"
-				placeholder="Find a course"
-			/>
-			<ul>
-				<li v-for="course in candidates" :key="course.id">
-					<button
-						type="button"
-						:disabled="disabled"
-						@click="emit('toggle', course.id, true)"
-					>
-						<span aria-hidden="true">＋</span> {{ course.name }}
-					</button>
-				</li>
-			</ul>
-			<p v-if="!candidates.length" role="status">
-				{{
-					query
-						? "No eligible matches."
-						: "No other courses available."
-				}}
-			</p>
-		</div>
+		<StaffCourseCatalog
+			v-if="adding"
+			:courses="candidates"
+			:disabled="disabled"
+			@choose="emit('toggle', $event, true)"
+		/>
 		<p v-if="!rows.length">No courses assigned.</p>
 		<div v-for="course in rows" :key="course.id" class="access-row">
 			<label
@@ -154,6 +134,7 @@ header h3 {
 	font: 600 1.1rem var(--font-sans);
 }
 .access-row {
+	max-width: 42rem;
 	border-bottom: 1px solid var(--color-border);
 	padding: 0.6rem 0;
 }
@@ -174,8 +155,7 @@ header h3 {
 	flex-shrink: 0;
 	accent-color: var(--color-accent);
 }
-select,
-.catalog input {
+select {
 	background: var(--color-surface);
 	color: inherit;
 	padding: 0.5rem;
@@ -183,33 +163,5 @@ select,
 	border-radius: var(--radius-sm);
 	font: inherit;
 	max-width: 100%;
-}
-.catalog {
-	padding: 0.75rem 0;
-}
-.catalog input {
-	width: 100%;
-}
-.catalog ul {
-	list-style: none;
-	padding: 0;
-	margin: 0.4rem 0;
-	max-height: min(32vh, 19rem);
-	overflow-y: auto;
-	overscroll-behavior: contain;
-}
-.catalog button {
-	color: inherit;
-	text-align: left;
-	width: 100%;
-	border: none;
-	background: transparent;
-	padding: 0.65rem;
-	font: inherit;
-	cursor: pointer;
-}
-.catalog button:hover,
-.catalog button:focus-visible {
-	background: var(--color-accent-soft);
 }
 </style>

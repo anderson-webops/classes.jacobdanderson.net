@@ -188,6 +188,38 @@ describe("shared learner workspace", () => {
 		await wrapper.get(".tool-editor.is-open select").setValue("class-2");
 		expect(date.element.value).toBe("2026-11-02");
 		expect(wrapper.text()).toContain("The selected class is on 2026-11-01");
+		const editor = ".inline-editor";
+		await wrapper.get(`${editor} textarea`).setValue("Keep this draft");
+		await wrapper.get(`${editor} select`).setValue("class-1");
+		expect(wrapper.find('[role="dialog"]').exists()).toBe(true);
+		await wrapper.get(".keep-editing").trigger("click");
+		await flushPromises();
+		expect(
+			wrapper.get<HTMLSelectElement>(`${editor} select`).element.value
+		).toBe("class-2");
+		await wrapper.get(`${editor} input[type="checkbox"]`).setValue(true);
+		await wrapper.get(".keep-editing").trigger("click");
+		await flushPromises();
+		expect(
+			wrapper.get<HTMLInputElement>(`${editor} input[type="checkbox"]`)
+				.element.checked
+		).toBe(false);
+		expect(
+			wrapper.get<HTMLTextAreaElement>(`${editor} textarea`).element.value
+		).toBe("Keep this draft");
+		await wrapper.get(".add-note").trigger("click");
+		await wrapper.get(".confirm-replace").trigger("click");
+		await flushPromises();
+		expect(
+			wrapper.get<HTMLSelectElement>(`${editor} select`).element.value
+		).toBe("class-1");
+		expect(
+			wrapper.get<HTMLInputElement>(`${editor} input[type="date"]`)
+				.element.value
+		).toBe("2026-11-02");
+		await wrapper.get(".edit-status").trigger("click");
+		await wrapper.get(".status-edit select").setValue("completed");
+		expect(vi.mocked(api.put)).not.toHaveBeenCalled();
 		await wrapper
 			.get(".tool-editor .workspace-disclosure__trigger")
 			.trigger("click");
@@ -232,6 +264,26 @@ describe("shared learner workspace", () => {
 		expect(wrapper.props("modelValue")).toBe(students[1]._id);
 		wrapper.unmount();
 	});
+	it("restores only an authorized student and tab and clears them when the acting account changes", async () => {
+		const app = useAppStore();
+		app.setCurrentTutor(tutor);
+		app.staffWorkspace = { studentId: students[1]._id, tab: "projects" };
+		const wrapper = mount(LearnerWorkspace, {
+			props: { modelValue: "", learners: students },
+			global: { stubs }
+		});
+		await flushPromises();
+		expect(wrapper.emitted("update:modelValue")?.at(-1)).toEqual([
+			students[1]._id
+		]);
+		expect(
+			wrapper.get<HTMLInputElement>('input[value="projects"]').element
+				.checked
+		).toBe(true);
+		wrapper.unmount();
+		app.setCurrentTutor(null);
+		expect(app.staffWorkspace).toBeNull();
+	});
 	it("disambiguates duplicate names by stable identity and removes revoked selections", async () => {
 		const wrapper = mount(LearnerWorkspace, {
 			props: {
@@ -245,9 +297,7 @@ describe("shared learner workspace", () => {
 			"Same Name · cccccc"
 		]);
 		await wrapper.setProps({ learners: [students[1]] });
-		expect(wrapper.emitted("update:modelValue")?.at(-1)).toEqual([
-			students[1]._id
-		]);
+		expect(wrapper.emitted("update:modelValue")?.at(-1)).toEqual([""]);
 		wrapper.unmount();
 	});
 	it("keeps the selected student fixed while a save is in progress", async () => {
@@ -413,7 +463,7 @@ describe("role-specific parents", () => {
 					.join(" ")
 			).toContain(biologyName);
 			await wrapper
-				.get('button[aria-label="Edit courses for Instructor"]')
+				.get('button[aria-label="Edit course access for Instructor"]')
 				.trigger("click");
 			await wrapper.get(".course-editor header button").trigger("click");
 			const labels = wrapper
@@ -453,7 +503,7 @@ describe("role-specific parents", () => {
 		await flushPromises();
 		await wrapper.get('input[value="instructors"]').setValue();
 		await wrapper
-			.get('button[aria-label="Edit courses for Instructor"]')
+			.get('button[aria-label="Edit course access for Instructor"]')
 			.trigger("click");
 		let resolve!: (value: any) => void;
 		vi.mocked(api.put).mockImplementationOnce(

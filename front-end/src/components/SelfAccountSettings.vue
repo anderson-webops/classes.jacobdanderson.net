@@ -12,6 +12,11 @@ const props = defineProps<{
 const app = useAppStore();
 const name = ref(props.entity.name);
 const editing = ref(false);
+const nameInput = ref<HTMLInputElement>();
+const nameButton = ref<HTMLButtonElement>();
+watch(editing, active => (active ? nameInput : nameButton).value?.focus(), {
+	flush: "post"
+});
 const securityField = ref<false | "email" | "password">(false);
 const securityBusy = ref(false);
 const status = ref("");
@@ -88,29 +93,30 @@ async function saveName() {
 
 <template>
 	<section class="self-account-settings">
-		<header class="profile-heading">
-			<h2>Profile</h2>
-			<button
-				v-if="!securityField"
-				:aria-label="editing ? 'Cancel name change' : 'Edit name'"
-				class="btn-secondary btn"
-				type="button"
-				:disabled="busy || securityBusy"
-				@click="toggleEditing"
-			>
-				{{ editing ? "Cancel" : "Edit" }}
-			</button>
-		</header>
+		<h2>Profile</h2>
 		<dl v-if="!editing" class="profile-values">
 			<div>
 				<dt>Name</dt>
 				<dd>{{ entity.name }}</dd>
+				<dd>
+					<button
+						ref="nameButton"
+						aria-label="Edit name"
+						type="button"
+						class="btn-secondary btn"
+						:disabled="!!securityField || securityBusy"
+						@click="toggleEditing"
+					>
+						Edit
+					</button>
+				</dd>
 			</div>
 		</dl>
 		<form v-else class="profile-name-form" @submit.prevent="saveName">
 			<label>
 				<span>Name</span>
 				<input
+					ref="nameInput"
 					v-model="name"
 					name="profile-name"
 					autocomplete="name"
@@ -119,19 +125,30 @@ async function saveName() {
 					:disabled="busy || securityBusy"
 				/>
 			</label>
-			<button
-				class="btn-secondary btn"
-				type="submit"
-				:disabled="busy || securityBusy || name.trim() === entity.name"
-			>
-				{{ busy ? "Saving…" : "Update name" }}
-			</button>
+			<div class="name-actions">
+				<button
+					class="btn-secondary btn"
+					type="submit"
+					:disabled="
+						busy || securityBusy || name.trim() === entity.name
+					"
+				>
+					{{ busy ? "Saving…" : "Update name" }}</button><button
+					type="button"
+					class="btn-secondary btn"
+					aria-label="Cancel name change"
+					:disabled="busy"
+					@click="toggleEditing"
+				>
+					Cancel
+				</button>
+			</div>
 		</form>
 		<p v-if="status" role="status">{{ status }}</p>
 		<p v-if="error" role="alert">{{ error }}</p>
 		<AccountSecurity
-			v-show="!editing"
 			v-model:editing="securityField"
+			:disabled="editing"
 			:entity-id="entity._id"
 			:email="entity.email"
 			:role="role"
@@ -152,21 +169,18 @@ async function saveName() {
 	font-size: 1.1rem;
 	margin: 0 0 0.25rem;
 }
-.profile-heading {
+.name-actions {
 	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 1rem;
-}
-.profile-heading button {
-	margin: 0;
+	gap: 0.5rem;
+	flex-wrap: wrap;
 }
 .profile-values {
 	margin: 0;
 }
 .profile-values > div {
 	display: grid;
-	grid-template-columns: 6rem minmax(0, 1fr);
+	grid-template-columns: 5rem minmax(0, 1fr) auto;
+	align-items: center;
 	gap: 0.75rem;
 	padding-block: 0.35rem;
 }

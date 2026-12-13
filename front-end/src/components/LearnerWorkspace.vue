@@ -9,6 +9,8 @@ import LearnerSessionTools from "@/components/LearnerSessionTools.vue";
 import StaffConfirmation from "@/components/StaffConfirmation.vue";
 import WorkspaceViewToggle from "@/components/WorkspaceViewToggle.vue";
 
+import { useAppStore } from "@/stores/app";
+
 const props = defineProps<{
 	learners: User[];
 	busy?: boolean;
@@ -16,13 +18,14 @@ const props = defineProps<{
 	canSend?: boolean;
 }>();
 const emit = defineEmits<{ discard: [studentId: string] }>();
+const app = useAppStore();
 const confirmation = ref<InstanceType<typeof StaffConfirmation>>();
 const selectedId = defineModel<string>({ required: true });
 const selected = computed(() =>
 	props.learners.find(user => user._id === selectedId.value)
 );
-const mode = ref("courses");
-const visited = ref(["courses"]);
+const mode = ref(app.staffWorkspace?.tab ?? "courses");
+const visited = ref([mode.value]);
 const pendingId = ref<string | null>(null);
 const sessions = ref<InstanceType<typeof LearnerSessionTools>>();
 const projects = ref<InstanceType<typeof LearnerCodeReviewTools>>();
@@ -43,7 +46,7 @@ onBeforeRouteLeave(async () => {
 	if (!hasUnsavedChanges.value) return true;
 	return (
 		(await confirmation.value?.ask(
-			"Leave this student?",
+			"Leave with unsaved changes?",
 			"Your unsaved changes will be discarded.",
 			"Discard and leave"
 		)) ?? false
@@ -63,8 +66,23 @@ const options = [
 watch(
 	() => props.learners,
 	learners => {
-		if (!learners.some(user => user._id === selectedId.value))
-			selectedId.value = learners[0]?._id ?? "";
+		if (!learners.length && props.busy) return;
+		const candidate = selectedId.value || app.staffWorkspace?.studentId;
+		if (candidate && !learners.some(user => user._id === candidate)) {
+			app.staffWorkspace = null;
+			selectedId.value = "";
+			mode.value = "courses";
+			return;
+		}
+		selectedId.value = candidate ?? learners[0]?._id ?? "";
+	},
+	{ immediate: true }
+);
+watch(
+	[selected, mode],
+	([student, tab]) => {
+		if (student && (app.isAdmin || app.currentTutor))
+			app.staffWorkspace = { studentId: student._id, tab };
 	},
 	{ immediate: true }
 );
@@ -95,6 +113,7 @@ function selectLearner(event: Event) {
 		pendingId.value = nextId;
 		return;
 	}
+	if (selectedId.value) emit("discard", selectedId.value);
 	selectedId.value = nextId;
 }
 function discardAndSwitch() {
@@ -106,40 +125,48 @@ function discardAndSwitch() {
 
 <template>
 	<section class="learner-workspace" :aria-busy="busy">
-		<label class="learner-selector">
-			<span class="sr-only">Select student</span>
-			<select
-				:value="selectedId"
-				:disabled="busy || !learners.length"
-				@change="selectLearner"
-			>
-				<option v-if="!learners.length" value="">
-					No students assigned
-				</option>
-				<option
-					v-for="learner in learners"
-					:key="learner._id"
-					:value="learner._id"
+		<div class="student-heading">
+			<label class="learner-selector">
+				<span class="sr-only">Select student</span>
+				<select
+					:value="selectedId"
+					:disabled="busy || !learners.length"
+					@change="selectLearner"
 				>
-					{{ labelFor(learner) }}
-				</option>
-			</select>
-		</label>
-		<template v-if="selected">
-			<div class="learner-toolbar">
+					<option
+						v-if="learners.length && !selected"
+						disabled
+						value=""
+					>
+						Select a student
+					</option>
+					<option v-if="!learners.length" value="">
+						No students assigned
+					</option>
+					<option
+						v-for="learner in learners"
+						:key="learner._id"
+						:value="learner._id"
+					>
+						{{ labelFor(learner) }}
+					</option>
+				</select> </label
+			><RouterLink
+				v-if="canSend && selected"
+				:to="{
+					path: '/admin/mdmail',
+					query: { student: selected._id }
+				}"
+				>Write session note</RouterLink
+			>
+		</div>
+		<template v-if="selected"
+			><div class="learner-toolbar">
 				<WorkspaceViewToggle
 					v-model="mode"
 					label="Student work"
 					:options="options"
 				/>
-				<RouterLink
-					v-if="canSend"
-					:to="{
-						path: '/admin/mdmail',
-						query: { student: selected._id }
-					}"
-					>Write session note</RouterLink
-				>
 			</div>
 			<div :key="selected._id" class="learner-content">
 				<div v-show="mode === 'courses'">
@@ -202,11 +229,24 @@ function discardAndSwitch() {
 	min-width: 0;
 	color: var(--color-ink);
 }
-.learner-selector {
+.student-heading {
+	display: flex;
+	align-items: center;
+	gap: 0.6rem;
 	position: sticky;
 	top: var(--site-header-height, 0px);
 	z-index: 3;
 	background: var(--color-surface);
+	backdrop-filter: blur(10px);
+	padding-block: 0.25rem;
+}
+.student-heading a {
+	font-size: 0.95rem;
+	text-align: right;
+}
+.learner-selector {
+	flex: 1;
+	min-width: 0;
 	max-width: 26rem;
 	margin: 0;
 }
@@ -229,8 +269,18 @@ function discardAndSwitch() {
 	padding-bottom: 0.5rem;
 	border-bottom: 1px solid var(--color-border);
 }
-.learner-toolbar a {
-	font-size: 0.95rem;
+@media (max-width: 36rem) {
+	.student-heading {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+	}
+	.student-heading a {
+		max-width: 6.7rem;
+		line-height: 1.25;
+	}
+	.learner-workspace {
+		gap: 0.45rem;
+	}
 }
 .learner-content {
 	min-width: 0;
