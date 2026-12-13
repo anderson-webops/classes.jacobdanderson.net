@@ -48,15 +48,19 @@ const groupName = useId();
 }
 .workspace-view-toggle span {
 	display: block;
-	padding: 0.55rem clamp(0.45rem, 1.2vw, 0.85rem);
+	padding: 0.5rem clamp(0.4rem, 1.2vw, 0.85rem);
 	border-radius: var(--radius-sm);
 	font-size: 0.95rem;
 	color: var(--color-ink-soft);
 }
-.workspace-view-toggle input:checked + span {
-	background: var(--color-surface-strong);
+.workspace-view-toggle:enabled label:hover span {
 	color: var(--color-ink);
-	box-shadow: inset 0 0 0 1px var(--color-border);
+}
+.workspace-view-toggle input:checked + span {
+	background: var(--color-accent-soft);
+	color: var(--color-accent-strong);
+	box-shadow: inset 0 0 0 1px var(--color-border-strong);
+	font-weight: 600;
 }
 .workspace-view-toggle:disabled label {
 	cursor: default;

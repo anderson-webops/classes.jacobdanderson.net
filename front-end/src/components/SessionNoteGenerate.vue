@@ -11,6 +11,7 @@ const props = defineProps<{
 	classDate: string;
 	markdown: string;
 	editorId: string;
+	hideLabel?: boolean;
 	disabled?: boolean;
 }>();
 const emit = defineEmits<{
@@ -323,7 +324,9 @@ function replaceDraft() {
 			/>
 		</label>
 		<div class="note-generation__header">
-			<label :for="editorId">Markdown</label>
+			<label :class="{ 'sr-only': hideLabel }" :for="editorId"
+				>Markdown</label
+			>
 			<button
 				v-if="available"
 				type="button"
@@ -381,15 +384,22 @@ function replaceDraft() {
 	font: inherit;
 }
 .note-generation button {
+	min-height: 2.5rem;
 	padding: 0.35rem 0.75rem;
 	font: inherit;
-	border: 1px solid var(--color-border);
+	border: 1px solid var(--color-border-strong);
 	border-radius: var(--radius-sm);
-	background: var(--color-surface);
-	color: var(--color-ink);
+	background: transparent;
+	color: var(--color-accent);
+	cursor: pointer;
+}
+.note-generation button:enabled:hover {
+	background: var(--color-accent-soft);
 }
 .note-generation button:disabled {
-	opacity: 0.45;
+	color: var(--color-ink-muted);
+	background: var(--color-surface-muted);
+	opacity: 1;
 	cursor: not-allowed;
 }
 .note-generation__choice,

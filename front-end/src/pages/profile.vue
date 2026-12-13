@@ -162,6 +162,11 @@ function leaveClassroom() {
 	gap: 1rem;
 	min-width: 0;
 }
+.profile-content.is-workspace-layout {
+	max-width: 44rem;
+	padding-top: clamp(0.25rem, 1.5vw, 1rem);
+	gap: 1.5rem;
+}
 .profile-header {
 	display: flex;
 	flex-wrap: wrap;
@@ -176,7 +181,7 @@ function leaveClassroom() {
 .profile-badge {
 	margin-left: auto;
 	color: var(--color-ink-soft);
-	font-size: 0.8rem;
+	font-size: 0.9rem;
 }
 .profile-card,
 .profile-empty {

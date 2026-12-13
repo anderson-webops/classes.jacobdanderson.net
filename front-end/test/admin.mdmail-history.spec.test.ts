@@ -135,30 +135,30 @@ beforeEach(async () => {
 		};
 		next();
 	});
-	app.get("/api/admin-mail/session-notes/identities", (_req, res) =>
+	app.get("/api/admin-mail/session-notes/identities", (_req, res) => {
 		res.json({
 			students: students.map(student => ({
 				studentId: String(student._id),
 				name: student.name,
 				recipientName: "Synthetic Family"
 			}))
-		})
-	);
-	app.get("/api/admin-mail/recipients", (_req, res) =>
+		});
+	});
+	app.get("/api/admin-mail/recipients", (_req, res) => {
 		res.json({
 			recipients: [
 				{ name: "Synthetic Family", emails: ["family@example.invalid"] }
 			]
-		})
-	);
-	app.get("/api/session-notes/drafting/settings", (_req, res) =>
+		});
+	});
+	app.get("/api/session-notes/drafting/settings", (_req, res) => {
 		res.json({
 			siteAvailable: false,
 			allowed: false,
 			ready: false,
 			tutorsEnabled: false
-		})
-	);
+		});
+	});
 	app.use("/api/users", userRoutes);
 	app.use((_req, res) =>
 		res.status(404).json({ message: "Unknown API route" })
@@ -175,10 +175,11 @@ beforeEach(async () => {
 			headers: { "x-test-role": "admin" }
 		});
 		const data = await response.json();
-		if (!response.ok)
+		if (!response.ok) {
 			throw Object.assign(new Error("Synthetic request failed"), {
 				response: { status: response.status, data }
 			});
+		}
 		return { data };
 	});
 });
@@ -213,7 +214,15 @@ describe("composer history through the real saved-note route and controller", ()
 		await vi.waitFor(() =>
 			expect(composer.findAll(".history-note")).toHaveLength(3)
 		);
-		expect(composer.text()).toContain("Synthetic saved body 6");
+		const cards = composer.findAll(".history-note");
+		expect(
+			cards.map(card => card.get(".history-note__badge").text())
+		).toEqual(["Most recent", "2nd most recent", "3rd most recent"]);
+		for (const [index, card] of cards.entries()) {
+			const body = card.get(".history-note__body");
+			expect(body.isVisible()).toBe(true);
+			expect(body.text()).toContain(`Synthetic saved body ${6 - index}`);
+		}
 		expect(composer.text()).not.toContain("Synthetic saved body 3");
 		expect(api.get).toHaveBeenCalledWith(
 			`/users/${studentId}/session-notes/recent`

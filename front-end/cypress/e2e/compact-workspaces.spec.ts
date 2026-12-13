@@ -189,8 +189,14 @@ context("Compact content-first workspaces", () => {
 		cy.get("#recipient-select").select(studentId);
 		cy.wait("@recentNotes").its("response.statusCode").should("eq", 200);
 		cy.get(".history-note").should("have.length", 1);
-		cy.get(".history-note__body").should("not.be.visible");
-		cy.contains(".history-summary", "Synthetic saved history body").click();
+		cy.get(".history-card").should(history => {
+			const composer = history
+				.prev(".mail-card")[0]
+				.getBoundingClientRect();
+			const notes = history[0].getBoundingClientRect();
+			expect(notes.top).to.be.gte(composer.bottom);
+			expect(notes.width).to.be.closeTo(composer.width, 1);
+		});
 		cy.contains(
 			".history-note__body",
 			"Synthetic saved history body"

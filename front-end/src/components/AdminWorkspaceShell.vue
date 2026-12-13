@@ -115,27 +115,28 @@ function isActive(path: string) {
 	align-items: center;
 	justify-content: center;
 	max-width: 100%;
+	font-weight: 600;
+	text-decoration: none;
+}
+.admin-shell__action {
 	padding: 0.6rem 0.85rem;
 	border-radius: var(--radius-sm);
 	border: 1px solid var(--color-border);
 	background: var(--color-surface);
 	color: var(--color-ink);
-	font-weight: 600;
-	text-decoration: none;
 }
 .admin-shell__nav {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 0.5rem;
+	gap: 0.25rem;
+	border-bottom: 1px solid var(--color-border);
 }
-.admin-shell__action:hover,
-.admin-shell__nav-link:hover,
-.admin-shell__nav-link.is-active {
+.admin-shell__action:hover {
 	background: var(--color-accent-soft);
 	border-color: var(--color-accent);
 }
 .admin-shell__body {
-	padding: 0.75rem 0;
+	padding-top: 0.75rem;
 	min-width: 0;
 	color: var(--color-ink);
 }
@@ -150,20 +151,16 @@ function isActive(path: string) {
 
 .admin-shell__nav-link {
 	min-height: 2.75rem;
-	border-radius: 0;
-	padding: 0.35rem 0.65rem;
-	border-color: transparent;
-	background: transparent;
+	padding: 0.35rem clamp(0.25rem, 1.3vw, 0.75rem);
+	border-bottom: 3px solid transparent;
+	color: var(--color-ink-soft);
 	font-size: 0.9rem;
 }
-.admin-shell__nav .admin-shell__nav-link.is-active {
-	background: transparent;
-	border-color: transparent;
-	border-bottom: 3px solid var(--color-accent);
-	color: var(--color-ink);
+.admin-shell__nav-link:hover {
+	color: var(--color-accent);
 }
-.admin-shell__nav {
-	border-bottom: 1px solid var(--color-border);
-	padding-bottom: 0.25rem;
+.admin-shell__nav-link.is-active {
+	border-bottom-color: var(--color-accent);
+	color: var(--color-ink);
 }
 </style>

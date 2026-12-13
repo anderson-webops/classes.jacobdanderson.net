@@ -219,7 +219,7 @@ async function signOutAllSessions() {
 
 <template>
 	<section class="security-card">
-		<dl v-if="editing !== 'email'" class="security-values">
+		<dl v-if="editing !== 'email'" class="account-values">
 			<div>
 				<dt>Email</dt>
 				<dd>{{ props.email }}</dd>
@@ -290,7 +290,7 @@ async function signOutAllSessions() {
 			{{ emailStatus }}
 		</p>
 
-		<dl v-if="editing !== 'password'" class="security-values">
+		<dl v-if="editing !== 'password'" class="account-values">
 			<div>
 				<dt>Password</dt>
 				<dd aria-label="Password is set">••••••••</dd>
@@ -421,11 +421,11 @@ async function signOutAllSessions() {
 <style scoped>
 .security-card {
 	display: grid;
-	gap: 0.75rem;
+	min-width: 0;
+	gap: 0.5rem;
 	text-align: left;
 }
 .security-section {
-	border-top: 1px solid var(--color-border);
 	padding-top: 0.65rem;
 }
 .security-section > h3 {
@@ -438,27 +438,9 @@ async function signOutAllSessions() {
 	flex-wrap: wrap;
 }
 .account-danger:not(:empty) {
-	margin-top: 2rem;
+	margin-top: 1rem;
+	padding-top: 1rem;
 	border-top: 1px solid var(--color-border);
-	padding-top: 1.5rem;
-}
-.security-values {
-	margin: 0;
-}
-.security-values > div {
-	display: grid;
-	grid-template-columns: 5rem minmax(0, 1fr) auto;
-	align-items: center;
-	gap: 0.75rem;
-	padding-block: 0.35rem;
-}
-.security-values dt {
-	font-weight: 500;
-	color: var(--color-ink-soft);
-}
-.security-values dd {
-	margin: 0;
-	overflow-wrap: anywhere;
 }
 .security-section > .field:first-of-type {
 	margin-bottom: 0.85rem;
@@ -474,20 +456,12 @@ async function signOutAllSessions() {
 	margin-bottom: 0.75rem;
 	font-size: 0.9rem;
 }
-.field input {
-	width: 100%;
-	border: 1px solid var(--color-border);
-	border-radius: 6px;
-	padding: 0.5rem 0.65rem;
-	color: var(--color-ink);
-	background: var(--color-surface);
-}
 .status {
 	color: var(--color-accent);
 	margin: 0.5rem 0 0;
 }
 .error {
-	color: var(--color-danger, #b91c1c);
+	color: var(--color-error-text);
 	margin: 0.5rem 0 0;
 }
 </style>

@@ -45,7 +45,7 @@ async function setAccess(value: boolean) {
 
 <template>
 	<section v-if="available || loadError" class="draft-settings">
-		<h3>Session-note AI</h3>
+		<h2>Session-note AI</h2>
 		<div v-if="loadError" role="alert">
 			<p>{{ loadError }}</p>
 			<button type="button" :disabled="loading" @click="loadSettings">
@@ -83,12 +83,14 @@ async function setAccess(value: boolean) {
 	border-top: 1px solid var(--color-border);
 	padding-top: 0.75rem;
 }
-.draft-settings h3 {
-	font-size: 1rem;
+.draft-settings h2 {
+	font: 600 1.1rem/1.4 var(--font-sans);
 	margin: 0 0 0.5rem;
 }
 .draft-settings fieldset {
 	display: flex;
+	flex-wrap: wrap;
+	min-width: 0;
 	gap: 1rem;
 	margin: 0.75rem 0;
 	padding: 0;
@@ -103,6 +105,13 @@ async function setAccess(value: boolean) {
 	align-items: center;
 	gap: 0.4rem;
 	font-size: 0.95rem;
+	min-height: 2.5rem;
+	cursor: pointer;
+}
+.draft-settings input {
+	width: 1rem;
+	height: 1rem;
+	accent-color: var(--color-accent);
 }
 .draft-settings p {
 	font-size: 0.9rem;

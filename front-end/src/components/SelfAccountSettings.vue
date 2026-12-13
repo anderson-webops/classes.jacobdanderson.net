@@ -94,7 +94,7 @@ async function saveName() {
 <template>
 	<section class="self-account-settings">
 		<h2>Profile</h2>
-		<dl v-if="!editing" class="profile-values">
+		<dl v-if="!editing" class="account-values">
 			<div>
 				<dt>Name</dt>
 				<dd>{{ entity.name }}</dd>
@@ -161,36 +161,18 @@ async function saveName() {
 
 <style scoped>
 .self-account-settings {
-	max-width: 44rem;
 	display: grid;
-	gap: 0.8rem;
+	gap: 0.5rem;
+	min-width: 0;
 }
 .self-account-settings h2 {
-	font-size: 1.1rem;
+	font: 600 1.1rem/1.4 var(--font-sans);
 	margin: 0 0 0.25rem;
 }
 .name-actions {
 	display: flex;
 	gap: 0.5rem;
 	flex-wrap: wrap;
-}
-.profile-values {
-	margin: 0;
-}
-.profile-values > div {
-	display: grid;
-	grid-template-columns: 5rem minmax(0, 1fr) auto;
-	align-items: center;
-	gap: 0.75rem;
-	padding-block: 0.35rem;
-}
-.profile-values dt {
-	font-weight: 500;
-	color: var(--color-ink-soft);
-}
-.profile-values dd {
-	margin: 0;
-	overflow-wrap: anywhere;
 }
 .profile-name-form {
 	display: grid;
@@ -201,14 +183,6 @@ async function saveName() {
 	display: grid;
 	gap: 0.35rem;
 	font-size: 0.9rem;
-}
-.profile-name-form input {
-	width: 100%;
-	padding: 0.5rem 0.65rem;
-	border: 1px solid var(--color-border);
-	border-radius: 6px;
-	color: var(--color-ink);
-	background: var(--color-surface);
 }
 .profile-name-form button {
 	margin: 0;

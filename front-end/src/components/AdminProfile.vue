@@ -716,49 +716,55 @@ function confirmDeleteAdmin() {
 				v-if="currentAdmin && !rosterFailed && area === 'instructors'"
 				class="directory-section"
 			>
-				<label class="instructor-selector"
-					>Select instructor
-					<select
-						v-model="selectedTutorId"
-						:disabled="
-							savingInstructor || !!tutorEditing[selectedTutorId]
-						"
-					>
-						<option v-if="!tutors.length" value="">
-							No instructors
-						</option>
-						<option v-for="t in tutors" :key="t._id" :value="t._id">
-							{{ t.name }}
-						</option>
-					</select>
-				</label>
+				<div class="instructor-identity">
+					<label class="instructor-selector">
+						Select instructor
+						<select
+							v-model="selectedTutorId"
+							class="staff-select"
+							:disabled="
+								savingInstructor ||
+								!!tutorEditing[selectedTutorId]
+							"
+						>
+							<option v-if="!tutors.length" value="">
+								No instructors
+							</option>
+							<option
+								v-for="t in tutors"
+								:key="t._id"
+								:value="t._id"
+							>
+								{{ t.name }}
+							</option>
+						</select>
+					</label>
+					<p v-if="selectedTutors.length">
+						{{ selectedTutors[0].email }}
+					</p>
+				</div>
 				<div class="directory-grid">
 					<article
 						v-for="t in selectedTutors"
 						:key="t._id"
 						class="directory-card"
 					>
-						<div class="directory-card-header">
-							<div>
-								<p>{{ t.email }}</p>
-							</div>
-							<button
-								v-if="!tutorEditing[t._id]"
-								class="btn-secondary btn"
-								type="button"
-								:disabled="savingInstructor"
-								:aria-label="`Edit course access for ${t.name}`"
-								@click="toggleTutorEdit(t._id)"
-							>
-								Edit course access
-							</button>
-						</div>
-
 						<section
 							v-if="!tutorEditing[t._id]"
 							class="summary-block"
 						>
-							<h3>Course access</h3>
+							<header class="directory-card-header">
+								<h3>Course access</h3>
+								<button
+									class="btn-secondary btn"
+									type="button"
+									:disabled="savingInstructor"
+									:aria-label="`Edit course access for ${t.name}`"
+									@click="toggleTutorEdit(t._id)"
+								>
+									Edit course access
+								</button>
+							</header>
 							<div
 								v-if="tutorCourseGroups.length"
 								class="instructor-courses"
@@ -908,7 +914,7 @@ function confirmDeleteAdmin() {
 .admin-workspace :deep(.workspace-disclosure__trigger) {
 	cursor: pointer;
 }
-.admin-workspace select {
+.admin-workspace select:not(.staff-select) {
 	max-width: 100%;
 	font: inherit;
 	color: var(--color-ink);
@@ -947,6 +953,27 @@ function confirmDeleteAdmin() {
 	display: grid;
 	gap: 0.5rem;
 	max-width: 30rem;
+}
+.instructor-identity {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	gap: 0.5rem 1rem;
+}
+.instructor-selector {
+	flex: 1 1 20rem;
+	min-width: 0;
+	font-weight: 600;
+}
+.instructor-selector select {
+	font-weight: 400;
+}
+.instructor-identity p {
+	color: var(--color-ink-soft);
+	font-size: 0.95rem;
+	line-height: 1.5;
+	padding-block: 0.6rem;
+	overflow-wrap: anywhere;
 }
 .assigned-tutors {
 	border: 0;
@@ -989,23 +1016,23 @@ function confirmDeleteAdmin() {
 	min-width: 0;
 }
 .directory-card {
-	padding: 0.75rem 0;
+	padding-top: 1rem;
+	border-top: 1px solid var(--color-border);
 }
-.directory-card-header h4,
-.directory-card-header p {
-	margin: 0.25rem 0;
-	overflow-wrap: anywhere;
+.directory-card-header {
+	margin-bottom: 1rem;
 }
-.summary-block {
-	margin: 0.75rem 0;
+.directory-card-header h3 {
+	font: 600 1.125rem/1.4 var(--font-sans);
 }
 .summary-list {
 	padding: 0;
 	list-style: none;
 }
 .summary-list li {
-	padding: 0.4rem 0;
-	border-bottom: 1px solid var(--color-border);
+	padding-block: 0.2rem;
+	line-height: 1.45;
+	overflow-wrap: anywhere;
 }
 .checkbox-grid {
 	display: grid;
@@ -1018,11 +1045,6 @@ function confirmDeleteAdmin() {
 	align-items: center;
 	overflow-wrap: anywhere;
 }
-.btn-secondary {
-	background: var(--color-surface);
-	color: var(--color-ink);
-	border: 1px solid var(--color-border);
-}
 .btn {
 	font: inherit;
 	padding: 0.4rem 0.7rem;
@@ -1031,7 +1053,7 @@ function confirmDeleteAdmin() {
 	margin: 0;
 }
 .is-error {
-	color: var(--color-danger, #b91c1c);
+	color: var(--color-error-text);
 }
 @media (max-width: 380px) {
 	.course-toolbar {
@@ -1039,12 +1061,18 @@ function confirmDeleteAdmin() {
 	}
 }
 .instructor-courses {
-	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
-	gap: 1rem;
+	columns: 3 18rem;
+	column-gap: 2rem;
+}
+.instructor-courses section {
+	break-inside: avoid;
+	padding-bottom: 1.25rem;
 }
 .instructor-courses h4 {
-	margin: 0 0 0.5rem;
-	font: 600 1rem var(--font-sans);
+	margin: 0 0 0.3rem;
+	font: 600 1rem/1.4 var(--font-sans);
+	color: var(--color-accent);
+	border-bottom: 1px solid var(--color-border);
+	padding-bottom: 0.35rem;
 }
 </style>

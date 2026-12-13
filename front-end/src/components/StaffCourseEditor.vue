@@ -62,55 +62,57 @@ function changed(id: string) {
 			@choose="emit('toggle', $event, true)"
 		/>
 		<p v-if="!rows.length">No courses assigned.</p>
-		<div v-for="course in rows" :key="course.id" class="access-row">
-			<label
-				><input
-					type="checkbox"
-					:checked="
-						selected.includes(course.id) && !blocked(course.id)
+		<div v-else :class="{ 'access-columns': !statuses && rows.length > 8 }">
+			<div v-for="course in rows" :key="course.id" class="access-row">
+				<label
+					><input
+						type="checkbox"
+						:checked="
+							selected.includes(course.id) && !blocked(course.id)
+						"
+						:disabled="disabled || blocked(course.id)"
+						@change="
+							emit(
+								'toggle',
+								course.id,
+								($event.target as HTMLInputElement).checked
+							)
+						"
+					/>
+					<span
+						>{{ course.name
+						}}<small v-if="blocked(course.id)"
+							>No assigned tutor has access. Saving removes this
+							course.</small
+						><small v-else-if="changed(course.id)">{{
+							selected.includes(course.id)
+								? "Changed"
+								: "Will be removed"
+						}}</small></span
+					></label
+				>
+				<select
+					v-if="
+						statuses &&
+						selected.includes(course.id) &&
+						!blocked(course.id)
 					"
-					:disabled="disabled || blocked(course.id)"
+					:disabled="disabled"
+					:value="statuses[course.id] ?? 'current'"
+					:aria-label="`Set ${course.name} status for ${person}`"
 					@change="
 						emit(
-							'toggle',
+							'status',
 							course.id,
-							($event.target as HTMLInputElement).checked
+							($event.target as HTMLSelectElement).value
 						)
 					"
-				/>
-				<span
-					>{{ course.name
-					}}<small v-if="blocked(course.id)"
-						>No assigned tutor has access. Saving removes this
-						course.</small
-					><small v-else-if="changed(course.id)">{{
-						selected.includes(course.id)
-							? "Changed"
-							: "Will be removed"
-					}}</small></span
-				></label
-			>
-			<select
-				v-if="
-					statuses &&
-					selected.includes(course.id) &&
-					!blocked(course.id)
-				"
-				:disabled="disabled"
-				:value="statuses[course.id] ?? 'current'"
-				:aria-label="`Set ${course.name} status for ${person}`"
-				@change="
-					emit(
-						'status',
-						course.id,
-						($event.target as HTMLSelectElement).value
-					)
-				"
-			>
-				<option value="current">Current</option>
-				<option value="past">Past</option>
-				<option value="available">Available</option>
-			</select>
+				>
+					<option value="current">Current</option>
+					<option value="past">Past</option>
+					<option value="available">Available</option>
+				</select>
+			</div>
 		</div>
 	</section>
 </template>
@@ -133,7 +135,13 @@ header h3 {
 	margin: 0;
 	font: 600 1.1rem var(--font-sans);
 }
+.access-columns {
+	columns: 3 21rem;
+	column-gap: 2rem;
+	margin-top: 0.75rem;
+}
 .access-row {
+	break-inside: avoid;
 	max-width: 42rem;
 	border-bottom: 1px solid var(--color-border);
 	padding: 0.6rem 0;

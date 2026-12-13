@@ -280,6 +280,65 @@ html.dark ::selection {
 	border: 0;
 }
 
+.account-values > div {
+	display: grid;
+	grid-template-columns: 5.5rem minmax(0, 1fr) auto;
+	align-items: center;
+	gap: 0.75rem;
+	padding-block: 0.5rem;
+	border-bottom: 1px solid var(--color-border);
+}
+
+.account-values dt {
+	font-weight: 500;
+	color: var(--color-ink-soft);
+}
+
+.account-values dd {
+	margin: 0;
+	overflow-wrap: anywhere;
+}
+
+:is(.admin-workspace, .self-account-settings) .btn {
+	min-height: 2.5rem;
+	border-radius: var(--radius-sm);
+}
+
+:is(.admin-workspace, .self-account-settings) .btn-secondary {
+	background: var(--color-button-secondary-bg);
+	color: var(--color-ink);
+	border-color: var(--color-border-strong);
+}
+
+:is(.admin-workspace, .self-account-settings) .btn-secondary:enabled:hover {
+	color: var(--color-accent-strong);
+	background: var(--color-accent-soft);
+	border-color: var(--color-accent);
+}
+
+.self-account-settings .btn-danger {
+	background: var(--color-error-surface);
+	color: var(--color-error-text);
+	border-color: var(--color-error-border);
+}
+
+.self-account-settings .btn-danger:enabled:hover {
+	border-color: var(--color-error-text);
+}
+
+@media (max-width: 32rem) {
+	.account-values > div {
+		grid-template-columns: minmax(0, 1fr) auto;
+		row-gap: 0.15rem;
+	}
+	.account-values dt {
+		font-size: 0.9rem;
+	}
+	.account-values dd:last-child {
+		grid-area: 1 / 2 / 3;
+	}
+}
+
 .site-frame {
 	min-height: 100vh;
 	display: flex;
@@ -479,7 +538,7 @@ html.dark body :is(input:not([type="checkbox"]):not([type="radio"]), textarea, s
 	color: var(--color-ink);
 }
 
-html.dark body :is(.field-input, .editor-select, .tool-form input, .tool-form textarea, .record-item select, .recipient-row select) {
+html.dark body :is(.field-input, .editor-select, .tool-form input, .tool-form textarea, .record-item select) {
 	background-color: rgba(8, 17, 31, 0.9);
 	border-color: rgba(148, 163, 184, 0.34);
 	color: var(--color-ink);
@@ -491,6 +550,48 @@ html.dark body :is(input:not([type="checkbox"]):not([type="radio"]), textarea)::
 
 html.dark body :is(select) {
 	color-scheme: dark;
+}
+
+:root .site-main :is(
+	select.staff-select,
+	.mail-card .field input,
+	.mail-card textarea,
+	.mail-card .preview-pane,
+	.security-card .field input,
+	.profile-name-form input
+) {
+	color: var(--color-ink);
+	background-color: var(--color-surface-strong);
+	border: 1px solid color-mix(in srgb, var(--color-ink-soft) 62%, transparent);
+	border-radius: var(--radius-sm);
+	font-size: 1rem;
+}
+
+.site-main select.staff-select,
+.site-main .security-card .field input,
+.site-main .profile-name-form input {
+	width: 100%;
+	min-width: 0;
+	min-height: 2.75rem;
+	padding: 0 0.75rem;
+}
+
+.site-main select.staff-select {
+	font: inherit;
+	cursor: pointer;
+}
+
+@media (forced-colors: none) {
+	.site-main select.staff-select:not([multiple]) {
+		appearance: none;
+		padding-right: 2.25rem;
+		background-image:
+			linear-gradient(45deg, transparent 36%, currentColor 38% 62%, transparent 64%),
+			linear-gradient(135deg, transparent 36%, currentColor 38% 62%, transparent 64%);
+		background-position: right 17px center, right 12px center;
+		background-size: 6px 6px;
+		background-repeat: no-repeat;
+	}
 }
 
 html.dark .site-button--primary {
@@ -642,21 +743,21 @@ html.dark body .course-explorer :is(.progress-save-status.is-saving, .progress-s
 	color: #fde68a;
 }
 
-html.dark body :is(.workspace-header, .workspace-sheet, .directory-section, .directory-card, .section-heading, .history-section, .history-panel, .session-tools, .tool-panel, .learner-progress-editor, .mail-card, .history-card, .preview, .admin-shell__body, .dialog-panel, .wheel-fallback) {
+html.dark body :is(.workspace-header, .workspace-sheet, .section-heading, .history-section, .history-panel, .session-tools, .tool-panel, .learner-progress-editor, .preview, .dialog-panel, .wheel-fallback) {
 	background: var(--color-surface);
 	border-color: var(--color-border);
 	box-shadow: 0 28px 58px -40px rgba(0, 0, 0, 0.74);
 	color: var(--color-ink);
 }
 
-html.dark body :is(.workspace-stats, .sheet-panel, .summary-block, .stat-pill, .code-review-tools, .record-card, .record-item, .progress-outline, .progress-module, .recipient-preview, .subject-preview, .preview-pane, .history-note, .association-summary, .status-banner, .modal-content, .container, .dialog-close) {
+html.dark body :is(.workspace-stats, .sheet-panel, .stat-pill, .code-review-tools, .record-card, .record-item, .progress-outline, .progress-module, .association-summary, .status-banner, .modal-content, .container, .dialog-close) {
 	background: var(--color-surface-muted);
 	border-color: var(--color-border);
 	box-shadow: var(--shadow-inset-soft);
 	color: var(--color-ink);
 }
 
-html.dark body :is(.workspace-header h2, .workspace-header strong, .workspace-sheet h3, .section-heading h3, .directory-card h4, .history-panel h3, .panel-heading h4, .record-summary h5, .tool-panel h4, .mail-card h1, .mail-card h2, .mail-card h3, .mail-card__header h2, .history-card h2, .history-note__header h4, .progress-title, .record-kicker, .field-stack strong, .field-value, .summary-copy, .summary-list li, .history-note__body, .preview-body, .record-body, .association-title, .stat-pill strong, .panel-header h3, .directory-card-header h4, .directory-card-name-row h4, .recipient-preview strong, .course-picker-label, .tools-summary, .tools-summary strong, .tool-heading h5, .record-item strong, .profile-card h1, .profile-card h2, .profile-card h3, .profile-empty h1, .profile-empty h2, .profile-empty h3, .tuition-card h2, .tuition-card h3, .tool-card h2, .tool-card h3, .scheduler-loading h2, .dialog-header h2, .wheel-fallback h2) {
+html.dark body :is(.workspace-header h2, .workspace-header strong, .workspace-sheet h3, .section-heading h3, .history-panel h3, .panel-heading h4, .record-summary h5, .tool-panel h4, .progress-title, .record-kicker, .field-stack strong, .field-value, .summary-copy, .summary-list li, .history-note__body, .preview-body, .record-body, .association-title, .stat-pill strong, .panel-header h3, .recipient-preview strong, .course-picker-label, .tools-summary, .tools-summary strong, .tool-heading h5, .record-item strong, .profile-card h1, .profile-card h2, .profile-card h3, .profile-empty h1, .profile-empty h2, .profile-empty h3, .tuition-card h2, .tuition-card h3, .tool-card h2, .tool-card h3, .scheduler-loading h2, .dialog-header h2, .wheel-fallback h2) {
 	color: var(--color-ink);
 }
 
@@ -865,9 +966,6 @@ html.dark body :is(
 	.reader-empty,
 	.course-empty,
 	.workspace-sheet,
-	.mail-card,
-	.history-card,
-	.profile-card,
 	.profile-empty,
 	.tuition-card,
 	.tool-card,
@@ -898,11 +996,8 @@ html.dark body :is(
 	.profile-field,
 	.field-row,
 	.sheet-panel,
-	.summary-block,
 	.record-card,
-	.record-item,
-	.preview-pane,
-	.recipient-preview
+	.record-item
 ) {
 	background-color: var(--color-surface-inset) !important;
 	background-image: none !important;
@@ -952,8 +1047,6 @@ html.dark body :is(
 	.profile-card h1,
 	.profile-card h2,
 	.profile-card h3,
-	.mail-card h1,
-	.mail-card h2,
 	.wheel-fallback h2
 ) {
 	background-color: inherit !important;
@@ -970,8 +1063,6 @@ html.dark body :is(
 	.lesson-card li,
 	.resource-link-host,
 	.profile-card small,
-	.profile-card p,
-	.mail-card p,
 	.wheel-fallback p
 ) {
 	background-color: inherit !important;

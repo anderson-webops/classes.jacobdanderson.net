@@ -129,6 +129,7 @@ function discardAndSwitch() {
 			<label class="learner-selector">
 				<span class="sr-only">Select student</span>
 				<select
+					class="staff-select"
 					:value="selectedId"
 					:disabled="busy || !learners.length"
 					@change="selectLearner"
@@ -236,11 +237,11 @@ function discardAndSwitch() {
 	position: sticky;
 	top: var(--site-header-height, 0px);
 	z-index: 3;
-	background: var(--color-surface);
-	backdrop-filter: blur(10px);
+	background: var(--color-page-bottom);
 	padding-block: 0.25rem;
 }
 .student-heading a {
+	color: var(--color-link);
 	font-size: 0.95rem;
 	text-align: right;
 }
@@ -251,14 +252,7 @@ function discardAndSwitch() {
 	margin: 0;
 }
 .learner-selector select {
-	width: 100%;
 	max-width: 100%;
-	padding: 0.6rem 0.8rem;
-	font: inherit;
-	background: var(--color-surface);
-	color: var(--color-ink);
-	border: 1px solid var(--color-border);
-	border-radius: var(--radius-sm);
 }
 .learner-toolbar {
 	display: flex;
