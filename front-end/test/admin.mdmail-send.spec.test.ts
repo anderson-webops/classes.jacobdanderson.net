@@ -1,6 +1,7 @@
 import { flushPromises, mount } from "@vue/test-utils";
 import { createPinia, setActivePinia } from "pinia";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { createMemoryHistory, createRouter, RouterView } from "vue-router";
 import { api } from "@/api";
 import { fetchAdminRecipients } from "@/modules/adminRecipients";
 import { retainNoteSendIntent } from "@/modules/sessionNoteSendIntent";
@@ -111,6 +112,70 @@ function expectClearedComposer() {
 }
 
 describe("save without email", () => {
+	it("leaves only after the selected student's profile confirms the save", async () => {
+		const router = createRouter({
+			history: createMemoryHistory(),
+			routes: [
+				{ path: "/admin/mdmail", component: MdMail },
+				{
+					path: "/admin/people",
+					component: { template: "<p>People</p>" }
+				}
+			]
+		});
+		await router.push("/admin/mdmail");
+		wrapper = mount(RouterView, {
+			attachTo: document.body,
+			global: { plugins: [router], stubs: { teleport: true } }
+		});
+		await flushPromises();
+		await wrapper.get("#recipient-select").setValue(studentId);
+		await wrapper.get("#subject-date-input").setValue("2026-09-30");
+		await wrapper.get("#markdown-input").setValue("Synthetic class");
+		const saveAndLeave = async () => {
+			const navigation = router.push("/admin/people");
+			await flushPromises();
+			const button = wrapper
+				.findAll("button")
+				.find(item => item.text() === "Save without email and leave");
+			expect(button).toBeDefined();
+			await button!.trigger("click");
+			await navigation;
+		};
+		vi.mocked(api.post).mockResolvedValueOnce({ data: {} });
+		await saveAndLeave();
+		expect(router.currentRoute.value.path).toBe("/admin/mdmail");
+		expect(
+			wrapper.get<HTMLTextAreaElement>("#markdown-input").element.value
+		).toBe("Synthetic class");
+		await saveAndLeave();
+		expect(router.currentRoute.value.path).toBe("/admin/people");
+		expect(vi.mocked(api.post).mock.calls.map(([path]) => path)).toEqual([
+			`/users/${studentId}/session-notes`,
+			`/users/${studentId}/session-notes`
+		]);
+	});
+
+	it("saves to the original profile before clearing the recipient", async () => {
+		await compose();
+		await wrapper.get(".clear-recipient").trigger("click");
+		const button = wrapper
+			.findAll("button")
+			.find(item => item.text() === "Save without email and switch");
+		await button!.trigger("click");
+		await flushPromises();
+		expect(api.post).toHaveBeenCalledExactlyOnceWith(
+			`/users/${studentId}/session-notes`,
+			expect.objectContaining({
+				studentId,
+				markdown: "Synthetic note body"
+			})
+		);
+		expect(
+			wrapper.get<HTMLSelectElement>("#recipient-select").element.value
+		).toBe("");
+	});
+
 	it("protects unsaved work through validation and releases the guard after a confirmed save", async () => {
 		await compose();
 		function permitsExit() {

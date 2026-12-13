@@ -53,6 +53,11 @@ const noteRoute = inject(routeLocationKey, null);
 const noteStudents = ref<
 	{ studentId: string; name: string; recipientName?: string | null }[]
 >([]);
+const selectedStudent = computed(() =>
+	noteStudents.value.find(
+		student => student.studentId === noteStudentId.value
+	)
+);
 const noteStudentsLoading = ref(false);
 const noteStudentsError = ref("");
 const noteOperation = ref<SendMailResponse | null>(null);
@@ -95,13 +100,40 @@ const hasDraft = computed(() =>
 		(noteOperation.value && !isConfirmedSend(noteOperation.value))
 	)
 );
+function canSaveOnExit() {
+	return (
+		!busy.value &&
+		!draftGenerating.value &&
+		!noteStudentsLoading.value &&
+		!noteStudentsError.value &&
+		!requestedStudentInvalid.value &&
+		!pendingNoteSend &&
+		(!noteOperation.value || isConfirmedSend(noteOperation.value)) &&
+		!!selectedStudent.value &&
+		!!parseDateIso(subjectDate.value) &&
+		!!md.value.trim()
+	);
+}
+async function saveBeforeLeaving() {
+	if (!canSaveOnExit()) return false;
+	pendingStudentId.value = null;
+	await submitNote("save");
+	return result.value?.success === true && !hasDraft.value;
+}
+async function saveAndSwitch() {
+	const nextStudent = pendingStudentId.value;
+	if (nextStudent !== null && (await saveBeforeLeaving()))
+		applyNoteStudent(nextStudent);
+}
 onBeforeRouteLeave(async () => {
 	if (busy.value || draftGenerating.value) return false;
 	if (!hasDraft.value) return true;
 	return (
 		(await leaveConfirmation.value?.ask(
 			"Leave this note?",
-			"Leaving discards the draft and any send reference. Keep editing to save without email or check a send.",
+			selectedStudent.value && canSaveOnExit()
+				? `Save this note to ${recipientLabel(selectedStudent.value)}’s profile before leaving?`
+				: "Leaving discards this draft and any send reference.",
 			"Discard and leave"
 		)) ?? false
 	);
@@ -237,11 +269,6 @@ function renderPreview(markdown: string): string {
 }
 
 const livePreviewHtml = computed(() => renderPreview(md.value));
-const selectedStudent = computed(() =>
-	noteStudents.value.find(
-		student => student.studentId === noteStudentId.value
-	)
-);
 const selectedRecipientName = computed(
 	() =>
 		selectedStudent.value?.recipientName ||
@@ -636,7 +663,16 @@ function parseDateIso(value: string): string | null {
 
 <template>
 	<AdminWorkspaceShell title="Session notes">
-		<StaffConfirmation ref="leaveConfirmation" />
+		<StaffConfirmation ref="leaveConfirmation" v-slot="{ respond }">
+			<button
+				v-if="canSaveOnExit()"
+				class="btn-primary btn"
+				type="button"
+				@click="respond(saveBeforeLeaving())"
+			>
+				Save without email and leave
+			</button>
+		</StaffConfirmation>
 		<section class="wrap">
 			<div class="mail-card">
 				<div class="field-grid">
@@ -704,9 +740,16 @@ function parseDateIso(value: string): string | null {
 							role="alert"
 						>
 							<p>
-								Changing recipients clears this draft. Copy it
-								and keep any send reference before switching.
+								Changing recipients clears this draft and any
+								send reference.
 							</p>
+							<button
+								v-if="canSaveOnExit()"
+								type="button"
+								@click="saveAndSwitch"
+							>
+								Save without email and switch
+							</button>
 							<button
 								type="button"
 								@click="applyNoteStudent(pendingStudentId!)"

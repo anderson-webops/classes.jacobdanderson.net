@@ -7,9 +7,9 @@ const request = ref<{
 	title: string;
 	description: string;
 	label: string;
-	resolve: (confirmed: boolean) => void;
+	resolve: (confirmed: boolean | Promise<boolean>) => void;
 } | null>(null);
-function respond(confirmed: boolean) {
+function respond(confirmed: boolean | Promise<boolean>) {
 	request.value?.resolve(confirmed);
 	request.value = null;
 }
@@ -39,6 +39,7 @@ defineExpose({ ask });
 			>
 				Keep editing
 			</button>
+			<slot :respond="respond" />
 			<button
 				class="btn-danger confirm-replace btn"
 				type="button"
