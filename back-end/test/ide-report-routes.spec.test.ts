@@ -221,6 +221,46 @@ describe("IDE report privacy and access", () => {
 			).toBe(403);
 		});
 	});
+	it("fills the triage page with open issues before resolved reports and resumes in the right group", async () => {
+		const open = { _id: "a".repeat(24), status: "reviewed" };
+		const closed = Array.from({ length: 25 }, (_, index) => ({
+			_id: String(100 - index).padStart(24, "0"),
+			status: "resolved"
+		}));
+		const query = {
+			sort: vi.fn().mockReturnThis(),
+			limit: vi.fn().mockReturnThis(),
+			lean: vi
+				.fn()
+				.mockResolvedValueOnce([open])
+				.mockResolvedValueOnce(closed)
+				.mockResolvedValueOnce(closed.slice(-1))
+		};
+		mocks.find.mockReturnValue(query);
+		await withServer(async base => {
+			const headers = { "x-test-role": "admin" };
+			const result = await fetch(`${base}?order=triage`, { headers });
+			const data = await result.json();
+			expect(data.reports[0]).toEqual(open);
+			expect(data.nextCursor).toBe(`closed:${closed[23]._id}`);
+			expect(mocks.find.mock.calls.at(-2)?.[0].status).toEqual({
+				$in: ["new", "reviewed"]
+			});
+			expect(mocks.find.mock.calls.at(-1)?.[0].status).toBe("resolved");
+			const next = await fetch(
+				`${base}?order=triage&before=${data.nextCursor}`,
+				{ headers }
+			);
+			expect((await next.json()).reports).toEqual(closed.slice(-1));
+			expect(String(mocks.find.mock.calls.at(-1)?.[0]._id.$lt)).toBe(
+				closed[23]._id
+			);
+			expect(
+				(await fetch(`${base}?order=triage&before=bad`, { headers }))
+					.status
+			).toBe(400);
+		});
+	});
 	it("paginates private reports and accepts only fixed triage statuses", async () => {
 		const query = {
 			sort: vi.fn().mockReturnThis(),

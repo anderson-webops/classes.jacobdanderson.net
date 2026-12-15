@@ -60,34 +60,64 @@ ideReportRoutes.post(
 );
 
 ideReportRoutes.get("/", validAdmin, async (req, res) => {
+	const triage = req.query.order === "triage" && !req.query.referenceID;
 	const cursor = req.query.before;
-	const parsedReference = z.uuid().optional().safeParse(req.query.referenceID);
-	if (!parsedReference.success) return res.status(400).json({ message: "Invalid reference ID" });
+	const parsedReference = z
+		.uuid()
+		.optional()
+		.safeParse(req.query.referenceID);
+	if (!parsedReference.success)
+		return res.status(400).json({ message: "Invalid reference ID" });
 	const referenceID = parsedReference.data;
 
+	const cursorPattern = /^(?:(open|closed):)?([a-f0-9]{24})$/;
+	const position
+		= typeof cursor === "string" ? cursorPattern.exec(cursor) : null;
 	if (
 		cursor !== undefined
-		&& (typeof cursor !== "string" || !/^[a-f0-9]{24}$/.test(cursor))
+		&& (!position || Boolean(position[1]) !== triage)
 	) {
 		return res.status(400).json({ message: "Invalid report cursor" });
 	}
 	try {
-		const reports = await IdeProblemReport.find({
-			...(referenceID ? { referenceID } : {}),
-			createdAt: {
-				$gt: new Date(Date.now() - ideReportRetentionSeconds * 1000)
-			},
-			...(cursor
-				? { _id: { $lt: new Types.ObjectId(cursor as string) } }
-				: {})
-		})
-			.sort({ _id: -1 })
-			.limit(26)
-			.lean();
+		const cutoff = new Date(Date.now() - ideReportRetentionSeconds * 1000);
+		const readPage = (
+			group: string,
+			before: string | undefined,
+			limit: number
+		) =>
+			IdeProblemReport.find({
+				...(referenceID ? { referenceID } : {}),
+				createdAt: { $gt: cutoff },
+				...(group === "closed"
+					? { status: "resolved" }
+					: group === "open"
+						? { status: { $in: ["new", "reviewed"] } }
+						: {}),
+				...(before ? { _id: { $lt: new Types.ObjectId(before) } } : {})
+			})
+				.sort({ _id: -1 })
+				.limit(limit)
+				.lean();
+
+		const group = position?.[1] ?? (triage ? "open" : "");
+		const reports = await readPage(group, position?.[2], 26);
+		if (group === "open" && reports.length < 26 && !referenceID) {
+			reports.push(
+				...(await readPage("closed", undefined, 26 - reports.length))
+			);
+		}
 		const page = reports.slice(0, 25);
+		const last = page.at(-1);
+		const prefix = triage
+			? last?.status === "resolved"
+				? "closed:"
+				: "open:"
+			: "";
 		return res.json({
 			reports: page,
-			nextCursor: reports.length > 25 ? String(page.at(-1)?._id) : null
+			nextCursor:
+				reports.length > 25 && last ? prefix + String(last._id) : null
 		});
 	}
 	catch {

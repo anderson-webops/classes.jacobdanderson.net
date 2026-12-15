@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { IdeDiagnostics } from "@/modules/ideDiagnostics";
-import { onMounted, ref } from "vue";
+import { computed, onMounted, ref } from "vue";
 import { api } from "@/api";
 import AdminWorkspaceShell from "@/components/AdminWorkspaceShell.vue";
 import WorkspaceDisclosure from "@/components/WorkspaceDisclosure.vue";
@@ -15,6 +15,24 @@ interface Report {
 }
 const selectedReport = ref("");
 const reports = ref<Report[]>([]);
+const sortedReports = computed(() =>
+	[...reports.value].sort(
+		(left, right) =>
+			Number(left.status === "resolved") -
+			Number(right.status === "resolved")
+	)
+);
+function reportAge(createdAt: string) {
+	const minutes = Math.max(
+		0,
+		Math.floor((Date.now() - Date.parse(createdAt)) / 60000)
+	);
+	if (minutes < 1) return "Just now";
+	if (minutes < 60) return `${minutes} min ago`;
+	if (minutes < 1440) return `${Math.floor(minutes / 60)} hr ago`;
+	const days = Math.floor(minutes / 1440);
+	return `${days} day${days === 1 ? "" : "s"} ago`;
+}
 const referenceFilter = ref("");
 const cursor = ref<string | null>(null);
 const busy = ref(false);
@@ -35,12 +53,21 @@ async function load(more = false) {
 				...(more ? { before: cursor.value } : {}),
 				...(referenceFilter.value.trim()
 					? { referenceID: referenceFilter.value.trim() }
-					: {})
+					: { order: "triage" })
 			},
 			timeout: 15000
 		});
 		reports.value = more
-			? [...reports.value, ...data.reports]
+			? [
+					...reports.value,
+					...data.reports.filter(
+						(report: Report) =>
+							!reports.value.some(
+								previous =>
+									previous.referenceID === report.referenceID
+							)
+					)
+				]
 			: data.reports;
 		cursor.value = data.nextCursor;
 	} catch {
@@ -73,13 +100,14 @@ onMounted(() => load());
 <template>
 	<AdminWorkspaceShell title="IDE problem reports">
 		<div class="report-inbox">
+			<label for="report-reference-filter">Reference ID</label>
 			<form class="report-actions" @submit.prevent="load()">
 				<input
 					id="report-reference-filter"
 					v-model="referenceFilter"
 					aria-label="Reference ID"
 					maxlength="36"
-					placeholder="Paste a report reference ID"
+					placeholder="Search by ID"
 					:disabled="busy"
 					@input="cursor = null"
 				/>
@@ -100,7 +128,7 @@ onMounted(() => load());
 			</form>
 			<p role="status">{{ busy ? "Loading…" : message }}</p>
 			<p v-if="!busy && !message && !reports.length">No reports yet.</p>
-			<article v-for="report in reports" :key="report.referenceID">
+			<article v-for="report in sortedReports" :key="report.referenceID">
 				<button
 					class="report-summary"
 					type="button"
@@ -127,9 +155,11 @@ onMounted(() => load());
 						></span
 					>
 					<span>{{ report.diagnostics.mode }}</span>
-					<time :datetime="report.createdAt">{{
-						new Date(report.createdAt).toLocaleString()
-					}}</time>
+					<time
+						:datetime="report.createdAt"
+						:title="new Date(report.createdAt).toLocaleString()"
+						>{{ reportAge(report.createdAt) }}</time
+					>
 					<span>{{ report.status }}</span><span aria-hidden="true">{{
 						selectedReport === report.referenceID ? "−" : "+"
 					}}</span>
@@ -143,6 +173,10 @@ onMounted(() => load());
 						{{ report.diagnostics.site }} ·
 						{{ report.diagnostics.release }} ·
 						{{ report.diagnostics.stage }}
+					</p>
+					<p>
+						Reported
+						{{ new Date(report.createdAt).toLocaleString() }}
 					</p>
 					<p>Reference: {{ report.referenceID }}</p>
 					<p v-if="report.description" class="report-description">
