@@ -3,6 +3,19 @@ export async function confirmProjectImport(page) {
 	await page.locator("[data-testid='ide-route-import-confirm']:not([disabled])").click();
 }
 
+export async function waitForEditorFile(page, filename) {
+	await page.waitForFunction(name =>
+		document.querySelector("select[aria-label='Active project file']")?.value === name
+		&& document.querySelector(".editor-file-name")?.textContent.trim() === name,
+	{}, filename);
+}
+
+export async function selectEditorFile(page, filename) {
+	await page.select("select[aria-label='Active project file']", filename);
+	await waitForEditorFile(page, filename);
+	await page.waitForSelector(".cm-content", { visible: true });
+}
+
 export async function openProjectSidebar(page) {
 	await page.waitForSelector(".code-ide-workspace");
 	await page.waitForSelector("select[aria-label='Active project file']");

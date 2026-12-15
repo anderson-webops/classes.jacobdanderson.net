@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 import { strFromU8, unzipSync } from "fflate";
 import puppeteer from "puppeteer";
 import { preview } from "vite";
-import { confirmProjectImport, downloadProjectZip } from "./ide-workspace-controls.mjs";
+import { confirmProjectImport, downloadProjectZip, selectEditorFile, waitForEditorFile } from "./ide-workspace-controls.mjs";
 
 const root = fileURLToPath(new URL("../front-end/", import.meta.url));
 const fixture = JSON.parse(await readFile(new URL("./fixtures/c17-opening-contracts.json", import.meta.url), "utf8"));
@@ -188,10 +188,10 @@ test("native C imports require consent and preserve source, saved attempts, role
 						await page.waitForSelector(".cm-content", { visible: true });
 						const editFile = `${role}/${primarySources[pack]}`;
 						assert.ok(primarySources[pack], "Every verified pack identifies its actual learner implementation file");
-						await page.select("select[aria-label='Active project file']", editFile);
-						await page.waitForFunction((storageKey, key, name) => window.__guestMirror().find(project => project.courseProjectKey === key)?.activeFileName === name, {}, storageKey, key, editFile);
+						await selectEditorFile(page, editFile);
+						const beforeEdit = await page.evaluate(key => window.__guestMirror().find(project => project.courseProjectKey === key), key);
+						assert.deepEqual(beforeEdit, saved, "Selecting a source file must not save the project");
 						const edit = `${saved.files.find(file => file.name === editFile).content}\n/* Saved C editor attempt. */\n`;
-						await page.waitForSelector(".cm-content", { visible: true });
 						await page.click(".cm-content");
 						const modifier = await page.evaluate(() => /Mac/.test(navigator.platform) ? "Meta" : "Control");
 						await page.keyboard.down(modifier);
@@ -223,6 +223,7 @@ test("native C imports require consent and preserve source, saved attempts, role
 						const reloaded = await page.evaluate((storageKey, key) => window.__guestMirror().find(project => project.courseProjectKey === key), storageKey, key);
 						assert.deepEqual(reloaded.files, expectedSavedFiles);
 						assert.equal(reloaded.activeFileName, editFile);
+						await waitForEditorFile(page, editFile);
 						const legacyReloaded = await page.evaluate((storageKey, legacyKey) => window.__guestMirror().find(project => project.courseProjectKey === legacyKey), storageKey, legacyKey);
 						assert.deepEqual(legacyReloaded, legacyAttempt);
 						let maintainedRingAttempt = false;

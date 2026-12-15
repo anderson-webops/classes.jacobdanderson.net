@@ -17,7 +17,7 @@ import {
 	captureBrowserDiagnostics,
 	recordBrowserPageFailure
 } from "./browser-runtime-diagnostics.mjs";
-import { confirmProjectImport } from "./ide-workspace-controls.mjs";
+import { confirmProjectImport, selectEditorFile, waitForEditorFile } from "./ide-workspace-controls.mjs";
 import {
 	courseAction,
 	exportedBytes,
@@ -115,19 +115,13 @@ function earlierProject(activity, key) {
 	};
 }
 
-async function selectFile(page, key, name) {
-	await page.select("select[aria-label='Active project file']", name);
-	await waitSaved(page, key, project => project.activeFileName === name);
-}
-
 async function editFile(page, width, key, name, content) {
 	if (width < 900) {
 		await page
 			.locator(".mobile-view-picker button[data-view='code']")
 			.click();
 	}
-	await selectFile(page, key, name);
-	await page.waitForSelector(".cm-content", { visible: true });
+	await selectEditorFile(page, name);
 	await page.focus(".cm-content");
 	const modifier = await page.evaluate(() =>
 		/Mac/.test(navigator.platform) ? "Meta" : "Control"
@@ -139,11 +133,13 @@ async function editFile(page, width, key, name, content) {
 	await page.keyboard.down(modifier);
 	await page.keyboard.press("s");
 	await page.keyboard.up(modifier);
-	await waitSaved(page, key, project =>
-		project.files.some(
+	const edited = await waitSaved(page, key, project =>
+		project.activeFileName === name && project.files.some(
 			file => file.name === name && file.content === content
 		));
-	await selectFile(page, key, "main.py");
+	await selectEditorFile(page, "main.py");
+	assert.deepEqual(await waitSaved(page, key), edited, "Browsing back to main.py must not save the project");
+	return edited;
 }
 
 async function retainZip(page, project, output, label) {
@@ -1245,18 +1241,7 @@ nodeTest(
 									).toString("utf8")
 								: task.content
 						}\n# Saved browser observation ${label}\n`;
-						await editFile(page, width, key, activity.task, text);
-						const edited = await waitSaved(
-							page,
-							key,
-							project =>
-								project.activeFileName === "main.py"
-								&& project.files.some(
-									file =>
-										file.name === activity.task
-										&& file.content === text
-								)
-						);
+						const edited = await editFile(page, width, key, activity.task, text);
 						const complete
 							= initialComplete || activity.variant === "completed";
 						const after = await observeRun(
@@ -1280,6 +1265,7 @@ nodeTest(
 						);
 						const reopened = await waitSaved(page, key);
 						assert.deepEqual(reopened.files, edited.files);
+						await waitForEditorFile(page, "main.py");
 						const reopenedRuntime = await observeRun(
 							page,
 							activity,
