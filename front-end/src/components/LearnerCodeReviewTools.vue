@@ -517,23 +517,29 @@ onBeforeUnmount(() => {
 					</span>
 				</div>
 
-				<div v-if="selectedReview" class="review-switch">
-					<button
-						type="button"
-						class="btn"
-						:aria-pressed="pane === 'original'"
-						@click="pane = 'original'"
+				<div class="review-context">
+					<strong
+						>{{ userName }} · {{ projectLabel(selectedProject) }} ·
+						{{ selectedFileName }}</strong
 					>
-						Student original
-					</button>
-					<button
-						type="button"
-						class="btn"
-						:aria-pressed="pane === 'copy'"
-						@click="pane = 'copy'"
-					>
-						Staff copy
-					</button>
+					<div v-if="selectedReview" class="review-switch">
+						<button
+							type="button"
+							class="btn"
+							:aria-pressed="pane === 'original'"
+							@click="pane = 'original'"
+						>
+							Student original
+						</button>
+						<button
+							type="button"
+							class="btn"
+							:aria-pressed="pane === 'copy'"
+							@click="pane = 'copy'"
+						>
+							Staff copy
+						</button>
+					</div>
 				</div>
 				<div
 					class="code-review-grid"
@@ -875,6 +881,9 @@ onBeforeUnmount(() => {
 	color: var(--color-success-text);
 }
 
+.review-context {
+	display: none;
+}
 .review-switch {
 	display: none;
 }
@@ -914,6 +923,19 @@ onBeforeUnmount(() => {
 	min-height: clamp(11rem, 30vh, 24rem);
 }
 @media (max-width: 860px) {
+	.review-context {
+		position: sticky;
+		top: var(--site-header-height, 0);
+		z-index: 2;
+		display: grid;
+		gap: 0.4rem;
+		padding: 0.5rem 0;
+		background: var(--color-surface);
+		overflow-wrap: anywhere;
+	}
+	.review-context strong {
+		font-size: 0.95rem;
+	}
 	.review-switch {
 		display: flex;
 		gap: 0.5rem;

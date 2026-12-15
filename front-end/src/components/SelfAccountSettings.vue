@@ -93,7 +93,7 @@ async function saveName() {
 
 <template>
 	<section class="self-account-settings">
-		<h2>Profile</h2>
+		<h2 v-if="role !== 'user'">Profile</h2>
 		<dl v-if="!editing" class="account-values">
 			<div>
 				<dt>Name</dt>

@@ -126,12 +126,13 @@ function discardAndSwitch() {
 <template>
 	<section class="learner-workspace" :aria-busy="busy">
 		<div class="student-heading">
-			<label class="learner-selector">
+			<p v-if="!learners.length" role="status">No students assigned</p>
+			<label v-else class="learner-selector">
 				<span class="sr-only">Select student</span>
 				<select
 					class="staff-select"
 					:value="selectedId"
-					:disabled="busy || !learners.length"
+					:disabled="busy"
 					@change="selectLearner"
 				>
 					<option
@@ -141,9 +142,7 @@ function discardAndSwitch() {
 					>
 						Select a student
 					</option>
-					<option v-if="!learners.length" value="">
-						No students assigned
-					</option>
+
 					<option
 						v-for="learner in learners"
 						:key="learner._id"

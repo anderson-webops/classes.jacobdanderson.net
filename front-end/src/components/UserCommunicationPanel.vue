@@ -153,12 +153,9 @@ async function loadCommunications() {
 		sessionNotes.value = data.sessionNotes ?? [];
 		internalEmails.value = data.internalEmails ?? [];
 		scheduledSessions.value = data.scheduledSessions ?? [];
-	} catch (err: any) {
+	} catch {
 		if (run !== loadRun || currentUser.value?._id !== userId) return;
-		error.value =
-			err.response?.data?.message ??
-			err.message ??
-			"Unable to load communication history.";
+		error.value = "Couldn’t load class history.";
 		sessionNotes.value = [];
 		internalEmails.value = [];
 		scheduledSessions.value = [];
@@ -207,7 +204,16 @@ watch(
 				<p v-if="loading" class="empty-copy">
 					Loading upcoming sessions…
 				</p>
-				<p v-else-if="error" class="error-copy">{{ error }}</p>
+				<p v-else-if="error" role="alert" class="error-copy">
+					{{ error }}
+					<button
+						type="button"
+						class="btn-secondary btn"
+						@click="loadCommunications"
+					>
+						Retry
+					</button>
+				</p>
 				<p
 					v-else-if="scheduledSessions.length === 0"
 					class="empty-copy"
@@ -249,7 +255,16 @@ watch(
 				</div>
 
 				<p v-if="loading" class="empty-copy">Loading recent notes…</p>
-				<p v-else-if="error" class="error-copy">{{ error }}</p>
+				<p v-else-if="error" role="alert" class="error-copy">
+					{{ error }}
+					<button
+						type="button"
+						class="btn-secondary btn"
+						@click="loadCommunications"
+					>
+						Retry
+					</button>
+				</p>
 				<p v-else-if="sessionNotes.length === 0" class="empty-copy">
 					No saved notes.
 				</p>
@@ -267,7 +282,6 @@ watch(
 								</p>
 								<h5>{{ note.subject }}</h5>
 							</div>
-							<span class="record-action">Open</span>
 						</template>
 						<div class="record-meta">
 							Saved {{ formatTimestamp(note.createdAt) }}
@@ -292,7 +306,16 @@ watch(
 				<p v-if="loading" class="empty-copy">
 					Loading saved internal emails…
 				</p>
-				<p v-else-if="error" class="error-copy">{{ error }}</p>
+				<p v-else-if="error" role="alert" class="error-copy">
+					{{ error }}
+					<button
+						type="button"
+						class="btn-secondary btn"
+						@click="loadCommunications"
+					>
+						Retry
+					</button>
+				</p>
 				<p v-else-if="internalEmails.length === 0" class="empty-copy">
 					No saved messages.
 				</p>
@@ -313,7 +336,6 @@ watch(
 									{{ describeEmailDelivery(email) }}
 								</p>
 							</div>
-							<span class="record-action">Open</span>
 						</template>
 						<div class="record-meta">
 							From {{ email.fromAddress }}
@@ -390,10 +412,7 @@ watch(
 	color: var(--color-ink-soft);
 	margin: 0;
 }
-.record-action {
-	color: var(--color-accent);
-	font-size: 0.9rem;
-}
+
 .record-meta {
 	padding: 0 1rem 0.75rem;
 }

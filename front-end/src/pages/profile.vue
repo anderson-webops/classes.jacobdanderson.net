@@ -3,6 +3,7 @@ import { storeToRefs } from "pinia";
 import { computed, defineAsyncComponent, onMounted, ref } from "vue";
 import { hasCourseCodeEntry } from "@/modules/authEntryPolicy";
 import { useAppStore } from "@/stores/app";
+import { getCourseCatalogEntry } from "@/stores/courses/index";
 
 defineOptions({ name: "ProfilePage" });
 
@@ -97,11 +98,12 @@ function leaveClassroom() {
 
 			<div v-else class="profile-empty">
 				<div v-if="currentCourseLearner" class="empty-card">
-					<h2>Email-free classroom access</h2>
+					<h2>{{ currentCourseLearner.username }}</h2>
 					<p>
-						Your course and saved IDE projects are connected to
-						<strong>{{ currentCourseLearner.username }}</strong>
-						under this classroom code.
+						{{
+							getCourseCatalogEntry(currentCourseLearner.courseID)
+								?.name ?? currentCourseLearner.courseID
+						}}
 					</p>
 					<div class="profile-actions">
 						<RouterLink class="action primary" to="/courses">
@@ -115,13 +117,11 @@ function leaveClassroom() {
 							type="button"
 							@click="leaveClassroom"
 						>
-							Leave classroom
+							Leave classroom (keep saved work)
 						</button>
 					</div>
 				</div>
 				<div v-else class="empty-card">
-					<h2>Log in to your account</h2>
-					<p>Manage your profile and view your class notes.</p>
 					<div class="profile-actions">
 						<button
 							class="action primary"

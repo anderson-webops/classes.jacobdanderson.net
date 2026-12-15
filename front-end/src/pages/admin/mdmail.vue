@@ -987,6 +987,13 @@ function parseDateIso(value: string): string | null {
 						class="history-card__empty"
 					>
 						{{ recentNotesError }}
+						<button
+							type="button"
+							class="btn-secondary btn"
+							@click="loadRecentSessionNotes"
+						>
+							Retry
+						</button>
 					</p>
 					<p
 						v-else-if="recentSessionNotes.length === 0"

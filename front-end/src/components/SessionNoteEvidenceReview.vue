@@ -453,21 +453,7 @@ async function registerEvidence() {
 						>Archive:
 						{{ stateLabel(current.archivalStatus) }}</small
 					>
-					<small
-						>Note ID: <code>{{ current.noteId }}</code></small
-					>
 				</p>
-				<label
-					>Operation ID
-					<input v-model="selectedOperation" readonly required
-				/></label>
-				<label
-					>Protected evidence reference (SHA-256)
-					<input
-						v-model="evidenceRef"
-						required
-						pattern="[a-f0-9]{64}"
-				/></label>
 				<label
 					>Disposition
 					<select v-model="decision" required>
@@ -508,6 +494,21 @@ async function registerEvidence() {
 					Queue a retry only with proof of nonacceptance. A Sent item
 					cannot establish an SMTP acceptance timestamp.
 				</p>
+				<small
+					>Note ID: <code>{{ current.noteId }}</code></small
+				>
+
+				<label
+					>Operation ID
+					<input v-model="selectedOperation" readonly required
+				/></label>
+				<label
+					>Protected evidence reference (SHA-256)
+					<input
+						v-model="evidenceRef"
+						required
+						pattern="[a-f0-9]{64}"
+				/></label>
 				<button type="submit" :disabled="!decision">
 					Record disposition
 				</button>

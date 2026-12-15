@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import { createReusableTemplate } from "@vueuse/core";
-import { computed, nextTick, onMounted, ref } from "vue";
+import { computed, nextTick, ref, watch } from "vue";
 import { api } from "@/api";
 import SessionNoteGenerate from "@/components/SessionNoteGenerate.vue";
 import StaffConfirmation from "@/components/StaffConfirmation.vue";
@@ -50,8 +50,11 @@ const statusChoices: ScheduledSessionStatus[] = [
 const timezone =
 	Intl.DateTimeFormat().resolvedOptions().timeZone || "America/New_York";
 const opened = ref(false);
-const loaded = ref(false);
-const loading = ref(false);
+type LoadState = "idle" | "loading" | "ready" | "failed";
+const scheduleState = ref<LoadState>("idle");
+const notesState = ref<LoadState>("idle");
+let scheduleRequest = 0;
+let notesRequest = 0;
 const saving = ref(false);
 const draftGenerating = ref(false);
 const error = ref("");
@@ -183,9 +186,6 @@ defineExpose({
 	hasUnsavedChanges,
 	saving: computed(() => saving.value || draftGenerating.value)
 });
-onMounted(() => {
-	if (props.embedded) void loadSessionTools();
-});
 
 const upcomingSessionCount = computed(
 	() =>
@@ -249,44 +249,77 @@ function statusSelectLabel(session: ScheduledSessionRecord) {
 	return `Update status for ${session.title} on ${formatDateTime(session.startAt, session.timezone)}`;
 }
 
-async function loadSessionTools() {
-	if (!props.userId) return;
-
-	loading.value = true;
-	error.value = "";
-
+async function loadSchedule() {
+	const id = props.userId;
+	const token = ++scheduleRequest;
+	scheduleState.value = "loading";
 	try {
-		const [scheduleResponse, notesResponse] = await Promise.all([
-			api.get<{ scheduledSessions: ScheduledSessionRecord[] }>(
-				`/users/${props.userId}/schedule`
-			),
-			api.get<{ sessionNotes: SessionNoteRecord[] }>(
-				`/users/${props.userId}/session-notes/recent`
-			)
-		]);
-		scheduledSessions.value = scheduleResponse.data.scheduledSessions ?? [];
-		recentSessionNotes.value = studentNotes(
-			notesResponse.data.sessionNotes
-		);
-		loaded.value = true;
-	} catch (err: any) {
-		error.value =
-			err.response?.data?.message ??
-			err.message ??
-			"Unable to load session tools.";
-	} finally {
-		loading.value = false;
+		const { data } = await api.get<{
+			scheduledSessions: ScheduledSessionRecord[];
+		}>(`/users/${id}/schedule`);
+		if (id !== props.userId || token !== scheduleRequest) return;
+		if (!Array.isArray(data.scheduledSessions))
+			throw new Error("Invalid schedule");
+		scheduledSessions.value = data.scheduledSessions;
+		scheduleState.value = "ready";
+	} catch {
+		if (id === props.userId && token === scheduleRequest)
+			scheduleState.value = "failed";
 	}
 }
-
-async function onToggle(open: boolean) {
-	opened.value = open;
-	if (opened.value && !loaded.value && !loading.value) {
-		await loadSessionTools();
+async function loadNotes() {
+	const id = props.userId;
+	const token = ++notesRequest;
+	notesState.value = "loading";
+	try {
+		const { data } = await api.get<{ sessionNotes: SessionNoteRecord[] }>(
+			`/users/${id}/session-notes/recent`
+		);
+		if (id !== props.userId || token !== notesRequest) return;
+		if (!Array.isArray(data.sessionNotes))
+			throw new Error("Invalid history");
+		recentSessionNotes.value = studentNotes(data.sessionNotes);
+		notesState.value = "ready";
+	} catch {
+		if (id === props.userId && token === notesRequest)
+			notesState.value = "failed";
 	}
+}
+function loadSessionTools() {
+	if (!props.userId || (!props.embedded && !opened.value)) return;
+	if (scheduleState.value === "idle") void loadSchedule();
+	if (notesState.value === "idle") void loadNotes();
+}
+watch(
+	() => props.userId,
+	() => {
+		++scheduleRequest;
+		++notesRequest;
+		scheduledSessions.value = [];
+		recentSessionNotes.value = [];
+		scheduleState.value = "idle";
+		notesState.value = "idle";
+		noteSessionId.value = "";
+		noteUnlinked.value = false;
+		noteForm.value = {
+			sessionDate: toDatetimeLocalValue(new Date()).slice(0, 10),
+			subject: "",
+			markdown: ""
+		};
+		editor.value = null;
+		error.value = "";
+		success.value = "";
+		loadSessionTools();
+	},
+	{ immediate: true }
+);
+function onToggle(open: boolean) {
+	opened.value = open;
+	loadSessionTools();
 }
 
 async function createScheduledSession() {
+	if (scheduleState.value !== "ready") return;
 	const start = new Date(scheduleForm.value.startAtLocal);
 	if (Number.isNaN(start.getTime())) {
 		error.value = "Choose a valid start time.";
@@ -374,7 +407,7 @@ async function updateSessionStatus(
 }
 
 async function createSessionNote() {
-	if (draftGenerating.value) return;
+	if (draftGenerating.value || scheduleState.value !== "ready") return;
 	if (!noteSessionId.value && !noteUnlinked.value) {
 		error.value =
 			"Select the actual session or explicitly mark this note unlinked.";
@@ -409,7 +442,11 @@ async function createSessionNote() {
 				"The save could not be verified. Check recent notes before trying again.";
 			return;
 		}
-		recentSessionNotes.value = studentNotes(data.recentSessionNotes);
+		if (Array.isArray(data.recentSessionNotes)) {
+			++notesRequest;
+			recentSessionNotes.value = studentNotes(data.recentSessionNotes);
+			notesState.value = "ready";
+		}
 		editor.value = null;
 		noteSessionId.value = "";
 		noteUnlinked.value = false;
@@ -439,7 +476,12 @@ async function createSessionNote() {
 				<select
 					:id="`note-session-${userId}`"
 					:value="noteSessionId"
-					:disabled="noteUnlinked || saving || draftGenerating"
+					:disabled="
+						scheduleState !== 'ready' ||
+						noteUnlinked ||
+						saving ||
+						draftGenerating
+					"
 					@change="changeClass"
 				>
 					<option value="">Select a scheduled session</option>
@@ -456,12 +498,17 @@ async function createSessionNote() {
 				><input
 					:id="`unlink-${userId}`"
 					:checked="noteUnlinked"
-					:disabled="saving || draftGenerating"
+					:disabled="
+						scheduleState !== 'ready' || saving || draftGenerating
+					"
 					type="checkbox"
 					@change="changeUnlinked"
 				/>
-				No verified session available; operator review required</label
+				Save without a class link</label
 			>
+			<p v-if="noteUnlinked" class="muted-copy">
+				An administrator will need to review the missing class link.
+			</p>
 			<label>
 				Session date
 				<input
@@ -523,7 +570,9 @@ async function createSessionNote() {
 			</div>
 			<button
 				class="btn-primary btn"
-				:disabled="saving || draftGenerating"
+				:disabled="
+					scheduleState !== 'ready' || saving || draftGenerating
+				"
 				type="submit"
 			>
 				Save note only
@@ -543,14 +592,29 @@ async function createSessionNote() {
 				<strong>Schedule and notes</strong>
 				<small>{{ userName }} - {{ userEmail }}</small>
 			</span>
-			<span v-if="loaded" class="summary-count">
+			<span v-if="scheduleState === 'ready'" class="summary-count">
 				{{ upcomingSessionCount }} upcoming
 			</span>
 		</template>
 
 		<div class="tools-body">
-			<p v-if="loading" class="muted-copy">
-				Loading schedule and notes...
+			<p v-if="notesState === 'loading'" role="status" class="muted-copy">
+				Loading recent notes…
+			</p>
+			<p
+				v-else-if="notesState === 'failed'"
+				role="alert"
+				class="error-copy"
+			>
+				Couldn’t load recent notes.
+				<button
+					type="button"
+					class="btn-secondary btn"
+					:disabled="saving"
+					@click="loadNotes"
+				>
+					Retry notes
+				</button>
 			</p>
 			<p v-if="error" class="error-copy" role="alert">{{ error }}</p>
 			<p
@@ -567,7 +631,29 @@ async function createSessionNote() {
 					<div class="tool-heading">
 						<h3>Scheduled classes</h3>
 					</div>
-					<p v-if="!scheduledSessions.length" class="muted-copy">
+					<p
+						v-if="scheduleState === 'failed'"
+						role="alert"
+						class="error-copy"
+					>
+						Couldn’t load the class schedule. Reload it before
+						saving a note.
+						<button
+							class="btn-secondary btn"
+							type="button"
+							@click="loadSchedule"
+						>
+							Retry schedule
+						</button>
+					</p>
+					<p
+						v-else-if="scheduleState !== 'ready'"
+						role="status"
+						class="muted-copy"
+					>
+						Loading schedule…
+					</p>
+					<p v-else-if="!scheduledSessions.length" class="muted-copy">
 						No schedule items are attached yet.
 					</p>
 					<ul v-else class="record-list">
@@ -693,7 +779,15 @@ async function createSessionNote() {
 					</ul>
 				</section>
 				<section v-if="otherNotes.length" class="tool-panel">
-					<div class="tool-heading"><h3>Other recent notes</h3></div>
+					<div class="tool-heading">
+						<h3>
+							{{
+								scheduleState === "ready"
+									? "Other recent notes"
+									: "Recent notes"
+							}}
+						</h3>
+					</div>
 					<ul class="record-list">
 						<li
 							v-for="note in otherNotes"
@@ -707,7 +801,9 @@ async function createSessionNote() {
 								>
 								<span>{{
 									note.scheduledSessionId
-										? "Class outside this list"
+										? scheduleState === "ready"
+											? "Class outside this list"
+											: "Linked class"
 										: "No verified class link"
 								}}</span>
 								<small>{{ notePreview(note.markdown) }}</small>
@@ -718,6 +814,7 @@ async function createSessionNote() {
 			</div>
 			<div class="tools-grid">
 				<WorkspaceDisclosure
+					v-if="scheduleState === 'ready'"
 					class="tool-panel tool-editor"
 					:open="editor === 'class'"
 					@update:open="editor = $event ? 'class' : null"
@@ -760,7 +857,11 @@ async function createSessionNote() {
 						</label>
 						<button
 							class="btn-primary btn"
-							:disabled="saving || draftGenerating"
+							:disabled="
+								scheduleState !== 'ready' ||
+								saving ||
+								draftGenerating
+							"
 							type="submit"
 						>
 							Add schedule item
