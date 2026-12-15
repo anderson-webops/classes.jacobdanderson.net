@@ -25,10 +25,12 @@ function visitJavaProject(code: string) {
 	});
 	cy.get('[aria-label="Expand project sidebar"]').click();
 	cy.get(".project-button.is-active span").should("have.text", "Java limits");
-	cy.get("button.run-control").should("be.enabled").and("have.text", "Run");
+	cy.get("button.run-control")
+		.should("be.enabled")
+		.and("have.text", "Preview Java");
 }
 
-describe("Java preview resource boundary", () => {
+describe("java preview resource boundary", () => {
 	it("contains malicious nested work and allows a subsequent normal starter", () => {
 		visitJavaProject(
 			"for(int a=0;a<500;a++){for(int b=0;b<500;b++){for(int c=0;c<500;c++){;}}}"
@@ -38,7 +40,7 @@ describe("Java preview resource boundary", () => {
 			"contain.text",
 			"total execution limit"
 		);
-		cy.get("button.run-control").should("have.text", "Run");
+		cy.get("button.run-control").should("have.text", "Preview Java");
 		cy.get('[data-testid="ide-new-project"]').click();
 		cy.get("#ide-starter-picker .starter-filters select")
 			.eq(0)
@@ -81,6 +83,6 @@ describe("Java preview resource boundary", () => {
 		cy.get("button.run-control").should("have.text", "Stop").click();
 		cy.get("[data-testid='ide-run-status']").should("have.text", "Stopped");
 		cy.get("@terminateJava").should("have.been.calledOnce");
-		cy.get("button.run-control").should("have.text", "Run");
+		cy.get("button.run-control").should("have.text", "Preview Java");
 	});
 });
