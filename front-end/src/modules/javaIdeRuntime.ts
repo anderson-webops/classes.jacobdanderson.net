@@ -98,6 +98,7 @@ interface JavaForLoopIterations {
 class JavaExecutionError extends JavaPreviewLimitError {}
 
 interface JavaConsoleContext {
+	blockLocals?: string[];
 	declarations: Map<string, { type: string; final: boolean }>;
 	classFields: Map<string, JavaConsoleValue>;
 	input: JavaScannerInput;
@@ -555,7 +556,50 @@ function seedJavaLiteralFields(
 	}
 }
 
+function declareJavaLocal(
+	context: JavaConsoleContext,
+	name: string,
+	type: string,
+	isFinal: boolean
+) {
+	if (context.declarations.has(name)) {
+		throw new JavaPreviewLimitError(
+			`Variable ${name} is already defined in this method.`
+		);
+	}
+	context.declarations.set(name, { type, final: isFinal });
+	context.blockLocals?.push(name);
+}
+
+function inJavaBlock(
+	context: JavaConsoleContext,
+	execute: (block: JavaConsoleContext) => JavaConsoleSignal
+): JavaConsoleSignal {
+	const blockLocals: string[] = [];
+	try {
+		return execute({ ...context, blockLocals });
+	} finally {
+		for (const name of blockLocals) {
+			context.declarations.delete(name);
+			const field = context.classFields.get(name);
+			if (field) context.variables.set(name, field);
+			else context.variables.delete(name);
+		}
+	}
+}
+
 function executeJavaConsoleBody(
+	body: string,
+	context: JavaConsoleContext,
+	output: JavaConsoleOutputState,
+	depth = 0
+): JavaConsoleSignal {
+	return inJavaBlock(context, block => {
+		return executeJavaStatements(body, block, output, depth);
+	});
+}
+
+function executeJavaStatements(
 	body: string,
 	context: JavaConsoleContext,
 	output: JavaConsoleOutputState,
@@ -600,74 +644,83 @@ function executeJavaConsoleBody(
 		if (wordAt(body, index, "for")) {
 			const parsedLoop = parseJavaConsoleForLoop(body, index);
 			if (parsedLoop) {
-				if (parsedLoop.kind === "enhanced") {
-					const values = javaIterableValues(
-						evaluateJavaExpression(
-							parsedLoop.iterableExpression,
-							context,
-							output
-						)
+				const loopSignal = inJavaBlock(context, loopContext => {
+					if (parsedLoop.kind === "enhanced") {
+						const values = javaIterableValues(
+							evaluateJavaExpression(
+								parsedLoop.iterableExpression,
+								loopContext,
+								output
+							)
+						);
+						declareJavaLocal(
+							loopContext,
+							parsedLoop.itemName,
+							"Object",
+							false
+						);
+						for (let count = 0; count < values.length; count += 1) {
+							if (count >= MAX_JAVA_CONSOLE_LOOP_ITERATIONS) {
+								loopContext.stderr.push(
+									`Stopped Java preview after ${MAX_JAVA_CONSOLE_LOOP_ITERATIONS} loop iterations.`
+								);
+								break;
+							}
+							loopContext.variables.set(
+								parsedLoop.itemName,
+								values[count] ?? { type: "null", value: null }
+							);
+							const signal = executeJavaConsoleBody(
+								parsedLoop.body,
+								loopContext,
+								output,
+								depth + 1
+							);
+							if (signal === "break") break;
+							if (signal && signal !== "continue") return signal;
+							if (signal === "continue") continue;
+						}
+						return null;
+					}
+
+					executeJavaConsoleStatement(
+						`${parsedLoop.initializer};`,
+						loopContext,
+						output
 					);
-					for (let count = 0; count < values.length; count += 1) {
+					for (
+						let count = 0;
+						evaluateJavaBooleanExpression(
+							parsedLoop.condition,
+							loopContext,
+							output
+						);
+						count += 1
+					) {
 						if (count >= MAX_JAVA_CONSOLE_LOOP_ITERATIONS) {
-							context.stderr.push(
+							loopContext.stderr.push(
 								`Stopped Java preview after ${MAX_JAVA_CONSOLE_LOOP_ITERATIONS} loop iterations.`
 							);
 							break;
 						}
-						context.variables.set(
-							parsedLoop.itemName,
-							values[count] ?? { type: "null", value: null }
-						);
 						const signal = executeJavaConsoleBody(
 							parsedLoop.body,
-							context,
+							loopContext,
 							output,
 							depth + 1
 						);
 						if (signal === "break") break;
 						if (signal && signal !== "continue") return signal;
+						executeJavaConsoleStatement(
+							`${parsedLoop.update};`,
+							loopContext,
+							output
+						);
 						if (signal === "continue") continue;
 					}
-					index = parsedLoop.nextIndex;
-					continue;
-				}
-
-				executeJavaConsoleStatement(
-					`${parsedLoop.initializer};`,
-					context,
-					output
-				);
-				for (
-					let count = 0;
-					evaluateJavaBooleanExpression(
-						parsedLoop.condition,
-						context,
-						output
-					);
-					count += 1
-				) {
-					if (count >= MAX_JAVA_CONSOLE_LOOP_ITERATIONS) {
-						context.stderr.push(
-							`Stopped Java preview after ${MAX_JAVA_CONSOLE_LOOP_ITERATIONS} loop iterations.`
-						);
-						break;
-					}
-					const signal = executeJavaConsoleBody(
-						parsedLoop.body,
-						context,
-						output,
-						depth + 1
-					);
-					if (signal === "break") break;
-					if (signal && signal !== "continue") return signal;
-					executeJavaConsoleStatement(
-						`${parsedLoop.update};`,
-						context,
-						output
-					);
-					if (signal === "continue") continue;
-				}
+					return null;
+				});
+				if (loopSignal) return loopSignal;
 				index = parsedLoop.nextIndex;
 				continue;
 			}
@@ -911,6 +964,11 @@ function compareJavaArrayValuesForSort(
 
 function writableJavaType(context: JavaConsoleContext, name: string) {
 	const declaration = context.declarations.get(name);
+	if (!declaration && !context.variables.has(name)) {
+		throw new JavaPreviewLimitError(
+			`Cannot find variable ${name} in this scope.`
+		);
+	}
 	if (declaration?.final ?? context.classFields.has(name)) {
 		throw new JavaPreviewLimitError(
 			`Cannot assign a value to final variable ${name}.`
@@ -1049,10 +1107,12 @@ function storeJavaVariableFromStatement(
 			context,
 			output
 		);
-		context.declarations.set(declaration[2], {
-			type: declaration[1],
-			final: /^final\s/.test(trimmed)
-		});
+		declareJavaLocal(
+			context,
+			declaration[2],
+			declaration[1],
+			/^final\s/.test(trimmed)
+		);
 		context.variables.set(
 			declaration[2],
 			applyDeclaredJavaType(value, declaration[1])
@@ -1260,6 +1320,11 @@ function evaluateBoundedJavaExpression(
 
 	const variable = context?.variables.get(trimmed);
 	if (variable) return variable;
+	if (/^[A-Z_]\w*$/i.test(trimmed)) {
+		throw new JavaPreviewLimitError(
+			`Cannot find variable ${trimmed} in this scope.`
+		);
+	}
 
 	throw new JavaPreviewLimitError(
 		"This expression is unsupported in Preview Java. Run the project in a desktop JDK."

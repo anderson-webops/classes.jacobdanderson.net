@@ -39,6 +39,8 @@ cargo clippy --locked --offline --all-targets -- -D warnings
 cargo test --locked --offline
 cargo run --locked --offline
 
+If the formatting check reports differences, run cargo fmt and repeat the check.
+
 The program prints Hello, Rust! and a newline. This package has no third-party
 dependencies. Imported course projects retain their own README and role folder;
 follow that guide for the selected task and observations.

@@ -21,6 +21,9 @@ const conditionalsListsSource =
 const spaceEaterSupplementsSource =
 	"https://github.com/instruction-material/Python-Level-1/tree/2220e072b031c3e2636ef889205ddf61c8e91b7b";
 
+const movementKeys =
+	"Use `onkey` for one move on release. Holding an arrow can repeat `onkeypress` at the keyboard’s rate. For steady movement, set a flag on key press, clear it with `onkeyrelease`, and use `ontimer` to move at regular intervals while the flag is set.";
+
 interface DrawingBrief {
 	task: string;
 	classroom: string;
@@ -393,12 +396,16 @@ Tell the two square inputs apart by reporting the starting point before each. Th
 		source: functionsEventsSource,
 		task: `Connect the Right arrow to the supplied \`turn_right\` callback. Use Up and Down for a 14-pixel forward or backward movement. Left and Right turn by 30 degrees. Each callback handles one action, so turns change direction while leaving the pen position alone.
 
+${movementKeys}
+
 Focus the canvas for the arrow keys. For touch input, tap near a canvas edge. Top and bottom move, and left and right turn. The pointer callback selects the axis farther from the center.
 
 **Checkpoints:** Starting at the origin, Up then Down returns to (0, 0). Left then Right restores the starting heading. A forward move after a turn makes a new angled segment without restarting the program.`,
 		classroom: `**Normal:** In \`normal_addition()\`, call \`move_forward()\` and \`move_backward()\` once each. Print the final point and current heading. Expect (0, 0) and heading 0.
 
 **Hard:** In \`hard_addition()\`, bind c to a clear-and-home callback. Clear with \`pen.clear()\`, lift the pen before returning to (0, 0), restore heading 0, and lower the pen again.
+
+${movementKeys}
 
 Turn Left once before pressing Up. Record the new heading and explain why repeating Up advances along the same slanted line until a turn changes it.
 

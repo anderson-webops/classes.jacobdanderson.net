@@ -350,6 +350,19 @@ type PlainPythonWorkerMessage =
 
 let pyodidePromise: Promise<PyodideAPI> | null = null;
 let plainPythonWorker: Worker | null = null;
+let preparedWorker: Worker | null = null;
+export function preparePlainPythonWorker() {
+	if (
+		window.parent === window ||
+		window.origin !== "null" ||
+		preparedWorker ||
+		plainPythonWorker
+	) {
+		return;
+	}
+	preparedWorker = new PythonWorker();
+	preparedWorker.postMessage({ type: "prepare" });
+}
 let plainPythonWorkerRunID = 0;
 let stopActivePlainPythonWorkerRun: ((reason: string) => void) | null = null;
 let lastProjectFileNames = new Set<string>();
@@ -553,7 +566,8 @@ async function runPlainPythonProjectInWorker(options: RunPythonProjectOptions) {
 		throw new Error("Project does not have a runnable Python file.");
 
 	stopActivePlainPythonWorkerRun?.("Python run replaced.");
-	const worker = new PythonWorker();
+	const worker = preparedWorker ?? new PythonWorker();
+	preparedWorker = null;
 	plainPythonWorker = worker;
 	const channel = new MessageChannel();
 	const replyPort = channel.port1;

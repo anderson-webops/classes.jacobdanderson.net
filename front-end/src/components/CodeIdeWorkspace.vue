@@ -101,6 +101,7 @@ import {
 } from "@/modules/pythonIdeRecovery";
 import { primePythonRuntimeConnection } from "@/modules/pythonIdeRuntimeHints";
 import {
+	preparePythonSandbox,
 	sandboxRun,
 	startPythonSandbox,
 	unchangedRunFiles
@@ -125,6 +126,7 @@ const accountScope = props.accountScope ?? {
 const sandboxHost = ref<HTMLElement | null>(null);
 const sandboxActive = ref(false);
 const sandboxPresent = ref(false);
+let standby: ReturnType<typeof preparePythonSandbox> | null = null;
 let activeSandbox: ReturnType<typeof startPythonSandbox> | null = null;
 let activeJavaPreview: ReturnType<typeof startJavaPreview> | null = null;
 
@@ -652,9 +654,12 @@ const syncedSaveMessage = computed(
 );
 const storageUserID = computed(() => accountScope.ownerKey);
 const sortedProjects = computed(() =>
-	canSyncToAccount.value && projectCatalog.value.length
+	(canSyncToAccount.value && projectCatalog.value.length
 		? [...projectCatalog.value]
 		: [...projects.value]
+	).sort((left, right) =>
+		(right.updatedAt ?? "").localeCompare(left.updatedAt ?? "")
+	)
 );
 const courseLabels =
 	shallowRef<typeof import("@/modules/codeIdeProjectLabels")>();
@@ -1148,6 +1153,21 @@ const runLabel = computed(() => {
 	const file = getPythonIdeRunnableFile(project);
 	return file ? `Run ${file.name}` : "Run";
 });
+const canRunMain = computed(() => {
+	const project = selectedProject.value;
+	return (
+		project &&
+		!usesNativeSourceWorkspace.value &&
+		!isJavaIdeMode(project.mode) &&
+		getPythonIdeRunnableFile(project)?.name !== "main.py" &&
+		project.files.some(file => file.name === "main.py")
+	);
+});
+const sourceZipLabel = computed(() =>
+	selectedProjectCanExportToBlueJ.value
+		? "Source ZIP"
+		: "Download project ZIP"
+);
 interface ProjectLocation {
 	file: string;
 	line: number;
@@ -1155,10 +1175,11 @@ interface ProjectLocation {
 const runtimeIssue = ref<{
 	message: string;
 	locations: ProjectLocation[];
+	callbackTrace?: string;
 	retry: boolean;
 }>();
 let editorReady = Promise.resolve();
-function showRunFailure(message: string, retry = false) {
+function showRunFailure(message: string, retry = false, callback = false) {
 	const names = new Set(selectedProject.value?.files.map(file => file.name));
 	const locations: ProjectLocation[] = [];
 	for (const match of message.matchAll(pythonTracebackFrameRegex)) {
@@ -1173,10 +1194,11 @@ function showRunFailure(message: string, retry = false) {
 	runtimeIssue.value = {
 		message: pythonRuntimeDiagnosticMessage(message),
 		locations: locations.slice(-2).reverse(),
+		callbackTrace: callback ? message : undefined,
 		retry
 	};
-	runMessage.value = "Run failed";
-	if (window.matchMedia?.("(max-width: 900px)").matches)
+	runMessage.value = callback ? "Turtle callback failed" : "Run failed";
+	if (!callback && window.matchMedia?.("(max-width: 900px)").matches)
 		selectMobileView("console");
 	const primary = runtimeIssue.value.locations[0];
 	if (primary && primary.file === activeFile.value?.name)
@@ -3715,7 +3737,9 @@ function shouldStopPythonIdeRun(runID: number, projectID: string) {
 	return stopRequested.value || !isPythonIdeRunCurrent(runID, projectID);
 }
 
-async function runCurrentProject() {
+let lastRunMain = false;
+async function runCurrentProject(runMain = false) {
+	lastRunMain = runMain;
 	activeJavaPreview?.stop();
 	activeJavaPreview = null;
 	activeSandbox?.destroy();
@@ -3728,6 +3752,7 @@ async function runCurrentProject() {
 	if (!project) return;
 	const snapshot = {
 		...project,
+		activeFileName: runMain ? "main.py" : project.activeFileName,
 		files: project.files.map(file => ({ ...file }))
 	};
 	const runInput = inputText.value;
@@ -3944,55 +3969,86 @@ async function runCurrentProject() {
 			});
 			if (!request)
 				throw new Error("Project exceeds the isolated runtime limits.");
-			activeSandbox = startPythonSandbox(sandboxHost.value, request, {
-				isCurrent: () =>
-					account === storageUserID.value &&
-					!shouldStopPythonIdeRun(runID, project._id),
-				onOutput: appendOutput,
-				onError: (message, startupFailed) => {
-					if (
-						account !== storageUserID.value ||
-						shouldStopPythonIdeRun(runID, project._id)
-					) {
-						return;
-					}
-					sandboxPresent.value = false;
-					appendOutput("stderr", message);
-					showRunFailure(message, startupFailed);
-					recordIdeFailure(new Error(message));
-				},
-				onAudio: (title, data) =>
-					appendArtifact({ title, data, mimeType: "audio/wav" }),
-				onStage: stage => {
-					diagnosticStage.value = stage;
-				},
-				onPythonVersion: version => {
-					diagnosticPythonVersion.value = version;
-				},
-				onActivity: active => {
-					sandboxActive.value = active;
-				},
-				onFiles: nextFiles => {
-					const current = projects.value.find(
-						candidate => candidate._id === project._id
-					);
-					if (current && unchangedRunFiles(current, files)) {
-						mergeRuntimeProjectFiles(current, nextFiles);
-					} else {
-						appendOutput(
-							"system",
-							"Runtime file changes were not saved because you edited the project during this run."
+			activeSandbox = startPythonSandbox(
+				sandboxHost.value,
+				request,
+				{
+					isCurrent: () =>
+						account === storageUserID.value &&
+						!shouldStopPythonIdeRun(runID, project._id),
+					onOutput: appendOutput,
+					onCallbackError: message => {
+						if (runtimeIssue.value?.callbackTrace === message)
+							return;
+						showRunFailure(message, false, true);
+						recordIdeFailure(new Error(message));
+					},
+					onError: (message, startupFailed) => {
+						if (
+							account !== storageUserID.value ||
+							shouldStopPythonIdeRun(runID, project._id)
+						) {
+							return;
+						}
+						sandboxPresent.value = false;
+						appendOutput("stderr", message);
+						showRunFailure(message, startupFailed);
+						recordIdeFailure(new Error(message));
+					},
+					onAudio: (title, data) =>
+						appendArtifact({ title, data, mimeType: "audio/wav" }),
+					onStage: stage => {
+						diagnosticStage.value = stage;
+						if (!runtimeIssue.value) {
+							const status: Partial<
+								Record<typeof stage, string>
+							> = {
+								"loading-runtime": "Loading Python…",
+								"loading-packages": "Loading libraries…",
+								"loading-assets": "Loading files…",
+								preparing: "Preparing project…",
+								executing: `Running ${runnableFile.name}`,
+								rendering: "Rendering output…"
+							};
+							runMessage.value =
+								status[stage] ?? runMessage.value;
+						}
+					},
+					onPythonVersion: version => {
+						diagnosticPythonVersion.value = version;
+					},
+					onActivity: active => {
+						sandboxActive.value = active;
+					},
+					onFiles: nextFiles => {
+						const current = projects.value.find(
+							candidate => candidate._id === project._id
 						);
+						if (current && unchangedRunFiles(current, files)) {
+							mergeRuntimeProjectFiles(current, nextFiles);
+						} else {
+							appendOutput(
+								"system",
+								"Runtime file changes were not saved because you edited the project during this run."
+							);
+						}
 					}
-				}
-			});
+				},
+				standby
+			);
+			standby = null;
 			sandboxPresent.value = true;
 			await nextTick();
 			if (shouldStopPythonIdeRun(runID, project._id) || !activeSandbox)
 				return;
 			focusVisualOutputForRun();
 			await activeSandbox.done;
-			if (shouldStopPythonIdeRun(runID, project._id)) return;
+			if (
+				shouldStopPythonIdeRun(runID, project._id) ||
+				runtimeIssue.value
+			) {
+				return;
+			}
 			diagnosticStage.value = "completed";
 			runMessage.value =
 				project.mode === "data"
@@ -4041,6 +4097,8 @@ function stopCurrentProject() {
 
 function stopActiveRuntimeSurfaces() {
 	invalidatePythonIdeRuns();
+	standby?.destroy();
+	standby = null;
 	activeJavaPreview?.stop();
 	activeJavaPreview = null;
 	activeSandbox?.destroy();
@@ -4063,7 +4121,12 @@ function toggleConsoleExpansion() {
 
 function focusVisualOutputForRun() {
 	const projectMode = selectedProject.value?.mode;
-	if (runtimeIssue.value || !usesVisualOutput.value) return;
+	if (
+		(runtimeIssue.value && !runtimeIssue.value.callbackTrace) ||
+		!usesVisualOutput.value
+	) {
+		return;
+	}
 	const visualOutput =
 		projectMode === "karel"
 			? karelWorldRef.value
@@ -4084,6 +4147,7 @@ function focusVisualOutputForRun() {
 		)
 	) {
 		visualOutput?.focus({ preventScroll: true });
+		activeSandbox?.focusCanvas?.();
 	}
 }
 
@@ -4113,7 +4177,7 @@ function selectAllConsoleOutput(event: KeyboardEvent) {
 	selection.addRange(range);
 }
 
-function activateRunControl() {
+function activateRunControl(runMain = false) {
 	if (runControlIsStop.value) {
 		stopCurrentProject();
 		return;
@@ -4121,7 +4185,7 @@ function activateRunControl() {
 	focusVisualOutputForRun();
 	if (window.matchMedia?.("(max-width: 900px)").matches)
 		selectMobileView(usesVisualOutput.value ? "canvas" : "console");
-	const running = runCurrentProject();
+	const running = runCurrentProject(runMain);
 	const currentRun = activePythonIdeRunID;
 	void running.finally(() => {
 		if (
@@ -4197,9 +4261,60 @@ watch(isLoading, loading => {
 	if (!loading) editorReady = nextTick(resetCodeEditor);
 });
 
+watch(
+	[
+		selectedProjectID,
+		() => selectedProject.value?.mode,
+		storageUserID,
+		sandboxHost,
+		isLoading,
+		diagnosticStage
+	],
+	([_project, mode, _owner, host, loading, stage], _previous, cleanup) => {
+		if (
+			!host ||
+			loading ||
+			!mode ||
+			!["python", "data", "turtle", "pgzero"].includes(mode) ||
+			!["idle", "completed"].includes(stage)
+		) {
+			return;
+		}
+		primePythonRuntimeConnection();
+		const device = navigator as Navigator & {
+			deviceMemory?: number;
+			connection?: { saveData?: boolean; effectiveType?: string };
+		};
+		if (
+			mode !== "python" ||
+			!window.requestIdleCallback ||
+			device.hardwareConcurrency < 4 ||
+			(device.deviceMemory ?? 8) < 4 ||
+			device.connection?.saveData ||
+			/2g|3g/.test(device.connection?.effectiveType ?? "")
+		) {
+			return;
+		}
+		const pending = window.requestIdleCallback(() => {
+			if (
+				document.visibilityState === "visible" &&
+				host.isConnected &&
+				!isRunning.value
+			) {
+				standby = preparePythonSandbox(host);
+			}
+		});
+		cleanup(() => {
+			window.cancelIdleCallback(pending);
+			if (diagnosticStage.value !== "preparing") {
+				standby?.destroy();
+				standby = null;
+			}
+		});
+	}
+);
 let removeLeaveGuard: (() => void) | undefined;
 onMounted(() => {
-	primePythonRuntimeConnection();
 	void refreshPythonIdeStoragePersistenceStatus();
 	void loadProjects();
 	removeLeaveGuard = router?.beforeEach?.(async (to, from) => {
@@ -4288,6 +4403,14 @@ defineExpose({ stop: stopCurrentProject });
 			</template>
 			<button
 				type="button"
+				class="site-button site-button--secondary compact-button projects-toggle"
+				:aria-expanded="!sidebarCollapsed"
+				@click="sidebarCollapsed = !sidebarCollapsed"
+			>
+				Projects
+			</button>
+			<button
+				type="button"
 				class="site-button site-button--secondary compact-button"
 				data-testid="ide-new-project"
 				:disabled="projectBusy || isLoading"
@@ -4316,7 +4439,7 @@ defineExpose({ stop: stopCurrentProject });
 				>Projects changed in another tab. Reload after saving.</span
 			>
 			<strong
-				class="sr-only"
+				class="run-status"
 				role="status"
 				data-testid="ide-run-status"
 				>{{ runMessage }}</strong
@@ -4965,7 +5088,7 @@ defineExpose({ stop: stopCurrentProject });
 									{{
 										isDownloading
 											? "Preparing…"
-											: "Download project ZIP"
+											: sourceZipLabel
 									}}
 								</button>
 							</div>
@@ -4979,6 +5102,15 @@ defineExpose({ stop: stopCurrentProject });
 							{{ isSaving ? "Saving" : "Save" }}
 						</button>
 						<button
+							v-if="canRunMain && !runControlIsStop"
+							type="button"
+							class="site-button site-button--secondary compact-button"
+							:disabled="isLoading"
+							@click="activateRunControl(true)"
+						>
+							Run main.py
+						</button>
+						<button
 							class="site-button site-button--primary run-control"
 							:class="{
 								'run-control--stop': runControlIsStop,
@@ -4987,7 +5119,7 @@ defineExpose({ stop: stopCurrentProject });
 							:disabled="!runControlIsStop && isLoading"
 							:title="runControlIsStop ? undefined : runLabel"
 							type="button"
-							@click="activateRunControl"
+							@click="activateRunControl()"
 						>
 							<span>{{
 								runControlIsStop ? "Stop" : runLabel
@@ -5320,15 +5452,28 @@ defineExpose({ stop: stopCurrentProject });
 									:disabled="isDownloading"
 									@click="downloadSelectedProject"
 								>
-									Download project ZIP
+									{{ sourceZipLabel }}
 								</button>
 								<button
-									v-if="sandboxPresent && usesGameCanvas"
+									v-if="selectedProjectCanExportToBlueJ"
+									type="button"
+									class="panel-link"
+									:disabled="isDownloading"
+									@click="downloadSelectedProjectForBlueJ"
+								>
+									BlueJ ZIP
+								</button>
+								<button
+									v-if="sandboxPresent && usesDrawingCanvas"
 									type="button"
 									class="panel-link"
 									@click="focusVisualOutputForRun"
 								>
-									Focus game
+									{{
+										usesGameCanvas
+											? "Focus game"
+											: "Focus canvas"
+									}}
 								</button>
 								<button
 									class="panel-link console-expand-toggle"
@@ -5349,6 +5494,35 @@ defineExpose({ stop: stopCurrentProject });
 									@click="clearOutput"
 								>
 									Clear output
+								</button>
+							</div>
+							<div
+								v-if="runtimeIssue"
+								class="run-issue"
+								role="alert"
+							>
+								<strong>{{ runtimeIssue.message }}</strong>
+								<button
+									v-for="(
+										location, index
+									) in runtimeIssue.locations"
+									:key="index"
+									class="panel-link"
+									type="button"
+									@click="goToRunIssue(location)"
+								>
+									{{ index ? "Called from " : ""
+									}}{{ location.file }} · line
+									{{ location.line }}
+								</button>
+								<button
+									v-if="runtimeIssue.retry"
+									type="button"
+									class="panel-link"
+									:disabled="isRunning"
+									@click="runCurrentProject(lastRunMain)"
+								>
+									Retry
 								</button>
 							</div>
 						</div>
@@ -5560,31 +5734,10 @@ defineExpose({ stop: stopCurrentProject });
 								tabindex="0"
 								@keydown="selectAllConsoleOutput"
 							>
-								<div v-if="runtimeIssue" class="run-issue">
-									<strong>{{ runtimeIssue.message }}</strong>
-									<button
-										v-for="(
-											location, index
-										) in runtimeIssue.locations"
-										:key="index"
-										class="panel-link"
-										type="button"
-										@click="goToRunIssue(location)"
-									>
-										{{ index ? "Called from " : ""
-										}}{{ location.file }} · line
-										{{ location.line }}
-									</button>
-									<button
-										v-if="runtimeIssue.retry"
-										type="button"
-										class="panel-link"
-										:disabled="isRunning"
-										@click="runCurrentProject"
-									>
-										Retry
-									</button>
-								</div>
+								<details v-if="runtimeIssue?.callbackTrace">
+									<summary>Traceback</summary>
+									<pre>{{ runtimeIssue.callbackTrace }}</pre>
+								</details>
 								<div
 									v-if="
 										!outputLines.length &&
@@ -6486,7 +6639,20 @@ html.dark .file-delete:disabled::after {
 	border-radius: 12px;
 }
 
+.run-status {
+	font-size: 0.875rem;
+	overflow-wrap: anywhere;
+}
+@media (max-width: 900px) {
+	.projects-toggle {
+		display: none;
+	}
+}
 .run-issue {
+	flex: 1 0 100%;
+	min-width: 0;
+	max-height: 8rem;
+	overflow: auto;
 	display: grid;
 	gap: 0.25rem;
 	justify-items: start;

@@ -219,6 +219,7 @@ export interface SandboxCallbacks {
 	onFiles: (files: PythonIdeFile[]) => void;
 	onActivity: (active: boolean) => void;
 	onError?: (message: string, startupFailed?: boolean) => void;
+	onCallbackError?: (message: string) => void;
 	onStage?: (stage: IdeStage) => void;
 	onPythonVersion?: (version: string) => void;
 	onAudio?: (title: string, data: string) => void;
@@ -254,10 +255,21 @@ export function sandboxWavData(value: unknown): string | null {
 	}
 }
 
+export function preparePythonSandbox(host: HTMLElement) {
+	const sandbox = createSandbox(host, null, {
+		isCurrent: () => host.isConnected,
+		onActivity: () => {},
+		onOutput: () => {},
+		onFiles: () => {}
+	});
+	void sandbox.done.catch(() => {});
+	return sandbox;
+}
 export function startPythonSandbox(
 	host: HTMLElement,
 	run: PythonSandboxRun,
-	callbacks: SandboxCallbacks
+	callbacks: SandboxCallbacks,
+	standby?: ReturnType<typeof preparePythonSandbox> | null
 ) {
 	const checked = sandboxRun(run);
 	if (!checked) {
@@ -265,14 +277,28 @@ export function startPythonSandbox(
 			"Project exceeds the isolated runtime file or input limits."
 		);
 	}
-	const isDrawingRun = ["turtle", "pgzero"].includes(checked.mode);
+	if (checked.mode === "python" && standby?.claim(host, checked, callbacks))
+		return standby;
+	standby?.destroy();
+	return createSandbox(host, checked, callbacks);
+}
+function createSandbox(
+	host: HTMLElement,
+	initial: PythonSandboxRun | null,
+	initialCallbacks: SandboxCallbacks
+) {
+	let checked = initial;
+	let callbacks = initialCallbacks;
+	let ready = false;
+	const mode = checked?.mode ?? "python";
+	const isDrawingRun = ["turtle", "pgzero"].includes(mode);
 	const frame = document.createElement("iframe");
 	const channel = crypto.randomUUID();
 	frame.title = "Isolated Python output";
 	frame.setAttribute("sandbox", "allow-scripts");
 	frame.setAttribute("referrerpolicy", "no-referrer");
 	frame.style.cssText =
-		checked.mode === "python"
+		mode === "python"
 			? "display:none"
 			: "display:block;width:100%;height:100%;border:0;background:white";
 	frame.srcdoc = sandboxFrameDocument(window.location.origin, channel);
@@ -350,6 +376,33 @@ export function startPythonSandbox(
 			"*"
 		);
 	}
+	function start() {
+		if (!ready || !checked || started) return;
+		started = true;
+		frame.contentWindow?.postMessage(
+			{ channel, type: "run", run: checked },
+			"*"
+		);
+	}
+	function claim(
+		target: HTMLElement,
+		run: PythonSandboxRun,
+		next: SandboxCallbacks
+	) {
+		if (
+			!active ||
+			checked ||
+			host !== target ||
+			frame.parentElement !== target ||
+			run.mode !== "python"
+		) {
+			return false;
+		}
+		checked = run;
+		callbacks = next;
+		start();
+		return true;
+	}
 	function receive(event: MessageEvent) {
 		if (
 			!active ||
@@ -394,14 +447,18 @@ export function startPythonSandbox(
 		} else if (
 			message.type === "ready" &&
 			keys === "channel,type" &&
-			!started
+			!ready
 		) {
-			started = true;
+			ready = true;
 			window.clearTimeout(timeout);
-			frame.contentWindow?.postMessage(
-				{ channel, type: "run", run: checked },
-				"*"
-			);
+			if (checked) {
+				start();
+			} else {
+				frame.contentWindow?.postMessage(
+					{ channel, type: "prepare" },
+					"*"
+				);
+			}
 		} else if (
 			started &&
 			message.type === "stage" &&
@@ -485,6 +542,18 @@ export function startPythonSandbox(
 			resolveDone();
 		} else if (
 			started &&
+			message.type === "callback-error" &&
+			mode === "turtle" &&
+			keys === "channel,message,type" &&
+			typeof message.message === "string" &&
+			message.message.length > 0 &&
+			message.message.length <= 16_000
+		) {
+			outputBytes += message.message.length;
+			if (outputBytes <= 1_000_000)
+				callbacks.onCallbackError?.(message.message);
+		} else if (
+			started &&
 			message.type === "error" &&
 			keys === "channel,message,type" &&
 			typeof message.message === "string" &&
@@ -495,8 +564,17 @@ export function startPythonSandbox(
 	}
 	window.addEventListener("message", receive);
 	window.addEventListener("mouseup", releasePointer);
-	host.replaceChildren(frame);
-	return { done, destroy };
+	if (initial) host.replaceChildren(frame);
+	else host.append(frame);
+	function focusCanvas() {
+		if (active && started && isDrawingRun && callbacks.isCurrent()) {
+			frame.contentWindow?.postMessage(
+				{ channel, type: "focus-canvas" },
+				"*"
+			);
+		}
+	}
+	return { done, destroy, focusCanvas, claim };
 }
 
 export function unchangedRunFiles(

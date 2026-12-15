@@ -415,6 +415,12 @@ async function runPlainPythonProject(request: PlainPythonRunRequest) {
 }
 
 globalThis.addEventListener("message", event => {
+	if (!sendPrivateMessage && event.data?.type === "prepare") {
+		void loadRuntime().catch(() => {
+			pyodidePromise = null;
+		});
+		return;
+	}
 	if (event.data?.type !== "connect" || sendPrivateMessage) return;
 	const port = event.ports[0];
 	if (!port) return;

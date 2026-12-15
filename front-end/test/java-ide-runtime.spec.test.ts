@@ -39,6 +39,38 @@ function karelStep(label: string): KarelWorldState {
 }
 
 describe("java IDE runtime", () => {
+	function previewBlock(body: string) {
+		return runJavaIdeProject({
+			activeFileName: "Main.java",
+			mode: "java",
+			files: [
+				{
+					name: "Main.java",
+					content: `public class Main { public static void main(String[] args) { ${body} } }`
+				}
+			]
+		});
+	}
+
+	it.each([
+		"if (true) { int carried = 3; }",
+		"{ int carried = 3; }",
+		"for(int carried = 0; carried < 2; carried++) { }",
+		"int[] values = {1, 2}; for (int carried : values) { }"
+	])("does not leak locals after %s", prefix => {
+		const result = previewBlock(`${prefix} System.out.println(carried);`);
+		expect(result.stderr.join(" ")).toContain("carried");
+		expect(result.stdout).toEqual([]);
+	});
+
+	it("retains writes to outer locals and releases each iteration's declarations", () => {
+		const result = previewBlock(
+			"int total=0; for(int count=0; count<3; count++){int part=count+1; if(true){total+=part;}} int part=10; System.out.println(total+part);"
+		);
+		expect(result.stderr).toEqual([]);
+		expect(result.stdout).toEqual(["16"]);
+	});
+
 	afterEach(() => {
 		vi.useRealTimers();
 	});

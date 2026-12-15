@@ -10,10 +10,7 @@ import {
 	assemblyCourseResource,
 	assemblyImportFiles
 } from "@/modules/assemblyProjectResources";
-import {
-	c17CourseResource,
-	c17ImportFiles
-} from "@/modules/c17ProjectResources";
+import { c17ImportFiles } from "@/modules/c17ProjectResources";
 import { cStarterCode, cWorkspaceReadme } from "@/modules/cIdeSource";
 import { codeIdeAccountRequest } from "@/modules/codeIdeAccountScope";
 import {
@@ -68,10 +65,7 @@ import {
 	javaRefactoringImportFiles,
 	javaRefactoringResource
 } from "@/modules/javaRefactoringResources";
-import {
-	javascriptCourseResource,
-	loadJavaScriptCourseFiles
-} from "@/modules/javascriptCourseResources";
+import { loadJavaScriptCourseFiles } from "@/modules/javascriptCourseResources";
 
 import {
 	javaSearchImportFiles,
@@ -96,7 +90,6 @@ import {
 	networkCourseResource,
 	networkImportFiles
 } from "@/modules/networkProjectResources";
-import { physicsLevel2CourseResource } from "@/modules/physicsLevel2ProjectResources";
 import { loadPyGamesCoreFiles } from "@/modules/pyGamesCoreProjectResources";
 import { rustStarterCode, rustStarterFiles } from "@/modules/rustIdeSource";
 import { isRustProjectTextPath } from "@/modules/rustProjectFiles";
@@ -105,19 +98,11 @@ import {
 	rustImportFiles
 } from "@/modules/rustProjectResources";
 import { swiftStarterCode, swiftStarterFiles } from "@/modules/swiftIdeSource";
-import {
-	swiftCourseResource,
-	swiftImportFiles
-} from "@/modules/swiftProjectResources";
-import { restoredUsacoResource } from "@/modules/usacoProjectResources";
+import { swiftImportFiles } from "@/modules/swiftProjectResources";
 import { webStarterCode, webStarterFiles } from "@/modules/webIdeSource";
-import {
-	webCourseResource,
-	webImportFiles
-} from "@/modules/webProjectResources";
+import { webImportFiles } from "@/modules/webProjectResources";
 import {
 	baseName,
-	CODE_EXTENSION_RE,
 	CPP_EXTENSION_RE,
 	FILE_EXTENSION_RE,
 	IMAGE_EXTENSION_RE,
@@ -382,42 +367,11 @@ export const pythonIdeFileUploadAccept =
 
 let pythonIdeStorageDbPromise: Promise<IDBDatabase> | null = null;
 
-const pythonIdeCourseModes: Record<string, PythonIdeMode> = {
-	"intro-to-swift-app-development": "swift",
-	"web-development-foundations": "web",
-	"rust-systems-security": "rust",
-	"linux-systems": "linux",
-	assembly: "assembly",
-	"c-systems-engineering": "c",
-	"c-level-1": "cpp",
-	"cpp-level-1": "cpp",
-	"cpp-level-2": "cpp",
-	"cpp-level-3": "cpp",
-	"data-structures-and-algorithms-in-cpp": "cpp",
-	"design-patterns-in-cpp": "cpp",
-	"ai-level-1": "data",
-	"ap-computer-science-a": "java",
-	"data-science-in-python": "data",
-	"design-patterns-in-java": "java",
-	"design-patterns-in-java-part-2": "java",
-	"java-level-1": "karel",
-	"java-level-2": "java",
-	"java-level-3": "java",
-	"java-databases-and-http": "java",
-	"machine-learning": "data",
-	pygames: "pgzero",
-	"pygames-classroom": "pgzero",
-	"python-level-1": "turtle",
-	"python-level-1-classroom": "turtle",
-	"python-level-2": "python",
-	"python-level-2-classroom": "python",
-	"python-level-3": "python",
-	"python-networking": "python",
-	"software-testing": "python",
-	"python-to-java-and-cpp-bridge": "java",
-	"pythonic-design-patterns": "python"
-};
-
+export {
+	isKnownCourseWorksheetResource,
+	pythonIdeModeForCourseId,
+	pythonIdeModeForCourseResource
+} from "./courseIdeModes";
 export function normalizePythonIdeMode(
 	value: string | null | undefined,
 	fallback: PythonIdeMode = "python"
@@ -441,110 +395,6 @@ export function normalizePythonIdeMode(
 	}
 	if (value === "python") return "python";
 	return fallback;
-}
-
-export function pythonIdeModeForCourseId(courseId: string | null | undefined) {
-	return courseId && Object.hasOwn(pythonIdeCourseModes, courseId)
-		? pythonIdeCourseModes[courseId]
-		: null;
-}
-
-export function isKnownCourseWorksheetResource(url: string) {
-	const resource = parseGitHubResource(url);
-	return (
-		!!resource &&
-		resource.owner.toLowerCase() === "instruction-material" &&
-		((resource.repo.toLowerCase() ===
-			"data-structures-and-algorithms-in-cpp" &&
-			[
-				"DSCPP1-Task-Manager-CLI/README.md",
-				"DSCPP2-Graph-Navigation/README.md",
-				"DSCPP3-Markov-Text-Generator/README.md",
-				"DSCPP4-Recursive-Maze-Pathfinder/README.md",
-				"DSCPP5-Quicksort-Toolkit/README.md",
-				"DSA-08-dscpp0-setup-and-positioning/README.md",
-				"DSA-01-dscpp0-setup-and-positioning-supplemental-2/README.md",
-				"DSA-02-dscpp0-setup-and-positioning-supplemental-3/README.md"
-			].includes(resource.path)) ||
-			(resource.repo.toLowerCase() === "python-level-3" &&
-				/^AM6-Big-O-Analysis(?:\/|$)/.test(resource.path)) ||
-			(resource.repo.toLowerCase() === "cpp-level-3" &&
-				(/^(?:CPPI0-Warnings-and-Debugger-Notebook|CPPI2-Recursion-Trace-Drill|CPPI3-Container-Tradeoff-Audit|CPPI4-Ownership-Rewrite-Reflection)(?:\/|$)/.test(
-					resource.path
-				) ||
-					[
-						"CPPI5-Template-Error-Reading-Drill/WORKSHEET.md",
-						"CPPI6-Enum-vs-Polymorphic-State-Review/WORKSHEET.md"
-					].includes(resource.path))))
-	);
-}
-
-export function pythonIdeModeForCourseResource(courseId: string, url: string) {
-	if (javascriptCourseResource(url, courseId)?.courseId === courseId)
-		return "web";
-	const resource = parseGitHubResource(url);
-	if (!resource || isKnownCourseWorksheetResource(url)) return null;
-	if (courseId === "intro-to-swift-app-development")
-		return swiftCourseResource(url) ? "swift" : null;
-	if (
-		courseId === "software-testing" &&
-		webCourseResource(url)?.definition.project === "credit-limit-testing"
-	) {
-		return "web";
-	}
-	if (courseId === "web-development-foundations") {
-		const selected = webCourseResource(url);
-		return selected && selected.definition.workflow !== "offline-typescript"
-			? "web"
-			: null;
-	}
-	if (courseId === "network-security") {
-		return webCourseResource(url)?.definition.workflow ===
-			"offline-typescript"
-			? "web"
-			: null;
-	}
-	if (resource.mode === "blob" && !CODE_EXTENSION_RE.test(resource.path))
-		return null;
-	if (
-		courseId === "java-level-1" &&
-		resource.owner.toLowerCase() === "instruction-material" &&
-		resource.repo.toLowerCase() === "java-level-1"
-	) {
-		return resource.path.startsWith("Karel-Worlds/") ? "karel" : "java";
-	}
-	if (courseId === "network-systems")
-		return networkCourseResource(url) ? "linux" : null;
-	if (courseId === "linux-systems")
-		return linuxCourseResource(url) ? "linux" : null;
-	if (courseId === "assembly")
-		return assemblyCourseResource(url) ? "assembly" : null;
-	if (courseId === "rust-systems-security")
-		return rustCourseResource(url) ? "rust" : null;
-	if (courseId === "c-systems-engineering")
-		return c17CourseResource(url) ? "c" : null;
-	if (courseId === "physics-level-2")
-		return physicsLevel2CourseResource(url) ? "python" : null;
-	if (courseId.startsWith("usaco-")) {
-		return (
-			restoredUsacoResource(
-				courseId,
-				resource.owner,
-				resource.repo,
-				resource.path
-			)?.mode ?? null
-		);
-	}
-	if (
-		/\.(?:cc|cpp|cxx)$/i.test(resource.path) ||
-		(courseId === "python-to-java-and-cpp-bridge" &&
-			(/(?:^|\/)cpp(?:\/|$)/i.test(resource.path) ||
-				/^PTJ6-Python-to-CPP-Console-Port(?:\/|$)/.test(resource.path)))
-	) {
-		return "cpp";
-	}
-	if (/\.(?:c|h|hpp)$/i.test(resource.path)) return null;
-	return pythonIdeModeForCourseId(courseId);
 }
 
 export function isValidPythonIdeShareID(value: string | null | undefined) {
@@ -846,6 +696,7 @@ screen.bgcolor(BACKGROUND_COLOR)
 screen.title("Picasso Keyboard Painter")
 
 artist = Turtle()
+artist.pencolor("light blue")
 artist.speed(DRAWING_SPEED)
 
 
@@ -2094,7 +1945,7 @@ public class Student {
 
 export const blueJReadmeStarterText = `BlueJ Java Project
 
-This folder is ready to open in BlueJ after downloading it from the Classes Code IDE.
+For BlueJ, choose Download BlueJ ZIP in Classes. Extract the folder and open it as a project. Source ZIP contains only the source files and this guide.
 
 Start with Main.java, then inspect Student.java to see the object's fields and methods.
 The browser Run button previews the same state with console-friendly code in Main.java.

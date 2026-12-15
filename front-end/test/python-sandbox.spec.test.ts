@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+	preparePythonSandbox,
 	sandboxFiles,
 	sandboxFrameDocument,
 	sandboxPointerRelease,
@@ -40,6 +41,7 @@ function setup(
 		onFiles: vi.fn(),
 		onActivity: vi.fn(),
 		onError: vi.fn(),
+		onCallbackError: vi.fn(),
 		onStage: vi.fn(),
 		onPythonVersion: vi.fn(),
 		onAudio: vi.fn()
@@ -427,6 +429,43 @@ describe("isolated Python contract", () => {
 		handle.destroy();
 		await handle.done;
 		expect(frame.isConnected).toBe(false);
+	});
+	it("prepares a blank single-use frame for plain Python only", () => {
+		const host = document.createElement("div");
+		document.body.append(host);
+		const prepared = preparePythonSandbox(host);
+		const frame = host.querySelector("iframe");
+		const { callbacks } = setup();
+		const active = startPythonSandbox(host, request, callbacks, prepared);
+		expect(active).toBe(prepared);
+		expect(host.querySelector("iframe")).toBe(frame);
+		expect(prepared.claim(host, request, callbacks)).toBe(false);
+		active.destroy();
+		expect(host.children).toHaveLength(0);
+		host.remove();
+	});
+	it("reports Turtle callback failures after startup only for the current frame", async () => {
+		for (const mode of ["python", "turtle"] as const) {
+			const { handle, receive, callbacks } = setup(mode);
+			const message = {
+				type: "callback-error",
+				message: "AttributeError: unknown method"
+			};
+			receive(message);
+			receive({ type: "ready" });
+			receive({ type: "done" });
+			await handle.done;
+			receive({ ...message, extra: true });
+			receive({ ...message, message: "x".repeat(16001) });
+			expect(callbacks.onCallbackError).not.toHaveBeenCalled();
+			receive(message);
+			handle.destroy();
+			receive(message);
+			expect(callbacks.onCallbackError).toHaveBeenCalledTimes(
+				mode === "turtle" ? 1 : 0
+			);
+			expect(callbacks.onError).not.toHaveBeenCalled();
+		}
 	});
 	it("accepts bounded results once and revokes callbacks on stop", async () => {
 		const { receive, callbacks, handle } = setup();

@@ -117,7 +117,15 @@ const visible = computed(() => {
 						>
 							{{ codeIdeModes[item.mode].label }} ·
 						</template>
-						{{ executionLabel(item.mode) }}
+						{{ executionLabel(item.mode)
+						}}<template
+							v-if="
+								item.template === 'picasso' ||
+								item.template === 'triangle-motion'
+							"
+						>
+							· Keyboard required</template
+						>
 					</small>
 				</button>
 			</li>

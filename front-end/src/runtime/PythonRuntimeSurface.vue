@@ -1611,12 +1611,7 @@ async function runTurtleTimerCallback(
 	try {
 		callback();
 	} catch (error) {
-		appendOutput(
-			"stderr",
-			error instanceof Error
-				? error.message
-				: "Turtle timer handler failed."
-		);
+		reportTurtleFailure(error, "Turtle timer handler failed.");
 	} finally {
 		turtleTimerPoseBudget = null;
 	}
@@ -3905,6 +3900,14 @@ function isCanvasScrollKey(key: string) {
 	].includes(key);
 }
 
+function reportTurtleFailure(error: unknown, fallback: string) {
+	const message = error instanceof Error ? error.message : fallback;
+	emit("runtimeMessage", {
+		type: "callback-error",
+		message: message.slice(-16000)
+	});
+}
+
 function dispatchTurtleKeyHandlers(
 	handlers: Map<string, () => void>,
 	key: string,
@@ -3922,12 +3925,7 @@ function dispatchTurtleKeyHandlers(
 		try {
 			callback();
 		} catch (error) {
-			appendOutput(
-				"stderr",
-				error instanceof Error
-					? error.message
-					: "Turtle key handler failed."
-			);
+			reportTurtleFailure(error, "Turtle key handler failed.");
 		}
 	}
 	return true;
@@ -4136,10 +4134,7 @@ function callTurtlePointerHandler(
 	try {
 		handler(point.x, point.y);
 	} catch (error) {
-		appendOutput(
-			"stderr",
-			error instanceof Error ? error.message : failureMessage
-		);
+		reportTurtleFailure(error, failureMessage);
 	}
 }
 
@@ -4330,7 +4325,10 @@ function releaseIsolatedPointer(
 		new MouseEvent("mouseup", { button, clientX, clientY, buttons: 0 })
 	);
 }
-defineExpose({ runIsolated, releaseIsolatedPointer });
+function focusCanvas() {
+	canvasRef.value?.focus({ preventScroll: true });
+}
+defineExpose({ runIsolated, releaseIsolatedPointer, focusCanvas });
 </script>
 
 <template>
@@ -4397,6 +4395,12 @@ defineExpose({ runIsolated, releaseIsolatedPointer });
 
 .isolated-runtime--canvas .turtle-canvas--game {
 	width: min(100%, calc(100cqh * var(--python-game-aspect, 640 / 400)));
+}
+
+.turtle-canvas:focus {
+	outline: 3px solid #007c86;
+	outline-offset: -3px;
+	box-shadow: inset 0 0 0 5px white;
 }
 
 .turtle-canvas {

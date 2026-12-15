@@ -442,7 +442,7 @@ defineExpose({ stop: () => send("stop") });
 				:disabled="!ready || busy || downloadPending"
 				@click="requestDownload"
 			>
-				Download project
+				{{ canConfirmDownload ? "Download again" : "Download project" }}
 			</button>
 			<button :aria-pressed="expanded" @click="expanded = !expanded">
 				{{ expanded ? "Exit expanded view" : "Expand editor" }}

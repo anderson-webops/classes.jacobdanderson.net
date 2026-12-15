@@ -383,7 +383,9 @@ describe("python IDE project helpers", () => {
 		expect(picasso.files[0]?.content).toContain(
 			"screen.bgcolor(BACKGROUND_COLOR)"
 		);
-		expect(picasso.files[0]?.content).toContain("artist = Turtle()");
+		expect(picasso.files[0]?.content).toContain(
+			'artist = Turtle()\nartist.pencolor("light blue")'
+		);
 		expect(picasso.files[0]?.content).toContain(
 			"def draw_square():\n    pass"
 		);

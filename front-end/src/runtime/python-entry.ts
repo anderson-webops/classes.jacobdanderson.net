@@ -34,6 +34,26 @@ window.addEventListener("message", async event => {
 	if (event.source !== host || event.origin !== parentOrigin) return;
 	const message = event.data;
 	if (!message || message.channel !== channel) return;
+	if (
+		used &&
+		message.type === "focus-canvas" &&
+		Object.keys(message).length === 2
+	) {
+		component?.focusCanvas();
+		return;
+	}
+	if (
+		!used &&
+		message.type === "prepare" &&
+		Object.keys(message).length === 2
+	) {
+		void import("../modules/pythonIdeRuntime")
+			.then(runtime => {
+				if (!used) runtime.preparePlainPythonWorker();
+			})
+			.catch(() => {});
+		return;
+	}
 	const release = used ? sandboxPointerRelease(message, channel) : null;
 	if (release) {
 		component?.releaseIsolatedPointer(
