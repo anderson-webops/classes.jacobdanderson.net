@@ -159,7 +159,8 @@ watch(
 			table:has(td:first-child code):has(th:nth-child(3):last-child) tr
 		) {
 		display: grid;
-		grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+		grid-template-columns: minmax(0, 1fr) 36%;
+		min-inline-size: 16.5rem;
 	}
 
 	.course-resource-card
@@ -168,8 +169,14 @@ watch(
 				tr
 				> *
 		) {
-		padding: 0.5rem;
+		min-inline-size: 0;
+		padding: 0.5rem 0.375rem;
 		border-right: 0;
+	}
+
+	.course-resource-card :deep(.markdown-table-scroll td:first-child code) {
+		padding-inline: 0;
+		background: transparent;
 	}
 
 	.course-resource-card

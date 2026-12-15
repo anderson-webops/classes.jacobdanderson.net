@@ -410,6 +410,17 @@ context("Compact content-first workspaces", () => {
 				);
 				expect(explanation.right).to.be.at.most(390);
 			});
+		cy.viewport(320, 640);
+		cy.contains(
+			".markdown-table-scroll td code",
+			"backward(distance)"
+		).should(command => {
+			const argument = command.closest("td").next()[0];
+			expect(command[0].getBoundingClientRect().right).to.be.at.most(
+				argument.getBoundingClientRect().left
+			);
+		});
+		cy.viewport(390, 844);
 		resource(
 			"algebra-2a/practice-checks-v1.md#capstone-domain-stress-test"
 		);
