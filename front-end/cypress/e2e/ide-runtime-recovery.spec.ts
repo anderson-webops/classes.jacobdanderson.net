@@ -33,7 +33,9 @@ function visitSeededPgZeroProject(options: SeedProjectOptions) {
 	});
 	cy.get('[aria-label="Expand project sidebar"]').click();
 	cy.get(".project-button.is-active span").should("have.text", options.title);
-	cy.get("button.run-control").should("be.enabled").and("have.text", "Run");
+	cy.get("button.run-control")
+		.should("be.enabled")
+		.and("have.text", "Run main.py");
 }
 
 function waitForRuntimeStatus(status: string) {
@@ -145,7 +147,7 @@ context("IDE runtime recovery", () => {
 			allowManifest = true;
 		});
 		cy.get("button.run-control").click();
-		cy.get("button.run-control").should("have.text", "Run").click();
+		cy.get("button.run-control").should("have.text", "Run main.py").click();
 		waitForRuntimeStatus("Game running");
 		cy.get(".output-panel").should(
 			"contain.text",
@@ -174,9 +176,8 @@ context("IDE runtime recovery", () => {
 			clientY: 80
 		});
 		runtimeCanvas().should(canvas => {
-			const pixel = canvas[0]
-				.getContext("2d")!
-				.getImageData(10, 10, 1, 1).data;
+			const context = canvas[0].getContext("2d")!;
+			const pixel = context.getImageData(10, 10, 1, 1).data;
 			expect(Array.from(pixel)).to.deep.equal([255, 0, 0, 255]);
 		});
 		cy.window().trigger("mouseup", {
@@ -187,9 +188,8 @@ context("IDE runtime recovery", () => {
 			clientY: 80
 		});
 		runtimeCanvas().should(canvas => {
-			const pixel = canvas[0]
-				.getContext("2d")!
-				.getImageData(10, 10, 1, 1).data;
+			const context = canvas[0].getContext("2d")!;
+			const pixel = context.getImageData(10, 10, 1, 1).data;
 			expect(Array.from(pixel)).to.deep.equal([0, 255, 0, 255]);
 		});
 	});

@@ -1,3 +1,4 @@
+import { guestProjectStorage } from "./ide-guest-projects.mjs";
 import assert from "node:assert/strict";
 import { Buffer } from "node:buffer";
 import { createHash } from "node:crypto";
@@ -76,6 +77,7 @@ test("native C imports require consent and preserve source, saved attempts, role
 		browser = await puppeteer.launch({ executablePath, headless: true, args: ["--no-sandbox"] });
 		context = await browser.createBrowserContext();
 		page = await context.newPage();
+		await page.evaluateOnNewDocument(guestProjectStorage, true);
 		await page.evaluateOnNewDocument((key, existing) => {
 			// Seed every older attempt before the first IndexedDB migration.
 			// Later navigations must use the editor's persisted project snapshot.
@@ -126,8 +128,8 @@ test("native C imports require consent and preserve source, saved attempts, role
 						await page.waitForSelector("[data-testid='ide-route-import-confirm']");
 						assert.equal(sourceRequests.length, 0, "No C source may be fetched before confirmation");
 						await confirmProjectImport(page);
-						await page.waitForFunction((storageKey, key) => JSON.parse(localStorage.getItem(storageKey) ?? "[]").some(project => project.courseProjectKey === key), {}, storageKey, key);
-						const projects = await page.evaluate(key => JSON.parse(localStorage.getItem(key)), storageKey);
+						await page.waitForFunction((storageKey, key) => window.__guestMirror().some(project => project.courseProjectKey === key), {}, storageKey, key);
+						const projects = await page.evaluate(key => window.__guestMirror(), storageKey);
 						assert.deepEqual(projects.find(project => project._id === preserved._id), preserved);
 						const legacyKey = key.replace(/:native-c17$/, "");
 						const legacyAttempt = { ...preserved, _id: `legacy:${legacyKey}`, title: "Earlier matching attempt", courseProjectKey: legacyKey };
@@ -187,7 +189,7 @@ test("native C imports require consent and preserve source, saved attempts, role
 						const editFile = `${role}/${primarySources[pack]}`;
 						assert.ok(primarySources[pack], "Every verified pack identifies its actual learner implementation file");
 						await page.select("select[aria-label='Active project file']", editFile);
-						await page.waitForFunction((storageKey, key, name) => JSON.parse(localStorage.getItem(storageKey)).find(project => project.courseProjectKey === key)?.activeFileName === name, {}, storageKey, key, editFile);
+						await page.waitForFunction((storageKey, key, name) => window.__guestMirror().find(project => project.courseProjectKey === key)?.activeFileName === name, {}, storageKey, key, editFile);
 						const edit = `${saved.files.find(file => file.name === editFile).content}\n/* Saved C editor attempt. */\n`;
 						await page.click(".cm-content");
 						const modifier = await page.evaluate(() => /Mac/.test(navigator.platform) ? "Meta" : "Control");
@@ -198,7 +200,7 @@ test("native C imports require consent and preserve source, saved attempts, role
 						await page.keyboard.down(modifier);
 						await page.keyboard.press("s");
 						await page.keyboard.up(modifier);
-						await page.waitForFunction((storageKey, key, name, content) => JSON.parse(localStorage.getItem(storageKey)).find(project => project.courseProjectKey === key)?.files.some(file => file.name === name && file.content === content), {}, storageKey, key, editFile, edit);
+						await page.waitForFunction((storageKey, key, name, content) => window.__guestMirror().find(project => project.courseProjectKey === key)?.files.some(file => file.name === name && file.content === content), {}, storageKey, key, editFile, edit);
 						const expectedSavedFiles = saved.files.map(file => file.name === editFile ? { ...file, content: edit } : file);
 						await downloadProjectZip(page);
 						const editedZip = await page.evaluate(async () => {
@@ -217,25 +219,25 @@ test("native C imports require consent and preserve source, saved attempts, role
 						await page.screenshot({ path: join(captures, capture), fullPage: true });
 						await page.reload({ waitUntil: "domcontentloaded" });
 						await page.waitForSelector("button.run-control:not([disabled])");
-						const reloaded = await page.evaluate((storageKey, key) => JSON.parse(localStorage.getItem(storageKey)).find(project => project.courseProjectKey === key), storageKey, key);
+						const reloaded = await page.evaluate((storageKey, key) => window.__guestMirror().find(project => project.courseProjectKey === key), storageKey, key);
 						assert.deepEqual(reloaded.files, expectedSavedFiles);
 						assert.equal(reloaded.activeFileName, editFile);
-						const legacyReloaded = await page.evaluate((storageKey, legacyKey) => JSON.parse(localStorage.getItem(storageKey)).find(project => project.courseProjectKey === legacyKey), storageKey, legacyKey);
+						const legacyReloaded = await page.evaluate((storageKey, legacyKey) => window.__guestMirror().find(project => project.courseProjectKey === legacyKey), storageKey, legacyKey);
 						assert.deepEqual(legacyReloaded, legacyAttempt);
 						let maintainedRingAttempt = false;
 						if (pack === "CSE7-Dynamic-Ring-Buffer" && width === 1280 && theme === "light") {
-							const beforeCount = await page.evaluate(key => JSON.parse(localStorage.getItem(key)).length, storageKey);
+							const beforeCount = await page.evaluate(key => window.__guestMirror().length, storageKey);
 							params.set("lesson", "c-systems-engineering-unit-9-data-structures-in-c-c-systems-engineering-unit-9-data-structures-in-c-curriculum-project-pass-extend-the-dynamic-ring-buffer");
 							sourceRequests = [];
 							await page.goto(`${origin}/ide?${params}`, { waitUntil: "domcontentloaded" });
 							await page.waitForSelector("button.run-control:not([disabled])");
-							const maintained = await page.evaluate((storageKey, key) => JSON.parse(localStorage.getItem(storageKey)).find(project => project.courseProjectKey === key), storageKey, key);
+							const maintained = await page.evaluate((storageKey, key) => window.__guestMirror().find(project => project.courseProjectKey === key), storageKey, key);
 							assert.deepEqual(maintained.files, expectedSavedFiles);
 							assert.equal(maintained.activeFileName, editFile);
 							assert.equal(sourceRequests.length, 0, "Unit 9 must reuse saved source without a new import");
-							assert.equal(await page.evaluate(key => JSON.parse(localStorage.getItem(key)).length, storageKey), beforeCount);
+							assert.equal(await page.evaluate(key => window.__guestMirror().length, storageKey), beforeCount);
 							for (const older of ringUnit9Legacy) {
-								assert.deepEqual(await page.evaluate((key, id) => JSON.parse(localStorage.getItem(key)).find(project => project._id === id), storageKey, older._id), older);
+								assert.deepEqual(await page.evaluate((key, id) => window.__guestMirror().find(project => project._id === id), storageKey, older._id), older);
 							}
 							maintainedRingAttempt = true;
 						}
@@ -243,39 +245,39 @@ test("native C imports require consent and preserve source, saved attempts, role
 						const maintainedStudioLessons = [];
 						const studio = fixture.studioLessons.find(lesson => lesson.pack === pack);
 						if (studio && width === 1280 && theme === "light") {
-							const beforeCount = await page.evaluate(key => JSON.parse(localStorage.getItem(key)).length, storageKey);
+							const beforeCount = await page.evaluate(key => window.__guestMirror().length, storageKey);
 							for (const id of studio.continuationIDs) {
 								const anchor = `c-systems-engineering-optional-systems-build-and-transfer-archive-${id}`;
 								params.set("lesson", anchor);
 								sourceRequests = [];
 								await page.goto(`${origin}/ide?${params}`, { waitUntil: "domcontentloaded" });
 								await page.waitForSelector("button.run-control:not([disabled])");
-								const maintained = await page.evaluate((storageKey, key) => JSON.parse(localStorage.getItem(storageKey)).find(project => project.courseProjectKey === key), storageKey, key);
+								const maintained = await page.evaluate((storageKey, key) => window.__guestMirror().find(project => project.courseProjectKey === key), storageKey, key);
 								assert.deepEqual(maintained.files, expectedSavedFiles);
 								assert.equal(maintained.activeFileName, editFile);
 								assert.equal(sourceRequests.length, 0, "Studio continuation must reopen its saved program");
-								assert.equal(await page.evaluate(key => JSON.parse(localStorage.getItem(key)).length, storageKey), beforeCount);
+								assert.equal(await page.evaluate(key => window.__guestMirror().length, storageKey), beforeCount);
 								assert.ok(await page.$(`a[href='/courses#${anchor}']`), "Continuation keeps its own lesson return link");
-								for (const older of studioLegacyAttempts) assert.deepEqual(await page.evaluate((key, id) => JSON.parse(localStorage.getItem(key)).find(project => project._id === id), storageKey, older._id), older);
+								for (const older of studioLegacyAttempts) assert.deepEqual(await page.evaluate((key, id) => window.__guestMirror().find(project => project._id === id), storageKey, older._id), older);
 								maintainedStudioLessons.push(id);
 							}
 						}
 
 						const maintainedUnitLessons = [];
 						if (width === 1280 && theme === "light") {
-							const beforeCount = await page.evaluate(key => JSON.parse(localStorage.getItem(key)).length, storageKey);
+							const beforeCount = await page.evaluate(key => window.__guestMirror().length, storageKey);
 							for (const lesson of fixture.unitLessons.filter(lesson => lesson.pack === pack)) {
 								params.set("lesson", lesson.anchor);
 								sourceRequests = [];
 								await page.goto(`${origin}/ide?${params}`, { waitUntil: "domcontentloaded" });
 								await page.waitForSelector("button.run-control:not([disabled])");
-								const maintained = await page.evaluate((storageKey, key) => JSON.parse(localStorage.getItem(storageKey)).find(project => project.courseProjectKey === key), storageKey, key);
+								const maintained = await page.evaluate((storageKey, key) => window.__guestMirror().find(project => project.courseProjectKey === key), storageKey, key);
 								assert.deepEqual(maintained.files, expectedSavedFiles);
 								assert.equal(maintained.activeFileName, editFile);
 								assert.equal(sourceRequests.length, 0, "Unit continuation must reopen its maintained saved program");
-								assert.equal(await page.evaluate(key => JSON.parse(localStorage.getItem(key)).length, storageKey), beforeCount);
+								assert.equal(await page.evaluate(key => window.__guestMirror().length, storageKey), beforeCount);
 								assert.ok(await page.$(`a[href='/courses#${lesson.anchor}']`), "Unit continuation retains its own return link");
-								for (const older of unitLegacyAttempts) assert.deepEqual(await page.evaluate((key, id) => JSON.parse(localStorage.getItem(key)).find(project => project._id === id), storageKey, older._id), older);
+								for (const older of unitLegacyAttempts) assert.deepEqual(await page.evaluate((key, id) => window.__guestMirror().find(project => project._id === id), storageKey, older._id), older);
 								maintainedUnitLessons.push(lesson.id);
 							}
 						}

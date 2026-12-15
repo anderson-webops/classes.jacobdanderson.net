@@ -3,7 +3,7 @@ import type { PythonIdeFile } from "@/modules/pythonIde";
 import {
 	isPythonIdeTextFile,
 	isValidPythonFileName
-} from "@/modules/pythonIde";
+} from "@/modules/codeIdeFiles";
 import {
 	PYODIDE_INDEX_URL,
 	PYODIDE_MODULE_SRC

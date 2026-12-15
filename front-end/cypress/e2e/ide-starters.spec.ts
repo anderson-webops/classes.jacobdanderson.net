@@ -217,22 +217,13 @@ async function clickStarterButton(document: Document, label: string) {
 		"the starter dialog",
 		10_000
 	);
-	const filters = document.querySelectorAll<HTMLSelectElement>(
-		"#ide-starter-picker .starter-filters select"
+	const search = document.querySelector<HTMLInputElement>(
+		'#ide-starter-picker input[type="search"]'
 	);
-	if (filters.length !== 2)
-		throw new Error("The starter filters are unavailable.");
-	const ChangeEvent = document.defaultView?.Event ?? Event;
-	filters[0]!.value = "all";
-	filters[0]!.dispatchEvent(new ChangeEvent("change", { bubbles: true }));
-	filters[1]!.value = label.startsWith("Demo ")
-		? "Demos"
-		: label.startsWith("Blank ")
-			? "Blank"
-			: label.includes("Outline") || label === "BlueJ Java Project"
-				? "Templates"
-				: "Classroom";
-	filters[1]!.dispatchEvent(new ChangeEvent("change", { bubbles: true }));
+	if (!search) throw new Error("Starter search is unavailable.");
+	const InputEvent = document.defaultView?.Event ?? Event;
+	search.value = label;
+	search.dispatchEvent(new InputEvent("input", { bubbles: true }));
 	let button: HTMLButtonElement | undefined;
 	await waitFor(
 		() => {
@@ -240,7 +231,10 @@ async function clickStarterButton(document: Document, label: string) {
 				...document.querySelectorAll<HTMLButtonElement>(
 					"#ide-starter-picker .starter-results button"
 				)
-			].find(candidate => elementText(candidate) === label);
+			].find(
+				candidate =>
+					elementText(candidate.querySelector("span")) === label
+			);
 			return Boolean(button);
 		},
 		`${label} in the starter picker`,
@@ -256,7 +250,7 @@ async function stopAndVerifyFrozen(document: Document) {
 
 	button.click();
 	await waitFor(
-		() => elementText(runButton(document)) === "Run",
+		() => /^Run .+\.py$/.test(elementText(runButton(document))),
 		"the stopped Run control",
 		10_000
 	);
@@ -302,7 +296,7 @@ async function runStarterScenario(
 			"the guided outline source to finish loading",
 			10_000
 		);
-		if (elementText(button) !== "Run") {
+		if (!/^Run .+\.py$/.test(elementText(button))) {
 			throw new Error(
 				"The guided outline did not reach runtime readiness."
 			);
@@ -312,7 +306,7 @@ async function runStarterScenario(
 
 	if (scenario.kind === "python") {
 		const input = document.querySelector<HTMLTextAreaElement>(
-			'textarea[placeholder*="Scanner value"]'
+			".stdin-panel textarea"
 		);
 		if (!input) throw new Error("The IDE input field is unavailable.");
 		input.value = "Ada";
@@ -364,14 +358,16 @@ async function runStarterScenario(
 		const frame = document.querySelector<HTMLIFrameElement>(
 			'iframe[title="Isolated Python output"]'
 		);
-		if (frame?.getAttribute("sandbox") !== "allow-scripts")
+		if (frame?.getAttribute("sandbox") !== "allow-scripts") {
 			throw new Error(
 				"Python graphics must use the scripts-only runtime frame."
 			);
-		if (!runtimeDocument(document)?.querySelector(".turtle-canvas"))
+		}
+		if (!runtimeDocument(document)?.querySelector(".turtle-canvas")) {
 			throw new Error(
 				"The isolated runtime canvas is unavailable to this browser fixture."
 			);
+		}
 		await waitFor(
 			() => canvasSnapshot(document) !== initialCanvas,
 			`${scenario.title} to paint its first changed canvas frame`,

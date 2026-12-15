@@ -195,6 +195,7 @@ type JavaConsoleValue =
 	| {
 			type: "string";
 			value: string;
+			interned?: boolean;
 	  };
 
 type JavaNumber = Extract<JavaConsoleValue, { type: "number" }>;
@@ -1074,7 +1075,11 @@ function applyJavaCompoundAssignment(
 }
 
 function javaNumber(value: number, floating: boolean): JavaNumber {
-	return { type: "number", value, floating };
+	return {
+		type: "number",
+		value: floating ? value : Math.imul(value, 1),
+		floating
+	};
 }
 
 function isFloatingJavaNumber(value?: JavaConsoleValue) {
@@ -1092,13 +1097,20 @@ function applyJavaArithmetic(
 	const leftNumber = javaValueToNumber(left);
 	const rightNumber = javaValueToNumber(right);
 	const floating = isFloatingJavaNumber(left) || isFloatingJavaNumber(right);
+	if (!floating && !rightNumber && (operator === "/" || operator === "%"))
+		throw new JavaPreviewLimitError("ArithmeticException: / by zero");
 	switch (operator) {
 		case "+":
 			return javaNumber(leftNumber + rightNumber, floating);
 		case "-":
 			return javaNumber(leftNumber - rightNumber, floating);
 		case "*":
-			return javaNumber(leftNumber * rightNumber, floating);
+			return javaNumber(
+				floating
+					? leftNumber * rightNumber
+					: Math.imul(leftNumber, rightNumber),
+				floating
+			);
 		case "/": {
 			const quotient = leftNumber / rightNumber;
 			return javaNumber(
@@ -1210,6 +1222,7 @@ function evaluateBoundedJavaExpression(
 	if (/^"(?:\\.|[^"\\])*"$/.test(trimmed)) {
 		return {
 			type: "string",
+			interned: true,
 			value: unescapeJavaString(trimmed.slice(1, -1))
 		};
 	}
@@ -1227,7 +1240,9 @@ function evaluateBoundedJavaExpression(
 	const variable = context?.variables.get(trimmed);
 	if (variable) return variable;
 
-	return { type: "string", value: trimmed };
+	throw new JavaPreviewLimitError(
+		"This expression is unsupported in Preview Java. Run the project in a desktop JDK."
+	);
 }
 
 function evaluateJavaScannerRead(
@@ -1290,6 +1305,22 @@ function evaluateJavaObjectExpression(
 ): JavaConsoleValue | null {
 	if (/^new\s+(?:java\.util\.)?Scanner\s*\([\s\S]*\)$/i.test(expression)) {
 		return javaScannerValue();
+	}
+	if (/^new\s+String\s*\(/.test(expression)) {
+		const start = expression.indexOf("(");
+		if (
+			findMatchingDelimiter(expression, start, "(", ")") ===
+			expression.length - 1
+		) {
+			const arg = expression.slice(start + 1, -1).trim();
+			if (!arg) return { type: "string", value: "" };
+			const original = evaluateJavaExpression(arg, context, output);
+			if (original.type === "string")
+				return { type: "string", value: original.value };
+			throw new JavaPreviewLimitError(
+				"Preview Java supports String copies only. Run this constructor in a desktop JDK."
+			);
+		}
 	}
 	const random = expression.match(
 		/^new\s+(?:java\.util\.)?Random\s*\(([\s\S]*)\)$/i
@@ -1395,6 +1426,13 @@ function evaluateJavaMixedAdditionExpression(
 		value = combineJavaAdditionValues(
 			value,
 			evaluateJavaExpression(part, context, output)
+		);
+	}
+	if (value.type === "string") {
+		value.interned = parts.every(part =>
+			/^(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])'|-?\d+(?:\.\d+)?|true|false)$/.test(
+				part.trim()
+			)
 		);
 	}
 	return value;
@@ -1836,6 +1874,20 @@ function joinJavaText(left: string, right: string) {
 	return left + right;
 }
 
+function formatJavaDouble(value: number) {
+	if (!Number.isFinite(value)) return String(value);
+	if (Object.is(value, -0)) return "-0.0";
+	const magnitude = Math.abs(value);
+	if (magnitude >= 1e7 || (magnitude > 0 && magnitude < 0.001)) {
+		const [coefficient = "", exponent] = value.toExponential().split("e");
+		const digits = coefficient.includes(".")
+			? coefficient
+			: `${coefficient}.0`;
+		return `${digits}E${Number(exponent)}`;
+	}
+	return Number.isInteger(value) ? `${value}.0` : String(value);
+}
+
 function javaValueToString(value: JavaConsoleValue): string {
 	const parts: string[] = [];
 	const ancestors = new Set<JavaConsoleValue>();
@@ -1881,6 +1933,8 @@ function javaValueToString(value: JavaConsoleValue): string {
 			append("Random");
 		} else if (current.type === "scanner") {
 			append("Scanner");
+		} else if (current.type === "number" && isFloatingJavaNumber(current)) {
+			append(formatJavaDouble(current.value));
 		} else {
 			append(String(current.value));
 		}
@@ -2001,7 +2055,14 @@ function applyDeclaredJavaType(
 			value: String.fromCharCode(Math.trunc(javaValueToNumber(value)))
 		};
 	}
-	if (value.type === "number" && /^(?:double|float)$/i.test(declaredType)) {
+	if (declaredType === "float" && value.type === "number")
+		return javaNumber(Math.fround(value.value), true);
+	if (/^(?:long|short|byte)$/i.test(declaredType)) {
+		throw new JavaPreviewLimitError(
+			`${declaredType} is unsupported in Preview Java. Use a desktop JDK.`
+		);
+	}
+	if (value.type === "number" && /^double$/i.test(declaredType)) {
 		return javaNumber(value.value, true);
 	}
 	if (value.type !== "array" || !/\[\s*\]/.test(declaredType)) return value;
@@ -2226,7 +2287,10 @@ function castJavaNumber(
 		return { type: "char", value: String.fromCharCode(Math.trunc(number)) };
 	}
 	return type === "int"
-		? javaNumber(Math.trunc(number), false)
+		? javaNumber(
+				Math.min(2147483647, Math.max(-2147483648, Math.trunc(number))),
+				false
+			)
 		: javaNumber(number, true);
 }
 
@@ -2397,9 +2461,12 @@ function evaluateJavaStringMethodExpression(
 	) {
 		return null;
 	}
-	const receiver = javaValueToString(
-		evaluateJavaExpression(receiverExpression, context, output)
+	const receiverValue = evaluateJavaExpression(
+		receiverExpression,
+		context,
+		output
 	);
+	const receiver = javaValueToString(receiverValue);
 	const argValues = splitJavaArguments(member[2] ?? "").map(arg =>
 		evaluateJavaExpression(arg, context, output)
 	);
@@ -2408,31 +2475,51 @@ function evaluateJavaStringMethodExpression(
 	);
 	const method = member[1].toLowerCase();
 	if (method === "length") return { type: "number", value: receiver.length };
-	if (method === "charat") {
-		return {
-			type: "char",
-			value: receiver[numericArgs[0] ?? 0] ?? ""
-		};
-	}
-	if (method === "substring") {
+	if (method === "charat" || method === "substring") {
+		if (
+			!argValues.length ||
+			argValues.length > (method === "charat" ? 1 : 2) ||
+			argValues.some(
+				value =>
+					value.type !== "char" &&
+					(value.type !== "number" || isFloatingJavaNumber(value))
+			)
+		) {
+			throw new JavaPreviewLimitError(
+				"String indexes must be integers. Check the method arguments in a desktop JDK."
+			);
+		}
+		const start = numericArgs[0] ?? 0;
+		const end =
+			method === "charat"
+				? start + 1
+				: (numericArgs[1] ?? receiver.length);
+		if (start < 0 || end > receiver.length || start > end) {
+			throw new JavaPreviewLimitError(
+				`StringIndexOutOfBoundsException: invalid index for a string of length ${receiver.length}.`
+			);
+		}
+		if (method === "charat")
+			return { type: "char", value: receiver[start]! };
+		if (start === 0 && end === receiver.length) return receiverValue;
 		return {
 			type: "string",
-			value: receiver.slice(
-				numericArgs[0] ?? 0,
-				numericArgs[1] ?? receiver.length
-			)
+			value: receiver.slice(start, end),
+			interned: start === end
 		};
 	}
 	if (method === "equals" || method === "equalsignorecase") {
 		return {
 			type: "boolean",
-			value: javaStringsAreEqual(
-				receiver,
-				javaValueToString(
-					argValues[0] ?? { type: "null", value: null }
-				),
-				method === "equalsignorecase"
-			)
+			value:
+				argValues[0]?.type === "string" &&
+				javaStringsAreEqual(
+					receiver,
+					javaValueToString(
+						argValues[0] ?? { type: "null", value: null }
+					),
+					method === "equalsignorecase"
+				)
 		};
 	}
 	if (method === "compareto") {
@@ -2455,13 +2542,13 @@ function evaluateJavaStringMethodExpression(
 			)
 		};
 	}
-	if (method === "tolowercase") {
-		return { type: "string", value: receiver.toLowerCase() };
-	}
-	if (method === "touppercase") {
-		return { type: "string", value: receiver.toUpperCase() };
-	}
-	return { type: "string", value: receiver.trim() };
+	const value =
+		method === "tolowercase"
+			? receiver.toLowerCase()
+			: method === "touppercase"
+				? receiver.toUpperCase()
+				: receiver.trim();
+	return value === receiver ? receiverValue : { type: "string", value };
 }
 
 function evaluateJavaMethodCallExpression(
@@ -2726,8 +2813,18 @@ function evaluateJavaComparison(
 	operator: string,
 	right: JavaConsoleValue
 ) {
-	if (operator === "==") return javaValuesAreEqual(left, right);
-	if (operator === "!=") return !javaValuesAreEqual(left, right);
+	if (operator === "==" || operator === "!=") {
+		const equal =
+			left.type === "string" || right.type === "string"
+				? left === right ||
+					(left.type === "string" &&
+						right.type === "string" &&
+						!!left.interned &&
+						!!right.interned &&
+						left.value === right.value)
+				: javaValuesAreEqual(left, right);
+		return operator === "==" ? equal : !equal;
+	}
 	const leftNumber = javaValueToNumber(left);
 	const rightNumber = javaValueToNumber(right);
 	if (operator === "<") return leftNumber < rightNumber;
@@ -2963,14 +3060,10 @@ function evaluateNumericExpression(
 
 	try {
 		const value = parser.parseExpression();
-		if (
-			index !== tokens.length ||
-			(value.type === "number" && !Number.isFinite(value.value))
-		) {
-			return null;
-		}
+		if (index !== tokens.length) return null;
 		return value;
-	} catch {
+	} catch (error) {
+		if (error instanceof JavaPreviewLimitError) throw error;
 		return null;
 	}
 }
@@ -3076,6 +3169,23 @@ function runKarelProject(
 		pendingLine: "",
 		stdout: []
 	};
+	for (const direction of directionOrder) {
+		for (const key of [
+			direction,
+			direction.toUpperCase(),
+			`Directions.${direction}`,
+			`Direction.${direction}`
+		]) {
+			constantsContext.variables.set(key, {
+				type: "string",
+				value: direction
+			});
+		}
+	}
+	constantsContext.variables.set(
+		"infinity",
+		javaNumber(MAX_KAREL_PREVIEW_COMMANDS, false)
+	);
 	seedJavaLiteralFields(source, constantsContext, constantsOutput, "karel");
 	const { warnings: worldWarnings, world } = parseKarelWorld(files, source);
 	const stderr: string[] = [];

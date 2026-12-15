@@ -63,15 +63,15 @@ describe("simplified workspaces", () => {
 			props: { open: true },
 			global: { stubs: { Teleport: true } }
 		});
-		expect(ideStarters).toHaveLength(27);
-		expect(new Set(ideStarters.map(item => item.id)).size).toBe(27);
+		expect(ideStarters).toHaveLength(38);
+		expect(new Set(ideStarters.map(item => item.id)).size).toBe(38);
 		await wrapper.findAll("select")[0].setValue("java");
 		expect(wrapper.text()).toContain("Java Outline");
 		expect(wrapper.text()).not.toContain("Python Level 1 Outline");
 		await wrapper.findAll("select")[1].setValue("Demos");
 		await wrapper
 			.findAll("button")
-			.find(button => button.text() === "Demo Java")!
+			.find(button => button.text().startsWith("Demo Java"))!
 			.trigger("click");
 		expect(wrapper.emitted("choose")![0][0]).toMatchObject({
 			mode: "java",
@@ -81,7 +81,7 @@ describe("simplified workspaces", () => {
 		await wrapper.findAll("select")[1].setValue("Templates");
 		await wrapper
 			.findAll("button")
-			.find(button => button.text() === "C++ Console Source")!
+			.find(button => button.text().startsWith("C++ Console Source"))!
 			.trigger("click");
 		expect(wrapper.emitted("choose")![1][0]).toMatchObject({
 			mode: "cpp",
@@ -90,7 +90,7 @@ describe("simplified workspaces", () => {
 		await wrapper.findAll("select")[0].setValue("assembly");
 		await wrapper
 			.findAll("button")
-			.find(button => button.text() === "Assembly and C Caller")!
+			.find(button => button.text().startsWith("Assembly and C Caller"))!
 			.trigger("click");
 		expect(wrapper.emitted("choose")![2][0]).toMatchObject({
 			mode: "assembly",
@@ -99,7 +99,7 @@ describe("simplified workspaces", () => {
 		await wrapper.findAll("select")[1].setValue("Blank");
 		await wrapper
 			.findAll("button")
-			.find(button => button.text() === "Blank Assembly")!
+			.find(button => button.text().startsWith("Blank Assembly"))!
 			.trigger("click");
 		expect(wrapper.emitted("choose")![3][0]).toMatchObject({
 			mode: "assembly",
@@ -109,7 +109,7 @@ describe("simplified workspaces", () => {
 		await wrapper.findAll("select")[1].setValue("Templates");
 		await wrapper
 			.findAll("button")
-			.find(button => button.text() === "Rust Cargo Project")!
+			.find(button => button.text().startsWith("Rust Cargo Project"))!
 			.trigger("click");
 		expect(wrapper.emitted("choose")![4][0]).toMatchObject({
 			mode: "rust",
@@ -118,17 +118,16 @@ describe("simplified workspaces", () => {
 		await wrapper.findAll("select")[1].setValue("Blank");
 		await wrapper
 			.findAll("button")
-			.find(button => button.text() === "Blank Rust")!
+			.find(button => button.text().startsWith("Blank Rust"))!
 			.trigger("click");
 		expect(wrapper.emitted("choose")![5][0]).toMatchObject({
 			mode: "rust",
 			template: "blank"
 		});
 		await wrapper.findAll("select")[0].setValue("web");
-		await wrapper.findAll("select")[1].setValue("Templates");
 		await wrapper
 			.findAll("button")
-			.find(button => button.text() === "HTML, CSS and JavaScript")!
+			.find(button => button.text().startsWith("Blank Web"))!
 			.trigger("click");
 		expect(wrapper.emitted("choose")![6][0]).toMatchObject({
 			mode: "web",
@@ -137,12 +136,34 @@ describe("simplified workspaces", () => {
 		await wrapper.findAll("select")[0].setValue("swift");
 		await wrapper
 			.findAll("button")
-			.find(button => button.text() === "SwiftUI App Source")!
+			.find(button => button.text().startsWith("Blank SwiftUI"))!
 			.trigger("click");
 		expect(wrapper.emitted("choose")![7][0]).toMatchObject({
 			mode: "swift",
 			template: "blank"
 		});
+		for (const mode of new Set(ideStarters.map(item => item.mode))) {
+			await wrapper.findAll("select")[0].setValue(mode);
+			const options = wrapper.findAll("select")[1].findAll("option");
+			expect(options.length).toBeGreaterThan(0);
+			for (const option of options) {
+				await wrapper
+					.findAll("select")[1]
+					.setValue(option.element.value);
+				const choices = wrapper.findAll(".starter-results button");
+				expect(choices.length).toBeGreaterThan(0);
+				expect(option.text()).toContain(`(${choices.length})`);
+			}
+		}
+		await wrapper.findAll("select")[0].setValue("linux");
+		expect(wrapper.text()).not.toContain("Import BlueJ ZIP");
+		await wrapper.get("input[type=search]").setValue("Demo Java");
+		expect(wrapper.text()).toContain("Demo Java");
+		await wrapper.setProps({ open: false });
+		await wrapper.setProps({ open: true, preferredLanguage: "linux" });
+		expect(wrapper.get("input[type=search]").element.value).toBe("");
+		expect(wrapper.text()).toContain("Run locally");
+		expect(wrapper.text()).toContain("Blank Linux");
 		wrapper.unmount();
 	});
 	it("selects one learner without search or introductory text", async () => {

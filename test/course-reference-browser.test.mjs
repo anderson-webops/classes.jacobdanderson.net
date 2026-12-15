@@ -1,3 +1,4 @@
+import { guestProjectStorage } from "./ide-guest-projects.mjs";
 import assert from "node:assert/strict";
 import { Buffer } from "node:buffer";
 import { existsSync } from "node:fs";
@@ -60,6 +61,7 @@ nodeTest("confirmed independent reference imports, exact exports and real browse
 		assert.ok(executablePath, "Chrome is required");
 		browser = await puppeteer.launch({ executablePath, headless: true, args: ["--no-sandbox"] });
 		const page = await browser.newPage();
+		await page.evaluateOnNewDocument(guestProjectStorage, true);
 		try {
 			let remoteWrites = 0;
 			await page.setRequestInterception(true);
@@ -82,7 +84,7 @@ nodeTest("confirmed independent reference imports, exact exports and real browse
 					await page.goto(`${origin}/ide?${params}`, { waitUntil: "domcontentloaded" });
 					if (width === 390) {
 						await page.waitForSelector("[data-testid='ide-route-import-confirm']");
-						const before = await page.evaluate(key => JSON.parse(localStorage.getItem("classes-python-ide-projects:anonymous") ?? "[]").filter(project => project.courseProjectKey === key).length, key);
+						const before = await page.evaluate(key => window.__guestMirror().filter(project => project.courseProjectKey === key).length, key);
 						assert.equal(before, 0, "A pending reference does not replace or create work");
 						await confirmProjectImport(page);
 					}
@@ -91,7 +93,7 @@ nodeTest("confirmed independent reference imports, exact exports and real browse
 						assert.equal(await page.$("[data-testid='ide-route-import-confirm']"), null, "Saved reference reopens without replacement");
 					}
 					await page.waitForSelector("select[aria-label='Active project file']");
-					await page.waitForFunction(key => JSON.parse(localStorage.getItem("classes-python-ide-projects:anonymous") ?? "[]").some(project => project.courseProjectKey === key), {}, key);
+					await page.waitForFunction(key => window.__guestMirror().some(project => project.courseProjectKey === key), {}, key);
 					const exported = await exportedFiles(page);
 					for (const [name, source] of Object.entries(scenario.files)) {
 						const member = Object.keys(exported).find(path => path === name || path.endsWith(`/${name}`));

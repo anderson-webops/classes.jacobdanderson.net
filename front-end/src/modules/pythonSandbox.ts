@@ -1,7 +1,7 @@
 import type { IdeStage } from "./ideDiagnostics";
 import type { PythonIdeFile, PythonIdeProject } from "./pythonIde";
+import { isPythonIdeTextFile, isValidPythonFileName } from "./codeIdeFiles";
 import { safeRuntimeVersion } from "./ideDiagnostics";
-import { isPythonIdeTextFile, isValidPythonFileName } from "./pythonIde";
 
 export interface PythonSandboxRun {
 	mode: "python" | "turtle" | "pgzero" | "data";
@@ -131,6 +131,11 @@ export function sandboxFrameDocument(origin: string, channel: string) {
 		throw new Error("Invalid runtime frame configuration.");
 	}
 	const assets = `${origin}/python-runtime/`;
+	const revision =
+		typeof __CLASSES_BUILD__ === "undefined"
+			? ""
+			: __CLASSES_BUILD__.revision;
+	const version = /^[a-f0-9]{40}$/.test(revision) ? `?v=${revision}` : "";
 	const media = `${origin}/ide/assets/`;
 	const legacyMedia = `${origin}/python-ide/assets/`;
 	const escape = (value: string) =>
@@ -139,7 +144,7 @@ export function sandboxFrameDocument(origin: string, channel: string) {
 			.replaceAll('"', "&quot;")
 			.replaceAll("<", "&lt;");
 	const policy = `default-src 'none'; base-uri ${origin}; script-src ${assets} https://cdn.jsdelivr.net 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval'; style-src ${assets} 'unsafe-inline'; connect-src ${media} ${legacyMedia} https://cdn.jsdelivr.net https://pypi.org https://files.pythonhosted.org; img-src ${media} ${legacyMedia} data: blob:; media-src ${media} ${legacyMedia} data: blob:; font-src ${assets}freesansbold.ttf; worker-src blob:; frame-src 'self' blob:; form-action 'none'; object-src 'none'`;
-	return `<!doctype html><html><head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="${escape(policy)}"><base href="${escape(origin)}/"><link rel="stylesheet" crossorigin="anonymous" href="${assets}runtime.css"><title>Isolated Python output</title></head><body data-channel="${escape(channel)}" data-parent-origin="${escape(origin)}"><div id="python-runtime-root"></div><script crossorigin="anonymous" src="${assets}runtime.js"></script></body></html>`;
+	return `<!doctype html><html><head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="${escape(policy)}"><base href="${escape(origin)}/"><link rel="stylesheet" crossorigin="anonymous" href="${assets}runtime.css${version}"><title>Isolated Python output</title></head><body data-channel="${escape(channel)}" data-parent-origin="${escape(origin)}"><div id="python-runtime-root"></div><script crossorigin="anonymous" src="${assets}runtime.js${version}"></script></body></html>`;
 }
 
 export interface SandboxCallbacks {

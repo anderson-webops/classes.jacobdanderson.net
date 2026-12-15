@@ -1,3 +1,4 @@
+import { guestProjectStorage } from "./ide-guest-projects.mjs";
 import assert from "node:assert/strict";
 import { Buffer } from "node:buffer";
 import { createHash } from "node:crypto";
@@ -553,40 +554,14 @@ test(
 			});
 			context = await browser.createBrowserContext();
 			page = await context.newPage();
+			await page.evaluateOnNewDocument(guestProjectStorage, true);
 			await page.evaluateOnNewDocument(
 				(key, existing) => {
 					if (localStorage.getItem(key) === null)
 						localStorage.setItem(key, JSON.stringify([existing]));
 					// IndexedDB is authoritative; the legacy mirror can fill up
 					// while this matrix retains every role and saved attempt.
-					window.__assemblySavedProjects = storage =>
-						new Promise((resolve, reject) => {
-							const opening = indexedDB.open("classes-python-ide", 1);
-							opening.onupgradeneeded = () => {
-								opening.transaction.abort();
-							};
-							opening.onerror = () => reject(opening.error);
-							opening.onsuccess = () => {
-								const database = opening.result;
-								const transaction = database.transaction(
-									"projectStores", "readonly"
-								);
-								const request = transaction
-									.objectStore("projectStores").get(storage);
-								let projects;
-								request.onsuccess = () => {
-									projects = request.result?.projects;
-								};
-								transaction.oncomplete = () => {
-									database.close();
-									resolve(Array.isArray(projects) ? projects : []);
-								};
-								transaction.onerror = transaction.onabort = () => {
-									database.close();
-									reject(transaction.error ?? new Error("Primary store read failed"));
-								};
-							};
-						});
+					window.__assemblySavedProjects = window.__guestProjects;
 					const click = HTMLAnchorElement.prototype.click;
 					HTMLAnchorElement.prototype.click = function () {
 						if (
@@ -1150,7 +1125,7 @@ test(
 			}
 			assert.deepEqual(retained.find(project => project._id === legacy._id), legacy);
 			const mirror = await page.evaluate(
-				s => JSON.parse(localStorage.getItem(s) ?? "[]"),
+				s => window.__guestMirror(),
 				storageKey
 			);
 			await writeFile(

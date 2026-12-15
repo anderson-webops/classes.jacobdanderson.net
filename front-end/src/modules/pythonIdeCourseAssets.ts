@@ -1,4 +1,4 @@
-import { getPythonIdeFileMimeType } from "@/modules/pythonIde";
+import { getPythonIdeFileMimeType } from "@/modules/codeIdeFiles";
 
 export const pythonIdeCourseAssetsManifestUrl = "/ide/assets/manifest.json";
 export const pythonIdeLegacyCourseAssetsManifestUrl =

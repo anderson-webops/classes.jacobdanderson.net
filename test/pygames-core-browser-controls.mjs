@@ -1,48 +1,8 @@
 import assert from "node:assert/strict";
 import { downloadProjectZip } from "./ide-workspace-controls.mjs";
-const storageKey = "classes-python-ide-projects:anonymous";
+import { savedProjects } from "./ide-guest-projects.mjs";
 
-export async function savedProjects(page) {
-	return page.evaluate(
-		key =>
-			new Promise((resolve, reject) => {
-				const opening = indexedDB.open("classes-python-ide", 1);
-				opening.onupgradeneeded = () => {
-					opening.transaction.abort();
-					reject(
-						new Error("Primary project store is not initialized")
-					);
-				};
-				opening.onerror = () => reject(opening.error);
-				opening.onsuccess = () => {
-					const database = opening.result;
-					const transaction = database.transaction(
-						"projectStores",
-						"readonly"
-					);
-					const request = transaction
-						.objectStore("projectStores")
-						.get(key);
-					let projects;
-					request.onsuccess = () => {
-						projects = request.result?.projects;
-					};
-					transaction.oncomplete = () => {
-						database.close();
-						resolve(Array.isArray(projects) ? projects : []);
-					};
-					transaction.onerror = transaction.onabort = () => {
-						database.close();
-						reject(
-							transaction.error ??
-								new Error("Primary store read failed")
-						);
-					};
-				};
-			}),
-		storageKey
-	);
-}
+export { savedProjects };
 
 export async function exportedBytes(page) {
 	await page.evaluate(() => {

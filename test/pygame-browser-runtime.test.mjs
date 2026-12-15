@@ -517,7 +517,7 @@ nodeTest(
 						document
 							.querySelector("button.run-control")
 							?.textContent
-							?.trim() === "Run"
+							?.trim().startsWith("Run ")
 				);
 			}
 			assert.ok(imageRequests.some(url => url.endsWith("/fixture.svg")));

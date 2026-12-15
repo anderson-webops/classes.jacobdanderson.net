@@ -1,3 +1,4 @@
+import { savedProjects } from "./ide-guest-projects.mjs";
 import assert from "node:assert/strict";
 import { Buffer } from "node:buffer";
 import { createHash } from "node:crypto";
@@ -131,48 +132,6 @@ const earlierCheckpoint = {
 	courseProjectKey: `pygames-classroom:${correctedCheckpoint}:starter`,
 	files: [{ name: "main.py", content: "# earlier checkpoint work\n" }]
 };
-
-async function savedProjects(page) {
-	return page.evaluate(
-		key =>
-			new Promise((resolve, reject) => {
-				const opening = indexedDB.open("classes-python-ide", 1);
-				opening.onupgradeneeded = () => {
-					opening.transaction.abort();
-					reject(
-						new Error("Primary project store is not initialized")
-					);
-				};
-				opening.onerror = () => reject(opening.error);
-				opening.onsuccess = () => {
-					const database = opening.result;
-					const transaction = database.transaction(
-						"projectStores",
-						"readonly"
-					);
-					const request = transaction
-						.objectStore("projectStores")
-						.get(key);
-					let projects;
-					request.onsuccess = () => {
-						projects = request.result?.projects;
-					};
-					transaction.oncomplete = () => {
-						database.close();
-						resolve(Array.isArray(projects) ? projects : []);
-					};
-					transaction.onerror = transaction.onabort = () => {
-						database.close();
-						reject(
-							transaction.error
-							?? new Error("Primary store read failed")
-						);
-					};
-				};
-			}),
-		storageKey
-	);
-}
 
 async function exportedBytes(page) {
 	await page.evaluate(() => {
@@ -1082,7 +1041,7 @@ nodeTest(
 									document
 										.querySelector("button.run-control")
 										?.textContent
-										.trim() === "Run"
+										.trim().startsWith("Run ")
 							);
 							runtimeProfiles.push({
 								name,

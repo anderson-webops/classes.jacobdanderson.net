@@ -35,10 +35,7 @@ async function editFile(page, key, name, content) {
 	await page.keyboard.up(modifier);
 	await page.waitForFunction(
 		(key, name, content) =>
-			JSON.parse(
-				localStorage.getItem("classes-python-ide-projects:anonymous") ??
-					"[]"
-			).some(
+			window.__guestMirror().some(
 				project =>
 					project.courseProjectKey === key &&
 					project.files.some(

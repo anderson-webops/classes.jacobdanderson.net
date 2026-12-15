@@ -39,7 +39,8 @@ export function webBuildInstructions(starterUrl?: string) {
 	if (!selected) {
 		return [
 			"Save and download the web files, then use a local web server to open the extracted index.html.",
-			"Use the project's README for its server and build commands. This workspace edits source and does not run Node.js or npm."
+			"From the extracted folder, run: python3 -m http.server 8000 --bind 127.0.0.1",
+			"Open http://127.0.0.1:8000/ in a browser. Stop the server with Ctrl+C."
 		];
 	}
 	if (selected.definition.workflow === "offline-typescript") {

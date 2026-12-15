@@ -37,6 +37,7 @@ const project = {
 };
 
 const review = {
+	revision: 5,
 	_id: "review-1",
 	sourceProject: "project-1",
 	title: "Loops practice",
@@ -181,6 +182,7 @@ describe("learnerCodeReviewTools", () => {
 			"review-1",
 			expect.objectContaining({
 				activeFileName: "main.py",
+				expectedRevision: 5,
 				note: "Review before next class.",
 				visibleToStudent: true,
 				files: [
@@ -296,6 +298,7 @@ describe("learnerCodeReviewTools", () => {
 			"review-1",
 			expect.objectContaining({
 				note: "",
+				expectedRevision: 5,
 				refreshFromSource: true,
 				visibleToStudent: false
 			})

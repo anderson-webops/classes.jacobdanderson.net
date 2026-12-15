@@ -717,7 +717,7 @@ async function observeRun(
 					document
 						.querySelector("button.run-control")
 						?.textContent
-						.trim() === "Run"
+						.trim().startsWith("Run ")
 			);
 		}
 	}

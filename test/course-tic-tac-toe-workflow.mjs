@@ -217,10 +217,7 @@ export async function exerciseTicTacToe(page, pack, learnerFiles) {
 	const key = `browser:${pack.folder}:starter`;
 	await page.waitForFunction(
 		(key, source) =>
-			JSON.parse(
-				localStorage.getItem("classes-python-ide-projects:anonymous") ??
-					"[]"
-			).some(
+			window.__guestMirror().some(
 				project =>
 					project.courseProjectKey === key &&
 					project.files.some(
@@ -297,10 +294,7 @@ export async function exerciseTicTacToe(page, pack, learnerFiles) {
 	await page.waitForSelector(".file-button");
 	const files = await page.evaluate(
 		key =>
-			JSON.parse(
-				localStorage.getItem("classes-python-ide-projects:anonymous") ??
-					"[]"
-			).find(project => project.courseProjectKey === key)?.files,
+			window.__guestMirror().find(project => project.courseProjectKey === key)?.files,
 		key
 	);
 	assert.equal(files.length, Object.keys(learnerFiles).length);

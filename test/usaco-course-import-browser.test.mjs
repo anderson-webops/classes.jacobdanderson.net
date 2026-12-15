@@ -1,3 +1,4 @@
+import { guestProjectStorage } from "./ide-guest-projects.mjs";
 import { verifyBronzeRequiredExport } from "./usaco-bronze-required-native.mjs";
 import { verifyBronzePythonBrowser } from "./usaco-bronze-required-browser.mjs";
 import { verifySilverFoundationExport } from "./usaco-silver-foundation-native.mjs";
@@ -1244,6 +1245,7 @@ nodeTest(
 			assert.ok(executablePath, "Chrome is required");
 			browser = await puppeteer.launch({ executablePath, headless: true, args: ["--no-sandbox"] });
 			page = await browser.newPage();
+			await page.evaluateOnNewDocument(guestProjectStorage, true);
 			// Honor the existing reduced-motion UI while capturing complete cards.
 			// Smooth scrolling can move a card between its measured and captured bounds.
 			await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
@@ -1485,10 +1487,10 @@ nodeTest(
                 await page.goto(new URL(href, origin).href, { waitUntil: "domcontentloaded" });
 				await page.waitForSelector("[data-testid='ide-route-import-confirm']");
 				assert.equal(sourceRequests, before, "Source is not fetched before consent");
-				const previous = await page.evaluate(() => JSON.parse(localStorage.getItem("classes-python-ide-projects:anonymous") ?? "[]"));
+				const previous = await page.evaluate(() => window.__guestMirror());
 				await confirmProjectImport(page);
 				const key = params.get("projectKey");
-				await page.waitForFunction((key, files) => JSON.parse(localStorage.getItem("classes-python-ide-projects:anonymous") ?? "[]").some(project => project.courseProjectKey === key && project.files.length === Object.keys(files).length && Object.entries(files).every(([name, content]) => project.files.some(file => file.name === name && file.content === content))), {}, key, files);
+				await page.waitForFunction((key, files) => window.__guestMirror().some(project => project.courseProjectKey === key && project.files.length === Object.keys(files).length && Object.entries(files).every(([name, content]) => project.files.some(file => file.name === name && file.content === content))), {}, key, files);
 				assert.equal(sourceRequests, before + (fixture.directoryRequests ?? 1) + Object.keys(files).length);
 				await openProjectSidebar(page);
 				assert.deepEqual(await exportedFiles(page), files);
@@ -1504,7 +1506,7 @@ nodeTest(
 				await page.keyboard.down(modifier);
 				await page.keyboard.press("s");
 				await page.keyboard.up(modifier);
-				await page.waitForFunction((key, edited, source) => JSON.parse(localStorage.getItem("classes-python-ide-projects:anonymous") ?? "[]").some(project => project.courseProjectKey === key && project.files.some(file => file.name === source && file.content === edited)), {}, key, edited, source);
+				await page.waitForFunction((key, edited, source) => window.__guestMirror().some(project => project.courseProjectKey === key && project.files.some(file => file.name === source && file.content === edited)), {}, key, edited, source);
 				if (fixture.mode === "cpp") {
 					await page.click("button.run-control");
 					await page.waitForFunction(() => document.querySelector(".output-panel")?.textContent.includes("-std=c++20"));
@@ -1655,9 +1657,9 @@ nodeTest(
 				await page.goto(new URL(href, origin).href, { waitUntil: "domcontentloaded" });
 				await page.waitForSelector(".code-ide-workspace");
 				assert.equal(await page.$("[data-testid='ide-route-import-confirm']"), null);
-				const saved = await page.evaluate(key => JSON.parse(localStorage.getItem("classes-python-ide-projects:anonymous") ?? "[]").find(project => project.courseProjectKey === key), key);
+				const saved = await page.evaluate(key => window.__guestMirror().find(project => project.courseProjectKey === key), key);
 				assert.deepEqual(Object.fromEntries(saved.files.map(file => [file.name, file.content])), expectedFiles);
-				const all = await page.evaluate(() => JSON.parse(localStorage.getItem("classes-python-ide-projects:anonymous") ?? "[]"));
+				const all = await page.evaluate(() => window.__guestMirror());
 				for (const project of previous) assert.deepEqual(all.find(item => item._id === project._id), project, "Other saved attempts are unchanged");
 				assert.equal(sourceRequests, before + (fixture.directoryRequests ?? 1) + Object.keys(files).length, "Reopening never redownloads or overwrites edits");
 				if (process.env.COURSE_IMPORT_SCREENSHOT_DIR) {

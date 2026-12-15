@@ -56,7 +56,6 @@ import {
 	javaJudgmentImportFiles,
 	javaJudgmentResource
 } from "@/modules/javaJudgmentResources";
-
 import {
 	javaPatternsImportFiles,
 	javaPatternsResource
@@ -73,6 +72,7 @@ import {
 	javascriptCourseResource,
 	loadJavaScriptCourseFiles
 } from "@/modules/javascriptCourseResources";
+
 import {
 	javaSearchImportFiles,
 	javaSearchResource
@@ -86,10 +86,7 @@ import {
 	javaStudioResource
 } from "@/modules/javaStudioResources";
 import { linuxStarterCode, linuxStarterFiles } from "@/modules/linuxIdeSource";
-import {
-	isLinuxProjectTextPath,
-	linuxFileSegmentPattern
-} from "@/modules/linuxProjectFiles";
+import { isLinuxProjectTextPath } from "@/modules/linuxProjectFiles";
 import {
 	linuxCourseResource,
 	linuxImportFiles
@@ -108,7 +105,6 @@ import {
 	rustImportFiles
 } from "@/modules/rustProjectResources";
 import { swiftStarterCode, swiftStarterFiles } from "@/modules/swiftIdeSource";
-import { isSwiftProjectTextPath } from "@/modules/swiftProjectFiles";
 import {
 	swiftCourseResource,
 	swiftImportFiles
@@ -116,13 +112,23 @@ import {
 import { restoredUsacoResource } from "@/modules/usacoProjectResources";
 import { webStarterCode, webStarterFiles } from "@/modules/webIdeSource";
 import {
-	isWebProjectSourcePath,
-	isWebProjectTextPath
-} from "@/modules/webProjectFiles";
-import {
 	webCourseResource,
 	webImportFiles
 } from "@/modules/webProjectResources";
+import {
+	baseName,
+	CODE_EXTENSION_RE,
+	CPP_EXTENSION_RE,
+	FILE_EXTENSION_RE,
+	IMAGE_EXTENSION_RE,
+	isPythonIdeJavaFile,
+	isPythonIdePythonFile,
+	isPythonIdeRunnableFile,
+	isPythonIdeTextFile,
+	isValidPythonFileName,
+	JAVA_SERVICE_PROVIDER_PATH_RE
+} from "./codeIdeFiles";
+import { codeIdeModes } from "./codeIdeModes";
 import {
 	javaComposingImportFiles,
 	javaComposingResource
@@ -132,66 +138,27 @@ import {
 	javaRefactoringUnitResource
 } from "./javaRefactoringUnits";
 
+export {
+	getPythonIdeAssetDataUrl,
+	getPythonIdeFileKindLabel,
+	getPythonIdeFileMimeType,
+	getPythonIdeRunnableFile,
+	isPythonIdeBinaryAssetFile,
+	isPythonIdeJavaFile,
+	isPythonIdePythonFile,
+	isPythonIdeRunnableFile,
+	isPythonIdeRuntimeReservedPath,
+	isPythonIdeTextFile,
+	isValidPythonFileName
+} from "./codeIdeFiles";
+
 const WHITESPACE_RE = /\s+/g;
-const FILE_EXTENSION_RE = /\.[\dA-Z]+$/i;
-const JAVA_EXTENSION_RE = /\.java$/i;
-const PYTHON_EXTENSION_RE = /\.py$/i;
-const C_EXTENSION_RE = /\.c$/i;
-const CPP_EXTENSION_RE = /\.(?:cc|cpp|cxx)$/i;
-const CODE_EXTENSION_RE = /\.(?:[sch]|cc|cpp|cxx|hpp|java|py)$/i;
-const SAFE_FILE_SEGMENT_RE = /^\w[\w.-]*$/;
-const JAVA_SERVICE_PROVIDER_PATH_RE =
-	/^META-INF\/services\/[A-Z_a-z]\w*(?:\.[A-Z_a-z]\w*)+$/;
-const NATIVE_WORKSHEET_FILE_RE =
-	/^(?:starter|solution)\/(?:analysis|trace)\.md$/i;
-const NESTED_DATA_FILE_RE = /\.(?:csv|tsv)$/i;
-const NESTED_REPORT_FILE_RE = /^outputs\/.+\.json$/i;
-const ROOT_TEXT_FILE_RE =
-	/^(?:makefile|\w[\w.-]*\.(?:[sch]|cc|cpp|cxx|hpp|csv|eps|expected|in|java|json|md|out|ps|py|svg|tsv|txt|xml))$/i;
-const IMAGE_FILE_RE = /^images\/\w[\w.-]*\.(?:gif|jpe?g|png|svg|webp)$/i;
-const AUDIO_FILE_RE = /^(?:music|sounds)\/\w[\w.-]*\.(?:mp3|ogg|wav)$/i;
-const ASSET_DIRECTORY_NAMES = new Set(["images", "music", "sounds"]);
-const PYTHON_IDE_RUNTIME_RESERVED_FILE_NAMES = new Set([
-	"_classes_artifacts.py",
-	"_classes_keras.py",
-	"_classes_pgzero.py",
-	"keras.py",
-	"pgzero.py",
-	"pgzrun.py",
-	"pygame.py",
-	"pysynth.py",
-	"streamlit.py",
-	"tensorflow.py",
-	"turtle.py",
-	"zrect.py"
-]);
-const PYTHON_IDE_RUNTIME_RESERVED_ROOTS = new Set([
-	"_classes_artifacts",
-	"_classes_keras",
-	"_classes_pgzero",
-	"keras",
-	"pgzero",
-	"pgzrun",
-	"pygame",
-	"pysynth",
-	"streamlit",
-	"tensorflow",
-	"turtle",
-	"zrect"
-]);
-const TEXT_FILE_RE =
-	/^makefile$|\.(?:[sch]|cc|cpp|cxx|hpp|csv|eps|expected|in|java|json|md|out|ps|py|tsv|txt|xml|svg)$/i;
-const IMAGE_EXTENSION_RE = /\.(?:gif|jpe?g|png|svg|webp)$/i;
 const SOUND_EXTENSION_RE = /\.wav$/i;
 const MUSIC_EXTENSION_RE = /\.(?:mp3|ogg)$/i;
 const STARTER_RELATIVE_PREFIX_RE = /^(?:starter|src)\//i;
 const PYTHON_IDE_INDEXED_DB_NAME = "classes-python-ide";
 const PYTHON_IDE_INDEXED_DB_VERSION = 1;
 const PYTHON_IDE_PROJECT_STORE = "projectStores";
-const JAVA_MAIN_METHOD_RE =
-	/\b((?:(?:public|static|final|synchronized|strictfp)\s+){1,5})void\s+main\s*\(\s*(?:String\s*\[\s*\]\s+\w+|String\s+\w+\s*\[\s*\]|String\s*\.\.\.\s+\w+)\s*\)\s*(?:throws\s+[\w.$]+(?:\s*,\s*[\w.$]+)*\s*)?\{/g;
-const KAREL_RUN_METHOD_RE = /\b(?:public\s+)?void\s+run\s*\(\s*\)\s*\{/;
-const KAREL_CLASS_RE = /\bclass\s+\w+\s+extends\s+(?:SuperKarel|Karel)\b/;
 const PYTHON_IDE_SHARE_ID_RE = /^[\w-]{20,80}$/;
 
 export type PythonIdeFileEncoding = "text" | "base64";
@@ -274,6 +241,7 @@ export type SharedPythonIdeProject = Pick<
 export type PythonIdeProjectReviewRole = "admin" | "tutor";
 
 export interface PythonIdeProjectReview {
+	revision?: number;
 	_id: string;
 	sourceProject: string;
 	title: string;
@@ -2016,15 +1984,15 @@ public class Main {
         scores.add(FIRST_SCORE);
         scores.add(SECOND_SCORE);
 
-        // Open this project in BlueJ to inspect the Student object directly
-        Student student = new Student(STUDENT_NAME, GRADE_LEVEL);
-        student.addScore(scores.get(0));
-        student.addScore(scores.get(1));
-        student.printSummary();
-
-        // Mirror the same state with console-friendly browser output
         System.out.println(STUDENT_NAME + " is in grade " + GRADE_LEVEL);
         System.out.println("Average: " + averageScore(scores));
+    }
+
+    public static Student sampleStudent() {
+        Student student = new Student(STUDENT_NAME, GRADE_LEVEL);
+        student.addScore(FIRST_SCORE);
+        student.addScore(SECOND_SCORE);
+        return student;
     }
 
     /**
@@ -2394,19 +2362,7 @@ plt.tight_layout()
 `;
 
 export function getPythonIdeModeLabel(mode: PythonIdeMode) {
-	if (mode === "swift") return "SwiftUI";
-	if (mode === "web") return "Web";
-	if (mode === "rust") return "Rust";
-	if (mode === "linux") return "Linux";
-	if (mode === "assembly") return "Assembly";
-	if (mode === "c") return "C17";
-	if (mode === "cpp") return "C++";
-	if (mode === "data") return "Data / AI";
-	if (mode === "java") return "Java";
-	if (mode === "karel") return "Karel Java";
-	if (mode === "pgzero") return "PyGame Zero";
-	if (mode === "turtle") return "Turtle";
-	return "Python";
+	return codeIdeModes[mode].label;
 }
 
 export function isPythonIdeBlueJProject(
@@ -3047,112 +3003,6 @@ export function normalizePythonFileName(
 	return segments.join("/");
 }
 
-export function isPythonIdeRuntimeReservedPath(value: string) {
-	const normalized = value.trim().replaceAll("\\", "/");
-	if (!normalized) return false;
-	if (PYTHON_IDE_RUNTIME_RESERVED_FILE_NAMES.has(normalized.toLowerCase()))
-		return true;
-
-	const root = normalized.split("/")[0] ?? "";
-	if (PYTHON_IDE_RUNTIME_RESERVED_FILE_NAMES.has(root.toLowerCase()))
-		return true;
-	return (
-		PYTHON_EXTENSION_RE.test(normalized) &&
-		PYTHON_IDE_RUNTIME_RESERVED_ROOTS.has(root)
-	);
-}
-
-export function isValidPythonFileName(
-	value: string,
-	mode: PythonIdeMode = "python"
-) {
-	const linuxPath = mode === "linux" && isLinuxProjectTextPath(value);
-	const rustPath = mode === "rust" && isRustProjectTextPath(value);
-	if (!value || value.length > 80) return false;
-	if (value.startsWith("/") || value.includes("\\") || value.includes("//"))
-		return false;
-
-	const segments = value.split("/");
-	if (
-		segments.some(
-			segment =>
-				!segment ||
-				segment === "." ||
-				segment === ".." ||
-				!(
-					linuxPath ? linuxFileSegmentPattern : SAFE_FILE_SEGMENT_RE
-				).test(segment)
-		)
-	) {
-		return false;
-	}
-
-	if (isPythonIdeRuntimeReservedPath(value)) return false;
-	if (mode === "swift") return isSwiftProjectTextPath(value);
-	if (mode === "web") return isWebProjectTextPath(value);
-	if (mode === "java" && JAVA_SERVICE_PROVIDER_PATH_RE.test(value))
-		return true;
-
-	if (
-		CODE_EXTENSION_RE.test(value) ||
-		((mode === "python" || mode === "data") &&
-			(NESTED_DATA_FILE_RE.test(value) ||
-				NESTED_REPORT_FILE_RE.test(value))) ||
-		baseName(value) === "CMakeLists.txt" ||
-		NATIVE_WORKSHEET_FILE_RE.test(value) ||
-		rustPath ||
-		linuxPath
-	) {
-		const rootDirectory = segments[0]?.toLowerCase();
-		return !rootDirectory || !ASSET_DIRECTORY_NAMES.has(rootDirectory);
-	}
-
-	if (segments.length === 1) return ROOT_TEXT_FILE_RE.test(value);
-	if (segments.length !== 2) return false;
-	return IMAGE_FILE_RE.test(value) || AUDIO_FILE_RE.test(value);
-}
-
-export function isPythonIdePythonFile(value: string) {
-	return PYTHON_EXTENSION_RE.test(value);
-}
-
-export function isPythonIdeJavaFile(value: string) {
-	return JAVA_EXTENSION_RE.test(value);
-}
-
-export function isPythonIdeRunnableFile(
-	value: string,
-	mode: PythonIdeMode = "python"
-) {
-	if (mode === "swift") return /\.swift$/i.test(value);
-	if (mode === "web") return isWebProjectSourcePath(value);
-	if (mode === "linux") return false;
-	if (mode === "rust") return /\.rs$/i.test(value);
-	if (mode === "assembly") return /\.s$/i.test(value);
-	if (mode === "c") return C_EXTENSION_RE.test(value);
-	if (mode === "cpp") return CPP_EXTENSION_RE.test(value);
-	return mode === "java" || mode === "karel"
-		? isPythonIdeJavaFile(value)
-		: isPythonIdePythonFile(value);
-}
-
-export function isPythonIdeTextFile(value: string) {
-	return (
-		JAVA_SERVICE_PROVIDER_PATH_RE.test(value) ||
-		isSwiftProjectTextPath(value) ||
-		isWebProjectTextPath(value) ||
-		isRustProjectTextPath(value) ||
-		isLinuxProjectTextPath(value) ||
-		TEXT_FILE_RE.test(value)
-	);
-}
-
-export function isPythonIdeBinaryAssetFile(
-	file: Pick<PythonIdeFile, "encoding">
-) {
-	return file.encoding === "base64";
-}
-
 export function normalizeImportedPythonIdeFileName(
 	value: string,
 	mode?: PythonIdeMode
@@ -3175,61 +3025,6 @@ export function normalizeImportedPythonIdeFileName(
 	if (SOUND_EXTENSION_RE.test(normalized)) return `sounds/${normalized}`;
 	if (MUSIC_EXTENSION_RE.test(normalized)) return `music/${normalized}`;
 	return normalized;
-}
-
-export function getPythonIdeFileMimeType(value: string) {
-	const extension = value.match(FILE_EXTENSION_RE)?.[0]?.toLowerCase();
-	if (extension === ".gif") return "image/gif";
-	if (extension === ".jpg" || extension === ".jpeg") return "image/jpeg";
-	if (extension === ".mp3") return "audio/mpeg";
-	if (extension === ".ogg") return "audio/ogg";
-	if (extension === ".png") return "image/png";
-	if (extension === ".svg") return "image/svg+xml";
-	if (extension === ".wav") return "audio/wav";
-	if (extension === ".webp") return "image/webp";
-	return "";
-}
-
-export function getPythonIdeAssetDataUrl(file: PythonIdeFile) {
-	const mimeType = getPythonIdeFileMimeType(file.name);
-	if (!mimeType) return "";
-	if (file.encoding === "base64")
-		return `data:${mimeType};base64,${file.content}`;
-	if (mimeType === "image/svg+xml") {
-		return `data:${mimeType};charset=utf-8,${encodeURIComponent(file.content)}`;
-	}
-	return "";
-}
-
-export function getPythonIdeFileKindLabel(value: string) {
-	if (/\.swift$/i.test(value)) return "Swift";
-	if (/\.rs$/i.test(value)) return "Rust";
-	if (/(?:^|\/)Cargo\.(?:toml|lock)$/.test(value)) return "Cargo build file";
-	if (/^makefile$/i.test(value) || baseName(value) === "CMakeLists.txt")
-		return "Build file";
-	const extension = value.match(FILE_EXTENSION_RE)?.[0]?.toLowerCase();
-	if (extension === ".s") return "Assembly";
-	if (extension === ".css") return "CSS";
-	if (extension === ".ts") return "TypeScript";
-	if ([".js", ".mjs", ".cjs"].includes(extension ?? "")) return "JavaScript";
-	if (extension === ".sh") return "Shell";
-	if (extension === ".log") return "Log";
-	if (extension === ".html") return "HTML";
-	if (isLinuxProjectTextPath(value)) return "Linux text";
-	if (extension === ".c") return "C";
-	if ([".cpp", ".cc", ".cxx"].includes(extension ?? "")) return "C++";
-	if ([".h", ".hpp"].includes(extension ?? "")) return "Header";
-	if (extension === ".csv") return "CSV";
-	if (extension === ".tsv") return "TSV";
-	if (extension === ".java") return "Java";
-	if (extension === ".json") return "JSON";
-	if (extension === ".md") return "Markdown";
-	if ([".txt", ".in", ".out", ".expected", ".xml"].includes(extension ?? ""))
-		return "Text";
-	if (IMAGE_EXTENSION_RE.test(value)) return "Image";
-	if (value.startsWith("music/")) return "Music";
-	if (AUDIO_FILE_RE.test(value)) return "Sound";
-	return "Python";
 }
 
 export function getPythonIdeDefaultFileContent(
@@ -3272,10 +3067,6 @@ export function getPythonIdeDefaultFileContent(
 	if ([".txt", ".in", ".out", ".expected", ".xml"].includes(extension ?? ""))
 		return "";
 	return '#####################\n###   CONSTANTS   ###\n#####################\nGREETING_MESSAGE = "Hello, Python!"\n\n\n#####################\n###   MAIN CODE   ###\n#####################\n# Store reusable text in a named constant before printing\nprint(GREETING_MESSAGE)\n';
-}
-
-function baseName(path: string) {
-	return path.split("/").filter(Boolean).at(-1) ?? path;
 }
 
 function safeProjectFileNameFromStarterPath(
@@ -3471,147 +3262,73 @@ export async function loadPythonIdeStarterFilesFromGitHub(
 	return starterFiles;
 }
 
-export function getPythonIdeRunnableFile(
-	project: Pick<PythonIdeProject, "activeFileName" | "files"> &
-		Partial<Pick<PythonIdeProject, "mode">>
-) {
-	const mode = project.mode ?? "python";
-	if (mode === "java") return getJavaIdeRunnableFile(project);
-	if (mode === "karel") return getKarelIdeRunnableFile(project);
-
-	return (
-		project.files.find(
-			file =>
-				file.name === project.activeFileName &&
-				isPythonIdeRunnableFile(file.name, mode)
-		) ??
-		project.files.find(file => isPythonIdeRunnableFile(file.name, mode)) ??
-		null
-	);
+interface GuestProjectRecord {
+	key: string;
+	id: string;
+	revision: number;
+	project: PythonIdeProject | null;
 }
 
-function getJavaIdeRunnableFile(
-	project: Pick<PythonIdeProject, "activeFileName" | "files">
-) {
-	const javaFiles = project.files.filter(file =>
-		isPythonIdeJavaFile(file.name)
-	);
-	const activeFile = javaFiles.find(
-		file => file.name === project.activeFileName
-	);
-	const mainFile = javaFiles.find(file => file.name === "Main.java");
-
-	if (activeFile && hasJavaMainMethod(activeFile)) return activeFile;
-	if (mainFile && hasJavaMainMethod(mainFile)) return mainFile;
-	return (
-		javaFiles.find(hasJavaMainMethod) ||
-		mainFile ||
-		activeFile ||
-		javaFiles[0] ||
-		null
-	);
-}
-
-function getKarelIdeRunnableFile(
-	project: Pick<PythonIdeProject, "activeFileName" | "files">
-) {
-	const javaFiles = project.files.filter(file =>
-		isPythonIdeJavaFile(file.name)
-	);
-	const activeFile = javaFiles.find(
-		file => file.name === project.activeFileName
-	);
-	const myProgramFile = javaFiles.find(
-		file => file.name === "MyProgram.java"
-	);
-	const algoFile = javaFiles.find(file => file.name === "Algo.java");
-
-	if (activeFile && isLikelyKarelEntryFile(activeFile)) return activeFile;
-	if (myProgramFile && isLikelyKarelEntryFile(myProgramFile))
-		return myProgramFile;
-	if (algoFile && isLikelyKarelEntryFile(algoFile)) return algoFile;
-	return (
-		javaFiles.find(isLikelyKarelEntryFile) ||
-		myProgramFile ||
-		algoFile ||
-		activeFile ||
-		javaFiles[0] ||
-		null
-	);
-}
-
-function hasJavaMainMethod(file: Pick<PythonIdeFile, "content">) {
-	return hasJavaMainSignature(javaEntryPointSearchText(file));
-}
-
-function hasJavaMainSignature(source: string) {
-	for (const match of source.matchAll(JAVA_MAIN_METHOD_RE)) {
-		const modifiers = match[1]?.trim().split(/\s+/) ?? [];
-		if (modifiers.includes("public") && modifiers.includes("static"))
-			return true;
+export const guestProjectPrefix = "classes-ide-guest:";
+export class GuestProjectConflict extends Error {
+	constructor() {
+		super(
+			"This project changed in another tab. Save your edits as a copy."
+		);
 	}
-	return false;
 }
 
-function isLikelyKarelEntryFile(file: Pick<PythonIdeFile, "content">) {
-	const searchText = javaEntryPointSearchText(file);
-	return (
-		hasJavaMainSignature(searchText) ||
-		(KAREL_CLASS_RE.test(searchText) &&
-			KAREL_RUN_METHOD_RE.test(searchText))
-	);
-}
-
-function javaEntryPointSearchText(file: Pick<PythonIdeFile, "content">) {
-	if (file.content.length > 200000) return "";
-	const source = file.content;
-	const parts: string[] = [];
-	let index = 0;
-	let start = 0;
-	while (index < source.length) {
-		const character = source[index];
-		const block = source.startsWith("/*", index);
-		const line = source.startsWith("//", index);
-		if (!block && !line && character !== '"' && character !== "'") {
-			index += 1;
-			continue;
-		}
-		parts.push(source.slice(start, index), " ");
-		if (block) {
-			const end = source.indexOf("*/", index + 2);
-			index = end < 0 ? source.length : end + 2;
-		} else if (line) {
-			index += 2;
-			while (
-				index < source.length &&
-				source[index] !== "\n" &&
-				source[index] !== "\r"
+function guestMirrors() {
+	const records: GuestProjectRecord[] = [];
+	try {
+		for (let index = 0; index < window.localStorage.length; index++) {
+			const key = window.localStorage.key(index);
+			if (!key?.startsWith(guestProjectPrefix)) continue;
+			let entry: GuestProjectRecord | null;
+			try {
+				entry = JSON.parse(window.localStorage.getItem(key) ?? "null");
+			} catch {
+				continue;
+			}
+			if (
+				entry &&
+				entry.key === key &&
+				key === guestProjectPrefix + entry.id
 			) {
-				index += 1;
-			}
-		} else {
-			const delimiter = source.startsWith('"""', index)
-				? '"""'
-				: character!;
-			index += delimiter.length;
-			while (index < source.length) {
-				if (source[index] === "\\") {
-					index += 2;
-				} else if (source.startsWith(delimiter, index)) {
-					index += delimiter.length;
-					break;
-				} else {
-					index += 1;
-				}
+				records.push(entry);
 			}
 		}
-		start = index;
+	} catch {
+		return records;
 	}
-	parts.push(source.slice(start));
-	return parts.join("");
+	return records;
 }
 
-export function loadLocalPythonProjects(userID?: string | null) {
+function mergeGuestProjects(
+	legacy: PythonIdeProject[],
+	records: GuestProjectRecord[]
+) {
+	if (!records.length) return legacy;
+	const projects = new Map(legacy.map(project => [project._id, project]));
+	const latest = new Map<string, GuestProjectRecord>();
+	for (const record of records) {
+		if ((latest.get(record.id)?.revision ?? 0) <= record.revision)
+			latest.set(record.id, record);
+	}
+	for (const record of latest.values()) {
+		if (record.project) projects.set(record.id, record.project);
+		else projects.delete(record.id);
+	}
+	return [...projects.values()].sort((first, second) => {
+		const firstTime = Date.parse(first.updatedAt ?? first.createdAt ?? "");
+		const secondTime = Date.parse(
+			second.updatedAt ?? second.createdAt ?? ""
+		);
+		return (secondTime || 0) - (firstTime || 0);
+	});
+}
+
+function readLegacyMirror(userID?: string | null) {
 	if (typeof window === "undefined") return [];
 
 	try {
@@ -3622,6 +3339,104 @@ export function loadLocalPythonProjects(userID?: string | null) {
 	} catch {
 		return [];
 	}
+}
+
+export function loadLocalPythonProjects(userID?: string | null) {
+	const legacy = readLegacyMirror(userID);
+	return userID ? legacy : mergeGuestProjects(legacy, guestMirrors());
+}
+
+async function readGuestRecords() {
+	try {
+		const db = await openPythonIdeStorageDb();
+		const store = db
+			.transaction(PYTHON_IDE_PROJECT_STORE)
+			.objectStore(PYTHON_IDE_PROJECT_STORE);
+		return await indexedDbRequest<GuestProjectRecord[]>(
+			store.getAll(
+				IDBKeyRange.bound(
+					guestProjectPrefix,
+					`${guestProjectPrefix}\uFFFF`
+				)
+			)
+		);
+	} catch {
+		return [];
+	}
+}
+
+export async function writeGuestProject(
+	project: PythonIdeProject,
+	remove = false
+) {
+	const id = project._id;
+	const key = guestProjectPrefix + id;
+	const snapshot = remove ? null : snapshotLocalProjects([project])[0];
+	const write = async () => {
+		const expected = project.revision ?? 0;
+		const revision = expected + 1;
+		const record: GuestProjectRecord = {
+			key,
+			id,
+			revision,
+			project: snapshot ? { ...snapshot, revision } : null
+		};
+		const check = (stored?: GuestProjectRecord | null) => {
+			if (stored && (stored.revision > expected || !stored.project))
+				throw new GuestProjectConflict();
+		};
+		let mirrored = false;
+		try {
+			check(JSON.parse(window.localStorage.getItem(key) ?? "null"));
+			mirrored = true;
+		} catch (error) {
+			if (error instanceof GuestProjectConflict) throw error;
+		}
+		let indexed = false;
+		try {
+			const db = await openPythonIdeStorageDb();
+			const transaction = db.transaction(
+				PYTHON_IDE_PROJECT_STORE,
+				"readwrite"
+			);
+			const store = transaction.objectStore(PYTHON_IDE_PROJECT_STORE);
+			const done = indexedDbTransactionDone(transaction);
+			await Promise.all([
+				done,
+				new Promise<void>((resolve, reject) => {
+					const request = store.get(key);
+					request.onsuccess = () => {
+						try {
+							check(request.result);
+							store.put(record);
+							resolve();
+						} catch (error) {
+							reject(error);
+						}
+					};
+					request.onerror = () => reject(request.error);
+				})
+			]);
+			indexed = true;
+		} catch (error) {
+			if (error instanceof GuestProjectConflict || !mirrored) throw error;
+		}
+		try {
+			const current = JSON.parse(
+				window.localStorage.getItem(key) ?? "null"
+			);
+			if (!indexed) check(current);
+			if (!current || current.revision < revision)
+				window.localStorage.setItem(key, JSON.stringify(record));
+		} catch (error) {
+			if (!indexed) throw error;
+		}
+		project.revision = revision;
+	};
+	return queueLocalProjectStorage(key, () => {
+		if (navigator.locks) return navigator.locks.request(key, write);
+		return write();
+	});
 }
 
 const localProjectStorageQueues = new Map<string, Promise<void>>();
@@ -3659,8 +3474,13 @@ function queueLocalProjectStorage<Result>(
 }
 
 export async function loadLocalPythonProjectsAsync(userID?: string | null) {
-	return queueLocalProjectStorage(pythonIdeStorageKey(userID), () => {
-		return readLocalPythonProjects(userID);
+	return queueLocalProjectStorage(pythonIdeStorageKey(userID), async () => {
+		const legacy = await readLocalPythonProjects(userID);
+		if (userID) return legacy;
+		return mergeGuestProjects(legacy, [
+			...guestMirrors(),
+			...(await readGuestRecords())
+		]);
 	});
 }
 
@@ -3685,7 +3505,7 @@ export async function loadLegacyLocalPythonProjectCopiesAsync(userID: string) {
 async function readLocalPythonProjects(userID?: string | null) {
 	const key = pythonIdeStorageKey(userID);
 	const storedProjects = await readIndexedDbPythonProjects(key);
-	const legacyProjects = loadLocalPythonProjects(userID);
+	const legacyProjects = readLegacyMirror(userID);
 
 	if (storedProjects && legacyProjects.length) {
 		const storedProjectsUpdatedAt =
@@ -4067,6 +3887,7 @@ export async function updatePythonIdeProjectReview(
 	projectID: string,
 	reviewID: string,
 	payload: {
+		expectedRevision: number;
 		activeFileName?: string;
 		files?: PythonIdeFile[];
 		note?: string;

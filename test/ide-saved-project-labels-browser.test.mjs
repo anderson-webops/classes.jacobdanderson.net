@@ -1,3 +1,5 @@
+import { verifyGuestRecovery } from "./ide-guest-recovery.mjs";
+import { guestProjectStorage } from "./ide-guest-projects.mjs";
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { mkdir } from "node:fs/promises";
@@ -103,11 +105,14 @@ test(
 				headless: true,
 				args: ["--no-sandbox"]
 			});
+			await verifyGuestRecovery(browser, origin);
+			record("verified-guest-recovery");
 			for (const width of [1280, 390]) {
 				for (const theme of ["light", "dark"]) {
 					const context = await browser.createBrowserContext();
 					try {
 						const page = await context.newPage();
+						await page.evaluateOnNewDocument(guestProjectStorage, true);
 						await page.setViewport({ width, height: 900 });
 						await page.emulateMediaFeatures([
 							{ name: "prefers-reduced-motion", value: "reduce" }
@@ -222,7 +227,7 @@ test(
 							await ax.detach();
 						}
 						const initial = await page.evaluate(
-							key => JSON.parse(localStorage.getItem(key)),
+							key => window.__guestMirror(),
 							storeKey
 						);
 						for (const { project } of fixtures) {
@@ -307,7 +312,7 @@ test(
 						);
 						await page.waitForFunction(
 							key =>
-								JSON.parse(localStorage.getItem(key)).some(
+								window.__guestMirror().some(
 									project =>
 										project._id === "local-java-learner"
 										&& project.title === "Renamed learner"
@@ -316,7 +321,7 @@ test(
 							storeKey
 						);
 						const beforeDelete = await page.evaluate(
-							key => JSON.parse(localStorage.getItem(key)),
+							key => window.__guestMirror(),
 							storeKey
 						);
 						const renamed = beforeDelete.find(
@@ -391,7 +396,7 @@ test(
 							.click();
 						await page.waitForFunction(
 							key =>
-								!JSON.parse(localStorage.getItem(key)).some(
+								!window.__guestMirror().some(
 									project =>
 										project._id === "local-java-reference"
 								),
@@ -399,7 +404,7 @@ test(
 							storeKey
 						);
 						const afterDelete = await page.evaluate(
-							key => JSON.parse(localStorage.getItem(key)),
+							key => window.__guestMirror(),
 							storeKey
 						);
 						assert.deepEqual(

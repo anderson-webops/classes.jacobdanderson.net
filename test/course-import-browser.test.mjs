@@ -1,3 +1,4 @@
+import { guestProjectStorage } from "./ide-guest-projects.mjs";
 import assert from "node:assert/strict";
 import { Buffer } from "node:buffer";
 import { createHash } from "node:crypto";
@@ -226,10 +227,7 @@ async function exerciseNameTags(page, learnerFiles) {
 	});
 	await page.waitForFunction(
 		(source) => {
-			const projects = JSON.parse(
-				localStorage.getItem("classes-python-ide-projects:anonymous")
-				?? "[]"
-			);
+			const projects = window.__guestMirror();
 			return projects.some(
 				project =>
 					project.courseProjectKey
@@ -280,10 +278,7 @@ async function exerciseNameTags(page, learnerFiles) {
 	};
 	await page.waitForFunction(
 		(expected) => {
-			const projects = JSON.parse(
-				localStorage.getItem("classes-python-ide-projects:anonymous")
-				?? "[]"
-			);
+			const projects = window.__guestMirror();
 			return projects.some(
 				project =>
 					project.courseProjectKey
@@ -444,10 +439,7 @@ async function exerciseConway(page, pack, learnerFiles) {
 	}
 	await page.waitForFunction(
 		(key, source) =>
-			JSON.parse(
-				localStorage.getItem("classes-python-ide-projects:anonymous")
-				?? "[]"
-			).some(
+			window.__guestMirror().some(
 				project =>
 					project.courseProjectKey === key
 					&& project.files.some(
@@ -480,10 +472,7 @@ async function exerciseConway(page, pack, learnerFiles) {
 	const expectedProbe = learnerFiles[owned ? "player1.in" : "repeat.in"];
 	await page.waitForFunction(
 		(key, text) =>
-			JSON.parse(
-				localStorage.getItem("classes-python-ide-projects:anonymous")
-				?? "[]"
-			).some(
+			window.__guestMirror().some(
 				project =>
 					project.courseProjectKey === key
 					&& project.files.some(
@@ -534,10 +523,7 @@ async function exerciseConway(page, pack, learnerFiles) {
 	await page.waitForSelector(".file-button");
 	const saved = await page.evaluate(
 		key =>
-			JSON.parse(
-				localStorage.getItem("classes-python-ide-projects:anonymous")
-				?? "[]"
-			).find(project => project.courseProjectKey === key)?.files,
+			window.__guestMirror().find(project => project.courseProjectKey === key)?.files,
 		`browser:${pack.folder}:starter`
 	);
 	for (const [name, text] of Object.entries(learnerFiles)) {
@@ -617,6 +603,7 @@ nodeTest(
 				args: ["--no-sandbox"]
 			});
 			const page = await browser.newPage();
+			await page.evaluateOnNewDocument(guestProjectStorage, true);
 			try {
 				let failDownload = true;
 				let sourceRequests = 0;
@@ -1062,11 +1049,7 @@ nodeTest(
 					);
 					await page.waitForFunction(
 						(expected) => {
-							const projects = JSON.parse(
-								localStorage.getItem(
-									"classes-python-ide-projects:anonymous"
-								) ?? "[]"
-							);
+							const projects = window.__guestMirror();
 							return projects.some(project =>
 								project.files.some(
 									file =>
@@ -1258,11 +1241,7 @@ nodeTest(
 					);
 					await page.waitForFunction(
 						({ projectKey, fileCount }) =>
-							JSON.parse(
-								localStorage.getItem(
-									"classes-python-ide-projects:anonymous"
-								) ?? "[]"
-							).some(
+							window.__guestMirror().some(
 								project =>
 									project.courseProjectKey === projectKey
 									&& project.files.length === fileCount
@@ -1274,11 +1253,7 @@ nodeTest(
 						}
 					);
 					const savedFiles = await page.evaluate((projectKey) => {
-						const projects = JSON.parse(
-							localStorage.getItem(
-								"classes-python-ide-projects:anonymous"
-							) ?? "[]"
-						);
+						const projects = window.__guestMirror();
 						return projects.find(
 							project => project.courseProjectKey === projectKey
 						)?.files;

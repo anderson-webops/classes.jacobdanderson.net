@@ -1,3 +1,4 @@
+import { guestProjectStorage } from "./ide-guest-projects.mjs";
 import assert from "node:assert/strict";
 import { Buffer } from "node:buffer";
 import { createHash } from "node:crypto";
@@ -305,40 +306,14 @@ test(
 			});
 			context = await browser.createBrowserContext();
 			page = await context.newPage();
+			await page.evaluateOnNewDocument(guestProjectStorage, true);
 			await page.evaluateOnNewDocument(
 				(key, earlier) => {
 					if (localStorage.getItem(key) === null)
 						localStorage.setItem(key, JSON.stringify([earlier]));
 					// Inspect the committed primary store independently of the UI.
 					// The localStorage compatibility mirror can fill before IndexedDB.
-					window.__linuxSavedProjects = () => new Promise((resolve, reject) => {
-						const opening = indexedDB.open("classes-python-ide", 1);
-						opening.onupgradeneeded = () => {
-							opening.transaction.abort();
-							reject(new Error("The application has not initialized its project store"));
-						};
-						opening.onerror = () => reject(opening.error);
-						opening.onsuccess = () => {
-							const database = opening.result;
-							if (!database.objectStoreNames.contains("projectStores")) {
-								database.close();
-								reject(new Error("The primary project store is missing"));
-								return;
-							}
-							const transaction = database.transaction("projectStores", "readonly");
-							const reading = transaction.objectStore("projectStores").get(key);
-							let projects;
-							reading.onsuccess = () => { projects = reading.result?.projects; };
-							transaction.oncomplete = () => {
-								database.close();
-								resolve(Array.isArray(projects) ? projects : []);
-							};
-							transaction.onerror = transaction.onabort = () => {
-								database.close();
-								reject(transaction.error ?? new Error("Primary project read failed"));
-							};
-						};
-					});
+					window.__linuxSavedProjects = window.__guestProjects;
 					window.__linuxSavedProject = async projectKey =>
 						(await window.__linuxSavedProjects()).find(project => project.courseProjectKey === projectKey);
 					const create = URL.createObjectURL;

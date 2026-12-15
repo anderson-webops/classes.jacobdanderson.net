@@ -1,3 +1,4 @@
+import { savedProjects } from "./ide-guest-projects.mjs";
 import assert from "node:assert/strict";
 import { Buffer } from "node:buffer";
 import { createHash } from "node:crypto";
@@ -37,50 +38,6 @@ export async function runAssemblyCoreCourseWorkflow(t, definition) {
 	assert.ok(roles.every(role => ["starter", "solution"].includes(role)));
 	const digest = value => createHash("sha256").update(value).digest("hex");
 	const fileDigest = file => digest(file.encoding === "base64" ? Buffer.from(file.content, "base64") : file.content);
-	async function savedProjects(page) {
-		return page.evaluate(
-			key =>
-				new Promise((resolve, reject) => {
-					const opening = indexedDB.open("classes-python-ide", 1);
-					opening.onupgradeneeded = () => {
-						opening.transaction.abort();
-						reject(
-							new Error(
-								"Primary project store is not initialized"
-							)
-						);
-					};
-					opening.onerror = () => reject(opening.error);
-					opening.onsuccess = () => {
-						const database = opening.result;
-						const transaction = database.transaction(
-							"projectStores",
-							"readonly"
-						);
-						const request = transaction
-							.objectStore("projectStores")
-							.get(key);
-						let projects;
-						request.onsuccess = () => {
-							projects = request.result?.projects;
-						};
-						transaction.oncomplete = () => {
-							database.close();
-							resolve(Array.isArray(projects) ? projects : []);
-						};
-						transaction.onerror = transaction.onabort = () => {
-							database.close();
-							reject(
-								transaction.error
-								?? new Error("Primary store read failed")
-							);
-						};
-					};
-				}),
-			storageKey
-		);
-	}
-
 	async function action(page, origin, itemID, role) {
 		const itemModuleID = definition.itemModules?.[itemID] ?? moduleID;
 		await page.goto(`${origin}/courses#${itemModuleID}`, {

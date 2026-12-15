@@ -2,8 +2,8 @@ import { flushPromises, mount } from "@vue/test-utils";
 import { createPinia } from "pinia";
 import { describe, expect, it, vi } from "vitest";
 import { createMemoryHistory, createRouter } from "vue-router";
-import CodeIdeWorkspace from "@/components/CodeIdeWorkspace.vue";
 import { createPythonIdeProject } from "@/modules/pythonIde";
+import PythonRuntimeSurface from "@/runtime/PythonRuntimeSurface.vue";
 
 const calls = vi.hoisted(() => ({
 	get: vi.fn(),
@@ -106,8 +106,7 @@ describe("runtime-only Python surface", () => {
 		await router.push("/");
 		let wrapper: ReturnType<typeof mount> | undefined;
 		try {
-			wrapper = mount(CodeIdeWorkspace, {
-				props: { runtimeOnly: true },
+			wrapper = mount(PythonRuntimeSurface, {
 				global: { plugins: [createPinia(), router] }
 			});
 			const runtime = wrapper.vm.$.setupState as {
@@ -159,11 +158,17 @@ describe("runtime-only Python surface", () => {
 				expect(runtime.playGameTone(440, 10)).toBeGreaterThan(0);
 			expect(TestAudio.instances).toHaveLength(16);
 			expect(TestAudio.instances.every(audio => audio.loop)).toBe(true);
-			expect(TestAudio.instances.every(audio => audio.volume === 0.2)).toBe(true);
+			expect(
+				TestAudio.instances.every(audio => audio.volume === 0.2)
+			).toBe(true);
 			runtime.setGameSoundVolume("beep", 0);
-			expect(TestAudio.instances.every(audio => audio.volume === 0)).toBe(true);
+			expect(TestAudio.instances.every(audio => audio.volume === 0)).toBe(
+				true
+			);
 			runtime.setGameSoundVolume("beep", 2);
-			expect(TestAudio.instances.every(audio => audio.volume === 1)).toBe(true);
+			expect(TestAudio.instances.every(audio => audio.volume === 1)).toBe(
+				true
+			);
 			expect(TestAudioContext.oscillators).toBe(16);
 			runtime.playGameSound("beep");
 			expect(runtime.playGameTone(440, 10)).toBe(0);
@@ -215,8 +220,7 @@ describe("runtime-only Python surface", () => {
 			expect(burst.every(audio => audio.playCount === 2)).toBe(true);
 			burst.forEach(audio => audio.dispatchEvent(new Event("ended")));
 			expect(burst.every(audio => audio.playCount === 2)).toBe(true);
-		}
-		finally {
+		} finally {
 			wrapper?.unmount();
 			vi.useRealTimers();
 			vi.restoreAllMocks();
@@ -244,8 +248,7 @@ describe("runtime-only Python surface", () => {
 		await router.push("/");
 		let wrapper: ReturnType<typeof mount> | undefined;
 		try {
-			wrapper = mount(CodeIdeWorkspace, {
-				props: { runtimeOnly: true },
+			wrapper = mount(PythonRuntimeSurface, {
 				global: { plugins: [createPinia(), router] }
 			});
 			const runtime = wrapper.vm.$.setupState as {
@@ -267,8 +270,7 @@ describe("runtime-only Python surface", () => {
 			expect(errors![0].message).toContain("late tick failure");
 			expect(runtime.runMessage).toBe("Run failed");
 			expect(runtime.isGameLoopActive).toBe(false);
-		}
-		finally {
+		} finally {
 			wrapper?.unmount();
 			vi.unstubAllGlobals();
 		}
@@ -306,8 +308,7 @@ describe("runtime-only Python surface", () => {
 		);
 		let wrapper: ReturnType<typeof mount> | undefined;
 		try {
-			wrapper = mount(CodeIdeWorkspace, {
-				props: { runtimeOnly: true },
+			wrapper = mount(PythonRuntimeSurface, {
 				global: { plugins: [createPinia(), router] }
 			});
 			await flushPromises();
@@ -352,8 +353,7 @@ describe("runtime-only Python surface", () => {
 			expect(denyStorage).not.toHaveBeenCalled();
 			for (const call of Object.values(calls))
 				expect(call).not.toHaveBeenCalled();
-		}
-		finally {
+		} finally {
 			wrapper?.unmount();
 			Object.defineProperty(window, "localStorage", storage);
 			if (database) Object.defineProperty(window, "indexedDB", database);

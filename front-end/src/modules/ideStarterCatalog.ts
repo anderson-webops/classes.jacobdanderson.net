@@ -2,6 +2,7 @@ import type {
 	PythonIdeMode,
 	PythonIdeProjectTemplate
 } from "@/modules/pythonIde";
+import { codeIdeModes, modeKeys } from "./codeIdeModes";
 
 export interface IdeStarter {
 	id: string;
@@ -11,20 +12,13 @@ export interface IdeStarter {
 	category: string;
 }
 export const ideStarters: IdeStarter[] = [
-	{
-		id: "swift:blank",
-		label: "SwiftUI App Source",
-		mode: "swift",
-		template: "blank",
-		category: "Templates"
-	},
-	{
-		id: "web:blank",
-		label: "HTML, CSS and JavaScript",
-		mode: "web",
-		template: "blank",
-		category: "Templates"
-	},
+	...modeKeys.map((mode): IdeStarter => ({
+		id: `blank-${mode}`,
+		label: `Blank ${codeIdeModes[mode].label}`,
+		mode,
+		category: "Blank",
+		template: "blank"
+	})),
 	{
 		id: "rust:course",
 		label: "Rust Cargo Project",

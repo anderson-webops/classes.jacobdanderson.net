@@ -259,6 +259,16 @@ async function runFixture() {
 			assert.match(await response.text(), /Classes not-found fixture/u);
 		}
 
+		for (const [query, policy] of [
+			["", "no-cache"],
+			["?v=invalid", "no-cache"],
+			["?v=" + "a".repeat(40), "public, max-age=86400"]
+		]) {
+			const response = await request("/python-runtime/runtime.js" + query);
+			assert.equal(response.status, 200);
+			assert.equal(response.headers.get("cache-control"), policy);
+		}
+
 		for (const asset of [
 			"/python-runtime/runtime.js",
 			"/ide/assets/fixture.json"

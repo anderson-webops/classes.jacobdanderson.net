@@ -102,7 +102,7 @@ test(
 					await page.$eval("button.run-control", button =>
 						button.textContent.trim()
 					),
-					"Run"
+					"Preview Java"
 				);
 				assert.equal(await page.$(".stdin-panel"), null);
 			},
@@ -188,7 +188,7 @@ test(
 					await page.$eval("button.run-control", button =>
 						button.textContent.trim()
 					),
-					"Run"
+					"Preview Java"
 				);
 				assert.equal(await page.$(".stdin-panel"), null);
 			},

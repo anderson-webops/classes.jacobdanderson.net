@@ -1,7 +1,8 @@
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
 import type { Completion } from "@codemirror/autocomplete";
 import type { StateCommand, Transaction } from "@codemirror/state";
+import type { PythonIdeMode } from "../src/modules/pythonIde";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import {
 	defaultKeymap,
 	indentLess,
@@ -12,17 +13,16 @@ import { python } from "@codemirror/lang-python";
 import { getIndentUnit } from "@codemirror/language";
 import { EditorSelection, EditorState } from "@codemirror/state";
 import { describe, expect, it, vi } from "vitest";
-import type { PythonIdeMode } from "../src/modules/pythonIde";
 import {
 	canSkipExistingClosingToken,
 	codeEditorTabBinding,
-	insertEditorIndent,
 	createPythonCodeMirrorExtensions,
+	insertEditorIndent,
 	isPythonBracketPairIgnoredAt,
 	javaIdeCompletionsForMode,
 	javaSyntaxDiagnostics,
-	pythonIdeCompletionSource,
 	pythonIdeCompletionsForMode,
+	pythonIdeCompletionSource,
 	pythonNewlineIndentText,
 	pythonRuntimeDiagnosticForLine,
 	pythonSyntaxDiagnostics
@@ -225,10 +225,16 @@ describe("python IDE CodeMirror editor", () => {
 		expect(pageSource).not.toContain(
 			"loadPythonRuntimeModule().then(module => module.warmPythonRuntime())"
 		);
-		expect(pageSource).toContain(
+		const surfaceSource = sourceFile(
+			"../src/runtime/PythonRuntimeSurface.vue"
+		);
+		expect(pageSource).not.toContain("loadPythonRuntimeModule()");
+		expect(surfaceSource).toContain(
 			"if (!pythonRuntimeModulePromise) return;"
 		);
-		expect(pageSource).toContain("releaseLoadedPythonRuntimeCallbacks();");
+		expect(surfaceSource).toContain(
+			"releaseLoadedPythonRuntimeCallbacks();"
+		);
 		expect(runtimeSource).toContain("warmPythonRuntimeResources();");
 		expect(hintSource).toContain(
 			"export function primePythonRuntimeConnection"
@@ -239,7 +245,7 @@ describe("python IDE CodeMirror editor", () => {
 		expect(hintSource).toContain("const PYTHON_RUNTIME_CONNECTION_HINTS");
 		expect(hintSource).toContain("const PYTHON_RUNTIME_RESOURCE_HINTS");
 		expect(hintSource).toContain(
-			"https://cdn.jsdelivr.net/pyodide/v${PYODIDE_VERSION}/full/"
+			`https://cdn.jsdelivr.net/pyodide/v\${PYODIDE_VERSION}/full/`
 		);
 	});
 
@@ -511,10 +517,10 @@ describe("python IDE CodeMirror editor", () => {
 		expect(editorSource).toContain("file_scanner");
 		expect(editorSource).toContain("file_writer");
 		expect(editorSource).toContain(
-			'new File("${snippetField("file")}.txt")'
+			`new File("\${snippetField("file")}.txt")`
 		);
 		expect(editorSource).toContain(
-			'new FileWriter("${snippetField("file")}.txt")'
+			`new FileWriter("\${snippetField("file")}.txt")`
 		);
 		expect(javaLabels).not.toEqual(
 			expect.arrayContaining([
@@ -704,7 +710,7 @@ describe("python IDE CodeMirror editor", () => {
 				const result = runStateCommand(state, codeEditorTabBinding.run);
 				expect(result.result).toBe(true);
 				expect(result.state.doc.toString()).toBe(
-					doc.slice(0, cursor) + "    " + doc.slice(cursor)
+					`${doc.slice(0, cursor)}    ${doc.slice(cursor)}`
 				);
 				expect(result.state.selection.main.head).toBe(cursor + 4);
 			}
@@ -1551,21 +1557,21 @@ describe("python IDE CodeMirror editor", () => {
 			"grid-template-columns: minmax(15rem, 1fr) auto;"
 		);
 		expect(pageSource).toMatch(
-			/\.editor-toolbar\s*{[\s\S]*align-items: end;/
+			/\.editor-toolbar\s*\{[\s\S]*align-items: end;/
 		);
 		expect(pageSource).toMatch(
-			/\.project-title-field\s*{[\s\S]*min-width: 0;[\s\S]*display: grid;[\s\S]*gap: 0\.5rem;/
+			/\.project-title-field\s*\{[\s\S]*min-width: 0;[\s\S]*display: grid;[\s\S]*gap: 0\.5rem;/
 		);
 		expect(pageSource).toMatch(
-			/\.project-title-label\s*{[\s\S]*font-size: 0\.75rem;[\s\S]*text-transform: uppercase;[\s\S]*line-height: 1;/
+			/\.project-title-label\s*\{[\s\S]*font-size: 0\.75rem;[\s\S]*text-transform: uppercase;[\s\S]*line-height: 1;/
 		);
 		expect(pageSource).toMatch(
-			/\.project-title-input\s*{[\s\S]*min-width: 0;/
+			/\.project-title-input\s*\{[\s\S]*min-width: 0;/
 		);
 		expect(pageSource).toMatch(
-			/\.editor-actions\s*{[\s\S]*grid-column: 2;[\s\S]*align-self: end;[\s\S]*height: var\(--code-ide-toolbar-control-size\);/
+			/\.editor-actions\s*\{[\s\S]*grid-column: 2;[\s\S]*align-self: end;[\s\S]*height: var\(--code-ide-toolbar-control-size\);/
 		);
-		expect(pageSource).toMatch(/\.ide-settings\s*{[\s\S]*height: 100%;/);
+		expect(pageSource).toMatch(/\.ide-settings\s*\{[\s\S]*height: 100%;/);
 		expect(pageSource).toContain("box-sizing: border-box;");
 		expect(pageSource).toContain(".editor-actions > .site-button");
 		expect(pageSource).not.toContain("display: contents;");
@@ -1586,17 +1592,17 @@ describe("python IDE CodeMirror editor", () => {
 		expect(splitterSource).not.toContain("FontAwesomeIcon");
 		expect(pageSource).not.toContain("faGripLinesVertical");
 		expect(pageSource).toMatch(
-			/\.ide-grid\s*{[\s\S]*--code-ide-splitter-width: 0\.55rem;/
+			/\.ide-grid\s*\{[\s\S]*--code-ide-splitter-width: 0\.55rem;/
 		);
 		expect(pageSource).toMatch(
-			/\.ide-splitter\s*{[\s\S]*border: 0;[\s\S]*background: transparent;/
+			/\.ide-splitter\s*\{[\s\S]*border: 0;[\s\S]*background: transparent;/
 		);
 		expect(pageSource).toMatch(
-			/\.ide-splitter::before\s*{[\s\S]*width: 2px;[\s\S]*height: 100%;/
+			/\.ide-splitter::before\s*\{[\s\S]*width: 2px;[\s\S]*height: 100%;/
 		);
 		expect(pageSource).not.toContain(".ide-splitter svg");
 		expect(pageSource).toMatch(
-			/\.ide-grid\.is-resizing \.ide-splitter\s*{[\s\S]*box-shadow: none;/
+			/\.ide-grid\.is-resizing \.ide-splitter\s*\{[\s\S]*box-shadow: none;/
 		);
 	});
 
@@ -1604,20 +1610,20 @@ describe("python IDE CodeMirror editor", () => {
 		const pageSource = sourceFile("../src/components/CodeIdeWorkspace.vue");
 
 		expect(pageSource).toMatch(
-			/\.ide-settings-panel\s*{[\s\S]*position: absolute;[\s\S]*z-index: 18;[\s\S]*top: calc\(100% \+ 0\.6rem\);[\s\S]*right: 0;[\s\S]*width: min\(26rem, calc\(100vw - 2rem\)\);[\s\S]*max-height: min\(36rem, calc\(100vh - 8rem\)\);[\s\S]*display: grid;[\s\S]*gap: 0\.45rem;[\s\S]*padding: 0\.8rem;[\s\S]*background: #fff;[\s\S]*font-family: var\(--font-sans\);[\s\S]*font-size: 0\.84rem;[\s\S]*line-height: 1\.42;[\s\S]*font-variant: normal;[\s\S]*font-weight: 400;[\s\S]*text-align: left;[\s\S]*text-transform: none;[\s\S]*letter-spacing: normal;[\s\S]*overflow-wrap: normal;[\s\S]*word-break: normal;/
+			/\.ide-settings-panel\s*\{[\s\S]*position: absolute;[\s\S]*z-index: 18;[\s\S]*top: calc\(100% \+ 0\.6rem\);[\s\S]*right: 0;[\s\S]*width: min\(26rem, calc\(100vw - 2rem\)\);[\s\S]*max-height: min\(36rem, calc\(100vh - 8rem\)\);[\s\S]*display: grid;[\s\S]*gap: 0\.45rem;[\s\S]*padding: 0\.8rem;[\s\S]*background: #fff;[\s\S]*font-family: var\(--font-sans\);[\s\S]*font-size: 0\.84rem;[\s\S]*line-height: 1\.42;[\s\S]*font-variant: normal;[\s\S]*font-weight: 400;[\s\S]*text-align: left;[\s\S]*text-transform: none;[\s\S]*letter-spacing: normal;[\s\S]*overflow-wrap: normal;[\s\S]*word-break: normal;/
 		);
 		expect(pageSource).toMatch(
-			/\.editor-actions\s*{\s*position: relative;/
+			/\.editor-actions\s*\{\s*position: relative;/
 		);
 		const narrowScreenStyles =
 			pageSource
 				.split("@media (max-width: 820px) {")[1]
 				?.split("@media")[0] ?? "";
 		expect(narrowScreenStyles).toMatch(
-			/\.ide-settings\s*{\s*position: static;\s*}/
+			/\.ide-settings\s*\{\s*position: static;\s*\}/
 		);
 		expect(narrowScreenStyles).toMatch(
-			/\.ide-settings-panel\s*{\s*right: auto;\s*left: 0;\s*width: min\(26rem, 100%\);\s*}/
+			/\.ide-settings-panel\s*\{\s*position: fixed;[^}]*100vw - 2rem/
 		);
 		expect(pageSource).toContain(
 			'ref="ideSettingsRef" class="ide-settings"'
@@ -1658,25 +1664,25 @@ describe("python IDE CodeMirror editor", () => {
 			"html.dark .ide-settings-panel {\n\tbackground: #08111f;"
 		);
 		expect(pageSource).toMatch(
-			/\.ide-settings-panel,\s*\.ide-settings-panel :where\(\*\)\s*{[\s\S]*color: inherit;[\s\S]*font-family: var\(--font-sans\);[\s\S]*font-variant: normal;[\s\S]*letter-spacing: normal !important;[\s\S]*text-transform: none !important;[\s\S]*overflow-wrap: normal;[\s\S]*word-break: normal;/
+			/\.ide-settings-panel,\s*\.ide-settings-panel :where\(\*\)\s*\{[\s\S]*color: inherit;[\s\S]*font-family: var\(--font-sans\);[\s\S]*font-variant: normal;[\s\S]*letter-spacing: normal !important;[\s\S]*text-transform: none !important;[\s\S]*overflow-wrap: normal;[\s\S]*word-break: normal;/
 		);
 		expect(pageSource).toMatch(
-			/\.ide-settings-panel :is\(label, span, small, button\),\s*\.ide-settings-panel \.ide-setting-copy,\s*\.ide-settings-panel \.ide-setting-title,\s*\.ide-settings-panel \.ide-setting-description\s*{[\s\S]*font-variant: normal;[\s\S]*letter-spacing: normal !important;[\s\S]*text-transform: none !important;/
+			/\.ide-settings-panel :is\(label, span, small, button\),\s*\.ide-settings-panel \.ide-setting-copy,\s*\.ide-settings-panel \.ide-setting-title,\s*\.ide-settings-panel \.ide-setting-description\s*\{[\s\S]*font-variant: normal;[\s\S]*letter-spacing: normal !important;[\s\S]*text-transform: none !important;/
 		);
 		expect(pageSource).toMatch(
-			/\.ide-setting-toggle\s*{[\s\S]*grid-template-columns: 1rem minmax\(0, 1fr\);[\s\S]*column-gap: 0\.65rem;[\s\S]*row-gap: 0\.16rem;[\s\S]*align-items: start;[\s\S]*padding: 0\.62rem 0\.7rem;[\s\S]*font-size: 0\.84rem;[\s\S]*font-weight: 400;/
+			/\.ide-setting-toggle\s*\{[\s\S]*grid-template-columns: 1rem minmax\(0, 1fr\);[\s\S]*column-gap: 0\.65rem;[\s\S]*row-gap: 0\.16rem;[\s\S]*align-items: start;[\s\S]*padding: 0\.62rem 0\.7rem;[\s\S]*font-size: 0\.84rem;[\s\S]*font-weight: 400;/
 		);
 		expect(pageSource).toMatch(
-			/\.ide-setting-toggle \+ \.ide-setting-toggle\s*{[\s\S]*margin-top: 0\.15rem;[\s\S]*border-top: 1px solid var\(--color-border\);/
+			/\.ide-setting-toggle \+ \.ide-setting-toggle\s*\{[\s\S]*margin-top: 0\.15rem;[\s\S]*border-top: 1px solid var\(--color-border\);/
 		);
 		expect(pageSource).toMatch(
-			/\.ide-setting-toggle input\[type="checkbox"\]\s*{[\s\S]*width: 1rem;[\s\S]*height: 1rem;[\s\S]*transform: none;/
+			/\.ide-setting-toggle input\[type="checkbox"\]\s*\{[\s\S]*width: 1rem;[\s\S]*height: 1rem;[\s\S]*transform: none;/
 		);
 		expect(pageSource).toMatch(
-			/\.ide-settings-panel \.ide-setting-title\s*{[\s\S]*font-size: 0\.86rem;[\s\S]*font-weight: 550;[\s\S]*letter-spacing: normal !important;[\s\S]*line-height: 1\.28;[\s\S]*font-variant: normal;[\s\S]*text-transform: none !important;/
+			/\.ide-settings-panel \.ide-setting-title\s*\{[\s\S]*font-size: 0\.86rem;[\s\S]*font-weight: 550;[\s\S]*letter-spacing: normal !important;[\s\S]*line-height: 1\.28;[\s\S]*font-variant: normal;[\s\S]*text-transform: none !important;/
 		);
 		expect(pageSource).toMatch(
-			/\.ide-settings-panel \.ide-setting-description\s*{[\s\S]*font-size: 0\.76rem;[\s\S]*font-weight: 400;[\s\S]*letter-spacing: normal !important;[\s\S]*line-height: 1\.36;[\s\S]*font-variant: normal;[\s\S]*text-transform: none !important;/
+			/\.ide-settings-panel \.ide-setting-description\s*\{[\s\S]*font-size: 0\.76rem;[\s\S]*font-weight: 400;[\s\S]*letter-spacing: normal !important;[\s\S]*line-height: 1\.36;[\s\S]*font-variant: normal;[\s\S]*text-transform: none !important;/
 		);
 	});
 
@@ -1695,16 +1701,8 @@ describe("python IDE CodeMirror editor", () => {
 		expect(pageSource).toContain(
 			"createProjectFromMenu($event.mode, $event.template)"
 		);
-		for (const mode of [
-			"python",
-			"data",
-			"turtle",
-			"pgzero",
-			"java",
-			"karel"
-		]) {
-			expect(pickerSource).toContain(`value="${mode}"`);
-		}
+		expect(pickerSource).toContain('v-for="mode in modeKeys"');
+		expect(pickerSource).toContain(':value="mode"');
 
 		expect(pageSource).not.toContain(
 			"selectedProject.value.mode = newWorkspacePresetID.value"
@@ -2202,7 +2200,7 @@ describe("python IDE CodeMirror editor", () => {
 	it("keeps Java type-aware completions in large projects", () => {
 		const doc = [
 			"ArrayList<String> names = new ArrayList<>();",
-			"//" + "a".repeat(9000),
+			`//${"a".repeat(9000)}`,
 			"names."
 		].join("\n");
 		const labels = autocompleteLabelsForDoc("java", doc);
@@ -2270,11 +2268,9 @@ describe("python IDE CodeMirror editor", () => {
 		}
 		const declaration = "ArrayList<String> names = new ArrayList<>();\n";
 		const end = "\nnames.";
-		const atLimit =
-			declaration +
-			"//" +
-			"a".repeat(limit - declaration.length - end.length - 2) +
-			end;
+		const atLimit = `${declaration}//${"a".repeat(
+			limit - declaration.length - end.length - 2
+		)}${end}`;
 		expect(atLimit).toHaveLength(limit);
 		expect(autocompleteLabelsForDoc("java", atLimit)).toContain("add");
 		expect(
@@ -2504,15 +2500,40 @@ describe("python IDE CodeMirror editor", () => {
 	it.each(["python", "data", "turtle", "pgzero"] as const)(
 		"keeps documentation and data files free of Python diagnostics in %s projects",
 		mode => {
-			const options = { mode, onChange: vi.fn(), onCursorCountChange: vi.fn() };
-			for (const fileName of ["report.md", "data/sample.csv", "notes.txt", "settings.json"]) {
-				const doc = "# Weekly report\n\nRecorded weeks: 4; mean: 7.00 trips per week.\n";
-				const note = EditorState.create({ doc, extensions: createPythonCodeMirrorExtensions({ ...options, fileName }) });
+			const options = {
+				mode,
+				onChange: vi.fn(),
+				onCursorCountChange: vi.fn()
+			};
+			for (const fileName of [
+				"report.md",
+				"data/sample.csv",
+				"notes.txt",
+				"settings.json"
+			]) {
+				const doc =
+					"# Weekly report\n\nRecorded weeks: 4; mean: 7.00 trips per week.\n";
+				const note = EditorState.create({
+					doc,
+					extensions: createPythonCodeMirrorExtensions({
+						...options,
+						fileName
+					})
+				});
 				expect(note.doc.toString()).toBe(doc);
-				expect(note.languageDataAt("autocomplete", 0), fileName).toEqual([]);
+				expect(
+					note.languageDataAt("autocomplete", 0),
+					fileName
+				).toEqual([]);
 				expect(pythonSyntaxDiagnostics(note), fileName).toEqual([]);
 			}
-			const source = EditorState.create({ doc: "if True\n    print('missing colon')", extensions: createPythonCodeMirrorExtensions({ ...options, fileName: "main.py" }) });
+			const source = EditorState.create({
+				doc: "if True\n    print('missing colon')",
+				extensions: createPythonCodeMirrorExtensions({
+					...options,
+					fileName: "main.py"
+				})
+			});
 			expect(source.languageDataAt("autocomplete", 0)).not.toEqual([]);
 			expect(pythonSyntaxDiagnostics(source).length).toBeGreaterThan(0);
 		}

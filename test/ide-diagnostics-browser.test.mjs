@@ -97,7 +97,8 @@ test(
 				]
 			]) {
 				console.log(`Checking ${mode} diagnostics`);
-				const page = await browser.newPage();
+				const session = await browser.createBrowserContext();
+				const page = await session.newPage();
 				page.on("console", message => {
 					if (message.type() === "error")
 						console.log("Browser:", message.text());
@@ -304,7 +305,7 @@ test(
 					),
 					false
 				);
-				await page.close();
+				await session.close();
 			}
 			// The admin page renders report text safely, including a hostile description.
 			const admin = await browser.newPage();

@@ -64,7 +64,8 @@ test(
 				"python",
 				"data"
 			]) {
-				const page = await browser.newPage();
+				const session = await browser.createBrowserContext();
+				const page = await session.newPage();
 				await page.setRequestInterception(true);
 				page.on("request", request => {
 					const path = new URL(request.url()).pathname;
@@ -425,7 +426,7 @@ test(
 						});
 					}
 				}
-				await page.close();
+				await session.close();
 			}
 		} finally {
 			await browser?.close();

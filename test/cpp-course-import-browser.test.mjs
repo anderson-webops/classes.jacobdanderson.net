@@ -1,3 +1,4 @@
+import { guestProjectStorage } from "./ide-guest-projects.mjs";
 import assert from "node:assert/strict";
 import { Buffer } from "node:buffer";
 import { spawn } from "node:child_process";
@@ -1392,6 +1393,7 @@ async function verifyPublishedCourse(courseId) {
 		assert.ok(executablePath, "Chrome is required");
 		browser = await puppeteer.launch({ executablePath, headless: true, args: ["--no-sandbox"] });
 		page = await browser.newPage();
+		await page.evaluateOnNewDocument(guestProjectStorage, true);
 		await page.setViewport({ width: 1280, height: 900 });
 		let repository;
 		let courseId;
@@ -1523,7 +1525,7 @@ async function verifyPublishedCourse(courseId) {
 			if (folder === "CPPI5-Template-Error-Reading-Drill/starter") {
 				await page.evaluate(() => {
 					const storage = "classes-python-ide-projects:anonymous";
-					const projects = JSON.parse(localStorage.getItem(storage));
+					const projects = window.__guestMirror();
 					const oldKey = "cpp-level-3:cpp-level-3-cppi5-value-types-operator-overloading-and-templates-supplemental-cppi5-project-2-template-error-reading-drill:starter";
 					const latest = Math.max(Date.now(), ...projects.map(project => Date.parse(project.updatedAt ?? project.createdAt) || 0));
 					if (!projects.some(project => project.courseProjectKey === oldKey)) projects.push({ ...projects[0], _id: "cppi5-previous-template-attempt", title: "Earlier optional template attempt", courseProjectKey: oldKey, courseProjectTitle: "CPPI5 Project 2: Template Error Reading Drill", starterLabel: "Template practice", starterUrl: "https://github.com/instruction-material/CPP-Level-3/tree/main/CPPI5-Template-Error-Reading-Drill/starter", updatedAt: new Date(latest + 1).toISOString(), activeFileName: "main.cpp", files: [{ name: "main.cpp", content: "// Earlier optional learner work\nint main() { return 0; }\n" }, { name: "README.md", content: "Earlier diagnostic notes remain intact.\n" }] });
@@ -1533,14 +1535,14 @@ async function verifyPublishedCourse(courseId) {
 			if (folder === "CPPI6-Enum-vs-Polymorphic-State-Review/starter") {
 				await page.evaluate(() => {
 					const storage = "classes-python-ide-projects:anonymous";
-					const projects = JSON.parse(localStorage.getItem(storage));
+					const projects = window.__guestMirror();
 					const oldKey = "cpp-level-3:cpp-level-3-cppi6-polymorphism-and-bridge-to-advanced-c-supplemental-cppi6-project-2-enum-state-versus-polymorphic-state-review:starter";
 					const latest = Math.max(Date.now(), ...projects.map(project => Date.parse(project.updatedAt ?? project.createdAt) || 0));
 					if (!projects.some(project => project.courseProjectKey === oldKey)) projects.push({ ...projects[0], _id: "cppi6-previous-state-attempt", title: "Earlier optional state attempt", courseProjectKey: oldKey, courseProjectTitle: "CPPI6 Project 2: Enum State versus Polymorphic State Review", starterLabel: "State practice", starterUrl: "https://github.com/instruction-material/CPP-Level-3/tree/main/CPPI6-Enum-vs-Polymorphic-State-Review/starter", updatedAt: new Date(latest + 1).toISOString(), activeFileName: "main.cpp", files: [{ name: "main.cpp", content: "// Earlier optional learner state work\nint main() { return 0; }\n" }, { name: "README.md", content: "Earlier state notes remain intact.\n" }] });
 					localStorage.setItem(storage, JSON.stringify(projects));
 				});
 			}
-			const earlierValueProjects = (folder.startsWith("CPPI6-Enum-") || folder.startsWith("CPPI5-Template-")) ? await page.evaluate(() => JSON.parse(localStorage.getItem("classes-python-ide-projects:anonymous") ?? "[]")) : null;
+			const earlierValueProjects = (folder.startsWith("CPPI6-Enum-") || folder.startsWith("CPPI5-Template-")) ? await page.evaluate(() => window.__guestMirror()) : null;
 			if (Object.hasOwn(statePacks, folder)) await verifyStateProjectTeaching(page, { origin, folder, selector, referenceFixture, screenshotDirectory: process.env.COURSE_IMPORT_SCREENSHOT_DIR ? join(previousDirectory, process.env.COURSE_IMPORT_SCREENSHOT_DIR) : null, revealCourseSource, sourceRequestCount: () => sourceRequests, record });
 			if (Object.hasOwn(recordPacks, folder)) await verifyTaskRecordTeaching(page, { origin, selector, referenceFixture, screenshotDirectory: process.env.COURSE_IMPORT_SCREENSHOT_DIR ? join(previousDirectory, process.env.COURSE_IMPORT_SCREENSHOT_DIR) : null, revealCourseSource, sourceRequestCount: () => sourceRequests, record });
 			if (Object.hasOwn(setupPacks, folder)) {
@@ -1941,10 +1943,10 @@ async function verifyPublishedCourse(courseId) {
 			await confirmProjectImport(page);
 			if (earlierValueProjects) {
 				await page.waitForFunction((key, files) => {
-					const project = JSON.parse(localStorage.getItem("classes-python-ide-projects:anonymous") ?? "[]").find(project => project.courseProjectKey === key);
+					const project = window.__guestMirror().find(project => project.courseProjectKey === key);
 					return project && project.files.length === Object.keys(files).length && Object.entries(files).every(([name, content]) => project.files.some(file => file.name === name && file.content === content));
 				}, {}, key, files);
-				const after = await page.evaluate(() => JSON.parse(localStorage.getItem("classes-python-ide-projects:anonymous") ?? "[]"));
+				const after = await page.evaluate(() => window.__guestMirror());
 				assert.equal(after.length, earlierValueProjects.length + 1);
 				assert.deepEqual(after.filter(project => project.courseProjectKey !== key), earlierValueProjects);
 				record(folder.startsWith("CPPI6-Enum-") ? "verified-state-practice-preservation" : "verified-template-practice-preservation", { reference: referenceFixture, retainedProjects: earlierValueProjects.length, separateKey: key, noPriorFilesChanged: true });
@@ -2002,7 +2004,7 @@ async function verifyPublishedCourse(courseId) {
 			await page.keyboard.down(modifier);
 			await page.keyboard.press("s");
 			await page.keyboard.up(modifier);
-			await page.waitForFunction((key, source, name) => JSON.parse(localStorage.getItem("classes-python-ide-projects:anonymous") ?? "[]").some(project => project.courseProjectKey === key && project.files.some(file => file.name === name && file.content === source)), {}, key, edited, entryFile);
+			await page.waitForFunction((key, source, name) => window.__guestMirror().some(project => project.courseProjectKey === key && project.files.some(file => file.name === name && file.content === source)), {}, key, edited, entryFile);
 			// The new class packs must preserve and save both their interface and
 			// implementation, not only the driver's text.
 			const multiFilePack = isNativeContractPack(folder) || folder.startsWith("CPPF4") || folder.startsWith("CPPF8-Profile-Posts/") || Object.hasOwn(dynamicMemoryFolders, folder) || Object.hasOwn(capstoneFolders, folder);
@@ -2022,7 +2024,7 @@ async function verifyPublishedCourse(courseId) {
 				await page.keyboard.down(modifier);
 				await page.keyboard.press("s");
 				await page.keyboard.up(modifier);
-				await page.waitForFunction((key, source, name) => JSON.parse(localStorage.getItem("classes-python-ide-projects:anonymous") ?? "[]").some(project => project.courseProjectKey === key && project.files.some(file => file.name === name && file.content === source)), {}, key, source, name);
+				await page.waitForFunction((key, source, name) => window.__guestMirror().some(project => project.courseProjectKey === key && project.files.some(file => file.name === name && file.content === source)), {}, key, source, name);
 			}
 			if (mode === "cpp") {
 				await page.waitForSelector("button.run-control:not(:disabled)");
@@ -2117,7 +2119,7 @@ async function verifyPublishedCourse(courseId) {
 				await page.keyboard.press(modifier === "Meta" ? "ArrowDown" : "End");
 				await page.keyboard.up(modifier);
 				await page.waitForFunction(() => document.querySelector(".cm-content")?.textContent.includes("Browser workflow edit"));
-				assert.equal(await page.evaluate((key, name) => JSON.parse(localStorage.getItem("classes-python-ide-projects:anonymous") ?? "[]").find(project => project.courseProjectKey === key)?.files.find(file => file.name === name)?.content, key, name), expectedFiles[name]);
+				assert.equal(await page.evaluate((key, name) => window.__guestMirror().find(project => project.courseProjectKey === key)?.files.find(file => file.name === name)?.content, key, name), expectedFiles[name]);
 			}
 			if (classFiles.length) await selectProjectFile(page, entryFile);
 			assert.equal(await page.$("[data-testid='ide-route-import-confirm']"), null);
@@ -2128,7 +2130,7 @@ async function verifyPublishedCourse(courseId) {
 			if ((Object.hasOwn(statePacks, folder) || Object.hasOwn(recordPacks, folder) || folder === "CPPI6-Saveable-Command-Simulation/starter" || folder === "CPPI5-Fraction-Toolkit/starter" || Object.hasOwn(fileProcessorPacks, folder) || Object.hasOwn(mazeSearchPacks, folder) || Object.hasOwn(inventoryPacks, folder)) && folder.endsWith("/starter")) {
 				const requestsBeforeWorksheet = sourceRequests;
 				const savedBefore = await page.evaluate((key) => {
-					const projects = JSON.parse(localStorage.getItem("classes-python-ide-projects:anonymous"));
+					const projects = window.__guestMirror();
 					return { count: projects.length, files: projects.find(project => project.courseProjectKey === key).files };
 				}, key);
 				courseFixture = true;
@@ -2158,7 +2160,7 @@ async function verifyPublishedCourse(courseId) {
 				assert.equal(await page.$("[data-testid='ide-route-import-confirm']"), null);
 				assert.equal(sourceRequests, requestsBeforeWorksheet);
 				const savedAfter = await page.evaluate((key) => {
-					const projects = JSON.parse(localStorage.getItem("classes-python-ide-projects:anonymous"));
+					const projects = window.__guestMirror();
 					return { count: projects.length, files: projects.find(project => project.courseProjectKey === key).files };
 				}, key);
 				assert.deepEqual(savedAfter, savedBefore);
@@ -2195,7 +2197,7 @@ async function verifyPublishedCourse(courseId) {
 				await page.keyboard.down(modifier);
 				await page.keyboard.press("s");
 				await page.keyboard.up(modifier);
-				await page.waitForFunction((key, source) => JSON.parse(localStorage.getItem("classes-python-ide-projects:anonymous") ?? "[]").some(project => project.courseProjectKey === key && project.files.some(file => file.name === "main.cpp" && file.content === source)), {}, key, legacySource);
+				await page.waitForFunction((key, source) => window.__guestMirror().some(project => project.courseProjectKey === key && project.files.some(file => file.name === "main.cpp" && file.content === source)), {}, key, legacySource);
 				const requestsBeforeLegacy = sourceRequests;
 				await page.goto(new URL(href, origin).href, { waitUntil: "domcontentloaded" });
 				await page.waitForFunction(() => document.querySelector(".cm-content")?.textContent.includes("Earlier saved learner attempt"));
@@ -2222,8 +2224,8 @@ async function verifyPublishedCourse(courseId) {
 				await confirmProjectImport(page);
 				await page.waitForFunction(() => document.querySelector(".cm-content")?.textContent.includes("#include"));
 				assert.equal(sourceRequests, requestsBeforeLegacy + 1 + Object.keys(files).length);
-				await page.waitForFunction(key => JSON.parse(localStorage.getItem("classes-python-ide-projects:anonymous") ?? "[]").some(project => project.courseProjectKey === key), {}, freshKey);
-				const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("classes-python-ide-projects:anonymous")));
+				await page.waitForFunction(key => window.__guestMirror().some(project => project.courseProjectKey === key), {}, freshKey);
+				const saved = await page.evaluate(() => window.__guestMirror());
 				assert.equal(saved.find(project => project.courseProjectKey === key).files.find(file => file.name === "main.cpp").content, legacySource);
 				const fresh = saved.find(project => project.courseProjectKey === freshKey);
 				assert.ok(fresh);
@@ -2251,7 +2253,7 @@ async function verifyPublishedCourse(courseId) {
 				importError: document.querySelector("[data-testid='ide-route-import-error']")?.textContent,
 				consoleTail: document.querySelector(".output-panel")?.textContent?.slice(-600),
 				requestedSource: new URL(location.href).searchParams.get("starterUrl"),
-				projects: JSON.parse(localStorage.getItem("classes-python-ide-projects:anonymous") ?? "[]").map(project => ({
+				projects: window.__guestMirror().map(project => ({
 					key: project.courseProjectKey,
 					mode: project.mode,
 					activeFile: project.activeFileName,

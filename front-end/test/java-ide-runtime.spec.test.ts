@@ -1,7 +1,9 @@
+import type { KarelWorldState } from "../src/modules/javaIdeRuntime";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { KarelWorldState } from "../src/modules/javaIdeRuntime";
+import { runJavaIdeProject } from "../src/modules/javaIdeRuntime";
+import { createKarelWorldPlaybackController } from "../src/modules/karelWorldPlayback";
 import {
 	blueJMainStarterCode,
 	blueJStudentStarterCode,
@@ -13,8 +15,6 @@ import {
 	karelStarterCode,
 	karelStarterWorld
 } from "../src/modules/pythonIde";
-import { runJavaIdeProject } from "../src/modules/javaIdeRuntime";
-import { createKarelWorldPlaybackController } from "../src/modules/karelWorldPlayback";
 
 function sourceFile(path: string) {
 	return readFileSync(resolve(__dirname, path), "utf8");
@@ -199,10 +199,7 @@ describe("java IDE runtime", () => {
 		});
 
 		expect(result.stderr).toEqual([]);
-		expect(result.stdout).toEqual([
-			"Ada is in grade 9",
-			"Average: 91"
-		]);
+		expect(result.stdout).toEqual(["Ada is in grade 9", "Average: 91.0"]);
 	});
 
 	it("runs the Java driver file when a helper class is active", () => {
@@ -558,8 +555,8 @@ public class Main {
 			mode: "java"
 		});
 
-		expect(result.stderr).toEqual([]);
-		expect(result.stdout).toEqual(["label.nextInt()"]);
+		expect(result.stderr.join(" ")).toContain("unsupported");
+		expect(result.stdout).toEqual([]);
 	});
 
 	it("previews Java console if/else decisions from stored input", () => {
@@ -674,8 +671,21 @@ public class Main {
 
 		expect(result.stderr).toEqual([]);
 		expect(result.stdout).toEqual([
-			"1", "-1", "1.5", "1", "1.5", "1.5", "1.5", "1.5",
-			"1.3333333333333333", "1", "1.5", "9", "4", "2", "1"
+			"1",
+			"-1",
+			"1.5",
+			"1.0",
+			"1.5",
+			"1.5",
+			"1.5",
+			"1.5",
+			"1.3333333333333333",
+			"1",
+			"1.5",
+			"9",
+			"4",
+			"2",
+			"1"
 		]);
 	});
 
@@ -1552,10 +1562,7 @@ public class Algo implements Directions {
 					content: [
 						"rows=5",
 						"cols=5",
-						...Array.from(
-							{ length: 2100 },
-							() => "wall 1 1 north"
-						),
+						...Array.from({ length: 2100 }).fill("wall 1 1 north"),
 						"paint 1 1 red"
 					].join("\n")
 				}
@@ -1812,11 +1819,9 @@ public class Algo implements Directions {
 		});
 
 		expect(result.stderr).toEqual([]);
-		expect(result.karelWorldSteps?.map(step => step.beepers[0]?.count)).toEqual([
-			undefined,
-			1,
-			2
-		]);
+		expect(
+			result.karelWorldSteps?.map(step => step.beepers[0]?.count)
+		).toEqual([undefined, 1, 2]);
 	});
 
 	it("runs Karel helper methods and simple loops from main only", () => {
@@ -2553,7 +2558,7 @@ cols=3`
 		);
 		expect(workspaceSource).toContain("const preview = startJavaPreview({");
 		expect(workspaceSource).toContain("const result = await preview.done;");
-		expect(workspaceSource).toContain("inputText: inputText.value");
+		expect(workspaceSource).toContain("inputText: runInput");
 		expect(workspaceSource).toContain("mode: project.mode");
 		expect(workspaceSource).not.toContain("javac");
 		expect(workspaceSource).not.toContain("child_process");
@@ -2582,10 +2587,10 @@ cols=3`
 
 		expect(backendSource).toContain('app.get("/healthz"');
 		expect(backendSource).toMatch(
-			/router[.]post[(]\s*"\/loggedin\/python-projects"/u
+			/router\.post\(\s*"\/loggedin\/python-projects"/u
 		);
 		expect(backendSource).toMatch(
-			/router[.]put[(]\s*"\/loggedin\/python-projects\/:projectID"/u
+			/router\.put\(\s*"\/loggedin\/python-projects\/:projectID"/u
 		);
 		expect(backendSource).toContain(
 			'router.get("/python-projects/shared/:shareID"'

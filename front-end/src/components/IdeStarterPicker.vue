@@ -2,6 +2,7 @@
 import type { IdeStarter } from "@/modules/ideStarterCatalog";
 import { computed, ref, watch } from "vue";
 import AccessibleDialog from "@/components/AccessibleDialog.vue";
+import { codeIdeModes, executionLabel, modeKeys } from "@/modules/codeIdeModes";
 import { ideStarters } from "@/modules/ideStarterCatalog";
 
 const props = defineProps<{ open: boolean; preferredLanguage?: string }>();
@@ -11,43 +12,57 @@ const emit = defineEmits<{
 	import: [];
 }>();
 const language = ref("all");
-const category = ref("Templates");
+const category = ref("");
 const search = ref("");
+const matches = computed(() =>
+	ideStarters.filter(
+		item => language.value === "all" || item.mode === language.value
+	)
+);
+const categories = computed(() =>
+	["Templates", "Classroom", "Demos", "Blank"]
+		.map(name => ({
+			name,
+			count: matches.value.filter(item => item.category === name).length
+		}))
+		.filter(item => item.count)
+);
+watch(
+	categories,
+	options => {
+		if (!options.some(item => item.name === category.value))
+			category.value = options[0]?.name ?? "";
+	},
+	{ immediate: true, flush: "sync" }
+);
 watch(
 	() => props.open,
 	open => {
-		if (open) language.value = props.preferredLanguage ?? "all";
-	}
+		if (!open) return;
+		language.value = modeKeys.some(key => key === props.preferredLanguage)
+			? props.preferredLanguage!
+			: "all";
+		category.value = categories.value[0]?.name ?? "";
+		search.value = "";
+	},
+	{ immediate: true }
 );
-const blankStarters: IdeStarter[] = [
-	"web",
-	"swift",
-	"rust",
-	"linux",
-	"assembly",
-	"turtle",
-	"python",
-	"data",
-	"pgzero",
-	"java",
-	"c",
-	"cpp",
-	"karel"
-].map(mode => ({
-	id: `blank-${mode}`,
-	label: `Blank ${mode === "web" ? "Web" : mode === "swift" ? "SwiftUI" : mode === "rust" ? "Rust" : mode === "linux" ? "Linux" : mode === "assembly" ? "Assembly" : mode === "turtle" ? "Python Turtle" : mode === "pgzero" ? "Pygame" : mode === "data" ? "Python Data / AI" : mode === "karel" ? "Karel Java" : mode === "java" ? "Java" : mode === "c" ? "C17" : mode === "cpp" ? "C++" : "Python"}`,
-	category: "Templates",
-	mode: mode as IdeStarter["mode"],
-	template: "blank"
-}));
-const visible = computed(() =>
-	(category.value === "Blank" ? blankStarters : ideStarters).filter(
-		item =>
-			(language.value === "all" || item.mode === language.value) &&
-			(category.value === "Blank" || item.category === category.value) &&
-			item.label.toLowerCase().includes(search.value.toLowerCase().trim())
-	)
-);
+const visible = computed(() => {
+	const term = search.value.trim().toLowerCase();
+	return term
+		? ideStarters.filter(item =>
+				[
+					item.label,
+					codeIdeModes[item.mode].label,
+					item.mode,
+					item.category
+				]
+					.join(" ")
+					.toLowerCase()
+					.includes(term)
+			)
+		: matches.value.filter(item => item.category === category.value);
+});
 </script>
 
 <template>
@@ -60,50 +75,59 @@ const visible = computed(() =>
 	>
 		<div class="starter-filters">
 			<label
-				>Language<select v-model="language">
+				>Language<select v-model="language" @change="search = ''">
 					<option value="all">All languages</option>
-					<option value="turtle">Python Turtle</option>
-					<option value="python">Python</option>
-					<option value="data">Python Data / AI</option>
-					<option value="pgzero">Pygame</option>
-					<option value="java">Java / BlueJ</option>
-					<option value="assembly">
-						Assembly source (Linux x86-64)
+					<option v-for="mode in modeKeys" :key="mode" :value="mode">
+						{{
+							mode === "java"
+								? "Java / BlueJ"
+								: codeIdeModes[mode].label
+						}}
 					</option>
-					<option value="linux">
-						Linux scripts and configuration
-					</option>
-					<option value="swift">SwiftUI source</option>
-					<option value="rust">Rust / Cargo source</option>
-					<option value="web">HTML, CSS and JavaScript source</option>
-					<option value="c">C17 source</option>
-					<option value="cpp">C++ source</option>
-					<option value="karel">Karel Java</option>
 				</select></label
 			>
 			<label
-				>Project type<select v-model="category">
-					<option>Blank</option>
-					<option>Templates</option>
-					<option>Classroom</option>
-					<option>Demos</option>
+				>Project type<select v-model="category" @change="search = ''">
+					<option
+						v-for="item in categories"
+						:key="item.name"
+						:value="item.name"
+					>
+						{{ item.name }} ({{ item.count }})
+					</option>
 				</select></label
 			>
 			<label
-				>Search starters<input v-model="search" type="search"
+				>Search all starters<input v-model="search" type="search"
 			/></label>
 		</div>
 		<ul class="starter-results">
 			<li v-for="item in visible" :key="item.id">
 				<button type="button" @click="emit('choose', item)">
-					{{ item.label }}
+					<span>{{ item.label }}</span>
+					<small>
+						<template
+							v-if="
+								!item.label.includes(
+									codeIdeModes[item.mode].label
+								) &&
+								codeIdeModes[item.mode].execution !== 'preview'
+							"
+						>
+							{{ codeIdeModes[item.mode].label }} ·
+						</template>
+						{{ executionLabel(item.mode) }}
+					</small>
 				</button>
 			</li>
 		</ul>
-		<p v-if="!visible.length" role="status">
-			No matching starters. Try another language or project type.
-		</p>
+		<p v-if="!visible.length" role="status">No matching starters.</p>
 		<button
+			v-if="
+				language === 'java' ||
+				language === 'all' ||
+				search.trim().toLowerCase().includes('bluej')
+			"
 			type="button"
 			class="site-button site-button--secondary"
 			@click="emit('import')"
@@ -140,7 +164,16 @@ const visible = computed(() =>
 	padding: 0;
 	list-style: none;
 }
+.starter-results small {
+	color: var(--color-muted);
+	font-weight: 400;
+}
 .starter-results button {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.3rem;
 	text-align: left;
 	width: 100%;
 	padding: 0.75rem;

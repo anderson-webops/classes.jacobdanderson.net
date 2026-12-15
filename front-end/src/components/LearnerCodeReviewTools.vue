@@ -327,6 +327,7 @@ async function saveReviewCopy() {
 				project._id,
 				review._id,
 				{
+					expectedRevision: review.revision ?? 0,
 					activeFileName:
 						selectedFileName.value || review.activeFileName,
 					files: reviewFilesForSave(),
@@ -376,6 +377,7 @@ async function refreshReviewCopyFromStudent() {
 				project._id,
 				review._id,
 				{
+					expectedRevision: review.revision ?? 0,
 					note: noteDraft.value,
 					refreshFromSource: true,
 					visibleToStudent: visibleDraft.value

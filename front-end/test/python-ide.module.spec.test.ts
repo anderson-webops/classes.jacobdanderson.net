@@ -1,7 +1,4 @@
-import { ideStarters } from "../src/modules/ideStarterCatalog";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { python } from "@codemirror/lang-python";
-import { EditorState } from "@codemirror/state";
+import { Buffer } from "node:buffer";
 import { spawnSync } from "node:child_process";
 import {
 	existsSync,
@@ -13,7 +10,10 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { python } from "@codemirror/lang-python";
+import { EditorState } from "@codemirror/state";
 import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
 	blueJProjectArchiveName,
 	blueJProjectTitleFromArchiveName,
@@ -21,6 +21,9 @@ import {
 	createBlueJProjectFiles,
 	importBlueJProjectArchive
 } from "../src/modules/blueJProjectExport";
+import { resetCodePreviewCaches } from "../src/modules/codePreview";
+import { ideStarters } from "../src/modules/ideStarterCatalog";
+import { runJavaIdeProject } from "../src/modules/javaIdeRuntime";
 import {
 	pythonBracketPairColorRanges,
 	pythonBracketPairIgnoredRanges
@@ -58,25 +61,25 @@ import {
 	karelOutlineWorld,
 	karelStarterCode,
 	karelStarterWorld,
-	normalizeImportedPythonIdeFileName,
-	normalizePythonIdeMode,
-	loadPythonIdeStarterFilesFromGitHub,
 	loadLocalPythonProjects,
 	loadLocalPythonProjectsAsync,
+	loadPythonIdeStarterFilesFromGitHub,
+	normalizeImportedPythonIdeFileName,
 	normalizePythonFileName,
+	normalizePythonIdeMode,
+	pgzeroCourseStarterCode,
 	pgzeroOutlineStarterCode,
+	pgzeroStarterCode,
+	pgzeroStudentSvg,
 	pythonIdeModeForCourseId,
 	pythonIdeModeForCourseResource,
 	pythonIdeProjectToPayload,
 	pythonIdeStorageKey,
-	pythonStarterCode,
 	pythonLevel1OutlineStarterCode,
+	pythonStarterCode,
 	resolvePythonIdeActiveFileName,
 	saveLocalPythonProjects,
 	saveLocalPythonProjectsAsync,
-	pgzeroCourseStarterCode,
-	pgzeroStudentSvg,
-	pgzeroStarterCode,
 	turtleCircleArtStarterCode,
 	turtleClassroomProjectStarterCode,
 	turtleFireworkFestivalStarterCode,
@@ -86,19 +89,18 @@ import {
 	turtlePicassoStarterCode,
 	turtleRaceDayStarterCode,
 	turtleSpiralGalaxyStarterCode,
-	turtleTriangleMotionStarterCode,
-	turtleStarterCode
+	turtleStarterCode,
+	turtleTriangleMotionStarterCode
 } from "../src/modules/pythonIde";
-import { resetCodePreviewCaches } from "../src/modules/codePreview";
 import {
 	findPythonIdeCourseAsset,
 	findPythonIdeProjectAssetFile,
 	getPythonIdeCourseAssetObjectUrl,
 	loadPythonIdeCourseAssetPack,
-	parsePythonIdeCourseAssetZip,
 	parsePythonIdeCourseAssetManifest,
-	pythonIdeAssetLookupAliases,
+	parsePythonIdeCourseAssetZip,
 	pythonIdeAssetCandidateNames,
+	pythonIdeAssetLookupAliases,
 	pythonIdeCourseAssetsManifestUrl,
 	pythonIdeLegacyCourseAssetsManifestUrl,
 	resetPythonIdeCourseAssetPackCache
@@ -110,21 +112,19 @@ import {
 	pythonIdeProjectModuleNames,
 	warmPythonRuntime
 } from "../src/modules/pythonIdeRuntime";
-import { runJavaIdeProject } from "../src/modules/javaIdeRuntime";
 import { primePythonRuntimeConnection } from "../src/modules/pythonIdeRuntimeHints";
 import {
 	pythonStandardLibraryModules,
 	resetPythonStandardLibraryModuleCache
 } from "../src/modules/pythonStandardLibraryModules";
 
-const oneByOnePngBytes = new Uint8Array([
-	0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d,
-	0x49, 0x48, 0x44, 0x52, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01
-]);
+const oneByOnePngBytes = new Uint8Array(
+	Buffer.from("89504e470d0a1a0a0000000d494844520000000100000001", "hex")
+);
 const COMMENT_END_PUNCTUATION_RE = /[.!?]$/;
-const INLINE_COMMENT_RE = /^\s*(?:#|\/\/)\s+(.+)$/;
-const JAVADOC_TAG_RE = /^\s+\*\s+@(brief|param|return)\s+(.+)$/;
-const SECTION_HEADER_RE = /^\s*(?:[#/*]+\s*)?[A-Z][A-Z\s/]+(?:\s*[#/*]+)?\s*$/;
+const INLINE_COMMENT_RE = /^\s*(?:#|\/\/)\s+(\S.*)$/;
+const JAVADOC_TAG_RE = /^\s+\*\s+@(?:brief|param|return)\s+(\S.*)$/;
+const SECTION_HEADER_RE = /^\s*(?:[#/*]+\s*)?[A-Z][A-Z\s/]+(?:[#*][#/*]*\s*)?$/;
 
 function pythonEditorState(doc: string) {
 	return EditorState.create({
@@ -133,6 +133,15 @@ function pythonEditorState(doc: string) {
 	});
 }
 
+function workspaceSource() {
+	return [
+		"components/CodeIdeWorkspace.vue",
+		"runtime/PythonRuntimeSurface.vue",
+		"modules/usePythonArtifacts.ts"
+	]
+		.map(file => readFileSync(resolve(__dirname, "../src", file), "utf8"))
+		.join("\n");
+}
 describe("python IDE project helpers", () => {
 	beforeEach(() => {
 		resetPythonIdeCourseAssetPackCache();
@@ -470,7 +479,7 @@ describe("python IDE project helpers", () => {
 			]);
 			expect(source, title).toContain("###   NORMAL SECTION");
 			expect(source, title).toContain("###   HARD SECTION");
-			expect(source, title).toMatch(/def \w+\([^)]*\):\n    pass/);
+			expect(source, title).toMatch(/def \w+\([^)]*\):\n {4}pass/);
 			expect(source, title).toContain("###   MAIN CODE");
 		}
 
@@ -586,7 +595,7 @@ pgzrun.go()
 			for (const line of source.split("\n")) {
 				const commentText =
 					line.match(INLINE_COMMENT_RE)?.[1] ??
-					line.match(JAVADOC_TAG_RE)?.[2] ??
+					line.match(JAVADOC_TAG_RE)?.[1] ??
 					"";
 				if (!commentText || SECTION_HEADER_RE.test(commentText))
 					continue;
@@ -1596,6 +1605,16 @@ pgzrun.go()
 		);
 	});
 
+	it("retains the order of guest projects saved before per-project storage", () => {
+		const first = createPythonIdeProject("python");
+		const second = createPythonIdeProject("data");
+		first.updatedAt = "2026-01-01T00:00:00.000Z";
+		second.updatedAt = "2026-01-02T00:00:00.000Z";
+		saveLocalPythonProjects([first, second]);
+
+		expect(loadLocalPythonProjects()).toEqual([first, second]);
+	});
+
 	it("clears local Python projects for one storage user only", () => {
 		const firstProject = createPythonIdeProject("python");
 		const secondProject = createPythonIdeProject("data");
@@ -1694,13 +1713,10 @@ pgzrun.go()
 	});
 
 	it("opens explicit standalone Code IDE template routes over saved local projects", () => {
-		const pageSource = readFileSync(
-			resolve(__dirname, "../src/components/CodeIdeWorkspace.vue"),
-			"utf8"
-		);
+		const pageSource = workspaceSource();
 
 		expect(pageSource).toContain(
-			"return `ide-template:${requestedStarterMode.value}:${template}`;"
+			`return \`ide-template:\${requestedStarterMode.value}:\${template}\`;`
 		);
 		expect(pageSource).toContain("function standaloneProjectStarterLabel");
 		expect(pageSource).toContain(
@@ -1841,10 +1857,11 @@ pgzrun.go()
 			"https://github.com/instruction-material/CPP-Level-3/tree/main/CPPI2-Recursive-Maze-Search/starter",
 			"https://github.com/instruction-material/CPP-Level-3/tree/main/CPPI2-Recursion-Trace-Drill-Extra/starter",
 			"https://github.com/another-owner/CPP-Level-3/tree/main/CPPI2-Recursion-Trace-Drill/starter"
-		])
+		]) {
 			expect(pythonIdeModeForCourseResource("cpp-level-3", url)).toBe(
 				"cpp"
 			);
+		}
 	});
 
 	it("keeps the container worksheet separate from real inventory code", () => {
@@ -1853,21 +1870,23 @@ pgzrun.go()
 			"blob/main/CPPI3-Container-Tradeoff-Audit/starter/WORKSHEET.md",
 			"blob/main/CPPI3-Container-Tradeoff-Audit/solution/WORKED-AUDIT.md",
 			"blob/main/CPPI3-Container-Tradeoff-Audit/solution/main.cpp"
-		])
+		]) {
 			expect(
 				pythonIdeModeForCourseResource(
 					"cpp-level-3",
 					`https://github.com/instruction-material/CPP-Level-3/${path}`
 				)
 			).toBeNull();
+		}
 		for (const url of [
 			"https://github.com/instruction-material/CPP-Level-3/tree/main/CPPI3-Inventory-Indexer/starter",
 			"https://github.com/instruction-material/CPP-Level-3/tree/main/CPPI3-Container-Tradeoff-Audit-Extra/starter",
 			"https://github.com/another-owner/CPP-Level-3/tree/main/CPPI3-Container-Tradeoff-Audit/starter"
-		])
+		]) {
 			expect(pythonIdeModeForCourseResource("cpp-level-3", url)).toBe(
 				"cpp"
 			);
+		}
 	});
 
 	it("keeps Turtle fill and RGB color hooks wired in the runtime shim", () => {
@@ -1875,10 +1894,7 @@ pgzrun.go()
 			resolve(__dirname, "../src/modules/pythonIdeRuntime.ts"),
 			"utf8"
 		);
-		const pageSource = readFileSync(
-			resolve(__dirname, "../src/components/CodeIdeWorkspace.vue"),
-			"utf8"
-		);
+		const pageSource = workspaceSource();
 
 		expect(pageSource).toContain("beginFill: beginTurtleFill");
 		expect(pageSource).toContain("endFill: endTurtleFill");
@@ -2043,10 +2059,7 @@ pgzrun.go()
 			resolve(__dirname, "../src/modules/pythonIdeRuntime.ts"),
 			"utf8"
 		);
-		const pageSource = readFileSync(
-			resolve(__dirname, "../src/components/CodeIdeWorkspace.vue"),
-			"utf8"
-		);
+		const pageSource = workspaceSource();
 		const teleportStart = pageSource.indexOf("function teleportTurtle");
 		const teleportSource = pageSource.slice(
 			teleportStart,
@@ -2075,10 +2088,7 @@ pgzrun.go()
 			resolve(__dirname, "../src/modules/pythonIdeRuntime.ts"),
 			"utf8"
 		);
-		const pageSource = readFileSync(
-			resolve(__dirname, "../src/components/CodeIdeWorkspace.vue"),
-			"utf8"
-		);
+		const pageSource = workspaceSource();
 
 		for (const marker of [
 			"return _CanvasProxy()",
@@ -2125,10 +2135,7 @@ pgzrun.go()
 	});
 
 	it("queues Turtle home with the reset heading in the animated pose", () => {
-		const pageSource = readFileSync(
-			resolve(__dirname, "../src/components/CodeIdeWorkspace.vue"),
-			"utf8"
-		);
+		const pageSource = workspaceSource();
 		const bridgeStart = pageSource.indexOf(
 			"const turtleBridge: TurtleBridge ="
 		);
@@ -2156,10 +2163,7 @@ pgzrun.go()
 			resolve(__dirname, "../src/modules/pythonIdeRuntime.ts"),
 			"utf8"
 		);
-		const pageSource = readFileSync(
-			resolve(__dirname, "../src/components/CodeIdeWorkspace.vue"),
-			"utf8"
-		);
+		const pageSource = workspaceSource();
 
 		expect(runtimeSource).toContain("def ontimer(self, function, t=0):");
 		expect(runtimeSource).toContain("def ontimer(function, t=0):");
@@ -2182,15 +2186,12 @@ pgzrun.go()
 			"_bridge.scheduleTimer(float(t), callback, callback)"
 		);
 		expect(runtimeSource).not.toContain('storage_key = ("timer"');
-		expect(pageSource).toContain("releaseIdlePythonRuntimeCallbacks()");
+		expect(pageSource).toContain("releaseLoadedPythonRuntimeCallbacks()");
 	});
 
 	it("keeps the Run control stable while Turtle callbacks or handlers remain active", () => {
-		const pageSource = readFileSync(
-			resolve(__dirname, "../src/components/CodeIdeWorkspace.vue"),
-			"utf8"
-		);
-		const runControlStart = pageSource.indexOf(
+		const pageSource = workspaceSource();
+		const runControlStart = pageSource.lastIndexOf(
 			"const runControlIsStop = computed"
 		);
 		const runControlSource = pageSource.slice(
@@ -2208,7 +2209,7 @@ pgzrun.go()
 			registerStart,
 			pageSource.indexOf("listen()", registerStart)
 		);
-		const stopStart = pageSource.indexOf(
+		const stopStart = pageSource.lastIndexOf(
 			"function stopActiveRuntimeSurfaces"
 		);
 		const stopSource = pageSource.slice(
@@ -2249,10 +2250,7 @@ pgzrun.go()
 	});
 
 	it("focuses the visual output on Run and captures scroll keys there", () => {
-		const pageSource = readFileSync(
-			resolve(__dirname, "../src/components/CodeIdeWorkspace.vue"),
-			"utf8"
-		);
+		const pageSource = workspaceSource();
 		const focusStart = pageSource.indexOf(
 			"function focusVisualOutputForRun"
 		);
@@ -2269,19 +2267,13 @@ pgzrun.go()
 		expect(focusSource).toContain('projectMode !== "turtle"');
 		expect(focusSource).toContain('projectMode !== "pgzero"');
 		expect(focusSource).toContain('projectMode !== "karel"');
-		expect(focusSource).toContain(
-			'projectMode === "karel" ? karelWorldRef.value : canvasRef.value'
-		);
+		expect(focusSource).toContain("karelWorldRef.value");
 		expect(focusSource).toContain(
 			"visualOutput?.focus({ preventScroll: true })"
 		);
-		expect(focusSource.indexOf("visualOutput?.focus")).toBeLessThan(
-			focusSource.indexOf("window.requestAnimationFrame")
-		);
+		expect(focusSource).toContain("document.activeElement");
 		expect(pageSource).toContain("focusVisualOutputForRun();");
-		expect(pageSource).toContain(
-			"void runCurrentProject().finally(focusVisualOutputForRun);"
-		);
+		expect(pageSource).toContain("currentRun === activePythonIdeRunID");
 		expect(pageSource).toContain('ref="karelWorldRef"');
 		expect(pageSource).toContain('aria-label="Karel world"');
 		expect(pageSource).toContain('tabindex="0"');
@@ -2310,10 +2302,7 @@ pgzrun.go()
 	});
 
 	it("keeps Turtle runs animated with a visible cursor marker", () => {
-		const pageSource = readFileSync(
-			resolve(__dirname, "../src/components/CodeIdeWorkspace.vue"),
-			"utf8"
-		);
+		const pageSource = workspaceSource();
 
 		expect(pageSource).toContain("function drawTurtleMarker");
 		expect(pageSource).toContain("function queueTurtleStep");
@@ -2326,10 +2315,7 @@ pgzrun.go()
 	});
 
 	it("limits retained Turtle work per run and manual pose changes per timer", () => {
-		const pageSource = readFileSync(
-			resolve(__dirname, "../src/components/CodeIdeWorkspace.vue"),
-			"utf8"
-		);
+		const pageSource = workspaceSource();
 		const queueSource = pageSource.slice(
 			pageSource.indexOf("function queueTurtleStep"),
 			pageSource.indexOf("function waitForTurtleAnimation")
@@ -2344,7 +2330,7 @@ pgzrun.go()
 		);
 		const callbackSource = pageSource.slice(
 			pageSource.indexOf("async function runTurtleTimerCallback"),
-			pageSource.indexOf("function releaseIdlePythonRuntimeCallbacks")
+			pageSource.indexOf("function trackTurtleFillPoint")
 		);
 
 		expect(queueSource).toContain("reserveTurtleAnimationStep(");
@@ -2364,15 +2350,12 @@ pgzrun.go()
 			"assertTurtleStepAvailable(turtleAnimationBudget);"
 		);
 		expect(pageSource).toContain(
-			'if (project.mode === "turtle")\n\t\tturtleAnimationBudget = createTurtleAnimationBudget();'
+			"let turtleAnimationBudget = createTurtleAnimationBudget();"
 		);
 	});
 
 	it("keeps Turtle trail drawing synchronized to the visible cursor pose", () => {
-		const pageSource = readFileSync(
-			resolve(__dirname, "../src/components/CodeIdeWorkspace.vue"),
-			"utf8"
-		);
+		const pageSource = workspaceSource();
 		const runtimeSource = readFileSync(
 			resolve(__dirname, "../src/modules/pythonIdeRuntime.ts"),
 			"utf8"
@@ -2527,10 +2510,7 @@ pgzrun.go()
 			resolve(__dirname, "../src/modules/pythonIdeRuntime.ts"),
 			"utf8"
 		);
-		const pageSource = readFileSync(
-			resolve(__dirname, "../src/components/CodeIdeWorkspace.vue"),
-			"utf8"
-		);
+		const pageSource = workspaceSource();
 		const clearStampStart = runtimeSource.indexOf(
 			"    def clearstamp(self, stampid):"
 		);
@@ -2579,10 +2559,7 @@ pgzrun.go()
 	});
 
 	it("renders the original Turtle built-in shapes with classic as default", () => {
-		const pageSource = readFileSync(
-			resolve(__dirname, "../src/components/CodeIdeWorkspace.vue"),
-			"utf8"
-		);
+		const pageSource = workspaceSource();
 		const runtimeSource = readFileSync(
 			resolve(__dirname, "../src/modules/pythonIdeRuntime.ts"),
 			"utf8"
@@ -2637,10 +2614,7 @@ pgzrun.go()
 			resolve(__dirname, "../src/modules/pythonIdeRuntime.ts"),
 			"utf8"
 		);
-		const pageSource = readFileSync(
-			resolve(__dirname, "../src/components/CodeIdeWorkspace.vue"),
-			"utf8"
-		);
+		const pageSource = workspaceSource();
 
 		expect(runtimeSource).toContain("const FOR_LOOP_ITERATION_LIMIT");
 		expect(runtimeSource).toContain(
@@ -2804,10 +2778,7 @@ print("guarded")
 	});
 
 	it("keeps tiny Turtle animation steps responsive for continuous movement", () => {
-		const pageSource = readFileSync(
-			resolve(__dirname, "../src/components/CodeIdeWorkspace.vue"),
-			"utf8"
-		);
+		const pageSource = workspaceSource();
 
 		expect(pageSource).toContain("const turtleDefaultSpeed = 3");
 		expect(pageSource).toContain(
@@ -2861,10 +2832,7 @@ print("guarded")
 	});
 
 	it("keeps repeated Turtle turn controls off the slow animation queue", () => {
-		const pageSource = readFileSync(
-			resolve(__dirname, "../src/components/CodeIdeWorkspace.vue"),
-			"utf8"
-		);
+		const pageSource = workspaceSource();
 
 		expect(pageSource).toContain(
 			"if (headingDelta > 0)\n\t\treturn Math.max(1, turtleTurnStepDurationMs * speedScale * delayScale);"
@@ -2875,10 +2843,7 @@ print("guarded")
 	});
 
 	it("supports Turtle speed and tracer animation controls", () => {
-		const pageSource = readFileSync(
-			resolve(__dirname, "../src/components/CodeIdeWorkspace.vue"),
-			"utf8"
-		);
+		const pageSource = workspaceSource();
 		const runtimeSource = readFileSync(
 			resolve(__dirname, "../src/modules/pythonIdeRuntime.ts"),
 			"utf8"
@@ -2914,10 +2879,7 @@ print("guarded")
 	});
 
 	it("keeps the Turtle cursor drawn directly above its trail", () => {
-		const pageSource = readFileSync(
-			resolve(__dirname, "../src/components/CodeIdeWorkspace.vue"),
-			"utf8"
-		);
+		const pageSource = workspaceSource();
 		const markerStart = pageSource.indexOf("function drawTurtleMarker");
 		const markerEnd = pageSource.indexOf(
 			"function drawClassicTurtleShape",
@@ -2948,10 +2910,7 @@ print("guarded")
 	});
 
 	it("keeps visible Turtle trail steps out of instant batching", () => {
-		const pageSource = readFileSync(
-			resolve(__dirname, "../src/components/CodeIdeWorkspace.vue"),
-			"utf8"
-		);
+		const pageSource = workspaceSource();
 		const instantStart = pageSource.indexOf(
 			"function isInstantTurtleAnimationStep"
 		);
@@ -2990,10 +2949,7 @@ print("guarded")
 	});
 
 	it("keeps separate browser poses for independent Turtle instances", () => {
-		const pageSource = readFileSync(
-			resolve(__dirname, "../src/components/CodeIdeWorkspace.vue"),
-			"utf8"
-		);
+		const pageSource = workspaceSource();
 		const runtimeSource = readFileSync(
 			resolve(__dirname, "../src/modules/pythonIdeRuntime.ts"),
 			"utf8"
@@ -3028,10 +2984,7 @@ print("guarded")
 	});
 
 	it("keeps Turtle clear and reset scoped to the active Turtle", () => {
-		const pageSource = readFileSync(
-			resolve(__dirname, "../src/components/CodeIdeWorkspace.vue"),
-			"utf8"
-		);
+		const pageSource = workspaceSource();
 		const runtimeSource = readFileSync(
 			resolve(__dirname, "../src/modules/pythonIdeRuntime.ts"),
 			"utf8"
@@ -3075,10 +3028,7 @@ print("guarded")
 	});
 
 	it("keeps visible Turtle trail movement on the synchronized animation path", () => {
-		const pageSource = readFileSync(
-			resolve(__dirname, "../src/components/CodeIdeWorkspace.vue"),
-			"utf8"
-		);
+		const pageSource = workspaceSource();
 		const instantStart = pageSource.indexOf(
 			"function isInstantTurtleAnimationStep"
 		);
@@ -3108,10 +3058,7 @@ print("guarded")
 	});
 
 	it("fast-forwards stale Turtle animation backlog without making every line instant", () => {
-		const pageSource = readFileSync(
-			resolve(__dirname, "../src/components/CodeIdeWorkspace.vue"),
-			"utf8"
-		);
+		const pageSource = workspaceSource();
 		const backlogStart = pageSource.indexOf(
 			"function flushBackloggedTurtleAnimationSteps"
 		);
@@ -3186,10 +3133,7 @@ print("guarded")
 	});
 
 	it("redraws Turtle canvas resizes without resetting active drawings", () => {
-		const pageSource = readFileSync(
-			resolve(__dirname, "../src/components/CodeIdeWorkspace.vue"),
-			"utf8"
-		);
+		const pageSource = workspaceSource();
 		const resizeCanvasStart = pageSource.indexOf(
 			"function resizeCanvasForDisplay"
 		);
@@ -3222,10 +3166,7 @@ print("guarded")
 	});
 
 	it("maps Turtle coordinates without repeated layout reads per command", () => {
-		const pageSource = readFileSync(
-			resolve(__dirname, "../src/components/CodeIdeWorkspace.vue"),
-			"utf8"
-		);
+		const pageSource = workspaceSource();
 		const coordinateMapperStart = pageSource.indexOf(
 			"function createCanvasCoordinateMapper"
 		);
@@ -3269,10 +3210,7 @@ print("guarded")
 	});
 
 	it("bounds output rendering so print-heavy runs stay responsive", () => {
-		const pageSource = readFileSync(
-			resolve(__dirname, "../src/components/CodeIdeWorkspace.vue"),
-			"utf8"
-		);
+		const pageSource = workspaceSource();
 
 		expect(pageSource).toContain("const maxOutputLines = 500;");
 		expect(pageSource).toContain("const maxOutputTextLength = 12000;");
@@ -3286,10 +3224,7 @@ print("guarded")
 	});
 
 	it("clears the active canvas when clearing Python output", () => {
-		const pageSource = readFileSync(
-			resolve(__dirname, "../src/components/CodeIdeWorkspace.vue"),
-			"utf8"
-		);
+		const pageSource = workspaceSource();
 		const clearOutputStart = pageSource.indexOf("function clearOutput()");
 		const clearOutputSource = pageSource.slice(
 			clearOutputStart,
@@ -3301,15 +3236,14 @@ print("guarded")
 
 		expect(clearOutputSource).toContain("outputLines.value = [];");
 		expect(clearOutputSource).toContain("runtimeArtifacts.value = [];");
-		expect(clearOutputSource).toContain("resetActiveCanvas();");
+		expect(clearOutputSource).toContain(
+			"if (activeSandbox) stopActiveRuntimeSurfaces();"
+		);
 		expect(pageSource).toContain('@click="clearOutput"');
 	});
 
 	it("bounds runtime artifacts so chart-heavy runs stay responsive", () => {
-		const pageSource = readFileSync(
-			resolve(__dirname, "../src/components/CodeIdeWorkspace.vue"),
-			"utf8"
-		);
+		const pageSource = workspaceSource();
 
 		expect(pageSource).toContain("const maxRuntimeArtifacts = 12;");
 		expect(pageSource).toContain(
@@ -3328,15 +3262,12 @@ print("guarded")
 			"artifact.data.length > maxRuntimeArtifactTextLength"
 		);
 		expect(pageSource).toContain(
-			"`Skipped ${artifact.title}; rendered artifacts must be under ${formatFileSize(maxRuntimeArtifactTextLength)}.`"
+			`\`Skipped \${artifact.title}; rendered artifacts must be under \${maxRuntimeArtifactTextLength / 1000} kB.\``
 		);
 	});
 
 	it("keeps rendered HTML artifacts isolated from the IDE page", () => {
-		const pageSource = readFileSync(
-			resolve(__dirname, "../src/components/CodeIdeWorkspace.vue"),
-			"utf8"
-		);
+		const pageSource = workspaceSource();
 		const iframeStart = pageSource.indexOf("<iframe");
 		const iframeEnd = pageSource.indexOf("/>", iframeStart);
 		const iframeSource = pageSource.slice(iframeStart, iframeEnd);
@@ -3349,10 +3280,7 @@ print("guarded")
 	});
 
 	it("bounds imported project files before local storage writes", () => {
-		const pageSource = readFileSync(
-			resolve(__dirname, "../src/components/CodeIdeWorkspace.vue"),
-			"utf8"
-		);
+		const pageSource = workspaceSource();
 
 		expect(pageSource).toContain("const maxPythonIdeProjectFiles = 40;");
 		expect(pageSource).toContain(
@@ -3367,10 +3295,10 @@ print("guarded")
 			"project.files.length >= maxPythonIdeProjectFiles"
 		);
 		expect(pageSource).toContain(
-			"project already has ${maxPythonIdeProjectFiles} files"
+			`project already has \${maxPythonIdeProjectFiles} files`
 		);
 		expect(pageSource).toContain(
-			"larger than ${formatFileSize(sizeLimit)}"
+			`larger than \${formatFileSize(sizeLimit)}`
 		);
 		expect(pageSource).toContain("await readImportedProjectFile");
 		expect(pageSource).toContain("continue;");
@@ -3381,10 +3309,7 @@ print("guarded")
 			resolve(__dirname, "../src/modules/pythonIdeRuntime.ts"),
 			"utf8"
 		);
-		const pageSource = readFileSync(
-			resolve(__dirname, "../src/components/CodeIdeWorkspace.vue"),
-			"utf8"
-		);
+		const pageSource = workspaceSource();
 		const captureIndex = runtimeSource.indexOf(
 			"options.onProjectFilesUpdate?.(await captureProjectTextFiles(pyodide));"
 		);
@@ -3435,11 +3360,10 @@ print("guarded")
 	});
 
 	it("prevents stale async IDE runs from reviving after stop or project switch", () => {
-		const pageSource = readFileSync(
-			resolve(__dirname, "../src/components/CodeIdeWorkspace.vue"),
-			"utf8"
+		const pageSource = workspaceSource();
+		const runStart = pageSource.lastIndexOf(
+			"async function runCurrentProject"
 		);
-		const runStart = pageSource.indexOf("async function runCurrentProject");
 		const runSource = pageSource.slice(
 			runStart,
 			pageSource.indexOf("function stopCurrentProject", runStart)
@@ -3458,11 +3382,7 @@ print("guarded")
 		expect(pageSource).toContain("function isPythonIdeRunCurrent");
 		expect(pageSource).toContain("function shouldStopPythonIdeRun");
 		expect(runSource).toContain("const runID = nextPythonIdeRunID();");
-		expect(runSource.indexOf("await saveSelectedProject")).toBeLessThan(
-			runSource.indexOf(
-				"if (shouldStopPythonIdeRun(runID, project._id)) return;"
-			)
-		);
+		expect(runSource).not.toContain("saveSelectedProject");
 		expect(runSource).toContain(
 			"await ensureGameCourseAssetsLoaded();\n\t\t\tif (shouldStopPythonIdeRun(runID, project._id)) return;"
 		);
@@ -3526,10 +3446,7 @@ print("guarded")
 	});
 
 	it("guards PyGame Zero bridge calls to the active run", () => {
-		const pageSource = readFileSync(
-			resolve(__dirname, "../src/components/CodeIdeWorkspace.vue"),
-			"utf8"
-		);
+		const pageSource = workspaceSource();
 		const guardStart = pageSource.indexOf(
 			"function createGuardedGameBridgeRun"
 		);
@@ -3558,10 +3475,7 @@ print("guarded")
 	});
 
 	it("guards PyGame Zero loop ticks from stale async completions", () => {
-		const pageSource = readFileSync(
-			resolve(__dirname, "../src/components/CodeIdeWorkspace.vue"),
-			"utf8"
-		);
+		const pageSource = workspaceSource();
 		const startGameLoopStart = pageSource.indexOf("function startGameLoop");
 		const startGameLoopSource = pageSource.slice(
 			startGameLoopStart,
@@ -3615,10 +3529,7 @@ print("guarded")
 	});
 
 	it("guards Turtle bridge calls to the active run", () => {
-		const pageSource = readFileSync(
-			resolve(__dirname, "../src/components/CodeIdeWorkspace.vue"),
-			"utf8"
-		);
+		const pageSource = workspaceSource();
 		const guardStart = pageSource.indexOf(
 			"function createGuardedTurtleBridgeRun"
 		);
@@ -3648,10 +3559,7 @@ print("guarded")
 	});
 
 	it("stops active IDE runtime surfaces when the selected project changes", () => {
-		const pageSource = readFileSync(
-			resolve(__dirname, "../src/components/CodeIdeWorkspace.vue"),
-			"utf8"
-		);
+		const pageSource = workspaceSource();
 		const projectSwitchStart = pageSource.indexOf(
 			"watch(selectedProjectID"
 		);
@@ -3673,21 +3581,14 @@ print("guarded")
 		expect(projectSwitchSource).toContain("stopRequested.value = true;");
 		expect(projectSwitchSource).toContain("stopActiveRuntimeSurfaces();");
 		expect(projectSwitchSource).toContain('runMessage.value = "Ready";');
-		expect(projectSwitchSource).toContain(
-			"releaseIdlePythonRuntimeCallbacks();"
-		);
+		expect(projectSwitchSource).toContain("clearOutput();");
 		expect(projectSwitchSource).toContain("stopRequested.value = false;");
-		expect(projectSwitchSource).toContain(
-			"void nextTick(resetActiveCanvas);"
-		);
+		expect(projectSwitchSource).toContain('inputText.value = "";');
 		expect(resetGameCanvasSource).toContain("stopGameLoop();");
 	});
 
 	it("allows local-to-remote project ID sync without cancelling the current IDE run", () => {
-		const pageSource = readFileSync(
-			resolve(__dirname, "../src/components/CodeIdeWorkspace.vue"),
-			"utf8"
-		);
+		const pageSource = workspaceSource();
 		const saveStart = pageSource.indexOf("async function saveProjectOnce");
 		const saveSource = pageSource.slice(
 			saveStart,
@@ -3725,10 +3626,7 @@ print("guarded")
 	});
 
 	it("keeps PyGame Zero image cache entries reusable across canvas resets", () => {
-		const pageSource = readFileSync(
-			resolve(__dirname, "../src/components/CodeIdeWorkspace.vue"),
-			"utf8"
-		);
+		const pageSource = workspaceSource();
 		const resetGameCanvasStart = pageSource.indexOf(
 			"function resetGameCanvas"
 		);
@@ -3781,10 +3679,7 @@ print("guarded")
 			resolve(__dirname, "../src/modules/pythonIdeRuntimeHints.ts"),
 			"utf8"
 		);
-		const pageSource = readFileSync(
-			resolve(__dirname, "../src/components/CodeIdeWorkspace.vue"),
-			"utf8"
-		);
+		const pageSource = workspaceSource();
 
 		expect(runtimeSource).toContain('if (options.mode === "python")');
 		expect(runtimeSource).toContain(
@@ -3831,7 +3726,7 @@ print("guarded")
 			"for (const file of capturedFiles) lastProjectFileNames.add(file.name);"
 		);
 		expect(workerSource).toContain(
-			'import {\n\tisPythonIdeTextFile,\n\tisValidPythonFileName\n} from "@/modules/pythonIde";'
+			'import {\n\tisPythonIdeTextFile,\n\tisValidPythonFileName\n} from "@/modules/codeIdeFiles";'
 		);
 		expect(workerSource).toContain("function decodeBase64File");
 		expect(workerSource).toContain("function writeProjectFile");
@@ -3931,10 +3826,7 @@ print("guarded")
 	});
 
 	it("preserves PyGame Zero canvas aspect ratio instead of stretching", () => {
-		const pageSource = readFileSync(
-			resolve(__dirname, "../src/components/CodeIdeWorkspace.vue"),
-			"utf8"
-		);
+		const pageSource = workspaceSource();
 
 		expect(pageSource).toContain("const usesGameCanvas = computed");
 		expect(pageSource).toContain("drawingCanvasStyle");
@@ -3977,10 +3869,7 @@ print("guarded")
 	});
 
 	it("bounds the IDE editor grid so long files scroll inside CodeMirror", () => {
-		const pageSource = readFileSync(
-			resolve(__dirname, "../src/components/CodeIdeWorkspace.vue"),
-			"utf8"
-		);
+		const pageSource = workspaceSource();
 		const gridStart = pageSource.indexOf(".ide-grid {");
 		const drawingGridStart = pageSource.indexOf(".ide-grid--drawing {");
 		const panelStart = pageSource.indexOf(".code-panel,", drawingGridStart);
@@ -4028,10 +3917,7 @@ print("guarded")
 	});
 
 	it("keeps PyGame Zero actor angles anticlockwise like Pygame Zero", () => {
-		const pageSource = readFileSync(
-			resolve(__dirname, "../src/components/CodeIdeWorkspace.vue"),
-			"utf8"
-		);
+		const pageSource = workspaceSource();
 		const actorStart = pageSource.indexOf("function drawGameActor");
 		const imageStart = pageSource.indexOf("function drawGameImage");
 		const actorSource = pageSource.slice(actorStart, imageStart);
@@ -4092,7 +3978,7 @@ print("guarded")
 		expect(runtimeSource).toContain("loadedPyodideImportModules.has");
 		expect(runtimeSource).toContain("loadedPyodideImportModules.add");
 		expect(runtimeSource).toContain(
-			'onOutput("system", `Loading Python packages: ${modules.join(", ")}`);'
+			`onOutput("system", \`Loading Python packages: \${modules.join(", ")}\`);`
 		);
 		expect(runtimeSource).toContain("let micropipLoaded = false;");
 		expect(runtimeSource).toContain(
@@ -4402,7 +4288,7 @@ import os
 import sys
 assert json.loads('{"ready": true}')["ready"] is True
 os.chdir(${JSON.stringify(projectRoot)})
-sys.path.insert(0, ${JSON.stringify(projectRoot + "/nested")})
+sys.path.insert(0, ${JSON.stringify(`${projectRoot}/nested`)})
 sys.path.extend([{}, 3, None])
 ${createTrustedPythonImportPrelude(projectRoot)}
 assert all(__classes_import_builtins.isinstance(entry, __classes_import_builtins.str) for entry in sys.path)
@@ -4457,8 +4343,8 @@ import sys
 import json
 assert json.loads('[1, 2]') == [1, 2]
 os.chdir(${JSON.stringify(projectRoot)})
-sys.path.insert(0, ${JSON.stringify(projectRoot + "/nested")})
-os.path.realpath = lambda value: ${JSON.stringify(projectRoot + "/wrong")}
+sys.path.insert(0, ${JSON.stringify(`${projectRoot}/nested`)})
+os.path.realpath = lambda value: ${JSON.stringify(`${projectRoot}/wrong`)}
 ${createTrustedPythonImportPrelude(projectRoot)}
 assert not any(entry.startswith(${JSON.stringify(projectRoot)}) for entry in sys.path)
 ${createInputBootstrap("", mode, projectRoot)}
@@ -4704,10 +4590,7 @@ else:
 			resolve(__dirname, "../src/modules/pythonIdeRuntime.ts"),
 			"utf8"
 		);
-		const pageSource = readFileSync(
-			resolve(__dirname, "../src/components/CodeIdeWorkspace.vue"),
-			"utf8"
-		);
+		const pageSource = workspaceSource();
 		const mergeStart = pageSource.indexOf(
 			"function mergeRuntimeProjectFiles"
 		);
@@ -4737,40 +4620,22 @@ else:
 		);
 	});
 
-	it("uses the current selected project after forced save before running", () => {
-		const pageSource = readFileSync(
-			resolve(__dirname, "../src/components/CodeIdeWorkspace.vue"),
-			"utf8"
+	it("checks dirty edits before running the captured files without forcing a sync", () => {
+		const source = workspaceSource();
+		const run = source.slice(
+			source.indexOf("async function runCurrentProject"),
+			source.indexOf("function stopCurrentProject")
 		);
-		const runStart = pageSource.indexOf("async function runCurrentProject");
-		const runSource = pageSource.slice(
-			runStart,
-			pageSource.indexOf("function stopCurrentProject", runStart)
-		);
-
-		const saveIndex = runSource.indexOf(
-			"await saveSelectedProject({ force: true });"
-		);
-		const projectIndex = runSource.indexOf(
-			"const project = selectedProject.value;"
-		);
-		const runnableIndex = runSource.indexOf(
-			"const runnableFile = isJavaIdeMode(project.mode)"
-		);
-
-		expect(saveIndex).toBeGreaterThan(0);
-		expect(projectIndex).toBeGreaterThan(saveIndex);
-		expect(runnableIndex).toBeGreaterThan(projectIndex);
-		expect(runSource).toContain(
-			"onProjectFilesUpdate: files =>\n\t\t\t\tmergeRuntimeProjectFiles(project, files)"
-		);
+		expect(run).not.toContain("saveSelectedProject({ force: true })");
+		expect(run).toContain("pendingSaveProjectIDs.has(project._id)");
+		expect(run).toContain("void savePendingProjects();");
+		expect(run).toContain("files: snapshot.files");
+		expect(run).toContain("unchangedRunFiles(current, files)");
+		expect(run).toContain("mergeRuntimeProjectFiles(current, nextFiles)");
 	});
 
 	it("retains unrelated recovery drafts after remote syncs", () => {
-		const pageSource = readFileSync(
-			resolve(__dirname, "../src/components/CodeIdeWorkspace.vue"),
-			"utf8"
-		);
+		const pageSource = workspaceSource();
 
 		expect(pageSource).not.toContain(
 			"await clearLocalPythonProjectsAsync("
@@ -4788,10 +4653,7 @@ else:
 	});
 
 	it("autosaves Code IDE projects by default with a settings toggle", () => {
-		const pageSource = readFileSync(
-			resolve(__dirname, "../src/components/CodeIdeWorkspace.vue"),
-			"utf8"
-		);
+		const pageSource = workspaceSource();
 		const settingsPanelCssStart = pageSource.indexOf(
 			".ide-settings-panel {"
 		);
@@ -4848,8 +4710,10 @@ else:
 		expect(settingsPanelCss).toContain(
 			"max-height: min(36rem, calc(100vh - 8rem));"
 		);
-		expect(mobileSettingsPanelCss).toContain("right: auto;");
-		expect(mobileSettingsPanelCss).toContain("left: 0;");
+		expect(mobileSettingsPanelCss).toContain("position: fixed;");
+		expect(mobileSettingsPanelCss).toContain(
+			"width: min(26rem, calc(100vw - 2rem));"
+		);
 		expect(pageSource).toContain(".ide-settings-panel :where(*)");
 		expect(pageSource).toContain(".ide-setting-copy");
 		expect(pageSource).toContain(".ide-setting-description");
@@ -4931,12 +4795,8 @@ else:
 		expect(pageSource).toContain("function scheduleLocalProjectSnapshot");
 		expect(pageSource).toContain("scheduleLocalProjectSnapshot();");
 		expect(pageSource).toContain("if (!autoSaveEnabled.value)");
-		expect(pageSource).toContain(
-			"const savedDraft = await savePythonIdeRecoveryDraft(project, owner);"
-		);
-		expect(pageSource).toContain(
-			'message: "Saved locally after sync issue"'
-		);
+		expect(pageSource).toContain("const savedDraft = await checkpoint;");
+		expect(pageSource).toContain('"Saved locally after sync issue"');
 		expect(pageSource).toContain(
 			'window.addEventListener("pagehide", flushPendingProjectSave);'
 		);
@@ -4951,10 +4811,7 @@ else:
 	});
 
 	it("keeps Python code recommendations enabled by default with manual completion fallback", () => {
-		const pageSource = readFileSync(
-			resolve(__dirname, "../src/components/CodeIdeWorkspace.vue"),
-			"utf8"
-		);
+		const pageSource = workspaceSource();
 		const codeMirrorSource = readFileSync(
 			resolve(__dirname, "../src/modules/pythonCodeMirror.ts"),
 			"utf8"
@@ -4973,7 +4830,7 @@ else:
 			"useFreshCodeEditorStateOnNextReset = true;"
 		);
 		expect(pageSource).toContain(
-			"window.localStorage.getItem(pythonIdeCodeRecommendationsStorageKey) !=="
+			"readIdePreference(pythonIdeCodeRecommendationsStorageKey) !=="
 		);
 		expect(pageSource).toContain("void nextTick(resetCodeEditor);");
 		expect(pageSource).toContain("!useFreshCodeEditorStateOnNextReset &&");
@@ -4996,17 +4853,12 @@ else:
 	});
 
 	it("wires a resizable Code IDE editor and output split", () => {
-		const pageSource = readFileSync(
-			resolve(__dirname, "../src/components/CodeIdeWorkspace.vue"),
-			"utf8"
-		);
+		const pageSource = workspaceSource();
 
 		expect(pageSource).toContain(
 			'const pythonIdeSplitPercentStorageKey = "classes-python-ide-split-percent";'
 		);
-		expect(pageSource).toContain(
-			"const storedValue = window.localStorage.getItem("
-		);
+		expect(pageSource).toContain("const storedValue = readIdePreference(");
 		expect(pageSource).toContain("if (!storedValue?.trim()) return null;");
 		expect(pageSource).toContain("const ideGridRef = ref");
 		expect(pageSource).toContain("const activeIdeSplitPercent = computed");
@@ -5025,10 +4877,7 @@ else:
 	});
 
 	it("wires Code IDE project sharing through settings and shared links", () => {
-		const pageSource = readFileSync(
-			resolve(__dirname, "../src/components/CodeIdeWorkspace.vue"),
-			"utf8"
-		);
+		const pageSource = workspaceSource();
 		const moduleSource = readFileSync(
 			resolve(__dirname, "../src/modules/pythonIde.ts"),
 			"utf8"
@@ -5042,13 +4891,13 @@ else:
 			"api.get<{ project: SharedPythonIdeProject }>"
 		);
 		expect(moduleSource).toContain(
-			"`/users/python-projects/shared/${encodeURIComponent(shareID)}`"
+			`\`/users/python-projects/shared/\${encodeURIComponent(shareID)}\``
 		);
 		expect(moduleSource).toContain(
 			"export async function updateRemotePythonIdeProjectShare"
 		);
 		expect(moduleSource).toContain(
-			"`/users/loggedin/python-projects/${projectID}/share`"
+			`\`/users/loggedin/python-projects/\${projectID}/share\``
 		);
 		expect(pageSource).toContain("const isSharing = ref(false);");
 		expect(pageSource).toContain('const shareMessage = ref("");');
@@ -5079,7 +4928,7 @@ else:
 		);
 		expect(pageSource).toContain("sharedSourceID: shareID");
 		expect(pageSource).toContain(
-			'title: `Copy of ${sharedProject.title || "Shared Project"}`'
+			`title: \`Copy of \${sharedProject.title || "Shared Project"}\``
 		);
 		expect(pageSource).toContain(
 			"await updateRemotePythonIdeProjectShare("
@@ -5095,10 +4944,7 @@ else:
 	});
 
 	it("wires Code IDE outline templates through the project menu", () => {
-		const pageSource = readFileSync(
-			resolve(__dirname, "../src/components/CodeIdeWorkspace.vue"),
-			"utf8"
-		);
+		const pageSource = workspaceSource();
 		const moduleSource = readFileSync(
 			resolve(__dirname, "../src/modules/pythonIde.ts"),
 			"utf8"
@@ -5145,7 +4991,10 @@ else:
 		).toHaveLength(10);
 		expect(
 			ideStarters.filter(item => item.category === "Templates")
-		).toHaveLength(11);
+		).toHaveLength(9);
+		expect(
+			ideStarters.filter(item => item.category === "Blank")
+		).toHaveLength(13);
 		expect(pageSource).toContain("requestedClassroomProject");
 		expect(pageSource).toContain(
 			"addPythonIdeClassroomSections(loadedFiles)"
@@ -5153,10 +5002,7 @@ else:
 	});
 
 	it("wires BlueJ starter and download actions through the client IDE", () => {
-		const pageSource = readFileSync(
-			resolve(__dirname, "../src/components/CodeIdeWorkspace.vue"),
-			"utf8"
-		);
+		const pageSource = workspaceSource();
 		const exportSource = readFileSync(
 			resolve(__dirname, "../src/modules/blueJProjectExport.ts"),
 			"utf8"
@@ -5241,17 +5087,14 @@ else:
 	});
 
 	it("downloads every Code IDE project as a project-named ZIP", () => {
-		const pageSource = readFileSync(
-			resolve(__dirname, "../src/components/CodeIdeWorkspace.vue"),
-			"utf8"
-		);
+		const pageSource = workspaceSource();
 
 		expect(pageSource).toContain("async function downloadSelectedProject");
 		expect(pageSource).toContain('import("@/modules/projectArchive")');
 		expect(pageSource).toContain("createProjectArchive(project)");
 		expect(pageSource).toContain("projectArchiveName(project)");
 		expect(pageSource).toContain('aria-label="Download project ZIP"');
-		expect(pageSource).toContain("Download ZIP");
+		expect(pageSource).toContain("Download project ZIP");
 	});
 
 	it("keeps one IDE entry in the main navigation", () => {
@@ -5266,10 +5109,7 @@ else:
 	});
 
 	it("persists CodeMirror view state across reloads and project ID migration", () => {
-		const pageSource = readFileSync(
-			resolve(__dirname, "../src/components/CodeIdeWorkspace.vue"),
-			"utf8"
-		);
+		const pageSource = workspaceSource();
 
 		expect(pageSource).toContain(
 			"const pythonIdeEditorViewStateStoragePrefix ="
@@ -5304,10 +5144,7 @@ else:
 	});
 
 	it("documents the enabled CodeMirror editor shortcuts in the IDE help", () => {
-		const pageSource = readFileSync(
-			resolve(__dirname, "../src/components/CodeIdeWorkspace.vue"),
-			"utf8"
-		);
+		const pageSource = workspaceSource();
 		const codeMirrorSource = readFileSync(
 			resolve(__dirname, "../src/modules/pythonCodeMirror.ts"),
 			"utf8"
@@ -5353,10 +5190,7 @@ else:
 	});
 
 	it("ignores stale async project loads before mutating the workspace", () => {
-		const pageSource = readFileSync(
-			resolve(__dirname, "../src/components/CodeIdeWorkspace.vue"),
-			"utf8"
-		);
+		const pageSource = workspaceSource();
 
 		expect(pageSource).toContain("let projectLoadRunID = 0;");
 		expect(pageSource).toContain("function projectLoadIsCurrent");
@@ -5382,10 +5216,7 @@ else:
 	});
 
 	it("opens requested route projects before creating a default account project", () => {
-		const pageSource = readFileSync(
-			resolve(__dirname, "../src/components/CodeIdeWorkspace.vue"),
-			"utf8"
-		);
+		const pageSource = workspaceSource();
 		const loadProjectsStart = pageSource.indexOf(
 			"async function loadProjects()"
 		);
@@ -5422,10 +5253,7 @@ else:
 	});
 
 	it("opens anonymous route projects before creating a default local project", () => {
-		const pageSource = readFileSync(
-			resolve(__dirname, "../src/components/CodeIdeWorkspace.vue"),
-			"utf8"
-		);
+		const pageSource = workspaceSource();
 		const loadProjectsStart = pageSource.indexOf(
 			"async function loadProjects()"
 		);
@@ -5464,10 +5292,7 @@ else:
 	});
 
 	it("suppresses CodeMirror-originated echo updates through the Vue flush", () => {
-		const pageSource = readFileSync(
-			resolve(__dirname, "../src/components/CodeIdeWorkspace.vue"),
-			"utf8"
-		);
+		const pageSource = workspaceSource();
 		const onChangeStart = pageSource.indexOf("onChange(content) {");
 		const onChangeSource = pageSource.slice(
 			onChangeStart,
@@ -5483,10 +5308,7 @@ else:
 	});
 
 	it("normalizes loaded project active files before rendering or saving", () => {
-		const pageSource = readFileSync(
-			resolve(__dirname, "../src/components/CodeIdeWorkspace.vue"),
-			"utf8"
-		);
+		const pageSource = workspaceSource();
 		const setProjectsStart = pageSource.indexOf("function setProjects");
 		const setProjectsSource = pageSource.slice(
 			setProjectsStart,
@@ -5514,19 +5336,14 @@ else:
 	});
 
 	it("serializes saves and protects newer edits from stale remote responses", () => {
-		const pageSource = readFileSync(
-			resolve(__dirname, "../src/components/CodeIdeWorkspace.vue"),
-			"utf8"
-		);
+		const pageSource = workspaceSource();
 
 		expect(pageSource).toContain("let saveInFlight: Promise<void> | null");
 		expect(pageSource).toContain("let saveQueued = false");
 		expect(pageSource).toContain("async function saveProjectOnce");
 		expect(pageSource).toContain("async function savePendingProjects");
 		expect(pageSource).toContain("const pendingSaveProjectIDs");
-		expect(pageSource).toContain(
-			"const savedDraft = await savePythonIdeRecoveryDraft(project, owner);"
-		);
+		expect(pageSource).toContain("const savedDraft = await checkpoint;");
 		expect(pageSource).toContain(
 			"? await createRemotePythonIdeProject(payload, accountScope)"
 		);
@@ -5536,7 +5353,7 @@ else:
 		);
 		expect(pageSource).toContain("saveQueued = true");
 		expect(pageSource).toContain(
-			"} while (saveQueued || pendingSaveProjectIDs.size);"
+			"(autoSaveEnabled.value && pendingSaveProjectIDs.size)"
 		);
 		expect(pageSource).toContain(
 			"migrateCodeEditorViewStates(startedProjectID, savedProject._id);"
@@ -5548,14 +5365,13 @@ else:
 	});
 
 	it("keeps visual output keyboard handlers separate from editor and input focus", () => {
-		const pageSource = readFileSync(
-			resolve(__dirname, "../src/components/CodeIdeWorkspace.vue"),
-			"utf8"
-		);
+		const pageSource = workspaceSource();
 
 		expect(pageSource).toContain("function visualOutputOwnsKeyboardEvent");
 		expect(pageSource).toContain("document.activeElement === canvas");
-		expect(pageSource).toContain("document.activeElement === karelWorld");
+		expect(pageSource).toContain(
+			'sandboxHost.value?.querySelector("iframe")'
+		);
 		expect(pageSource).toContain(
 			"if (!visualOutputOwnsKeyboardEvent(event)) return;"
 		);
@@ -5592,10 +5408,7 @@ else:
 			resolve(__dirname, "../src/modules/pythonIdeRuntime.ts"),
 			"utf8"
 		);
-		const pageSource = readFileSync(
-			resolve(__dirname, "../src/components/CodeIdeWorkspace.vue"),
-			"utf8"
-		);
+		const pageSource = workspaceSource();
 
 		expect(pageSource).toContain('@wheel="dispatchCanvasWheelEvent"');
 		expect(pageSource).toContain("function dispatchCanvasWheelEvent");
@@ -5616,10 +5429,7 @@ else:
 	});
 
 	it("tracks overlapping PyGame Zero sound instances for cleanup", () => {
-		const pageSource = readFileSync(
-			resolve(__dirname, "../src/components/CodeIdeWorkspace.vue"),
-			"utf8"
-		);
+		const pageSource = workspaceSource();
 
 		expect(pageSource).toContain(
 			"const gameSoundAudio = new Map<string, Set<HTMLAudioElement>>();"
@@ -5635,10 +5445,7 @@ else:
 	});
 
 	it("cleans up PyGame Zero tone timers and suspends idle audio context", () => {
-		const pageSource = readFileSync(
-			resolve(__dirname, "../src/components/CodeIdeWorkspace.vue"),
-			"utf8"
-		);
+		const pageSource = workspaceSource();
 		const stopAllGameAudioStart = pageSource.indexOf(
 			"function stopAllGameAudio"
 		);
@@ -5710,9 +5517,7 @@ else:
 		expect(isValidPythonFileName("package/data.tsv")).toBe(true);
 		expect(isValidPythonFileName("data/scores.csv", "data")).toBe(true);
 		expect(isValidPythonFileName("outputs/report.json")).toBe(true);
-		expect(isValidPythonFileName("outputs/report.json", "data")).toBe(
-			true
-		);
+		expect(isValidPythonFileName("outputs/report.json", "data")).toBe(true);
 		expect(
 			isValidPythonFileName("outputs/archive/report.json", "data")
 		).toBe(true);
@@ -6460,10 +6265,7 @@ else:
 			resolve(__dirname, "../src/modules/pythonIdeRuntime.ts"),
 			"utf8"
 		);
-		const pageSource = readFileSync(
-			resolve(__dirname, "../src/components/CodeIdeWorkspace.vue"),
-			"utf8"
-		);
+		const pageSource = workspaceSource();
 
 		expect(runtimeSource).toContain("def _asset_size(image");
 		expect(runtimeSource).toContain("def _image_name(image):");
@@ -6768,7 +6570,7 @@ else:
 		expect(pageSource).toContain("function reportGameAudioPlaybackBlocked");
 		expect(pageSource).toContain("Audio is waiting for a browser gesture.");
 		expect(pageSource).not.toContain(
-			"Audio playback was blocked: ${error.message}"
+			`Audio playback was blocked: \${error.message}`
 		);
 		expect(pageSource).toContain("playSound(name: string, loops?: number)");
 		expect(pageSource).toContain("gameBridge.playSound(name, loops)");
@@ -7103,10 +6905,7 @@ else:
 	});
 
 	it("renders Karel painted cells in the visual world grid", () => {
-		const pageSource = readFileSync(
-			resolve(__dirname, "../src/components/CodeIdeWorkspace.vue"),
-			"utf8"
-		);
+		const pageSource = workspaceSource();
 
 		expect(pageSource).toContain("paintColor: string;");
 		expect(pageSource).toContain("const paints = new Map(");
@@ -7119,10 +6918,7 @@ else:
 	});
 
 	it("plays Karel world snapshots instead of only showing the final state", () => {
-		const pageSource = readFileSync(
-			resolve(__dirname, "../src/components/CodeIdeWorkspace.vue"),
-			"utf8"
-		);
+		const pageSource = workspaceSource();
 
 		expect(pageSource).toContain("const karelPlaybackFrameDelayMs = 650;");
 		expect(pageSource).toContain(
@@ -7140,7 +6936,7 @@ else:
 		expect(pageSource).toContain("showStep(step, stepNumber, stepCount)");
 		expect(pageSource).toContain("karelWorld.value = step;");
 		expect(pageSource).toContain(
-			"runMessage.value = `Karel step ${stepNumber} of ${stepCount}`;"
+			`runMessage.value = \`Karel step \${stepNumber} of \${stepCount}\`;`
 		);
 		expect(pageSource).toContain(
 			'runMessage.value = "Animating Karel world";'
@@ -7153,15 +6949,12 @@ else:
 		);
 		expect(pageSource).toContain("clearKarelWorldPlayback();");
 		expect(pageSource).toMatch(
-			/expectedMigration[\s\S]*nextTick\(resetActiveCanvas\);[\s\S]*return;[\s\S]*stopActiveRuntimeSurfaces\(\);\n\tkarelWorld\.value = null;/
+			/expectedMigration[\s\S]*return;[\s\S]*stopActiveRuntimeSurfaces\(\);[\s\S]*clearOutput\(\);/
 		);
 	});
 
 	it("names repeated Code IDE file controls by the affected file", () => {
-		const pageSource = readFileSync(
-			resolve(__dirname, "../src/components/CodeIdeWorkspace.vue"),
-			"utf8"
-		);
+		const pageSource = workspaceSource();
 
 		expect(pageSource).toContain("const newFileNamePlaceholder = computed");
 		expect(pageSource).toContain(
@@ -7178,9 +6971,9 @@ else:
 			'placeholder="helper.py, helpers/math_tools.py, or data.csv"'
 		);
 		expect(pageSource).toContain(
-			':aria-label="`Delete file ${file.name}`"'
+			`:aria-label="\`Delete file \${file.name}\`"`
 		);
-		expect(pageSource).toContain(':title="`Delete ${file.name}`"');
+		expect(pageSource).toContain(`:title="\`Delete \${file.name}\`"`);
 		expect(pageSource).not.toContain('aria-label="Delete file"');
 		expect(pageSource).toContain(
 			'aria-controls="code-ide-file-tools-panel"'

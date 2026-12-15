@@ -5,7 +5,7 @@ import {
 	isPythonIdePythonFile,
 	isPythonIdeTextFile,
 	isValidPythonFileName
-} from "@/modules/pythonIde";
+} from "@/modules/codeIdeFiles";
 import { pygameShim } from "@/modules/pythonIdePygame";
 import {
 	PYODIDE_INDEX_URL,

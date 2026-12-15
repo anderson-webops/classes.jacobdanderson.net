@@ -1,8 +1,6 @@
-import { createPinia } from "pinia";
 import { createApp, h, nextTick } from "vue";
-import { createMemoryHistory, createRouter } from "vue-router";
-import CodeIdeWorkspace from "../components/CodeIdeWorkspace.vue";
 import { sandboxPointerRelease, sandboxRun } from "../modules/pythonSandbox";
+import PythonRuntimeSurface from "./PythonRuntimeSurface.vue";
 
 const { channel, parentOrigin } = document.body.dataset;
 if (
@@ -18,25 +16,19 @@ const destinationOrigin = parentOrigin;
 function send(message: Record<string, unknown>) {
 	return host.postMessage({ ...message, channel }, destinationOrigin);
 }
-let component: InstanceType<typeof CodeIdeWorkspace> | null = null;
+let component: InstanceType<typeof PythonRuntimeSurface> | null = null;
 let used = false;
 const app = createApp({
 	render: () =>
-		h(CodeIdeWorkspace, {
-			runtimeOnly: true,
+		h(PythonRuntimeSurface, {
 			ref: instance => {
-				component = instance as InstanceType<typeof CodeIdeWorkspace>;
+				component = instance as InstanceType<
+					typeof PythonRuntimeSurface
+				>;
 			},
 			onRuntimeMessage: send
 		})
 });
-app.use(createPinia());
-app.use(
-	createRouter({
-		history: createMemoryHistory(),
-		routes: [{ path: "/", component: { render: () => null } }]
-	})
-);
 app.mount("#python-runtime-root");
 window.addEventListener("message", async event => {
 	if (event.source !== host || event.origin !== parentOrigin) return;
