@@ -43,7 +43,7 @@ function courseName(courseId: string) {
 			<h1 class="page-title">Course Pathways</h1>
 			<p>Find a starting point. Follow a path or choose a focus.</p>
 		</header>
-		<div class="pathway-tools">
+		<div id="pathway-tools" tabindex="-1" class="pathway-tools">
 			<div
 				class="pathway-filters"
 				role="group"
@@ -125,6 +125,9 @@ function courseName(courseId: string) {
 					</li>
 				</ol>
 				<p class="pathway-readiness">{{ pathway.readiness }}</p>
+				<a class="text-link return-filters" href="#pathway-tools"
+					>Back to filters</a
+				>
 			</article>
 		</div>
 	</section>
@@ -178,6 +181,14 @@ function courseName(courseId: string) {
 	grid-template-columns: repeat(2, minmax(0, 1fr));
 	align-items: start;
 	gap: 1.5rem;
+}
+.return-filters {
+	display: inline-block;
+	margin-top: 0.8rem;
+	font-size: 0.95rem;
+}
+#pathway-tools {
+	scroll-margin-top: 6rem;
 }
 .pathway-card {
 	min-width: 0;

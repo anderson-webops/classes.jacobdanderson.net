@@ -26,11 +26,17 @@ import { api } from "@/api";
 import { apComputerScienceAProjectKey } from "@/modules/apComputerScienceAResources";
 import { assemblyCourseProjectKey } from "@/modules/assemblyProjectResources";
 import { c17CourseProjectKey } from "@/modules/c17ProjectResources";
+import { codeIdeOwner } from "@/modules/codeIdeAccountScope";
 import {
 	groupCoursesByLearnerStatus,
 	orderedCoursesByLearnerStatus
 } from "@/modules/courseAccess";
 import { courseAssetViewerUrl } from "@/modules/courseAssetPreview";
+import {
+	isKnownCourseWorksheetResource,
+	pythonIdeModeForCourseId,
+	pythonIdeModeForCourseResource
+} from "@/modules/courseIdeModes";
 import {
 	isLessonLearningItem,
 	lessonContentSections
@@ -59,12 +65,6 @@ import { machineLearningLibraryProjectKey } from "@/modules/machineLearningNativ
 import { fetchManagedLearners } from "@/modules/managedLearners";
 import { networkCourseProjectKey } from "@/modules/networkProjectResources";
 import { pyGamesCourseProjectKey } from "@/modules/pyGamesProjectResources";
-import {
-	getPythonIdeModeLabel,
-	isKnownCourseWorksheetResource,
-	pythonIdeModeForCourseId,
-	pythonIdeModeForCourseResource
-} from "@/modules/pythonIde";
 import {
 	externalDatasetResourceLabel,
 	externalMediaResourceLabel,
@@ -341,17 +341,8 @@ const courseList = computed(() => {
 });
 
 const courseGroups = computed(() => {
-	if (props.publicCatalog) {
-		return [
-			{
-				key: "other" as const,
-				label: "Course catalog",
-				courses: courseList.value
-			}
-		].filter(group => group.courses.length > 0);
-	}
-
-	if (isAllLearnersContext.value) return groupByPathway(courseList.value);
+	if (props.publicCatalog || isAllLearnersContext.value)
+		return groupByPathway(courseList.value);
 
 	return groupCoursesByLearnerStatus(
 		courseList.value,
@@ -627,7 +618,9 @@ watch(
 		courseLoadError.value = "";
 		selectedCourse.value = null;
 
-		const course = await coursesStore.loadCourseById(courseId);
+		const course = await coursesStore
+			.loadCourseById(courseId)
+			.catch(() => null);
 
 		if (cancelled) {
 			return;
@@ -774,6 +767,21 @@ function visibleModuleList(modules: CourseModule[], query: string) {
 		.filter((module): module is VisibleModule => module !== null);
 }
 
+let priorLesson:
+	{ courseId: string; moduleId: string; view: LessonView } | undefined;
+watch(
+	normalizedQuery,
+	(query, previous) => {
+		if (query && !previous) {
+			priorLesson = {
+				courseId: selectedCourseId.value,
+				moduleId: activeModuleId.value,
+				view: lessonView.value
+			};
+		}
+	},
+	{ flush: "sync" }
+);
 watch(
 	[visibleModules, selectedCourseId, isStorageReady, currentHashAnchor],
 	([modules, courseId, storageReady]) => {
@@ -784,6 +792,26 @@ watch(
 
 		if (!storageReady) return;
 
+		if (!normalizedQuery.value && priorLesson) {
+			const prior = priorLesson;
+			priorLesson = undefined;
+			if (
+				prior.courseId === courseId &&
+				modules.some(lesson => lesson.id === prior.moduleId)
+			) {
+				activeModuleId.value = prior.moduleId;
+				void nextTick(() => {
+					if (
+						activeModuleId.value === prior.moduleId &&
+						selectedCourseId.value === courseId &&
+						!normalizedQuery.value
+					) {
+						lessonView.value = prior.view;
+					}
+				});
+				return;
+			}
+		}
 		const hashModuleId = moduleIdFromHash(modules);
 
 		if (hashModuleId) {
@@ -2027,6 +2055,86 @@ function ideStarterHref(item: CourseModuleItem, resource: ResourceLink) {
 	return `/ide?${params.toString()}`;
 }
 
+const launches = computed(() => {
+	const byItem = new Map<
+		string,
+		{
+			href: string;
+			resource: ResourceLink;
+			key: string;
+			keyboard: boolean;
+		}[]
+	>();
+	for (const item of activeLessonItems.value) {
+		const actions = resourceLinks(item).flatMap(resource => {
+			if (resource.kind !== "project" || isCppLevel1WorkedExample(item))
+				return [];
+			const href = resource.url.startsWith("/ide?")
+				? resourceOpenUrl(resource, item)
+				: ideStarterHref(item, resource);
+			if (!href) return [];
+			const params = new URLSearchParams(href.slice(5));
+			return [
+				{
+					href,
+					resource,
+					key: params.get("projectKey") ?? "",
+					keyboard: ["picasso", "triangle-motion"].includes(
+						params.get("template") ?? ""
+					)
+				}
+			];
+		});
+		if (actions.length) byItem.set(item.id, actions);
+	}
+	return byItem;
+});
+const savedKeys = shallowRef(new Set<string>());
+const hasKeyedLaunch = computed(() =>
+	[...launches.value.values()].some(actions =>
+		actions.some(action => action.key)
+	)
+);
+watch(
+	[
+		() => codeIdeOwner(appStore),
+		() => appStore.isSessionResolved,
+		hasKeyedLaunch
+	],
+	async ([ownerKey, ready, hasLaunch], _previous, cleanup) => {
+		savedKeys.value = new Set();
+		if (!ready || !hasLaunch) return;
+		const controller = new AbortController();
+		cleanup(() => controller.abort());
+		try {
+			const { fetchPythonIdeProjects, loadLocalPythonProjectsAsync } =
+				await import("@/modules/pythonIde");
+			if (controller.signal.aborted) return;
+			const projects = ownerKey
+				? await fetchPythonIdeProjects({
+						ownerKey,
+						signal: controller.signal
+					})
+				: await loadLocalPythonProjectsAsync();
+			if (
+				!controller.signal.aborted &&
+				ownerKey === codeIdeOwner(appStore)
+			) {
+				savedKeys.value = new Set(
+					projects.flatMap(project =>
+						project.courseProjectKey
+							? [project.courseProjectKey]
+							: []
+					)
+				);
+			}
+		} catch {
+			if (!controller.signal.aborted) savedKeys.value = new Set();
+		}
+	},
+	{ immediate: true }
+);
+
 function courseAssetPreviewResources(
 	item: CourseModuleItem
 ): CourseAssetResource[] {
@@ -2128,7 +2236,14 @@ watch(selectedLearnerId, value => {
 });
 
 watch([activeModuleId, selectedCourseId], ([moduleId, courseId]) => {
-	if (!isStorageReady.value || !courseId) return;
+	if (
+		!isStorageReady.value ||
+		!courseId ||
+		!moduleId ||
+		normalizedQuery.value
+	) {
+		return;
+	}
 	writeStoredValue(moduleSelectionStorageKey(courseId), moduleId);
 });
 
@@ -2373,7 +2488,11 @@ function writeStoredValue(key: string, value: string) {
 					Retry save
 				</button>
 			</div>
-			<div v-if="selectedCourse" class="course-workspace">
+			<div
+				v-if="selectedCourse"
+				class="course-workspace"
+				:class="{ 'no-results': normalizedQuery && !activeModule }"
+			>
 				<aside
 					id="course-outline"
 					class="course-outline"
@@ -2386,13 +2505,7 @@ function writeStoredValue(key: string, value: string) {
 						v-if="ideCourseHref"
 						class="course-ide-link"
 						:href="ideCourseHref"
-						>Open
-						{{
-							ideCourseMode
-								? getPythonIdeModeLabel(ideCourseMode)
-								: ""
-						}}
-						IDE</a
+						>Open workspace</a
 					>
 
 					<div v-if="visibleModules.length > 0" class="outline-list">
@@ -2446,20 +2559,6 @@ function writeStoredValue(key: string, value: string) {
 						</section>
 					</div>
 
-					<div v-else class="outline-empty">
-						<h4>No matches yet</h4>
-						<p>
-							Try a broader keyword or clear the search to return
-							to the full syllabus.
-						</p>
-						<button
-							type="button"
-							class="outline-reset"
-							@click="clearSearch"
-						>
-							Show all sections
-						</button>
-					</div>
 					<HistoricalCourseProgress
 						v-if="hasProgressTracking && selectedCourseProgress"
 						:key="selectedCourseId"
@@ -2593,6 +2692,79 @@ function writeStoredValue(key: string, value: string) {
 										</span>
 										<div class="lesson-title-group">
 											<h5>{{ item.title }}</h5>
+											<div
+												v-for="action in launches.get(
+													item.id
+												)"
+												:key="action.href"
+												class="assignment-launch"
+											>
+												<a
+													class="resource-link site-button--primary"
+													:class="{
+														'is-project':
+															action.resource.url.startsWith(
+																'/ide?'
+															),
+														'is-ide-starter':
+															action.resource
+																.url !==
+															'/ide?mode=scratch'
+													}"
+													:href="action.href"
+													:target="
+														action.resource.url.startsWith(
+															'/ide?'
+														)
+															? '_blank'
+															: undefined
+													"
+													rel="noopener noreferrer"
+													@click="
+														confirmScratchClassroomImport(
+															$event,
+															action.resource
+														)
+													"
+												>
+													{{
+														action.resource.url ===
+														"/ide?mode=scratch"
+															? "Open workspace"
+															: savedKeys.has(
+																		action.key
+																  )
+																? "Resume project"
+																: action
+																			.resource
+																			.host ===
+																	  "scratch.mit.edu"
+																	? (launches.get(
+																			item.id
+																		)
+																			?.length ??
+																			0) >
+																		1
+																		? `Open ${action.resource.label} in IDE`
+																		: "Open in IDE"
+																	: "Start in IDE"
+													}}
+													<span
+														v-if="
+															action.resource.url.startsWith(
+																'/ide?'
+															)
+														"
+														class="sr-only"
+													>
+														(opens in a new
+														tab)</span
+													>
+												</a>
+												<small v-if="action.keyboard"
+													>Keyboard required</small
+												>
+											</div>
 										</div>
 										<span
 											v-if="
@@ -2660,6 +2832,16 @@ function writeStoredValue(key: string, value: string) {
 											:key="`${resource.kind}-${resource.url}`"
 										>
 											<a
+												v-if="
+													resource.kind !==
+														'project' ||
+													!resource.url.startsWith(
+														'/ide?'
+													) ||
+													isCppLevel1WorkedExample(
+														item
+													)
+												"
 												class="resource-link"
 												:class="[`is-${resource.kind}`]"
 												:href="
@@ -2693,6 +2875,11 @@ function writeStoredValue(key: string, value: string) {
 											</a>
 											<a
 												v-if="
+													(resource.kind !==
+														'project' ||
+														isCppLevel1WorkedExample(
+															item
+														)) &&
 													ideStarterHref(
 														item,
 														resource
@@ -2894,6 +3081,13 @@ function writeStoredValue(key: string, value: string) {
 					</section>
 				</div>
 
+				<div
+					v-else-if="normalizedQuery"
+					class="reader-empty"
+					role="status"
+				>
+					<h3>No matches yet</h3>
+				</div>
 				<div v-else class="reader-empty">
 					<h3>No section selected</h3>
 					<p>Choose a module or reference to open its summaries.</p>
@@ -3274,6 +3468,10 @@ function writeStoredValue(key: string, value: string) {
 	box-shadow: 0 28px 56px -44px rgba(15, 23, 42, 0.28);
 	overflow: hidden;
 	overflow-inline: hidden;
+}
+
+.course-workspace.no-results {
+	min-height: 0;
 }
 
 .course-workspace > * {
@@ -3704,6 +3902,21 @@ button.resource-link {
 	color: #b45309;
 }
 
+.assignment-launch {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+}
+.assignment-launch .resource-link {
+	padding: 0.45rem 0.8rem;
+	display: inline-flex;
+	min-height: 2.75rem;
+	justify-content: center;
+}
+.resource-list:empty {
+	display: none;
+}
 .lesson-title-group {
 	display: flex;
 	flex-direction: column;

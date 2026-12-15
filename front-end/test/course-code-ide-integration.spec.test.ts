@@ -1,6 +1,9 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { createPinia } from "pinia";
 import { describe, expect, it } from "vitest";
+import { codeIdeOwner } from "@/modules/codeIdeAccountScope";
+import { useAppStore } from "@/stores/app";
 
 function source(path: string) {
 	return readFileSync(resolve(process.cwd(), path), "utf8");
@@ -25,9 +28,22 @@ describe("course-code IDE integration", () => {
 			"src/components/AccountCodeIdeWorkspace.vue"
 		);
 
-		expect(accountWorkspace).toContain("app.currentCourseLearner?._id");
-		expect(accountWorkspace).toContain(
-			"`courseCodeLearner:${app.currentCourseLearner._id}`"
+		const app = useAppStore(createPinia());
+		expect(codeIdeOwner(app)).toBeNull();
+		app.setCurrentCourseLearner({
+			_id: "student-id",
+			username: "Learner",
+			courseID: "python-level-1",
+			courseAccess: ["python-level-1"],
+			courseStatus: { "python-level-1": "current" },
+			role: "course-code",
+			createdAt: "2026-01-01T12:00:00.000Z",
+			lastSeenAt: "2026-01-01T12:00:00.000Z"
+		});
+		expect(codeIdeOwner(app)).toBe("courseCodeLearner:student-id");
+		expect(accountWorkspace).toContain("codeIdeOwner(app)");
+		expect(source("src/components/CourseExplorer.vue")).toContain(
+			"codeIdeOwner(appStore)"
 		);
 		expect(workspace).toContain(
 			'accountScope.ownerKey?.startsWith("courseCodeLearner:")'

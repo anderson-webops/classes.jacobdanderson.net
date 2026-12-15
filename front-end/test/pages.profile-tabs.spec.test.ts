@@ -17,7 +17,7 @@ vi.mock("@/components/UserProfile.vue", () => ({
 	default: { template: "<section />" }
 }));
 
-describe("Profile page account routing", () => {
+describe("profile page account routing", () => {
 	beforeEach(() => {
 		setActivePinia(createPinia());
 	});
@@ -55,7 +55,7 @@ describe("Profile page account routing", () => {
 		wrapper.unmount();
 	});
 
-	it("explains the email-free workspace to a course-code learner", () => {
+	it("shows the classroom identity, course and non-destructive exit", () => {
 		const app = useAppStore();
 		app.setCurrentCourseLearner({
 			_id: "course-learner-1",
@@ -80,7 +80,9 @@ describe("Profile page account routing", () => {
 		});
 
 		expect(wrapper.text()).toContain("Classroom workspace");
-		expect(wrapper.text()).toContain("Email-free classroom access");
+		expect(wrapper.get(".empty-card h2").text()).toBe("Student One");
+		expect(wrapper.text()).toContain("Python Level 1");
+		expect(wrapper.text()).toContain("Leave classroom (keep saved work)");
 		expect(wrapper.text()).toContain("Open course");
 		expect(wrapper.text()).toContain("Open IDE");
 		expect(wrapper.text()).not.toContain("Create an account");

@@ -112,10 +112,9 @@ function openSignup() {
 		<template v-else-if="openCatalog">
 			<h1 class="sr-only">Courses</h1>
 			<div v-if="!isLoggedIn" class="catalog-signin">
-				<span
-					>Sign in for personal course progress and management.</span
-				>
-				<button type="button" @click="openLogin">Sign in</button>
+				<button type="button" @click="openLogin">
+					Sign in to save progress
+				</button>
 			</div>
 			<CourseExplorer :public-catalog="!isLoggedIn" browse-all />
 		</template>
@@ -228,17 +227,7 @@ function openSignup() {
 
 <style scoped>
 .catalog-signin {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	justify-content: space-between;
-	gap: 0.4rem 1rem;
-	padding: 0.65rem 1rem;
-	border: 1px solid var(--color-error-border);
-	border-inline-start: 4px solid #dc2626;
-	border-radius: 6px;
-	background: var(--color-error-surface);
-	color: var(--color-error-text);
+	color: var(--color-ink-soft);
 	font-size: 0.95rem;
 }
 .catalog-signin button {

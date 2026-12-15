@@ -14,6 +14,7 @@ import Layouts from "vite-plugin-vue-layouts-next";
 import generateSitemap from "vite-ssg-sitemap";
 import { VueRouterAutoImports } from "vue-router/unplugin";
 import VueRouter from "vue-router/vite";
+import { courseCatalogPlugin } from "./scripts/course-catalog-plugin.mts";
 import { pythonRuntimePlugin } from "./scripts/python-runtime-plugin.mts";
 import { scratchEditorPlugin } from "./scripts/scratch/plugin.mts";
 import { generateProductionSitemap } from "./scripts/sitemap.mts";
@@ -62,6 +63,7 @@ export default defineConfig(({ command }) => ({
 	},
 
 	plugins: [
+		courseCatalogPlugin(__dirname),
 		pythonRuntimePlugin(),
 		scratchEditorPlugin(),
 		/* 1️⃣  Router (must run before macros/layouts) */

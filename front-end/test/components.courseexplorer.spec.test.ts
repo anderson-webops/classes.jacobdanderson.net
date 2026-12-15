@@ -1291,12 +1291,12 @@ describe("courseExplorer.vue", () => {
 		await flushPromises();
 
 		await vi.waitFor(() => {
-			expect(wrapper.text()).toContain("Open Turtle IDE");
+			expect(wrapper.text()).toContain("Open workspace");
 		});
 
 		const link = wrapper
 			.findAll("a")
-			.find(candidate => candidate.text() === "Open Turtle IDE");
+			.find(candidate => candidate.text() === "Open workspace");
 		expect(link?.exists()).toBe(true);
 		const href = link?.attributes("href") ?? "";
 		const query = new URLSearchParams(href.split("?")[1] ?? "");
@@ -1560,12 +1560,12 @@ describe("courseExplorer.vue", () => {
 		await flushPromises();
 
 		await vi.waitFor(() => {
-			expect(wrapper.text()).toContain("Open PyGame Zero IDE");
+			expect(wrapper.text()).toContain("Open workspace");
 		});
 
 		const link = wrapper
 			.findAll("a")
-			.find(candidate => candidate.text() === "Open PyGame Zero IDE");
+			.find(candidate => candidate.text() === "Open workspace");
 		expect(link?.exists()).toBe(true);
 		const href = link?.attributes("href") ?? "";
 		const query = new URLSearchParams(href.split("?")[1] ?? "");
@@ -1581,6 +1581,17 @@ describe("courseExplorer.vue", () => {
 		const pinia = createPinia();
 		setActivePinia(pinia);
 		const courses = useCoursesStore();
+		vi.mocked(api.get).mockResolvedValueOnce({
+			data: {
+				projects: [
+					{
+						courseProjectKey:
+							"cpp-level-2:cppm2-array-basics-reference:starter"
+					}
+				],
+				nextOffset: null
+			}
+		});
 		const folders = [
 			"CPPM2-Array-Basics-Reference",
 			"CPPM2-Pointer-Arithmetic-Reference",
@@ -1640,12 +1651,24 @@ describe("courseExplorer.vue", () => {
 					`https://github.com/instruction-material/CPP-Level-2/tree/main/${folders[index]}`
 				);
 			}
-			expect(api.get).not.toHaveBeenCalled();
+			await vi.waitFor(() =>
+				expect(wrapper.findAll(".is-ide-starter")[0].text()).toContain(
+					"Resume project"
+				)
+			);
+			expect(wrapper.findAll(".is-ide-starter")[1].text()).toContain(
+				"Start in IDE"
+			);
+			expect(api.get).toHaveBeenCalledExactlyOnceWith(
+				"/users/loggedin/python-projects",
+				expect.objectContaining({
+					headers: { "X-Code-IDE-Owner": "learner" }
+				})
+			);
 		} finally {
 			wrapper.unmount();
 		}
 	});
-
 	it("keeps learner and staff-reference imports distinct without a project opt-in", async () => {
 		const pinia = createPinia();
 		setActivePinia(pinia);
