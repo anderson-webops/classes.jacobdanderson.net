@@ -176,11 +176,6 @@ for (const role of ["starter", "solution"]) {
 								"java -cp classes ContractTests core"
 							)
 					);
-					assert.equal(
-						await page.$eval("button.run-control", button =>
-							button.textContent.trim()),
-						"Preview Java"
-					);
 					assert.equal(await page.$(".stdin-panel"), null);
 				},
 				outputEnv: "JAVA_OWNERSHIP_MOVE_BROWSER_PROOF_DIR",

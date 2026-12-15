@@ -110,12 +110,6 @@ test(
 							"jar --create --file notebook.jar -C classes . -C . META-INF"
 						)
 				);
-				assert.equal(
-					await page.$eval("button.run-control", button =>
-						button.textContent.trim()
-					),
-					"Preview Java"
-				);
 				assert.equal(await page.$(".stdin-panel"), null);
 			},
 			outputEnv: "JAVA_ARCHITECTURE_BROWSER_PROOF_DIR",
@@ -197,12 +191,6 @@ test(
 						?.textContent.includes(
 							"Architecture worked contracts: 39 passed"
 						)
-				);
-				assert.equal(
-					await page.$eval("button.run-control", button =>
-						button.textContent.trim()
-					),
-					"Preview Java"
 				);
 				assert.equal(await page.$(".stdin-panel"), null);
 			},

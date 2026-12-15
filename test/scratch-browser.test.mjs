@@ -182,11 +182,11 @@ nodeTest(
 			);
 			const loaded = () =>
 				page.waitForFunction(
-					() =>
-						document
-							.querySelector(".scratch-status[role=status]")
-							?.textContent
-							.includes("Project open"),
+					() => {
+						const status = document.querySelector(".scratch-status[role=status]");
+						const ready = document.querySelector(".scratch-toolbar > button:enabled");
+						return Boolean(ready && /^(Project open|Unsaved changes)\./.test(status?.textContent.trim()));
+					},
 					{ timeout: 20000 }
 				);
 			await loaded();
@@ -496,7 +496,6 @@ nodeTest(
 			await verifyScope("originals", () => checkScratchOriginalImports(page, {
 				origin: "http://127.0.0.1:5198",
 				files,
-				loaded,
 				downloadProject,
 				openFile: async (filename) => {
 					await setProjectMenuOpen(true);

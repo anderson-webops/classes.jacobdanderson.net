@@ -952,6 +952,7 @@ test(
 												)
 											: `${original}${taskFile ? "\nSaved worksheet observation: record the actual compiler and trace.\n" : "\n/* Saved Assembly attempt. */\n"}`;
 							assert.notEqual(edit, original);
+							await page.waitForSelector(".cm-content", { visible: true });
 							await page.click(".cm-content");
 							const modifier = await page.evaluate(() =>
 								/Mac/.test(navigator.platform)

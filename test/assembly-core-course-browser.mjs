@@ -536,6 +536,12 @@ export async function runAssemblyCoreCourseWorkflow(t, definition) {
 					await writeFile(join(output, `${name}-exact.zip`), exact);
 					if (definition.verifyRun) {
 						await definition.verifyRun(page, { role, width });
+						if (mode === "java" && typeof definition.nativeInstructions === "boolean") {
+							assert.equal(
+								await page.$eval("button.run-control", button => button.textContent.trim()),
+								definition.nativeInstructions ? "Build instructions" : "Preview Java"
+							);
+						}
 					}
 					else {
 						await page

@@ -105,12 +105,6 @@ test(
 							"javac --release 21 -Xlint:all -Werror -d classes @sources.txt"
 						)
 				);
-				assert.equal(
-					await page.$eval("button.run-control", button =>
-						button.textContent.trim()
-					),
-					"Preview Java"
-				);
 				assert.equal(await page.$(".stdin-panel"), null);
 			},
 			outputEnv: "JAVA_CREATIONAL_BROWSER_PROOF_DIR",
@@ -190,12 +184,6 @@ test(
 						?.textContent.includes(
 							"Creation worked contracts: 31 passed"
 						)
-				);
-				assert.equal(
-					await page.$eval("button.run-control", button =>
-						button.textContent.trim()
-					),
-					"Preview Java"
 				);
 				assert.equal(await page.$(".stdin-panel"), null);
 			},

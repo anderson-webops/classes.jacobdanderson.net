@@ -112,12 +112,6 @@ for (const example of examples) {
 									"javac --release 21 -Xlint:all -Werror Main.java ContractTests.java"
 								)
 						);
-						assert.equal(
-							await page.$eval("button.run-control", button =>
-								button.textContent.trim()
-							),
-							"Preview Java"
-						);
 						assert.equal(await page.$(".stdin-panel"), null);
 						return;
 					}

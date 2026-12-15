@@ -98,12 +98,6 @@ test(
 							"java -cp classes ContractTests base"
 						)
 				);
-				assert.equal(
-					await page.$eval("button.run-control", button =>
-						button.textContent.trim()
-					),
-					"Preview Java"
-				);
 				assert.equal(await page.$(".stdin-panel"), null);
 			},
 			outputEnv: "JAVA_JUDGMENT_BROWSER_PROOF_DIR",
@@ -180,12 +174,6 @@ test(
 						?.textContent.includes(
 							"Judgment worked contracts: 49 passed"
 						)
-				);
-				assert.equal(
-					await page.$eval("button.run-control", button =>
-						button.textContent.trim()
-					),
-					"Preview Java"
 				);
 				assert.equal(await page.$(".stdin-panel"), null);
 			},

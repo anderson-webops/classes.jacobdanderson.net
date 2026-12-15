@@ -85,7 +85,7 @@ export async function checkScratchCoordinateReading(page, { origin, files, setRo
 	await writeFile(path.join(output, "coordinate-reading.json"), `${JSON.stringify({ complete: true, sourceCommit: process.env.GITHUB_SHA, views }, null, 2)}\n`);
 }
 
-export async function checkScratchOriginalImports(page, { origin, files, loaded, downloadProject, openFile, newProject, setRole, acceptDialogs }) {
+export async function checkScratchOriginalImports(page, { origin, files, downloadProject, openFile, newProject, setRole, acceptDialogs }) {
 	const output = process.env.SCRATCH_ORIGINAL_BROWSER_PROOF_DIR || path.join(files, "original-proof");
 	await mkdir(output, { recursive: true });
 	const requests = [];
@@ -110,9 +110,14 @@ export async function checkScratchOriginalImports(page, { origin, files, loaded,
 	};
 	const confirm = async () => {
 		await page.waitForSelector(".scratch-original-import button:not([disabled])");
+		const source = await page.$eval(".scratch-original-import a", link => link.href);
 		await page.click(".scratch-original-import button");
 		await page.waitForSelector(".scratch-original-import", { hidden: true, timeout: 45000 });
-		await loaded();
+		await page.waitForFunction(
+			expected => document.querySelector(".scratch-original-credit a")?.href === expected,
+			{ timeout: 20000 },
+			source
+		);
 	};
 	async function inspect(original) {
 		const expected = JSON.parse(await readFile(new URL(`../front-end/scripts/scratch/originals/projects/${original.id}.json`, import.meta.url), "utf8"));
@@ -494,7 +499,7 @@ export async function checkScratchOriginalImports(page, { origin, files, loaded,
 		acceptDialogs(false);
 		const replacementDialog = new Promise(resolve => page.once("dialog", dialog => resolve({ type: dialog.type(), message: dialog.message() })));
 		await page.locator(".scratch-original-import button").click();
-		assert.deepEqual(await replacementDialog, { type: "confirm", message: "Download your current Scratch project before replacing it. Continue without downloading?" });
+		assert.deepEqual(await replacementDialog, { type: "confirm", message: "Replace this project? Check that you have a saved .sb3 file first." });
 		acceptDialogs(true);
 		assert.equal(requests.length, beforeReplace, "Declining replacement preserves the current project");
 		assert.equal(await frame.$eval("input[placeholder='x']", input => input.value), "77");

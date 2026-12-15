@@ -191,6 +191,7 @@ test("native C imports require consent and preserve source, saved attempts, role
 						await page.select("select[aria-label='Active project file']", editFile);
 						await page.waitForFunction((storageKey, key, name) => window.__guestMirror().find(project => project.courseProjectKey === key)?.activeFileName === name, {}, storageKey, key, editFile);
 						const edit = `${saved.files.find(file => file.name === editFile).content}\n/* Saved C editor attempt. */\n`;
+						await page.waitForSelector(".cm-content", { visible: true });
 						await page.click(".cm-content");
 						const modifier = await page.evaluate(() => /Mac/.test(navigator.platform) ? "Meta" : "Control");
 						await page.keyboard.down(modifier);

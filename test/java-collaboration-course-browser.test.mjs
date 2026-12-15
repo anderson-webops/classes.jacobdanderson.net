@@ -112,12 +112,6 @@ test(
 							"javac --release 21 -Xlint:all -Werror -d classes @sources.txt"
 						)
 				);
-				assert.equal(
-					await page.$eval("button.run-control", button =>
-						button.textContent.trim()
-					),
-					"Preview Java"
-				);
 				assert.equal(await page.$(".stdin-panel"), null);
 			},
 			outputEnv: "JAVA_COLLABORATION_BROWSER_PROOF_DIR",
@@ -197,12 +191,6 @@ test(
 						?.textContent.includes(
 							"Collaboration worked contracts: 50 passed"
 						)
-				);
-				assert.equal(
-					await page.$eval("button.run-control", button =>
-						button.textContent.trim()
-					),
-					"Preview Java"
 				);
 				assert.equal(await page.$(".stdin-panel"), null);
 			},

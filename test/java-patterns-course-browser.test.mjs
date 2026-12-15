@@ -128,12 +128,6 @@ for (const example of examples) {
 						{},
 						command
 					);
-					assert.equal(
-						await page.$eval("button.run-control", button =>
-							button.textContent.trim()
-						),
-						"Preview Java"
-					);
 					assert.equal(await page.$(".stdin-panel"), null);
 				},
 				outputEnv: "JAVA_PATTERNS_BROWSER_PROOF_DIR",

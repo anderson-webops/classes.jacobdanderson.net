@@ -98,12 +98,6 @@ test(
 							"javac --release 21 -Xlint:all -Werror -d classes @sources.txt"
 						)
 				);
-				assert.equal(
-					await page.$eval("button.run-control", button =>
-						button.textContent.trim()
-					),
-					"Preview Java"
-				);
 				assert.equal(await page.$(".stdin-panel"), null);
 			},
 			outputEnv: "JAVA_BEHAVIORAL_BROWSER_PROOF_DIR",
@@ -183,12 +177,6 @@ test(
 						?.textContent.includes(
 							"Behavioral worked contracts: 36 passed"
 						)
-				);
-				assert.equal(
-					await page.$eval("button.run-control", button =>
-						button.textContent.trim()
-					),
-					"Preview Java"
 				);
 				assert.equal(await page.$(".stdin-panel"), null);
 			},

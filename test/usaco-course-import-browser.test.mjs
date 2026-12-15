@@ -1497,6 +1497,7 @@ nodeTest(
 				const source = fixture.mainFile ?? (fixture.mode === "python" ? "main.py" : fixture.mode === "java" ? "Main.java" : "main.cpp");
 				const edited = `${files[source]}\n${fixture.mode === "python" ? "#" : "//"} Saved USACO browser attempt\n`;
 				await page.select("select[aria-label='Active project file']", source);
+				await page.waitForSelector(".cm-content", { visible: true });
 				await page.click(".cm-content");
 				const modifier = await page.evaluate(() => /Mac/.test(navigator.platform) ? "Meta" : "Control");
 				await page.keyboard.down(modifier);

@@ -178,12 +178,6 @@ for (const studio of families) {
 									"java -cp classes ContractTests core"
 								)
 						);
-						assert.equal(
-							await page.$eval("button.run-control", button =>
-								button.textContent.trim()
-							),
-							"Preview Java"
-						);
 						assert.equal(await page.$(".stdin-panel"), null);
 					},
 					outputEnv: "JAVA_STUDIOS_BROWSER_PROOF_DIR",
