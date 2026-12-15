@@ -12,6 +12,7 @@
 	let busy = false;
 	let pending;
 	let changed = false;
+	let editVersion = 0;
 	const pressedKeys = new Map();
 	const keyData = event => ({
 		key: event.key && event.key !== "Dead" ? event.key : event.keyCode
@@ -45,8 +46,9 @@
 				(event.target !== document &&
 					event.target !== document.body &&
 					!(event.target instanceof SVGElement))
-			)
+			) {
 				return;
+			}
 			pressedKeys.set(keyIdentity(event), keyData(event));
 		},
 		true
@@ -82,9 +84,10 @@
 		const libraryUrl = asset => {
 			if (
 				!/^[a-f0-9]{32}$/.test(asset.assetId) ||
-				!/^(svg|png|jpg|jpeg|wav|mp3)$/.test(asset.dataFormat)
-			)
+				!/^(?:svg|png|jpg|jpeg|wav|mp3)$/.test(asset.dataFormat)
+			) {
 				throw new Error("Invalid library asset");
+			}
 			return `https://assets.scratch.mit.edu/internalapi/asset/${asset.assetId}.${asset.dataFormat}/get/`;
 		};
 		storage.addWebStore(
@@ -152,6 +155,7 @@
 			onProjectLoaded() {
 				if (!vm) return;
 				vm.runtime.on("PROJECT_CHANGED", () => {
+					if (!busy) editVersion++;
 					if (!busy && !changed) {
 						changed = true;
 						send("changed");
@@ -172,23 +176,31 @@
 				event.origin !== origin ||
 				data?.channel !== channel ||
 				data?.source !== "classes-scratch-host"
-			)
+			) {
 				return;
+			}
 			if (
 				data.type === "load" &&
 				data.bytes instanceof ArrayBuffer &&
 				data.bytes.byteLength <= limit
-			)
+			) {
 				await load(data.bytes);
+			}
 			if (data.type === "stop") {
 				releaseKeys();
 				vm?.stopAll();
 			}
 			if (data.type === "download" && vm && !busy) {
 				try {
+					const version = editVersion;
 					const blob = await vm.saveProjectSb3();
 					if (blob.size > limit) throw new Error("Project too large");
-					send("download", { bytes: await blob.arrayBuffer() });
+					const bytes = await blob.arrayBuffer();
+					if (!bytes.byteLength) throw new Error("Empty project");
+					send("download", {
+						bytes,
+						changedDuringExport: version !== editVersion
+					});
 					changed = false;
 				} catch {
 					error();

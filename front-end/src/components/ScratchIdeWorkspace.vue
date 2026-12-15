@@ -29,26 +29,49 @@ import catalog from "../../scripts/scratch/projects.json";
 const route = useRoute();
 const frame = ref<HTMLIFrameElement>();
 const source = ref("");
+const status = ref("Opening Scratch…");
 const ready = ref(false);
 const busy = ref(false);
 const dirty = ref(false);
+const downloadPending = ref(false);
+const canConfirmDownload = ref(false);
+const projectMenuOpen = ref(false);
+const stageScale = ref(1);
+let viewportObserver: ResizeObserver | undefined;
+function requestDownload() {
+	downloadPending.value = true;
+	canConfirmDownload.value = false;
+	status.value = "Preparing download…";
+	send("download");
+}
+function confirmDownload() {
+	if (!canConfirmDownload.value) return;
+	canConfirmDownload.value = false;
+	dirty.value = false;
+	status.value = "File confirmed.";
+}
 const title = ref("My Scratch project");
 const starter = ref("");
 const pendingOriginal = ref<ScratchOriginalProject>();
 const activeOriginal = ref<ScratchOriginalProject>();
 let loadingOriginal: ScratchOriginalProject | undefined;
 let originalRequest: AbortController | undefined;
-const status = ref("Opening Scratch…");
 const expanded = ref(false);
 const frameViewport = ref<HTMLDivElement>();
 const scratchView = ref<"blocks" | "stage">("stage");
 function showScratchView(view: "blocks" | "stage") {
 	scratchView.value = view;
 	const viewport = frameViewport.value;
-	viewport?.scrollTo({
-		left: view === "stage" ? viewport.scrollWidth : 0,
-		behavior: "instant"
-	});
+	stageScale.value =
+		view === "stage" && viewport?.clientWidth
+			? Math.min(1, viewport.clientWidth / 500)
+			: 1;
+	void nextTick(() =>
+		viewport?.scrollTo({
+			left: view === "stage" ? viewport.scrollWidth : 0,
+			behavior: "instant"
+		})
+	);
 }
 let channel = "";
 let timer: ReturnType<typeof setTimeout> | undefined;
@@ -126,11 +149,12 @@ function send(type: string, extra = {}) {
 	);
 }
 function confirmReplace() {
+	if (downloadPending.value) return false;
 	return (
 		!dirty.value ||
 		// eslint-disable-next-line no-alert -- Do not silently replace unsaved student work.
 		window.confirm(
-			"Download your current Scratch project before replacing it. Continue without downloading?"
+			"Replace this project? Check that you have a saved .sb3 file first."
 		)
 	);
 }
@@ -215,6 +239,8 @@ function receive(event: MessageEvent) {
 	} else if (data.type === "loaded") {
 		busy.value = false;
 		dirty.value = false;
+		projectMenuOpen.value = false;
+		canConfirmDownload.value = false;
 		activeOriginal.value = loadingOriginal;
 		if (loadingOriginal?.id === pendingOriginal.value?.id)
 			pendingOriginal.value = undefined;
@@ -222,26 +248,48 @@ function receive(event: MessageEvent) {
 		status.value = "Project open. Click the green flag to run.";
 	} else if (data.type === "changed") {
 		dirty.value = true;
+		canConfirmDownload.value = false;
+		status.value = "Unsaved changes.";
 	} else if (data.type === "error") {
+		if (downloadPending.value) {
+			downloadPending.value = false;
+			status.value = "Download failed. Try again before leaving.";
+			return;
+		}
 		busy.value = false;
 		loadingOriginal = undefined;
 		status.value =
 			"Scratch could not open the project. Try a smaller .sb3 file or reload this page.";
-	} else if (
-		data.type === "download" &&
-		data.bytes instanceof ArrayBuffer &&
-		data.bytes.byteLength <= scratchProjectLimit
-	) {
-		const url = URL.createObjectURL(
-			new Blob([data.bytes], { type: "application/x.scratch.sb3" })
-		);
-		const link = document.createElement("a");
-		link.href = url;
-		link.download = scratchDownloadName(title.value);
-		link.click();
-		setTimeout(() => URL.revokeObjectURL(url), 1000);
-		dirty.value = false;
-		status.value = "Downloaded. Keep this file to continue next time.";
+	} else if (data.type === "download" && downloadPending.value) {
+		downloadPending.value = false;
+		if (
+			!(data.bytes instanceof ArrayBuffer) ||
+			!data.bytes.byteLength ||
+			data.bytes.byteLength > scratchProjectLimit
+		) {
+			status.value = "Download failed. Try again before leaving.";
+			return;
+		}
+		let url: string | undefined;
+		try {
+			url = URL.createObjectURL(
+				new Blob([data.bytes], { type: "application/x.scratch.sb3" })
+			);
+			const link = document.createElement("a");
+			link.href = url;
+			link.download = scratchDownloadName(title.value);
+			link.click();
+		} catch {
+			status.value = "Download failed. Try again before leaving.";
+			return;
+		} finally {
+			if (url) setTimeout(URL.revokeObjectURL, 1000, url);
+		}
+		canConfirmDownload.value =
+			dirty.value && data.changedDuringExport === false;
+		status.value = data.changedDuringExport
+			? "Project changed during download. Download the latest version."
+			: "Download started. Check your .sb3 file.";
 	}
 }
 function beforeUnload(event: BeforeUnloadEvent) {
@@ -264,6 +312,12 @@ watch(
 	}
 );
 onMounted(() => {
+	if (typeof ResizeObserver !== "undefined" && frameViewport.value) {
+		viewportObserver = new ResizeObserver(() =>
+			showScratchView(scratchView.value)
+		);
+		viewportObserver.observe(frameViewport.value);
+	}
 	channel = crypto.randomUUID();
 	const query = route.query.starter;
 	if (
@@ -284,6 +338,7 @@ onMounted(() => {
 	}, 60000);
 });
 onBeforeUnmount(() => {
+	viewportObserver?.disconnect();
 	originalRequest?.abort();
 	send("stop");
 	clearTimeout(timer);
@@ -371,22 +426,24 @@ defineExpose({ stop: () => send("stop") });
 			>Download .sb3 to keep your work; it does not sync to your
 			account.</WorkspaceStorageStatus
 		>
-		<p class="scratch-small-screen">
-			The full block editor needs a wider screen. Swipe horizontally to
-			reach the stage, or use Expand editor and rotate your device.
-			Download your project before leaving.
-		</p>
 		<div class="scratch-toolbar">
 			<label
 				>Project name <input v-model="title" maxlength="120"
 			/></label>
-			<button :disabled="!ready || busy" @click="send('download')">
+			<button
+				:disabled="!ready || busy || downloadPending"
+				@click="requestDownload"
+			>
 				Download project
 			</button>
 			<button :aria-pressed="expanded" @click="expanded = !expanded">
 				{{ expanded ? "Exit expanded view" : "Expand editor" }}
 			</button>
-			<WorkspaceDisclosure class="scratch-project-menu" popover>
+			<WorkspaceDisclosure
+				v-model:open="projectMenuOpen"
+				class="scratch-project-menu"
+				popover
+			>
 				<template #label>New / open</template>
 				<div class="scratch-project-options">
 					<label class="file-control"
@@ -428,8 +485,15 @@ defineExpose({ stop: () => send("stop") });
 			</WorkspaceDisclosure>
 		</div>
 		<span class="scratch-status" role="status"
-			>{{ status }}{{ dirty ? " Unsaved changes." : "" }}</span
-		>
+			>{{ status }}
+			<button
+				v-if="canConfirmDownload"
+				type="button"
+				@click="confirmDownload"
+			>
+				I verified the file
+			</button>
+		</span>
 		<div
 			class="scratch-view-switch"
 			aria-label="Scratch small-screen views"
@@ -458,6 +522,7 @@ defineExpose({ stop: () => send("stop") });
 			<iframe
 				v-if="source"
 				ref="frame"
+				:style="{ zoom: stageScale }"
 				:srcdoc="source"
 				sandbox="allow-scripts allow-downloads"
 				allow="camera 'none'; microphone 'none'; geolocation 'none'"
@@ -500,9 +565,6 @@ defineExpose({ stop: () => send("stop") });
 </template>
 
 <style scoped>
-.scratch-small-screen {
-	display: none;
-}
 .scratch-original-import {
 	padding: 1rem;
 	border: 1px solid var(--color-border, #b7ceca);
@@ -529,13 +591,6 @@ defineExpose({ stop: () => send("stop") });
 	margin: 0;
 	color: var(--color-ink-soft);
 	font-size: 0.9rem;
-}
-@media (max-width: 700px) {
-	.scratch-small-screen {
-		display: block;
-		margin: 0;
-		font-size: 0.9rem;
-	}
 }
 .scratch-workspace {
 	display: flex;
@@ -657,7 +712,35 @@ defineExpose({ stop: () => send("stop") });
 .scratch-project-options {
 	display: grid;
 	gap: 0.75rem;
-	width: min(25rem, 85vw);
+	width: 100%;
+	min-width: 0;
+}
+.scratch-project-menu > :deep(.workspace-disclosure__content) {
+	background: var(--color-page-top);
+	width: min(24rem, calc(100vw - 3rem));
+	max-height: min(65dvh, 34rem);
+	overflow: auto;
+	box-sizing: border-box;
+}
+.scratch-project-options :is(label, select, input) {
+	min-width: 0;
+	max-width: 100%;
+}
+.scratch-project-options label {
+	flex-wrap: wrap;
+}
+@media (max-width: 820px) {
+	.scratch-toolbar {
+		position: relative;
+	}
+	.scratch-workspace .scratch-toolbar .scratch-project-menu {
+		position: static;
+	}
+	.scratch-project-menu > :deep(.workspace-disclosure__content) {
+		width: 100%;
+		max-width: 100%;
+		inset-inline: 0;
+	}
 }
 .scratch-project-options .scratch-starters {
 	display: grid;

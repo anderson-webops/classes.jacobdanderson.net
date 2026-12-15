@@ -35,7 +35,7 @@ async function workspace() {
 		attachTo: document.body,
 		global: {
 			stubs: {
-				WorkspaceHeader: true,
+				WorkspaceHeader: { template: "<div><slot /></div>" },
 				WorkspaceStorageStatus: true,
 				WorkspaceDisclosure: true,
 				IdeEnvironmentSelect: true,
@@ -46,12 +46,12 @@ async function workspace() {
 	await flushPromises();
 	const frame = wrapper.get("iframe").element as HTMLIFrameElement;
 	const channel = frame.srcdoc.match(/data-channel="([^"]+)"/)![1];
-	const send = (type: string) =>
+	const send = (type: string, payload: Record<string, unknown> = {}) =>
 		window.dispatchEvent(
 			new MessageEvent("message", {
 				source: frame.contentWindow,
 				origin: "null",
-				data: { source: "classes-scratch", channel, type }
+				data: { source: "classes-scratch", channel, type, ...payload }
 			})
 		);
 	return { wrapper, frame, send };
@@ -70,6 +70,61 @@ it("requires confirmation before fetching an original, and Cancel leaves it unop
 		expect(wrapper.find(".scratch-original-import").exists()).toBe(false);
 		expect(fetchScratchOriginalArchive).not.toHaveBeenCalled();
 	} finally {
+		wrapper.unmount();
+	}
+});
+
+it("guards unverified Scratch exports, including changes during export", async () => {
+	const { wrapper, send } = await workspace();
+	const create = URL.createObjectURL;
+	const revoke = URL.revokeObjectURL;
+	try {
+		URL.createObjectURL = vi.fn(() => "blob:synthetic");
+		URL.revokeObjectURL = vi.fn();
+		vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(
+			() => {}
+		);
+		send("ready");
+		send("loaded");
+		send("changed");
+		await flushPromises();
+		const download = wrapper
+			.findAll("button")
+			.find(button => button.text() === "Download project")!;
+		const guarded = () =>
+			!window.dispatchEvent(
+				new Event("beforeunload", { cancelable: true })
+			);
+		await download.trigger("click");
+		send("download", {
+			bytes: new ArrayBuffer(8),
+			changedDuringExport: true
+		});
+		await flushPromises();
+		expect(guarded()).toBe(true);
+		expect(wrapper.find(".scratch-status button").exists()).toBe(false);
+		await download.trigger("click");
+		send("download", {
+			bytes: new ArrayBuffer(8),
+			changedDuringExport: false
+		});
+		await flushPromises();
+		expect(wrapper.text()).toContain("Download started");
+		expect(guarded()).toBe(true);
+		send("changed");
+		await flushPromises();
+		expect(wrapper.find(".scratch-status button").exists()).toBe(false);
+		await download.trigger("click");
+		send("download", {
+			bytes: new ArrayBuffer(8),
+			changedDuringExport: false
+		});
+		await flushPromises();
+		await wrapper.get(".scratch-status button").trigger("click");
+		expect(guarded()).toBe(false);
+	} finally {
+		URL.createObjectURL = create;
+		URL.revokeObjectURL = revoke;
 		wrapper.unmount();
 	}
 });

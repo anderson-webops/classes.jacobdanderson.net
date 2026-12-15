@@ -317,7 +317,7 @@ nodeTest(
 				document
 					.querySelector(".scratch-status[role=status]")
 					?.textContent
-					.includes("Downloaded")
+					.includes("Download started")
 			);
 			const exported = path.join(files, "Two Arrows.sb3");
 			const project = JSON.parse(
@@ -328,6 +328,11 @@ nodeTest(
 				)
 			);
 			assert.equal(project.targets.find(t => t.name === "Player").x, 20);
+			await page.locator(".scratch-status button").click();
+			await page.waitForFunction(() =>
+				document.querySelector(".scratch-status[role=status]")
+					?.textContent.includes("File confirmed.")
+			);
 			// The official editor validator, not just our own schema checks, opens
 			// every starter and every teacher reference completion.
 			await setProjectMenuOpen(true);
