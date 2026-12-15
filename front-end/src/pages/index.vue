@@ -1,11 +1,14 @@
 <script lang="ts" setup>
 import { storeToRefs } from "pinia";
 import { serializeJsonLd } from "@/modules/serializeJsonLd";
+import { siteLabels } from "@/modules/siteNavigation";
+import { useAppStore } from "@/stores/app";
 import { useContentStore } from "@/stores/content";
 
 defineOptions({ name: "HomePage" });
 
 const content = useContentStore();
+const app = useAppStore();
 const siteUrl = "https://classes.jacobdanderson.net";
 const { subjectGroups } = storeToRefs(content);
 const courseStructuredData = computed(() =>
@@ -51,6 +54,12 @@ useHead(
 					Learn with Jacob Anderson, one-on-one. Bring your coursework
 					or project, or find a course to explore.
 				</p>
+				<RouterLink
+					v-if="app.isSessionResolved && !app.isLoggedIn"
+					to="/signup"
+					class="site-button site-button--primary home-schedule"
+					>{{ siteLabels.booking }}</RouterLink
+				>
 			</div>
 			<figure class="media-frame home-hero__media">
 				<img
@@ -148,6 +157,14 @@ useHead(
 	margin-bottom: clamp(3rem, 6vw, 6rem);
 }
 
+.home-schedule {
+	justify-self: start;
+}
+@media (min-width: 1200px) {
+	.home-hero .home-schedule {
+		display: none;
+	}
+}
 .home-hero {
 	grid-template-columns: minmax(0, 1.02fr) minmax(18rem, 0.95fr);
 	align-items: center;

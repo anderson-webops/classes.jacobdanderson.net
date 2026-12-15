@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import LessonRates from "@/components/LessonRates.vue";
+
 defineOptions({ name: "PaymentPage" });
 useHead({
 	title: "Payment",
@@ -21,20 +23,8 @@ useHead({
 	<section class="page-shell payment-page">
 		<div class="payment-hero">
 			<h1 class="page-title">Payment</h1>
-			<!-- Keep this rate description commented out for now.
-			<p class="page-copy">
-				Private one-on-one sessions are $40 for 50 minutes.
-			</p>
-			-->
-			<div class="tuition-card">
-				<div class="rate">
-					<span class="amount">$40</span>
-					<span class="details">Per Session • 50 Minutes</span>
-				</div>
-				<p class="payment-policy">Pay only for classes taught</p>
-			</div>
+			<LessonRates />
 		</div>
-
 		<section
 			aria-labelledby="payment-title"
 			class="payment-section site-surface site-surface--soft"
@@ -73,34 +63,6 @@ useHead({
 .payment-hero {
 	display: grid;
 	gap: 1rem;
-}
-.tuition-card {
-	padding: 1.5rem;
-	border-radius: 16px;
-	background: linear-gradient(135deg, #1f3d5a, #3a6ea5);
-	color: white;
-	display: grid;
-	gap: 1rem;
-	max-width: 32rem;
-}
-.rate {
-	display: flex;
-	flex-direction: column;
-	gap: 0.35rem;
-	align-items: center;
-}
-.amount {
-	font-size: clamp(2.5rem, 5vw, 3.5rem);
-	font-weight: 700;
-}
-.details {
-	font-size: 0.95rem;
-}
-.payment-policy {
-	margin: 0;
-	text-align: center;
-	color: #bbf7d0;
-	font-weight: 600;
 }
 .payment-section {
 	display: grid;

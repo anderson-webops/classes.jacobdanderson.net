@@ -5,7 +5,7 @@ useHead({
 	meta: [
 		{
 			content:
-				"How optional course players and explicitly submitted IDE problem reports handle information.",
+				"How Classes handles account information, student work, bookings, session notes, course players and IDE reports.",
 			name: "description"
 		}
 	],
@@ -16,12 +16,48 @@ useHead({
 <template>
 	<section class="page-shell privacy-page">
 		<header class="privacy-header">
-			<h1 class="page-title">Course Players and IDE Reports</h1>
-			<p class="page-copy">
-				This notice covers optional Scratch solution players and IDE
-				problem reports.
-			</p>
+			<h1 class="page-title">Privacy</h1>
+			<nav aria-label="Privacy topics">
+				<a href="#accounts">Accounts and projects</a>
+				<a href="#bookings">Bookings and notes</a>
+				<a href="#drafts">Zoom transcripts</a>
+				<a href="#ide-report-privacy-title">IDE reports</a>
+				<a href="#scratch-player-privacy-title">Scratch players</a>
+			</nav>
 		</header>
+		<section class="privacy-card" aria-labelledby="accounts">
+			<h2 id="accounts">Accounts and student work</h2>
+			<p>
+				Classes uses your name and email for your account and class
+				communications. Classroom access uses a username and classroom
+				code. Course progress and synced projects are linked to the
+				signed-in account. Authorized teaching staff can review student
+				work. Guest projects stay in the browser unless you choose to
+				transfer or export them.
+			</p>
+		</section>
+		<section class="privacy-card" aria-labelledby="bookings">
+			<h2 id="bookings">Bookings and session notes</h2>
+			<p>
+				The booking calendar uses your contact details, selected time
+				and booking notes to schedule classes and send updates.
+				Instructors can save session notes to a student’s profile
+				without email. Sending a note also shares it with the selected
+				recipients, including anyone copied on the email.
+			</p>
+		</section>
+		<section class="privacy-card" aria-labelledby="drafts">
+			<h2 id="drafts">Optional Zoom transcript drafts</h2>
+			<p>
+				When an authorized instructor confirms a class and requests a
+				draft, Classes retrieves the selected Zoom transcript and sends
+				filtered transcript text to OpenAI. Filtering removes items such
+				as email addresses and links, but spoken personal details can
+				remain. Classes requests that OpenAI not store the response. The
+				instructor reviews the draft and decides whether to save or send
+				it.
+			</p>
+		</section>
 
 		<section
 			aria-labelledby="ide-report-privacy-title"
@@ -85,6 +121,14 @@ useHead({
 	gap: 0.85rem;
 }
 
+.privacy-header nav {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem 1rem;
+}
+.privacy-card h2 {
+	scroll-margin-top: 6rem;
+}
 .privacy-card {
 	display: grid;
 	gap: 1rem;

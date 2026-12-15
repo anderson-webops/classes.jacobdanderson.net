@@ -1,5 +1,5 @@
-import { mount } from "@vue/test-utils";
 import { createHead, renderSSRHead } from "@unhead/vue/server";
+import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
 import TheFooter from "@/components/TheFooter.vue";
 import PrivacyPage from "@/pages/privacy.vue";
@@ -21,7 +21,7 @@ describe("public course-player and IDE privacy disclosure", () => {
 			"<title>Privacy | Classes with Jacob</title>"
 		);
 		expect(renderedHead.headTags).toContain(
-			"How optional course players and explicitly submitted IDE problem reports handle information."
+			"How Classes handles account information, student work, bookings, session notes, course players and IDE reports."
 		);
 		expect(wrapper.text()).toContain(
 			"Browsing a course does not contact MIT Scratch."

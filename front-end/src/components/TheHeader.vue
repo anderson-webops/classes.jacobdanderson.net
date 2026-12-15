@@ -13,6 +13,20 @@ const emit = defineEmits<{
 
 const app = useAppStore();
 const route = useRoute();
+const navigationToggle = ref<HTMLButtonElement>();
+function closeNavigation(event: KeyboardEvent) {
+	const toggle = navigationToggle.value;
+	if (
+		!toggle ||
+		event.defaultPrevented ||
+		toggle.getAttribute("aria-expanded") !== "true"
+	) {
+		return;
+	}
+	event.preventDefault();
+	toggle.click();
+	toggle.focus();
+}
 const accountMenu = ref<InstanceType<typeof WorkspaceDisclosure>>();
 watch(
 	() => route.fullPath,
@@ -118,7 +132,10 @@ function isLinkActive(link: NavLink) {
 		:class="{ 'site-header--compact': route.path !== '/' }"
 	>
 		<div class="site-shell site-shell--wide">
-			<nav class="navbar navbar-expand-xl site-nav">
+			<nav
+				class="navbar navbar-expand-xl site-nav"
+				@keydown.esc="closeNavigation"
+			>
 				<div class="site-nav__inner site-surface site-surface--strong">
 					<router-link class="site-brand" to="/">
 						<span class="site-brand__title"
@@ -126,6 +143,7 @@ function isLinkActive(link: NavLink) {
 						>
 					</router-link>
 					<button
+						ref="navigationToggle"
 						aria-controls="siteNavbar"
 						aria-expanded="false"
 						aria-label="Toggle navigation"

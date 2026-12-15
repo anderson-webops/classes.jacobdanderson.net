@@ -48,35 +48,18 @@ useHead(() => ({
 			<figure class="image-wrapper">
 				<img
 					alt="Jacob Anderson"
-					height="1200"
+					height="192"
+					width="144"
 					loading="lazy"
-					src="https://jacobdanderson.s3.us-east-1.amazonaws.com/images/Jacob_Anderson.jpg"
-					width="960"
+					src="../assets/portrait-144.webp"
+					srcset="
+						../assets/portrait-144.webp 144w,
+						../assets/portrait-288.webp 288w,
+						../assets/portrait-432.webp 432w
+					"
+					sizes="(max-width:700px) 5rem, 8rem"
 				/>
 			</figure>
-		</section>
-
-		<section aria-labelledby="approach-title" class="about-section">
-			<h2 id="approach-title" class="section-title">How we work</h2>
-			<div class="fit-grid">
-				<article>
-					<h3>Bring the work</h3>
-					<p>
-						Start with your assignment, project, bug or skill goal.
-					</p>
-				</article>
-				<article>
-					<h3>Think it through</h3>
-					<p>
-						Explain your choices, test ideas and build
-						understanding.
-					</p>
-				</article>
-				<article>
-					<h3>Know what’s next</h3>
-					<p>Leave with a clear next step and short session notes.</p>
-				</article>
-			</div>
 		</section>
 
 		<section aria-labelledby="faq-title" class="about-faq">
@@ -118,31 +101,12 @@ useHead(() => ({
 	width: 100%;
 	height: auto;
 }
-.copy,
-.about-section {
+.copy {
 	display: grid;
 	gap: 0.75rem;
 }
 .copy .page-copy {
 	font-size: 1rem;
-}
-.fit-grid {
-	display: grid;
-	grid-template-columns: repeat(3, minmax(0, 1fr));
-	gap: 1.5rem;
-}
-.fit-grid article {
-	display: grid;
-	align-content: start;
-	gap: 0.5rem;
-}
-.fit-grid h3 {
-	font: 600 1rem var(--font-sans);
-}
-.fit-grid p,
-.about-section p {
-	color: var(--color-ink-soft);
-	line-height: 1.65;
 }
 .about-faq {
 	border-top: 1px solid var(--color-border);
@@ -170,14 +134,8 @@ useHead(() => ({
 }
 @media (max-width: 700px) {
 	.about-intro {
-		grid-template-columns: 1fr;
-	}
-	.image-wrapper {
-		display: none;
-	}
-	.fit-grid {
-		grid-template-columns: 1fr;
-		gap: 0.75rem;
+		grid-template-columns: minmax(0, 1fr) 5rem;
+		gap: 1rem;
 	}
 }
 </style>

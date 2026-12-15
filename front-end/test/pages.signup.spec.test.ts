@@ -1,6 +1,7 @@
-import { mount, type VueWrapper } from "@vue/test-utils";
-import { createPinia } from "pinia";
+import type { VueWrapper } from "@vue/test-utils";
 import { createHead } from "@unhead/vue/server";
+import { mount } from "@vue/test-utils";
+import { createPinia } from "pinia";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { nextTick } from "vue";
 import { isDark } from "@/composables/dark";
@@ -9,9 +10,9 @@ import {
 	SCHEDULER_ORIGIN,
 	schedulerEmbedMessageSource,
 	schedulerEmbedResizeType,
-	schedulerEmbedViewType,
 	schedulerEmbedThemeMessageSource,
 	schedulerEmbedThemeType,
+	schedulerEmbedViewType,
 	schedulerUrl
 } from "@/modules/scheduler";
 import SignupPage from "@/pages/signup.vue";
@@ -61,6 +62,9 @@ describe("booking inside Classes", () => {
 		expect(frame.attributes("title")).toBe("Class scheduler");
 		expect(frame.attributes("sandbox")).not.toContain("top-navigation");
 		expect(wrapper.get("h1").text()).toBe("Schedule Class");
+		const rates = wrapper.get('[aria-label="Lesson rates"]');
+		expect(rates.text()).toContain("30-minute booking · $20");
+		expect(rates.text()).toContain("60-minute booking · $40");
 		expect(wrapper.find("details").exists()).toBe(false);
 		expect(wrapper.text()).not.toMatch(/View tuition|Preparing for class/);
 	});
@@ -135,6 +139,9 @@ describe("booking inside Classes", () => {
 	it("keeps booking management in the same view with a return to the calendar", async () => {
 		await wrapper.get("button").trigger("click");
 		expect(wrapper.get("h1").text()).toBe("Manage scheduled classes");
+		expect(wrapper.find('[aria-label="Lesson rates"]').exists()).toBe(
+			false
+		);
 		expect(wrapper.get("button").text()).toBe("Schedule Class");
 		expect(wrapper.get("iframe").attributes("src")).toBe(
 			buildSchedulerEmbedUrl("light", "/portal")

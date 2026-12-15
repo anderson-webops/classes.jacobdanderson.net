@@ -4,7 +4,7 @@ import type { AxiosError } from "axios";
 import { faApple, faGoogle } from "@fortawesome/free-brands-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
 import { storeToRefs } from "pinia";
-import { computed, onMounted, ref, watch } from "vue";
+import { computed, nextTick, onMounted, ref, watch } from "vue";
 import { api } from "@/api";
 import AccessibleDialog from "@/components/AccessibleDialog.vue";
 import AccessModeToggle from "@/components/AccessModeToggle.vue";
@@ -115,12 +115,14 @@ function openPasswordReset() {
 	resetMessage.value = "";
 	resetError.value = "";
 	loginView.value = "password-reset";
+	void nextTick(() => document.getElementById("reset-email")?.focus());
 }
 
 function returnToLogin() {
 	resetMessage.value = "";
 	resetError.value = "";
 	loginView.value = "login";
+	void nextTick(() => document.getElementById("uname")?.focus());
 }
 
 async function requestPasswordReset() {

@@ -9,7 +9,8 @@ const status = ref("");
 const error = ref("");
 const busy = ref(false);
 onMounted(() => {
-	token.value = window.location.hash.slice(1);
+	const value = window.location.hash.slice(1);
+	if (/^[a-f\d]{64}$/i.test(value)) token.value = value;
 	window.history.replaceState(
 		window.history.state,
 		"",
@@ -17,7 +18,7 @@ onMounted(() => {
 	);
 });
 async function verify() {
-	if (busy.value) return;
+	if (busy.value || !token.value) return;
 	error.value = "";
 	busy.value = true;
 	try {
@@ -30,6 +31,7 @@ async function verify() {
 		else if (app.currentTutor) await app.refreshCurrentTutor();
 		else await app.refreshCurrentUser();
 	} catch (cause: any) {
+		if ([400, 409].includes(cause.response?.status)) token.value = "";
 		error.value =
 			cause.response?.data?.message ??
 			"Unable to verify this email change.";
@@ -43,6 +45,12 @@ async function verify() {
 	<section class="page-shell page-shell--narrow">
 		<h1>Verify email change</h1>
 		<p v-if="status" role="status">{{ status }}</p>
+		<div v-else-if="!token" role="alert">
+			<p>{{ error || "Open the verification link in your email." }}</p>
+			<RouterLink to="/profile"
+				>Request a new link in Account Settings</RouterLink
+			>
+		</div>
 		<template v-else>
 			<p>
 				Confirm this change while signed in to the account that
@@ -67,6 +75,8 @@ async function verify() {
 				Sign in to verify
 			</button>
 		</template>
-		<RouterLink to="/profile">Account Settings</RouterLink>
+		<RouterLink v-if="status || token" to="/profile"
+			>Account Settings</RouterLink
+		>
 	</section>
 </template>

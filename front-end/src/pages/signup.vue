@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import LessonRates from "@/components/LessonRates.vue";
 import { isDark } from "@/composables/dark";
 import {
 	buildSchedulerEmbedUrl,
@@ -152,6 +153,7 @@ onBeforeUnmount(() => {
 				}}
 			</button>
 		</header>
+		<LessonRates v-if="!showingPortal" />
 		<p v-if="schedulerTimedOut" class="scheduler-status" role="alert">
 			The scheduler is taking longer than expected.
 			<a :href="schedulerUrl" target="_blank" rel="noopener noreferrer">

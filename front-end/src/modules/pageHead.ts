@@ -20,12 +20,14 @@ const ROUTE_TITLES: Array<[RegExp, string]> = [
 	[/^\/profile(?:\/|$)/, "Account"],
 	[/^\/reset-password(?:\/|$)/, "Reset Password"],
 	[/^\/admin\/student-management(?:\/|$)/, "Student Management"],
-	[/^\/admin\/mdmail(?:\/|$)/, "Mail Tools"],
+	[/^\/admin\/mdmail(?:\/|$)/, "Session notes"],
 	[/^\/admin\/people(?:\/|$)/, "People"],
+	[/^\/verify-email(?:\/|$)/, "Verify email change"],
+	[/^\/admin\/ide-reports(?:\/|$)/, "IDE reports"],
+	[/^\/admin\/session-note-recovery(?:\/|$)/, "Session note recovery"],
 	[/^\/admin(?:\/|$)/, "Admin"],
 	[/^\/teaching(?:\/|$)/, "Teaching"],
-	[/^\/wheel(?:\/|$)/, "Wheel"],
-	[/^\/README(?:\/|$)/, "Readme"]
+	[/^\/wheel(?:\/|$)/, "Wheel"]
 ];
 
 function normalizePath(path: string) {

@@ -21,7 +21,14 @@ describe("page head helpers", () => {
 		["/privacy", "Privacy | Classes with Jacob"],
 		["/profile", "Account | Classes with Jacob"],
 		["/reset-password?token=secret", "Reset Password | Classes with Jacob"],
-		["/admin/mdmail", "Mail Tools | Classes with Jacob"],
+		["/admin/mdmail", "Session notes | Classes with Jacob"],
+		["/verify-email", "Verify email change | Classes with Jacob"],
+		["/admin/ide-reports/", "IDE reports | Classes with Jacob"],
+		[
+			"/admin/session-note-recovery",
+			"Session note recovery | Classes with Jacob"
+		],
+		["/README/", "Page Not Found | Classes with Jacob"],
 		[
 			"/admin/student-management",
 			"Student Management | Classes with Jacob"

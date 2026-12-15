@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { AxiosError } from "axios";
-import { computed, ref } from "vue";
+import { computed, onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { api } from "@/api";
 import { useAppStore } from "@/stores/app";
@@ -15,9 +15,13 @@ const repeatedPassword = ref("");
 const errorMessage = ref("");
 const successMessage = ref("");
 const submitting = ref(false);
-const token = computed(() => {
+const token = ref("");
+onMounted(() => {
 	const value = route.query.token;
-	return typeof value === "string" ? value.trim() : "";
+	if (typeof value === "string" && /^[a-f\d]{64}$/i.test(value.trim()))
+		token.value = value.trim();
+	if ("token" in route.query)
+		void router.replace({ path: "/reset-password" });
 });
 const passwordsMatch = computed(
 	() => newPassword.value === repeatedPassword.value
@@ -52,9 +56,17 @@ async function submitPasswordReset() {
 			"Password updated. You can now log in with your new password.";
 		newPassword.value = "";
 		repeatedPassword.value = "";
-		await router.replace({ path: "/reset-password" });
+		token.value = "";
 	} catch (err: unknown) {
 		const error = err as AxiosError<{ message?: string }>;
+		if (
+			error.response?.status === 400 &&
+			/reset link/i.test(error.response.data?.message ?? "")
+		) {
+			token.value = "";
+			newPassword.value = "";
+			repeatedPassword.value = "";
+		}
 		errorMessage.value =
 			error.response?.data?.message ??
 			error.message ??
@@ -82,22 +94,29 @@ async function openLogin() {
 		</header>
 
 		<div class="reset-card site-surface">
+			<div v-if="!token && !successMessage" class="success-state">
+				<p class="notice" role="alert">
+					{{
+						errorMessage ||
+						"Open the original password reset link or choose Forgot Password in the login window."
+					}}
+				</p>
+				<button class="site-button" type="button" @click="openLogin">
+					Open login
+				</button>
+			</div>
 			<form
-				v-if="!successMessage"
+				v-else-if="!successMessage"
 				class="reset-form"
 				@submit.prevent="submitPasswordReset"
 			>
-				<p v-if="!token" class="notice" role="alert">
-					This link is missing its reset token. Request a new link
-					from the login window.
-				</p>
-
 				<label for="new-password">New password</label>
 				<input
 					id="new-password"
 					v-model="newPassword"
 					autocomplete="new-password"
 					minlength="8"
+					maxlength="256"
 					required
 					type="password"
 				/>
@@ -108,6 +127,7 @@ async function openLogin() {
 					v-model="repeatedPassword"
 					autocomplete="new-password"
 					minlength="8"
+					maxlength="256"
 					required
 					type="password"
 				/>
