@@ -163,6 +163,7 @@ const projectSharePayloadSchema = z.object({
 	shared: z.boolean()
 });
 const projectReviewPayloadSchema = z.object({
+	expectedRevision: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER),
 	files: projectFilesSchema.optional(),
 	activeFileName: z.string().trim().min(1).max(80).optional(),
 	visibleToStudent: z.boolean().optional(),
@@ -233,6 +234,7 @@ function serializePythonProjectReview(review: IPythonProjectReview) {
 	const files = safeSerializedProjectFiles(review);
 	return {
 		_id: review._id.toString(),
+		revision: review.__v ?? 0,
 		sourceProject: review.sourceProject.toString(),
 		title: review.title,
 		mode: review.mode,
@@ -256,6 +258,7 @@ function serializePythonProjectReview(review: IPythonProjectReview) {
 function serializePythonProjectReviewMetadata(review: IPythonProjectReview) {
 	return {
 		_id: review._id.toString(),
+		revision: review.__v ?? 0,
 		sourceProject: review.sourceProject.toString(),
 		title: review.title,
 		mode: review.mode,
@@ -1001,6 +1004,9 @@ export const updatePythonProjectReview: RequestHandler = async (req, res) => {
 	]);
 	if (!project || !review) return res.sendStatus(404);
 
+	const conflict = { message: "This review changed in another session. Copy your edits before reloading." };
+	if (parsed.data.expectedRevision !== (review.__v ?? 0))
+		return res.status(409).json(conflict);
 	const refreshFromSource = parsed.data.refreshFromSource === true;
 	const nextMode = refreshFromSource ? project.mode : review.mode;
 	const nextFiles = refreshFromSource
@@ -1030,7 +1036,14 @@ export const updatePythonProjectReview: RequestHandler = async (req, res) => {
 	review.lastEditedByRole = reviewer.role;
 	review.lastEditedByName = reviewer.name;
 
-	await review.save();
+	try {
+		await review.save();
+	}
+	catch (error) {
+		if (error instanceof mongoose.Error.VersionError)
+			return res.status(409).json(conflict);
+		throw error;
+	}
 	res.json({
 		project: serializePythonProject(project),
 		review: serializePythonProjectReview(review)

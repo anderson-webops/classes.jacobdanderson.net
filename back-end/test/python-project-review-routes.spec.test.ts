@@ -924,7 +924,7 @@ describe("python project review routes", () => {
 				const response = await putJson(
 					baseUrl,
 					`/users/${studentID}/python-projects/${projectID}/review/${reviewID}`,
-					{ files: revised, visibleToStudent: true },
+					{ expectedRevision: 0, files: revised, visibleToStudent: true },
 					{ "x-admin-id": adminID.toString() }
 				);
 				expect(response.status).toBe(200);
@@ -1028,7 +1028,7 @@ describe("python project review routes", () => {
 				const response = await putJson(
 					baseUrl,
 					`/users/${studentID}/python-projects/${projectID}/review/${reviewID}`,
-					{ files: revised, visibleToStudent: true },
+					{ expectedRevision: 0, files: revised, visibleToStudent: true },
 					{ "x-admin-id": adminID.toString() }
 				);
 				expect(response.status).toBe(200);
@@ -1107,6 +1107,7 @@ describe("python project review routes", () => {
 				baseUrl,
 				`/users/${studentID}/python-projects/${projectID}/review/${reviewID}`,
 				{
+					expectedRevision: 0,
 					activeFileName: "Main.java",
 					files: [
 						{
@@ -1155,6 +1156,45 @@ describe("python project review routes", () => {
 		});
 	});
 
+	it("rejects stale review edits and refreshes without saving", async () => {
+		const review = { ...makeReview(), __v: 3 };
+		modelMocks.pythonProjectReviewFindOne.mockResolvedValue(review);
+		await withUserRoutes(async baseUrl => {
+			for (const refreshFromSource of [true, false]) {
+				const response = await putJson(
+					baseUrl,
+					`/users/${studentID}/python-projects/${projectID}/review/${reviewID}`,
+					{ expectedRevision: 2, note: "older copy", refreshFromSource },
+					{ "x-admin-id": adminID.toString() }
+				);
+				expect(response.status).toBe(409);
+			}
+			expect(review.save).not.toHaveBeenCalled();
+		});
+	});
+
+	it("requires the review revision and catches an intervening reviewer save", async () => {
+		const review = makeReview({ __v: 4 });
+		review.save.mockRejectedValueOnce(
+			new mongoose.Error.VersionError(
+				{ _doc: { _id: reviewID } } as unknown as mongoose.Document,
+				4,
+				["note"]
+			)
+		);
+		modelMocks.pythonProjectReviewFindOne.mockResolvedValue(review);
+		await withUserRoutes(async baseUrl => {
+			const url = `/users/${studentID}/python-projects/${projectID}/review/${reviewID}`;
+			const headers = { "x-tutor-id": tutorID.toString() };
+			const missing = await putJson(baseUrl, url, { note: "Edit" }, headers);
+			expect(missing.status).toBe(400);
+			expect(review.save).not.toHaveBeenCalled();
+			const raced = await putJson(baseUrl, url, { expectedRevision: 4, note: "Edit" }, headers);
+			expect(raced.status).toBe(409);
+			expect(review.save).toHaveBeenCalledOnce();
+		});
+	});
+
 	it("updates only the staff review copy and visibility flag", async () => {
 		const review = makeReview();
 		modelMocks.pythonProjectReviewFindOne.mockResolvedValue(review);
@@ -1164,6 +1204,7 @@ describe("python project review routes", () => {
 				baseUrl,
 				`/users/${studentID}/python-projects/${projectID}/review/${reviewID}`,
 				{
+					expectedRevision: 0,
 					files: [
 						{
 							name: "main.py",
@@ -1186,6 +1227,7 @@ describe("python project review routes", () => {
 				"Nice decomposition"
 			);
 			expect(body.review.visibleToStudent).toBe(true);
+			expect(body.review.revision).toBe(0);
 			expect(body.review.note).toBe(
 				"Review this before the next lesson."
 			);
@@ -1232,6 +1274,7 @@ describe("python project review routes", () => {
 				baseUrl,
 				`/users/${studentID}/python-projects/${projectID}/review/${reviewID}`,
 				{
+					expectedRevision: 0,
 					note: "Refreshing before review.",
 					refreshFromSource: true,
 					visibleToStudent: true
@@ -1291,7 +1334,7 @@ describe("python project review routes", () => {
 			const response = await putJson(
 				baseUrl,
 				`/users/${studentID}/python-projects/${projectID}/review/${reviewID}`,
-				{ visibleToStudent: true },
+				{ expectedRevision: 0, visibleToStudent: true },
 				{ "x-admin-id": adminID.toString() }
 			);
 			const body = await response.json();

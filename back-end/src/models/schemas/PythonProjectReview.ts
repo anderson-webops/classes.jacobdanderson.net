@@ -68,7 +68,7 @@ const pythonProjectReviewSchema: Schema<IPythonProjectReview> = new Schema(
 		note: { type: String, default: "", maxlength: 20000 },
 		sourceUpdatedAt: { type: Date, required: true }
 	},
-	{ timestamps: true }
+	{ timestamps: true, optimisticConcurrency: true }
 );
 
 pythonProjectReviewSchema.index({ user: 1, sourceProject: 1 }, { unique: true });

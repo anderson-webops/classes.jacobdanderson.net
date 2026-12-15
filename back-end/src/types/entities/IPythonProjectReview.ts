@@ -5,6 +5,7 @@ export type PythonProjectReviewRole = "admin" | "tutor";
 
 export interface IPythonProjectReview {
 	_id: Types.ObjectId;
+	__v?: number;
 	user: Types.ObjectId;
 	sourceProject: Types.ObjectId;
 	title: string;
