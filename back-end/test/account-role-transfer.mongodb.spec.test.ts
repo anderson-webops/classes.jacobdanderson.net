@@ -10,7 +10,7 @@ import {
 } from "../src/utils/accountRoleTransfer.js";
 
 const replicaSetUri = process.env.MONGODB_REPLICA_SET_TEST_URI;
-const replicaSetDescribe = replicaSetUri ? describe.sequential : describe.skip;
+const replicaSetDescribe = describe.skipIf(!replicaSetUri);
 
 function isolatedDatabaseUri(uri: string) {
 	const parsed = new URL(uri);
