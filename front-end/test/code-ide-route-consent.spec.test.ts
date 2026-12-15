@@ -21,6 +21,7 @@ import {
 	writeGuestProject
 } from "@/modules/pythonIde";
 import { loadPythonIdeRecoveryDrafts } from "@/modules/pythonIdeRecovery";
+import * as pythonSandbox from "@/modules/pythonSandbox";
 import { useAppStore } from "@/stores/app";
 import { classroomReferenceItem } from "@/stores/courses/classroomReferenceGuides";
 
@@ -1140,6 +1141,45 @@ describe("code IDE route import consent", () => {
 		expect(
 			wrapper.get(".code-ide-workspace").attributes()
 		).not.toHaveProperty("inert");
+		expect(requests.put).not.toHaveBeenCalled();
+	});
+
+	it("runs main.py or the selected helper without changing files on retry", async () => {
+		localStorage.setItem("classes-python-ide-autosave", "off");
+		const run = vi
+			.spyOn(pythonSandbox, "startPythonSandbox")
+			.mockImplementation((_host, _request, callbacks) => {
+				if (run.mock.calls.length === 1)
+					callbacks.onError?.("Unable to load Python runtime.", true);
+				return {
+					done: Promise.resolve(),
+					destroy: vi.fn(),
+					focusCanvas: vi.fn(),
+					claim: vi.fn()
+				};
+			});
+		const { wrapper } = await openWorkspace("/ide");
+		const state = workspaceState(wrapper);
+		state.projects[0].files.push({
+			name: "helper.py",
+			content: "print('helper')"
+		});
+		state.selectFile("helper.py");
+		await settle();
+		expect(wrapper.get(".run-control").text()).toBe("Run helper.py");
+		await wrapper
+			.findAll("button")
+			.find(button => button.text() === "Run main.py")!
+			.trigger("click");
+		await settle();
+		await wrapper.get(".run-issue button").trigger("click");
+		await settle();
+		await wrapper.get(".run-control").trigger("click");
+		await settle();
+		expect(
+			run.mock.calls.map(([, request]) => request.activeFileName)
+		).toEqual(["main.py", "main.py", "helper.py"]);
+		expect(state.activeFileContent).toBe("print('helper')");
 		expect(requests.put).not.toHaveBeenCalled();
 	});
 

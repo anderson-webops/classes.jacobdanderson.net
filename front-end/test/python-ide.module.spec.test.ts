@@ -4753,7 +4753,7 @@ else:
 			'document.removeEventListener(\n\t\t"pointerdown",\n\t\thandleIdeSettingsOutsidePointerDown\n\t);'
 		);
 		expect(pageSource).not.toContain("Protect local saves");
-		expect(pageSource).toContain('aria-label="Download project ZIP"');
+		expect(pageSource).toContain(':aria-label="sourceZipLabel"');
 		expect(pageSource).toContain("function storageManagerWithPersistence");
 		expect(pageSource).toContain("navigator.storage?.persist");
 		expect(pageSource).toContain("navigator.storage.persisted");
@@ -5098,7 +5098,7 @@ else:
 		expect(pageSource).toContain("createProjectArchive({");
 		expect(pageSource).toMatch(/karelDesktopFiles\(\s*project\s*\)/);
 		expect(pageSource).toContain("projectArchiveName(project)");
-		expect(pageSource).toContain('aria-label="Download project ZIP"');
+		expect(pageSource).toContain(':aria-label="sourceZipLabel"');
 		expect(pageSource).toContain("Download project ZIP");
 	});
 

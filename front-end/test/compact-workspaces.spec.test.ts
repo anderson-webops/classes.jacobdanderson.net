@@ -49,7 +49,7 @@ describe("content-first workspace refinements", () => {
 			ide.indexOf('@click="downloadSelectedProject"')
 		);
 		expect(settings).toContain("Project name");
-		expect(settings).toContain('aria-label="Download project ZIP"');
+		expect(settings).toContain(':aria-label="sourceZipLabel"');
 		expect(source("pages/ide.vue")).not.toContain("<select");
 		expect(ide).toContain("<IdeEnvironmentSelect");
 	});

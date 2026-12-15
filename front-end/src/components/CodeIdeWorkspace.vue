@@ -5079,7 +5079,7 @@ defineExpose({ stop: stopCurrentProject });
 									/>
 								</WorkspaceDisclosure>
 								<button
-									aria-label="Download project ZIP"
+									:aria-label="sourceZipLabel"
 									class="ide-setting-action"
 									:disabled="isDownloading"
 									type="button"
@@ -5090,6 +5090,15 @@ defineExpose({ stop: stopCurrentProject });
 											? "Preparing…"
 											: sourceZipLabel
 									}}
+								</button>
+								<button
+									v-if="selectedProjectCanExportToBlueJ"
+									class="ide-setting-action"
+									:disabled="isDownloading"
+									type="button"
+									@click="downloadSelectedProjectForBlueJ"
+								>
+									BlueJ ZIP
 								</button>
 							</div>
 						</div>
@@ -5734,10 +5743,14 @@ defineExpose({ stop: stopCurrentProject });
 								tabindex="0"
 								@keydown="selectAllConsoleOutput"
 							>
-								<details v-if="runtimeIssue?.callbackTrace">
-									<summary>Traceback</summary>
-									<pre>{{ runtimeIssue.callbackTrace }}</pre>
-								</details>
+								<WorkspaceDisclosure
+									v-if="runtimeIssue?.callbackTrace"
+									label="Traceback"
+								>
+									<pre class="output-line">{{
+										runtimeIssue.callbackTrace
+									}}</pre>
+								</WorkspaceDisclosure>
 								<div
 									v-if="
 										!outputLines.length &&
