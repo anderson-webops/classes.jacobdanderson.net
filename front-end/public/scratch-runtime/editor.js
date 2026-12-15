@@ -14,6 +14,31 @@
 	let changed = false;
 	let editVersion = 0;
 	const pressedKeys = new Map();
+	const fullStage = '[class*="stage-wrapper_full-screen_"]';
+	const stageButton = 'button[class*="stage-header_stage-button_"]';
+	let stageObserver;
+	function watchStage() {
+		const stage = document.querySelector(
+			'[class*="stage-wrapper_stage-wrapper_"]'
+		);
+		if (!stage) return;
+		function update() {
+			const expanded = stage.matches(fullStage);
+			if (expanded) {
+				stage
+					.querySelector(stageButton)
+					?.setAttribute("aria-label", "Exit full screen mode");
+			}
+			send("stage", { expanded });
+		}
+		stageObserver?.disconnect();
+		stageObserver = new MutationObserver(update);
+		stageObserver.observe(stage, {
+			attributes: true,
+			attributeFilter: ["class"]
+		});
+		update();
+	}
 	const keyData = event => ({
 		key: event.key && event.key !== "Dead" ? event.key : event.keyCode
 	});
@@ -162,6 +187,7 @@
 					}
 				});
 				send("ready", { version: "15.1.1" });
+				watchStage();
 				if (pending) {
 					const bytes = pending;
 					pending = null;
@@ -185,6 +211,12 @@
 				data.bytes.byteLength <= limit
 			) {
 				await load(data.bytes);
+			}
+			if (data.type === "exit-stage") {
+				document
+					.querySelector(fullStage)
+					?.querySelector(stageButton)
+					?.click();
 			}
 			if (data.type === "stop") {
 				releaseKeys();
@@ -210,6 +242,7 @@
 		window.addEventListener("pagehide", () => {
 			releaseKeys();
 			vm?.stopAll();
+			stageObserver?.disconnect();
 			editor.unmount();
 		});
 	} catch {

@@ -73,6 +73,7 @@ function fixture(initialize = true) {
 		body,
 		hidden: false,
 		visibilityState: "visible",
+		querySelector: () => null,
 		getElementById: () => ({})
 	};
 	const window = { ...eventTarget(), focus: vi.fn() };
@@ -112,6 +113,7 @@ function fixture(initialize = true) {
 			ImageBitmap: "bitmap",
 			Sound: "sound"
 		};
+
 		DataFormat = {};
 		addWebStore = vi.fn();
 	}
@@ -167,7 +169,7 @@ function fixture(initialize = true) {
 	};
 }
 
-describe("Scratch stage input adapter", () => {
+describe("scratch stage input adapter", () => {
 	it("focuses only the VM stage in capture phase without replacing mouse handling", async () => {
 		const f = fixture();
 		for (const type of ["mousedown", "touchstart"]) {

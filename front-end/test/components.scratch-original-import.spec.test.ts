@@ -57,6 +57,28 @@ async function workspace() {
 	return { wrapper, frame, send };
 }
 
+it("fits the frame to the viewport only for a confirmed full stage", async () => {
+	const { wrapper, frame, send } = await workspace();
+	const scrollTo = vi.fn();
+	Object.assign(frame.parentElement!, { scrollTo });
+	try {
+		send("ready");
+		send("stage", { expanded: true, channel: "unrelated" });
+		send("stage", { expanded: "true" });
+		await flushPromises();
+		expect(frame.classList.contains("stage-expanded")).toBe(false);
+		send("stage", { expanded: true });
+		await flushPromises();
+		expect(frame.classList.contains("stage-expanded")).toBe(true);
+		expect(scrollTo).toHaveBeenCalledWith({ left: 0, behavior: "instant" });
+		send("stage", { expanded: false });
+		await flushPromises();
+		expect(frame.classList.contains("stage-expanded")).toBe(false);
+	} finally {
+		wrapper.unmount();
+	}
+});
+
 it("requires confirmation before fetching an original, and Cancel leaves it unopened", async () => {
 	const { wrapper, send } = await workspace();
 	try {

@@ -37,6 +37,7 @@ const downloadPending = ref(false);
 const canConfirmDownload = ref(false);
 const projectMenuOpen = ref(false);
 const stageScale = ref(1);
+const stageExpanded = ref(false);
 let viewportObserver: ResizeObserver | undefined;
 function requestDownload() {
 	downloadPending.value = true;
@@ -60,15 +61,19 @@ const expanded = ref(false);
 const frameViewport = ref<HTMLDivElement>();
 const scratchView = ref<"blocks" | "stage">("stage");
 function showScratchView(view: "blocks" | "stage") {
+	if (stageExpanded.value && view === "blocks") send("exit-stage");
 	scratchView.value = view;
 	const viewport = frameViewport.value;
 	stageScale.value =
-		view === "stage" && viewport?.clientWidth
+		!stageExpanded.value && view === "stage" && viewport?.clientWidth
 			? Math.min(1, viewport.clientWidth / 500)
 			: 1;
 	void nextTick(() =>
 		viewport?.scrollTo({
-			left: view === "stage" ? viewport.scrollWidth : 0,
+			left:
+				!stageExpanded.value && view === "stage"
+					? viewport.scrollWidth
+					: 0,
 			behavior: "instant"
 		})
 	);
@@ -236,6 +241,9 @@ function receive(event: MessageEvent) {
 		if (starter.value && !route.query.originalProject) void openStarter();
 		if (window.matchMedia?.("(max-width: 1120px)").matches)
 			void nextTick(() => showScratchView("stage"));
+	} else if (data.type === "stage" && typeof data.expanded === "boolean") {
+		stageExpanded.value = data.expanded;
+		showScratchView(data.expanded ? "stage" : scratchView.value);
 	} else if (data.type === "loaded") {
 		busy.value = false;
 		dirty.value = false;
@@ -522,6 +530,7 @@ defineExpose({ stop: () => send("stop") });
 			<iframe
 				v-if="source"
 				ref="frame"
+				:class="{ 'stage-expanded': stageExpanded }"
 				:style="{ zoom: stageScale }"
 				:srcdoc="source"
 				sandbox="allow-scripts allow-downloads"
@@ -646,6 +655,21 @@ defineExpose({ stop: () => send("stop") });
 	border: 1px solid #a6adba;
 	border-radius: 0.5rem;
 	background: white;
+}
+.scratch-frame-viewport:has(.stage-expanded) {
+	position: fixed;
+	inset: 0;
+	z-index: 1101;
+	height: 100dvh;
+	overflow: hidden;
+}
+.scratch-workspace iframe.stage-expanded {
+	display: block;
+	min-width: 0;
+	min-height: 0;
+	height: 100%;
+	border: 0;
+	border-radius: 0;
 }
 .scratch-help {
 	font-size: 0.9rem;
