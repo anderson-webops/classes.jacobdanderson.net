@@ -156,9 +156,10 @@ const projectPayloadSchema = z.object({
 	starterUrl: z.string().trim().url().max(500).optional(),
 	sharedSourceID: z.string().trim().regex(SHARE_ID_RE).optional()
 });
-const updateProjectPayloadSchema = projectPayloadSchema.partial().extend({
+const projectRevisionSchema = z.object({
 	expectedRevision: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER)
 });
+const updateProjectPayloadSchema = projectPayloadSchema.partial().extend(projectRevisionSchema.shape);
 const projectSharePayloadSchema = z.object({
 	shared: z.boolean()
 });
@@ -1051,12 +1052,23 @@ export const updatePythonProjectReview: RequestHandler = async (req, res) => {
 };
 
 export const deletePythonProject: RequestHandler = async (req, res) => {
+	const owner = currentProjectOwner(req, res);
+	if (!owner) return;
+	const parsed = projectRevisionSchema.strict().safeParse(req.body);
+	if (!parsed.success) {
+		return res.status(400).json({ message: "A project revision is required. Reload before deleting." });
+	}
 	const project = await findOwnedProject(req, res);
 	if (!project) return;
 
-	await Promise.all([
-		project.deleteOne(),
-		PythonProjectReview.deleteMany({ sourceProject: project._id })
-	]);
+	const conflict = { message: "This project changed. Reload and review the latest version before deleting." };
+	if (parsed.data.expectedRevision !== (project.__v ?? 0)) return res.status(409).json(conflict);
+	const result = await PythonProject.deleteOne({
+		_id: project._id,
+		...projectOwnerQuery(owner),
+		__v: project.__v ?? { $exists: false }
+	});
+	if (result.deletedCount !== 1) return res.status(409).json(conflict);
+	await PythonProjectReview.deleteMany({ sourceProject: project._id });
 	res.sendStatus(204);
 };

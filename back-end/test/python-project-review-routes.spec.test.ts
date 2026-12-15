@@ -11,6 +11,7 @@ const modelMocks = vi.hoisted(() => ({
 	userFindById: vi.fn(),
 	pythonProjectCreate: vi.fn(),
 	pythonProjectCountDocuments: vi.fn(),
+	pythonProjectDeleteOne: vi.fn(),
 	pythonProjectFind: vi.fn(),
 	pythonProjectFindOne: vi.fn(),
 	pythonProjectReviewFind: vi.fn(),
@@ -34,6 +35,7 @@ vi.mock("../src/models/schemas/User.js", () => ({
 vi.mock("../src/models/schemas/PythonProject.js", () => ({
 	PythonProject: {
 		countDocuments: modelMocks.pythonProjectCountDocuments,
+		deleteOne: modelMocks.pythonProjectDeleteOne,
 		create: modelMocks.pythonProjectCreate,
 		find: modelMocks.pythonProjectFind,
 		findOne: modelMocks.pythonProjectFindOne
@@ -1694,16 +1696,38 @@ describe("python project review routes", () => {
 		});
 	});
 
+	it.each([
+		{ body: {}, status: 400 },
+		{ body: { expectedRevision: -1 }, status: 400 },
+		{ body: { expectedRevision: 2 }, status: 409 },
+		{ body: { expectedRevision: 3 }, status: 409 }
+	])("preserves reviews for an invalid, stale or raced deletion: $body", async ({ body, status }) => {
+		modelMocks.pythonProjectFindOne.mockResolvedValue(makeProject({ __v: 3 }));
+		modelMocks.pythonProjectDeleteOne.mockResolvedValue({ deletedCount: 0 });
+		await withUserRoutes(async baseUrl => {
+			const response = await fetch(`${baseUrl}/users/loggedin/python-projects/${projectID}`, {
+				headers: { "x-user-id": studentID.toString(), "content-type": "application/json" },
+				method: "DELETE",
+				body: JSON.stringify(body)
+			});
+			expect(response.status).toBe(status);
+			expect(modelMocks.pythonProjectDeleteOne).toHaveBeenCalledTimes(body.expectedRevision === 3 ? 1 : 0);
+			expect(modelMocks.pythonProjectReviewDeleteMany).not.toHaveBeenCalled();
+		});
+	});
+
 	it("deletes staff review copies when the source project is deleted", async () => {
 		const project = makeProject();
 		modelMocks.pythonProjectFindOne.mockResolvedValue(project);
+		modelMocks.pythonProjectDeleteOne.mockResolvedValue({ deletedCount: 1 });
 
 		await withUserRoutes(async (baseUrl) => {
 			const response = await fetch(
 				`${baseUrl}/users/loggedin/python-projects/${projectID}`,
 				{
-					headers: { "x-user-id": studentID.toString() },
-					method: "DELETE"
+					headers: { "x-user-id": studentID.toString(), "content-type": "application/json" },
+					method: "DELETE",
+					body: JSON.stringify({ expectedRevision: 0 })
 				}
 			);
 
@@ -1712,7 +1736,11 @@ describe("python project review routes", () => {
 				_id: new Types.ObjectId(projectID),
 				...ownedProjectQuery(studentID, "user")
 			});
-			expect(project.deleteOne).toHaveBeenCalled();
+			expect(modelMocks.pythonProjectDeleteOne).toHaveBeenCalledWith({
+				_id: projectID,
+				...ownedProjectQuery(studentID, "user"),
+				__v: 0
+			});
 			expect(
 				modelMocks.pythonProjectReviewDeleteMany
 			).toHaveBeenCalledWith({
