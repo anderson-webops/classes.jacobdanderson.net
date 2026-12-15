@@ -58,6 +58,9 @@ function workspaceState(wrapper: VueWrapper) {
 		projects: PythonIdeProject[];
 		projectCatalog: Array<Omit<PythonIdeProject, "files">>;
 		deleteProject: (project: PythonIdeProject) => Promise<void>;
+		createProject: (mode: "python") => Promise<void>;
+		selectFile: (name: string) => void;
+		showRunFailure: (message: string) => void;
 		activeFile: { content: string } | null;
 		scheduleSave: () => void;
 		saveSelectedProject: (options: { force: boolean }) => Promise<void>;
@@ -1108,6 +1111,72 @@ describe("code IDE route import consent", () => {
 		await state.selectCatalogProject(existingProject._id);
 		expect(state.activeFileContent).toBe("print('existing')");
 	});
+	it("locks the previous editor until account creation settles", async () => {
+		const { wrapper } = await openWorkspace("/ide");
+		const state = workspaceState(wrapper);
+		let finish!: () => void;
+		requests.post.mockImplementationOnce(async (_path, payload) => {
+			await new Promise<void>(resolve => {
+				finish = resolve;
+			});
+			return {
+				data: {
+					project: { ...payload, _id: "new-project", revision: 0 }
+				}
+			};
+		});
+		const opening = state.createProject("python");
+		await settle();
+		expect(wrapper.get(".code-ide-workspace").attributes()).toHaveProperty(
+			"inert"
+		);
+		expect(state.selectedProjectID).toBe(existingProject._id);
+		await state.createProject("python");
+		expect(requests.post).toHaveBeenCalledTimes(1);
+		finish();
+		await opening;
+		await settle();
+		expect(state.selectedProjectID).toBe("new-project");
+		expect(
+			wrapper.get(".code-ide-workspace").attributes()
+		).not.toHaveProperty("inert");
+		expect(requests.put).not.toHaveBeenCalled();
+	});
+
+	it("links the deepest project frame and caller without dirtying the project", async () => {
+		localStorage.setItem("classes-python-ide-autosave", "off");
+		const { wrapper } = await openWorkspace("/ide");
+		const state = workspaceState(wrapper);
+		state.projects[0].files.push({
+			name: "shares.py",
+			content: "def divide():\n    return 1/0"
+		});
+		state.showRunFailure(
+			[
+				'File "main.py", line 1',
+				'File "/home/pyodide/classes_project/shares.py", line 2',
+				'File "/lib/shares.py", line 3',
+				"ZeroDivisionError"
+			].join("\n")
+		);
+		await nextTick();
+		const links = wrapper.findAll(".run-issue button");
+		expect(links.map(link => link.text())).toEqual([
+			"shares.py · line 2",
+			"Called from main.py · line 1"
+		]);
+		await links[0].trigger("click");
+		await settle();
+		expect(state.activeFileContent).toContain("return 1/0");
+		await links[1].trigger("click");
+		await settle();
+		expect(state.activeFileContent).toContain("existing");
+		const leaving = new Event("beforeunload", { cancelable: true });
+		window.dispatchEvent(leaving);
+		expect(leaving.defaultPrevented).toBe(false);
+		expect(requests.put).not.toHaveBeenCalled();
+	});
+
 	it("warns on exit with autosave off and does not silently write on Run", async () => {
 		localStorage.setItem("classes-python-ide-autosave", "off");
 		const { wrapper } = await openWorkspace("/ide");

@@ -3933,10 +3933,11 @@ export async function updateRemotePythonIdeProjectShare(
 
 export async function deleteRemotePythonIdeProject(
 	projectID: string,
+	expectedRevision: number,
 	scope?: CodeIdeAccountScope
 ) {
-	await api.delete(
-		`/users/loggedin/python-projects/${projectID}`,
-		codeIdeAccountRequest(scope)
-	);
+	await api.delete(`/users/loggedin/python-projects/${projectID}`, {
+		...codeIdeAccountRequest(scope),
+		data: { expectedRevision }
+	});
 }

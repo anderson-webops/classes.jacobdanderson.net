@@ -14,6 +14,7 @@ const emit = defineEmits<{
 const language = ref("all");
 const category = ref("");
 const search = ref("");
+const searching = computed(() => !!search.value.trim());
 const matches = computed(() =>
 	ideStarters.filter(
 		item => language.value === "all" || item.mode === language.value
@@ -75,7 +76,7 @@ const visible = computed(() => {
 	>
 		<div class="starter-filters">
 			<label
-				>Language<select v-model="language" @change="search = ''">
+				>Language<select v-model="language" :disabled="searching">
 					<option value="all">All languages</option>
 					<option v-for="mode in modeKeys" :key="mode" :value="mode">
 						{{
@@ -87,7 +88,7 @@ const visible = computed(() => {
 				</select></label
 			>
 			<label
-				>Project type<select v-model="category" @change="search = ''">
+				>Project type<select v-model="category" :disabled="searching">
 					<option
 						v-for="item in categories"
 						:key="item.name"
@@ -141,6 +142,9 @@ const visible = computed(() => {
 .starter-filters {
 	display: grid;
 	gap: 0.75rem;
+}
+.starter-filters label:has(select:disabled) {
+	opacity: 0.65;
 }
 .starter-filters label {
 	display: grid;

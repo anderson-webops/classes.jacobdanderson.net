@@ -854,6 +854,13 @@ nodeTest(
 							1
 						);
 						assert.equal(state.remoteWrites, 0);
+						const visibleRun = await page.$eval("button.run-control", button => {
+							const bounds = button.getBoundingClientRect();
+							return bounds.left >= 0 && bounds.right <= innerWidth
+								&& bounds.width >= 44 && bounds.height >= 44
+								&& button.textContent.trim().startsWith("Run");
+						});
+						assert.ok(visibleRun, `Run must fit the viewport for ${label}`);
 						assert.equal(
 							await page.evaluate(
 								() =>

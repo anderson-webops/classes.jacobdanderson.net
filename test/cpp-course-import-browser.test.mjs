@@ -1344,6 +1344,21 @@ async function revealCourseSource(page, selector) {
 	await page.waitForSelector(selector);
 }
 
+async function returnToWorksheet(page, url) {
+	const dialogs = [];
+	const onDialog = async dialog => {
+		dialogs.push(dialog.type());
+		await dialog.dismiss();
+	};
+	page.on("dialog", onDialog);
+	try {
+		await page.goto(url, { waitUntil: "domcontentloaded" });
+	} finally {
+		page.off("dialog", onDialog);
+		assert.deepEqual(dialogs, [], "Reading saved project files should not block navigation");
+	}
+}
+
 async function selectProjectFile(page, name) {
 	const activeFile = "select[aria-label='Active project file']";
 	if (await page.$(activeFile)) await page.select(activeFile, name);
@@ -2134,7 +2149,7 @@ async function verifyPublishedCourse(courseId) {
 					return { count: projects.length, files: projects.find(project => project.courseProjectKey === key).files };
 				}, key);
 				courseFixture = true;
-				await page.goto(`${origin}/courses#${courseId}-${anchor}`, { waitUntil: "domcontentloaded" });
+				await returnToWorksheet(page, `${origin}/courses#${courseId}-${anchor}`);
 				const stateProject = Object.hasOwn(statePacks, folder);
 				const taskRecord = Object.hasOwn(recordPacks, folder);
 				const inventory = Object.hasOwn(inventoryPacks, folder);
@@ -2204,7 +2219,7 @@ async function verifyPublishedCourse(courseId) {
 				assert.equal(await page.$("[data-testid='ide-route-import-confirm']"), null);
 				assert.equal(sourceRequests, requestsBeforeLegacy);
 				courseFixture = true;
-				await page.goto(`${origin}/courses#${courseId}-${anchor}`, { waitUntil: "domcontentloaded" });
+				await returnToWorksheet(page, `${origin}/courses#${courseId}-${anchor}`);
 				await revealCourseSource(page, selector);
 				await page.waitForFunction(selector => [...document.querySelector(selector)?.closest(".lesson-item").querySelectorAll("a") ?? []].some(item => /Open current (?:starter|pack)\s+separately/.test(item.textContent)), {}, selector);
 				const freshHref = await page.$eval(selector, link => [...link.closest(".lesson-item").querySelectorAll("a")].find(item => /Open current (?:starter|pack)\s+separately/.test(item.textContent))?.getAttribute("href"));

@@ -3150,6 +3150,7 @@ export function createPythonCodeMirrorExtensions(
 		lineWrappingEnabled ? EditorView.lineWrapping : [],
 		EditorView.contentAttributes.of({
 			"aria-label": "Code editor",
+			tabindex: "0",
 			autocapitalize: "off",
 			autocomplete: "off",
 			autocorrect: "off",

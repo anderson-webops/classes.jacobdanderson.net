@@ -222,6 +222,11 @@ const pendingRouteProject = ref<{
 	routeKey: string;
 } | null>(null);
 const isSaving = ref(false);
+const openingProject = ref(false);
+const deletingProject = ref(false);
+const projectBusy = computed(
+	() => openingProject.value || deletingProject.value
+);
 const isDownloading = ref(false);
 const isSharing = ref(false);
 const isRunning = ref(false);
@@ -264,6 +269,8 @@ const ideExpanded = ref(loadPythonIdeExpandedWorkspacePreference());
 const ideSplitPercent = ref(loadPythonIdeSplitPercentPreference());
 const isResizingIdeSplit = ref(false);
 const deleteCandidateProjectID = ref("");
+const deleteCandidateRevision = ref<number>();
+const staleDeletions = new Map<string, number | undefined>();
 const deleteConfirmText = ref("");
 const sidebarCollapsed = ref(true);
 const mobileProjectsOpen = ref(false);
@@ -1141,49 +1148,48 @@ const runLabel = computed(() => {
 	const file = getPythonIdeRunnableFile(project);
 	return file ? `Run ${file.name}` : "Run";
 });
+interface ProjectLocation {
+	file: string;
+	line: number;
+}
 const runtimeIssue = ref<{
 	message: string;
-	file: string;
-	line: number | null;
+	locations: ProjectLocation[];
+	retry: boolean;
 }>();
-function showRunFailure(message: string, file: string) {
+let editorReady = Promise.resolve();
+function showRunFailure(message: string, retry = false) {
+	const names = new Set(selectedProject.value?.files.map(file => file.name));
+	const locations: ProjectLocation[] = [];
+	for (const match of message.matchAll(pythonTracebackFrameRegex)) {
+		const file = (match[1] ?? "").replace(
+			/^\/home\/pyodide\/classes_project\//,
+			""
+		);
+		const line = Number(match[2]);
+		if (names.has(file) && Number.isSafeInteger(line) && line > 0)
+			locations.push({ file, line });
+	}
 	runtimeIssue.value = {
 		message: pythonRuntimeDiagnosticMessage(message),
-		file,
-		line: pythonTracebackLineForActiveFile(message, file)
+		locations: locations.slice(-2).reverse(),
+		retry
 	};
 	runMessage.value = "Run failed";
 	if (window.matchMedia?.("(max-width: 900px)").matches)
 		selectMobileView("console");
-	void markPythonRuntimeErrorInEditor(message, file);
+	const primary = runtimeIssue.value.locations[0];
+	if (primary && primary.file === activeFile.value?.name)
+		void markPythonRuntimeErrorInEditor(primary);
 }
-async function goToRunIssue() {
-	const issue = runtimeIssue.value;
-	if (
-		!issue?.line ||
-		!selectedProject.value?.files.some(file => file.name === issue.file)
-	) {
+async function goToRunIssue(location: ProjectLocation) {
+	if (!selectedProject.value?.files.some(file => file.name === location.file))
 		return;
-	}
 	selectMobileView("code");
-	if (activeFile.value?.name !== issue.file) selectFile(issue.file);
+	selectFile(location.file);
 	await nextTick();
-	await nextTick();
-	if (
-		!codeEditorView ||
-		runtimeIssue.value !== issue ||
-		activeFile.value?.name !== issue.file
-	) {
-		return;
-	}
-	const line = codeEditorView.state.doc.line(
-		Math.min(codeEditorView.state.doc.lines, issue.line)
-	);
-	codeEditorView.dispatch({
-		selection: { anchor: line.from, head: line.to },
-		scrollIntoView: true
-	});
-	codeEditorView.focus();
+	await editorReady;
+	await markPythonRuntimeErrorInEditor(location, true);
 }
 function pythonRuntimeDiagnosticMessage(message: string) {
 	const lines = message
@@ -1193,46 +1199,24 @@ function pythonRuntimeDiagnosticMessage(message: string) {
 	return lines.at(-1) ?? "Python run failed.";
 }
 
-function pythonTracebackLineForActiveFile(
-	message: string,
-	activeFileName: string
-) {
-	let lineNumber: number | null = null;
-
-	for (const match of message.matchAll(pythonTracebackFrameRegex)) {
-		const fileName = match[1] ?? "";
-		if (
-			fileName !== activeFileName &&
-			!fileName.endsWith(`/${activeFileName}`)
-		) {
-			continue;
-		}
-		const parsedLineNumber = Number(match[2]);
-		if (Number.isInteger(parsedLineNumber) && parsedLineNumber > 0) {
-			lineNumber = parsedLineNumber;
-		}
-	}
-
-	return lineNumber;
-}
-
 async function markPythonRuntimeErrorInEditor(
-	message: string,
-	activeFileName: string
+	location: ProjectLocation,
+	focus = false
 ) {
-	const lineNumber = pythonTracebackLineForActiveFile(
-		message,
-		activeFileName
-	);
-	if (!lineNumber || !codeEditorView) return;
-
 	const [, , codeMirrorModule] = await loadPythonCodeEditorModules();
-	if (!codeEditorView || activeFile.value?.name !== activeFileName) return;
+	const issue = runtimeIssue.value;
+	if (
+		!codeEditorView ||
+		activeFile.value?.name !== location.file ||
+		!issue?.locations.includes(location)
+	) {
+		return;
+	}
 
 	const diagnostic = codeMirrorModule.pythonRuntimeDiagnosticForLine(
 		codeEditorView.state,
-		lineNumber,
-		pythonRuntimeDiagnosticMessage(message)
+		location.line,
+		issue.message
 	);
 	if (!diagnostic) return;
 
@@ -1241,6 +1225,7 @@ async function markPythonRuntimeErrorInEditor(
 		scrollIntoView: true,
 		effects: codeMirrorModule.pythonRuntimeDiagnosticEffect.of(diagnostic)
 	});
+	if (focus) codeEditorView.focus();
 }
 
 function clearPythonRuntimeDiagnosticInEditor() {
@@ -1770,7 +1755,7 @@ function setProjects(nextProjects: PythonIdeProject[]) {
 		...project,
 		activeFileName: resolvePythonIdeActiveFileName(
 			project.files,
-			project.activeFileName
+			preferredFile(project)
 		)
 	}));
 	for (const project of projects.value) upsertProjectCatalog(project);
@@ -2006,7 +1991,7 @@ async function loadRemoteProjectDetail(projectID: string, loadRunID?: number) {
 			...projects.value.filter(candidate =>
 				candidate._id.startsWith("local-")
 			),
-			project
+			{ ...project, activeFileName: preferredFile(project) }
 		];
 		upsertProjectCatalog(project);
 		await loadVisibleReviewForProject(
@@ -2352,8 +2337,10 @@ async function saveProjectOnce(
 		}
 
 		const projectChangedDuringSave =
-			JSON.stringify(pythonIdeProjectToPayload(currentProject)) !==
-			JSON.stringify(payload);
+			JSON.stringify({
+				...pythonIdeProjectToPayload(currentProject),
+				activeFileName: payload.activeFileName
+			}) !== JSON.stringify(payload);
 
 		if (projectChangedDuringSave) {
 			if (startedProjectID.startsWith("local-")) {
@@ -2402,7 +2389,12 @@ async function saveProjectOnce(
 					candidate => candidate._id !== startedProjectID
 				);
 			}
-			Object.assign(currentProject, savedProject);
+			Object.assign(currentProject, savedProject, {
+				activeFileName: resolvePythonIdeActiveFileName(
+					savedProject.files,
+					currentProject.activeFileName
+				)
+			});
 			upsertProjectCatalog(savedProject);
 			if (selectedProjectID.value === startedProjectID) {
 				expectedSelectedProjectIDMigration = {
@@ -2576,7 +2568,7 @@ function updateCodeRecommendationsPreference(event: Event) {
 	codeRecommendationsEnabled.value = enabled;
 	persistPythonIdeCodeRecommendationsPreference(enabled);
 	useFreshCodeEditorStateOnNextReset = true;
-	void nextTick(resetCodeEditor);
+	editorReady = nextTick(resetCodeEditor);
 }
 
 function updateEditorLineWrapPreference(event: Event) {
@@ -2584,7 +2576,7 @@ function updateEditorLineWrapPreference(event: Event) {
 	editorLineWrapEnabled.value = enabled;
 	persistPythonIdeEditorLineWrapPreference(enabled);
 	useFreshCodeEditorStateOnNextReset = true;
-	void nextTick(resetCodeEditor);
+	editorReady = nextTick(resetCodeEditor);
 }
 
 function updateExpandedIdePreference(event: Event) {
@@ -2763,27 +2755,39 @@ function selectProjectShareLink(event: FocusEvent) {
 	if (event.target instanceof HTMLInputElement) event.target.select();
 }
 
+async function openNewProject(starter: PythonIdeProject) {
+	if (projectBusy.value || isLoading.value) return false;
+	openingProject.value = true;
+	try {
+		if (!(await readyToSwitch())) return false;
+		stopActiveRuntimeSurfaces();
+		try {
+			await saveNewProject(starter);
+		} catch (error) {
+			if (accountScope.signal.aborted) return false;
+			projects.value.unshift(starter);
+			upsertProjectCatalog(starter);
+			selectedProjectID.value = starter._id;
+			await persistLocalProjects();
+			appendOutput(
+				"system",
+				error instanceof Error
+					? error.message
+					: "Project created locally."
+			);
+		}
+		return !accountScope.signal.aborted;
+	} finally {
+		await nextTick();
+		openingProject.value = false;
+	}
+}
+
 async function createProject(
 	mode: PythonIdeMode,
 	template: PythonIdeProjectTemplate = "blank"
 ) {
-	if (!(await readyToSwitch())) return;
-	const starter = createPythonIdeProject(mode, { template });
-	suppressAutoSave = true;
-	try {
-		await saveNewProject(starter);
-	} catch (error) {
-		projects.value.unshift(starter);
-		selectedProjectID.value = starter._id;
-		await persistLocalProjects();
-		appendOutput(
-			"system",
-			error instanceof Error ? error.message : "Project created locally."
-		);
-	} finally {
-		suppressAutoSave = false;
-		await nextTick();
-	}
+	await openNewProject(createPythonIdeProject(mode, { template }));
 }
 
 async function createProjectFromMenu(
@@ -2829,12 +2833,22 @@ async function downloadSelectedProject() {
 	try {
 		const { createProjectArchive, projectArchiveName } =
 			await import("@/modules/projectArchive");
-		const archiveBytes = createProjectArchive(project);
+		const extras =
+			project.mode === "karel"
+				? (await import("@/modules/karelDesktop")).karelDesktopFiles(
+						project
+					)
+				: [];
+		const files = [...project.files, ...extras];
+		const archiveBytes = createProjectArchive({
+			title: project.title,
+			files
+		});
 		const archiveName = projectArchiveName(project);
 		downloadZipArchive(archiveBytes, archiveName);
 		appendOutput(
 			"system",
-			`Downloaded ${archiveName} with ${project.files.length} file${project.files.length === 1 ? "" : "s"}.`
+			`Downloaded ${archiveName} with ${files.length} file${files.length === 1 ? "" : "s"}.`
 		);
 	} catch (error) {
 		appendOutput(
@@ -2922,7 +2936,6 @@ async function importBlueJProjectArchiveFromInput(event: Event) {
 			);
 		}
 
-		if (!(await readyToSwitch())) return;
 		const importedProject = createPythonIdeProject("java", {
 			courseProjectTitle: "Imported BlueJ Project",
 			files: result.files,
@@ -2932,23 +2945,7 @@ async function importBlueJProjectArchiveFromInput(event: Event) {
 			title: blueJProjectTitleFromArchiveName(file.name)
 		});
 
-		suppressAutoSave = true;
-		try {
-			await saveNewProject(importedProject);
-		} catch (error) {
-			projects.value.unshift(importedProject);
-			selectedProjectID.value = importedProject._id;
-			await persistLocalProjects();
-			appendOutput(
-				"system",
-				error instanceof Error
-					? error.message
-					: "Imported BlueJ project saved locally."
-			);
-		} finally {
-			suppressAutoSave = false;
-			await nextTick();
-		}
+		if (!(await openNewProject(importedProject))) return;
 
 		appendOutput(
 			"system",
@@ -2979,19 +2976,39 @@ function requestProjectDelete(project: PythonIdeProjectListItem) {
 		appendOutput("system", "Keep at least one project in the workspace.");
 		return;
 	}
+	if (
+		staleDeletions.has(project._id) &&
+		staleDeletions.get(project._id) === project.revision
+	) {
+		saveProblem.value = `Reload and review the new version of “${projectLabel(project)}” before deleting.`;
+		return;
+	}
 	deleteCandidateProjectID.value = project._id;
+	deleteCandidateRevision.value = project.revision;
 	deleteConfirmText.value = "";
 }
 
 function cancelProjectDelete() {
 	deleteCandidateProjectID.value = "";
+	deleteCandidateRevision.value = undefined;
 	deleteConfirmText.value = "";
 }
 
 async function confirmProjectDelete(project: PythonIdeProjectListItem) {
-	if (deleteConfirmText.value.trim().toLowerCase() !== "confirm") return;
-	await deleteProject(project);
-	cancelProjectDelete();
+	if (
+		projectBusy.value ||
+		deleteCandidateProjectID.value !== project._id ||
+		deleteConfirmText.value.trim().toLowerCase() !== "confirm"
+	) {
+		return;
+	}
+	deletingProject.value = true;
+	try {
+		await deleteProject(project);
+	} finally {
+		cancelProjectDelete();
+		deletingProject.value = false;
+	}
 }
 
 async function deleteProject(project: PythonIdeProjectListItem) {
@@ -3042,7 +3059,17 @@ async function deleteProject(project: PythonIdeProjectListItem) {
 			if (guest) await persistGuest(guest, true);
 		}
 		if (isRemoteProject) {
-			await deleteRemotePythonIdeProject(project._id, accountScope);
+			const revision = deleteCandidateRevision.value;
+			if (revision === undefined || revision !== project.revision) {
+				saveProblem.value =
+					"Review the latest project before deleting.";
+				return;
+			}
+			await deleteRemotePythonIdeProject(
+				project._id,
+				revision,
+				accountScope
+			);
 		}
 		projects.value = projects.value.filter(
 			candidate => candidate._id !== project._id
@@ -3069,10 +3096,25 @@ async function deleteProject(project: PythonIdeProjectListItem) {
 			await persistLocalProjects();
 		}
 	} catch (error) {
-		appendOutput(
-			"stderr",
-			error instanceof Error ? error.message : "Could not delete project."
-		);
+		const response = (
+			error as {
+				response?: {
+					status?: number;
+					data?: { currentRevision?: number };
+				};
+			}
+		)?.response;
+		if (response?.status === 409) {
+			staleDeletions.set(project._id, deleteCandidateRevision.value);
+			const current = response.data?.currentRevision;
+			const change =
+				typeof current === "number"
+					? `changed from revision ${deleteCandidateRevision.value} to ${current}`
+					: "changed since you opened it";
+			saveProblem.value = `“${projectLabel(project)}” ${change}. Reload and review it before deleting.`;
+		} else {
+			saveProblem.value = "Could not delete this project.";
+		}
 	}
 }
 
@@ -3320,6 +3362,24 @@ function syncCodeEditorContent(content: string) {
 	});
 }
 
+function filePreferenceKey(projectID: string) {
+	return `${codeEditorViewStateStorageKey(storageUserID.value)}:file:${projectID}`;
+}
+
+function preferredFile(project: PythonIdeProject) {
+	let preferred = project.activeFileName;
+	try {
+		const name = window.sessionStorage.getItem(
+			filePreferenceKey(project._id)
+		);
+		if (name && project.files.some(file => file.name === name))
+			preferred = name;
+	} catch {
+		return project.activeFileName;
+	}
+	return preferred;
+}
+
 function selectFile(fileName: string) {
 	if (
 		!selectedProject.value ||
@@ -3329,8 +3389,12 @@ function selectFile(fileName: string) {
 	}
 	selectedProject.value.activeFileName = fileName;
 	editorCursorCount.value = 1;
-	touchSelectedProject();
-	scheduleSave();
+	try {
+		window.sessionStorage.setItem(
+			filePreferenceKey(selectedProject.value._id),
+			fileName
+		);
+	} catch {}
 }
 
 function addFile() {
@@ -3375,7 +3439,7 @@ function addFile() {
 			selectedProject.value.mode
 		)
 	});
-	selectedProject.value.activeFileName = fileName;
+	selectFile(fileName);
 	newFileName.value = "";
 	touchSelectedProject();
 	scheduleSave();
@@ -3509,7 +3573,7 @@ async function importProjectFiles(event: Event) {
 			project.files.push(nextFile);
 		}
 
-		project.activeFileName = fileName;
+		selectFile(fileName);
 		importedCount += 1;
 	}
 
@@ -3560,7 +3624,7 @@ async function deleteFile(file: PythonIdeFile) {
 	);
 	deleteCodeEditorStateForFile(project._id, file.name);
 	if (project.activeFileName === file.name) {
-		project.activeFileName = resolvePythonIdeActiveFileName(project.files);
+		selectFile(resolvePythonIdeActiveFileName(project.files));
 	}
 	touchSelectedProject();
 	scheduleSave();
@@ -3885,7 +3949,7 @@ async function runCurrentProject() {
 					account === storageUserID.value &&
 					!shouldStopPythonIdeRun(runID, project._id),
 				onOutput: appendOutput,
-				onError: message => {
+				onError: (message, startupFailed) => {
 					if (
 						account !== storageUserID.value ||
 						shouldStopPythonIdeRun(runID, project._id)
@@ -3893,7 +3957,8 @@ async function runCurrentProject() {
 						return;
 					}
 					sandboxPresent.value = false;
-					showRunFailure(message, runnableFile.name);
+					appendOutput("stderr", message);
+					showRunFailure(message, startupFailed);
 					recordIdeFailure(new Error(message));
 				},
 				onAudio: (title, data) =>
@@ -3941,10 +4006,11 @@ async function runCurrentProject() {
 	} catch (error) {
 		if (shouldStopPythonIdeRun(runID, project._id)) return;
 		sandboxPresent.value = false;
+		if (runtimeIssue.value) return;
 		const formattedError = formatPythonRuntimeError(error);
 		appendOutput("stderr", formattedError);
 		recordIdeFailure(error);
-		showRunFailure(formattedError, runnableFile.name);
+		showRunFailure(formattedError);
 	} finally {
 		if (isPythonIdeRunCurrent(runID, project._id)) {
 			isRunning.value = false;
@@ -4118,7 +4184,7 @@ watch(
 	() =>
 		`${selectedProjectID.value}:${activeFile.value?.name ?? ""}:${activeFileIsBinaryAsset.value}`,
 	() => {
-		void nextTick(resetCodeEditor);
+		editorReady = nextTick(resetCodeEditor);
 	},
 	{ flush: "post" }
 );
@@ -4128,7 +4194,7 @@ watch(activeFileContent, content => {
 });
 
 watch(isLoading, loading => {
-	if (!loading) void nextTick(resetCodeEditor);
+	if (!loading) editorReady = nextTick(resetCodeEditor);
 });
 
 let removeLeaveGuard: (() => void) | undefined;
@@ -4224,6 +4290,7 @@ defineExpose({ stop: stopCurrentProject });
 				type="button"
 				class="site-button site-button--secondary compact-button"
 				data-testid="ide-new-project"
+				:disabled="projectBusy || isLoading"
 				aria-haspopup="dialog"
 				:aria-expanded="showProjectMenu"
 				@click="showProjectMenu = true"
@@ -4231,11 +4298,15 @@ defineExpose({ stop: stopCurrentProject });
 				New project
 			</button>
 			<span role="status" data-testid="ide-save-status">{{
-				saveProblem || saveMessage
+				openingProject
+					? "Opening project…"
+					: deletingProject
+						? "Deleting project…"
+						: saveProblem || saveMessage
 			}}</span>
 			<button
 				v-if="saveProblem && unsyncedProjectIDs.has(selectedProjectID)"
-				class="btn--secondary compact-button btn"
+				class="site-button site-button--secondary compact-button"
 				:disabled="isSaving"
 				@click="saveConflictCopy"
 			>
@@ -4394,6 +4465,8 @@ defineExpose({ stop: stopCurrentProject });
 					projectCatalog.length)
 			"
 			class="code-ide-workspace"
+			:inert="projectBusy || undefined"
+			:aria-busy="projectBusy"
 			:class="{
 				'is-sidebar-collapsed': sidebarCollapsed,
 				'mobile-projects-open': mobileProjectsOpen
@@ -4912,10 +4985,13 @@ defineExpose({ stop: stopCurrentProject });
 								'run-control--build': usesNativeSourceWorkspace
 							}"
 							:disabled="!runControlIsStop && isLoading"
+							:title="runControlIsStop ? undefined : runLabel"
 							type="button"
 							@click="activateRunControl"
 						>
-							{{ runControlIsStop ? "Stop" : runLabel }}
+							<span>{{
+								runControlIsStop ? "Stop" : runLabel
+							}}</span>
 						</button>
 					</div>
 				</div>
@@ -5239,7 +5315,6 @@ defineExpose({ stop: stopCurrentProject });
 							}}</span>
 							<div class="result-panel-actions">
 								<button
-									v-if="usesNativeSourceWorkspace"
 									type="button"
 									class="panel-link"
 									:disabled="isDownloading"
@@ -5488,13 +5563,26 @@ defineExpose({ stop: stopCurrentProject });
 								<div v-if="runtimeIssue" class="run-issue">
 									<strong>{{ runtimeIssue.message }}</strong>
 									<button
-										v-if="runtimeIssue.line"
+										v-for="(
+											location, index
+										) in runtimeIssue.locations"
+										:key="index"
 										class="panel-link"
 										type="button"
-										@click="goToRunIssue"
+										@click="goToRunIssue(location)"
 									>
-										{{ runtimeIssue.file }} · line
-										{{ runtimeIssue.line }}
+										{{ index ? "Called from " : ""
+										}}{{ location.file }} · line
+										{{ location.line }}
+									</button>
+									<button
+										v-if="runtimeIssue.retry"
+										type="button"
+										class="panel-link"
+										:disabled="isRunning"
+										@click="runCurrentProject"
+									>
+										Retry
 									</button>
 								</div>
 								<div
@@ -5564,6 +5652,10 @@ defineExpose({ stop: stopCurrentProject });
 	font-size: 0.85rem;
 	color: var(--color-ink-soft);
 }
+.code-ide-workspace[inert] {
+	opacity: 0.65;
+	cursor: progress;
+}
 @media (max-width: 900px) {
 	.code-ide-workspace {
 		display: flex !important;
@@ -5601,21 +5693,21 @@ defineExpose({ stop: stopCurrentProject });
 	--python-output-system: #047857;
 	--python-focus-ring: rgba(16, 185, 129, 0.34);
 	--python-focus-glow: rgba(16, 185, 129, 0.16);
-	--syntax-keyword: #7c3aed;
-	--syntax-builtin: #2563eb;
-	--syntax-function: #a16207;
+	--syntax-keyword: #6327c4;
+	--syntax-builtin: #1d4ed8;
+	--syntax-function: #804605;
 	--syntax-property: #1d4ed8;
-	--syntax-string: #15803d;
-	--syntax-comment: #64748b;
-	--syntax-number: #dc2626;
-	--syntax-operator: #0891b2;
+	--syntax-string: #166534;
+	--syntax-comment: #475569;
+	--syntax-number: #b91c1c;
+	--syntax-operator: #0e627b;
 	--syntax-bracket: #334155;
-	--syntax-bracket-pair-1: #047857;
-	--syntax-bracket-pair-2: #7c3aed;
-	--syntax-bracket-pair-3: #ca8a04;
-	--syntax-bracket-pair-4: #dc2626;
-	--syntax-bracket-pair-5: #2563eb;
-	--syntax-bracket-pair-6: #0891b2;
+	--syntax-bracket-pair-1: #065f46;
+	--syntax-bracket-pair-2: #6327c4;
+	--syntax-bracket-pair-3: #864000;
+	--syntax-bracket-pair-4: #b91c1c;
+	--syntax-bracket-pair-5: #1d4ed8;
+	--syntax-bracket-pair-6: #0e627b;
 }
 
 .code-ide-page {
@@ -6405,6 +6497,9 @@ html.dark .file-delete:disabled::after {
 	width: auto;
 	min-width: var(--code-ide-toolbar-button-width);
 	max-width: min(18rem, 100%);
+}
+.run-control > span {
+	min-width: 0;
 	overflow: hidden;
 	white-space: nowrap;
 	text-overflow: ellipsis;
@@ -7616,14 +7711,8 @@ html.dark .editor-shortcuts ul {
 }
 
 @media (max-width: 480px) {
-	.editor-actions {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		height: auto;
-	}
-
 	.ide-settings {
-		min-width: 0;
+		flex-shrink: 0;
 		height: var(--code-ide-toolbar-control-size);
 	}
 
@@ -7711,10 +7800,6 @@ html.dark .editor-shortcuts ul {
 }
 @media (max-width: 480px) {
 	.editor-actions {
-		grid-template-columns: 2.75rem minmax(0, 1.4fr) repeat(
-				2,
-				minmax(0, 1fr)
-			);
 		gap: 0.4rem;
 	}
 	.editor-actions--cpp {
@@ -7935,6 +8020,16 @@ html.dark .editor-shortcuts ul {
 		display: flex;
 		flex-wrap: wrap;
 		justify-content: space-between;
+	}
+	.code-ide-page .editor-actions {
+		min-width: 0;
+		max-width: 100%;
+	}
+	.code-ide-page
+		.editor-actions
+		> .site-button.run-control:not(.run-control--build) {
+		flex: 1 1 auto;
+		min-width: 0;
 	}
 	.project-context {
 		flex: 1 1 12rem;

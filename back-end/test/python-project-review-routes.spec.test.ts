@@ -1711,6 +1711,7 @@ describe("python project review routes", () => {
 				body: JSON.stringify(body)
 			});
 			expect(response.status).toBe(status);
+			if (body.expectedRevision === 2) expect(await response.json()).toMatchObject({ currentRevision: 3 });
 			expect(modelMocks.pythonProjectDeleteOne).toHaveBeenCalledTimes(body.expectedRevision === 3 ? 1 : 0);
 			expect(modelMocks.pythonProjectReviewDeleteMany).not.toHaveBeenCalled();
 		});

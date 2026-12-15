@@ -4832,7 +4832,9 @@ else:
 		expect(pageSource).toContain(
 			"readIdePreference(pythonIdeCodeRecommendationsStorageKey) !=="
 		);
-		expect(pageSource).toContain("void nextTick(resetCodeEditor);");
+		expect(pageSource).toContain(
+			"editorReady = nextTick(resetCodeEditor);"
+		);
 		expect(pageSource).toContain("!useFreshCodeEditorStateOnNextReset &&");
 		expect(codeMirrorSource).toContain("recommendationsEnabled?: boolean;");
 		expect(codeMirrorSource).toContain("lineWrappingEnabled?: boolean;");
@@ -5091,7 +5093,8 @@ else:
 
 		expect(pageSource).toContain("async function downloadSelectedProject");
 		expect(pageSource).toContain('import("@/modules/projectArchive")');
-		expect(pageSource).toContain("createProjectArchive(project)");
+		expect(pageSource).toContain("createProjectArchive({");
+		expect(pageSource).toMatch(/karelDesktopFiles\(\s*project\s*\)/);
 		expect(pageSource).toContain("projectArchiveName(project)");
 		expect(pageSource).toContain('aria-label="Download project ZIP"');
 		expect(pageSource).toContain("Download project ZIP");
@@ -5325,7 +5328,7 @@ else:
 			"activeFileName: resolvePythonIdeActiveFileName("
 		);
 		expect(setProjectsSource).toContain(
-			"project.files,\n\t\t\tproject.activeFileName"
+			"project.files,\n\t\t\tpreferredFile(project)"
 		);
 		expect(setProjectsSource).toContain(
 			"projectForRoute(availableProjects)"
@@ -5349,8 +5352,9 @@ else:
 		);
 		expect(pageSource).toContain("const projectChangedDuringSave");
 		expect(pageSource).toContain(
-			"JSON.stringify(pythonIdeProjectToPayload(currentProject))"
+			"...pythonIdeProjectToPayload(currentProject)"
 		);
+		expect(pageSource).toContain("activeFileName: payload.activeFileName");
 		expect(pageSource).toContain("saveQueued = true");
 		expect(pageSource).toContain(
 			"(autoSaveEnabled.value && pendingSaveProjectIDs.size)"

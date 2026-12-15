@@ -1062,7 +1062,8 @@ export const deletePythonProject: RequestHandler = async (req, res) => {
 	if (!project) return;
 
 	const conflict = { message: "This project changed. Reload and review the latest version before deleting." };
-	if (parsed.data.expectedRevision !== (project.__v ?? 0)) return res.status(409).json(conflict);
+	if (parsed.data.expectedRevision !== (project.__v ?? 0))
+		return res.status(409).json({ ...conflict, currentRevision: project.__v ?? 0 });
 	const result = await PythonProject.deleteOne({
 		_id: project._id,
 		...projectOwnerQuery(owner),
