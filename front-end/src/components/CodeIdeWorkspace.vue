@@ -2564,7 +2564,9 @@ function flushPendingProjectSave() {
 }
 
 function flushPendingProjectSaveOnVisibilityChange() {
-	if (document.visibilityState === "hidden") flushPendingProjectSave();
+	if (document.visibilityState !== "hidden") return;
+	releaseStandby();
+	flushPendingProjectSave();
 }
 
 function updateAutoSavePreference(event: Event) {
@@ -4043,12 +4045,13 @@ async function runCurrentProject(runMain = false) {
 				return;
 			focusVisualOutputForRun();
 			await activeSandbox.done;
-			if (
-				shouldStopPythonIdeRun(runID, project._id) ||
-				runtimeIssue.value
-			) {
-				return;
+			if (shouldStopPythonIdeRun(runID, project._id)) return;
+			if (project.mode === "python") {
+				activeSandbox.destroy();
+				activeSandbox = null;
+				sandboxPresent.value = false;
 			}
+			if (runtimeIssue.value) return;
 			diagnosticStage.value = "completed";
 			runMessage.value =
 				project.mode === "data"
@@ -4095,10 +4098,14 @@ function stopCurrentProject() {
 	}
 }
 
-function stopActiveRuntimeSurfaces() {
-	invalidatePythonIdeRuns();
+function releaseStandby() {
 	standby?.destroy();
 	standby = null;
+}
+
+function stopActiveRuntimeSurfaces() {
+	invalidatePythonIdeRuns();
+	releaseStandby();
 	activeJavaPreview?.stop();
 	activeJavaPreview = null;
 	activeSandbox?.destroy();
@@ -4287,6 +4294,7 @@ watch(
 		};
 		if (
 			mode !== "python" ||
+			stage !== "completed" ||
 			!window.requestIdleCallback ||
 			device.hardwareConcurrency < 4 ||
 			(device.deviceMemory ?? 8) < 4 ||
@@ -4306,10 +4314,7 @@ watch(
 		});
 		cleanup(() => {
 			window.cancelIdleCallback(pending);
-			if (diagnosticStage.value !== "preparing") {
-				standby?.destroy();
-				standby = null;
-			}
+			if (diagnosticStage.value !== "preparing") releaseStandby();
 		});
 	}
 );

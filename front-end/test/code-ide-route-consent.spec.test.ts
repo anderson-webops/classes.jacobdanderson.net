@@ -1146,6 +1146,7 @@ describe("code IDE route import consent", () => {
 
 	it("runs main.py or the selected helper without changing files on retry", async () => {
 		localStorage.setItem("classes-python-ide-autosave", "off");
+		const release = vi.fn();
 		const run = vi
 			.spyOn(pythonSandbox, "startPythonSandbox")
 			.mockImplementation((_host, _request, callbacks) => {
@@ -1153,7 +1154,7 @@ describe("code IDE route import consent", () => {
 					callbacks.onError?.("Unable to load Python runtime.", true);
 				return {
 					done: Promise.resolve(),
-					destroy: vi.fn(),
+					destroy: release,
 					focusCanvas: vi.fn(),
 					claim: vi.fn()
 				};
@@ -1174,8 +1175,10 @@ describe("code IDE route import consent", () => {
 		await settle();
 		await wrapper.get(".run-issue button").trigger("click");
 		await settle();
+		expect(release).toHaveBeenCalledTimes(2);
 		await wrapper.get(".run-control").trigger("click");
 		await settle();
+		expect(release).toHaveBeenCalledTimes(3);
 		expect(
 			run.mock.calls.map(([, request]) => request.activeFileName)
 		).toEqual(["main.py", "main.py", "helper.py"]);
