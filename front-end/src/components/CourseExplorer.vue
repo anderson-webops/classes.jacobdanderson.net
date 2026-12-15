@@ -1155,12 +1155,20 @@ function selectCourse(id: string) {
 
 async function selectModule(id: string) {
 	activeModuleId.value = id;
-	if (!outlineOpen.value) return;
+	const wasOpen = outlineOpen.value;
 	outlineOpen.value = false;
 	await nextTick();
 	const reader = document.getElementById("course-reader-panel");
-	reader?.focus({ preventScroll: true });
-	reader?.scrollIntoView?.({ block: "start" });
+	if (!reader) return;
+	if (wasOpen) reader.focus({ preventScroll: true });
+	const top = reader.getBoundingClientRect().top;
+	if (
+		wasOpen ||
+		top < Number.parseFloat(getComputedStyle(reader).scrollMarginTop) ||
+		top >= window.innerHeight
+	) {
+		reader.scrollIntoView?.({ block: "start", behavior: "instant" });
+	}
 }
 
 function clearSearch() {

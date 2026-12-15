@@ -153,6 +153,36 @@ watch(
 	color: var(--color-error-text);
 }
 
+@media (max-width: 600px) {
+	.course-resource-card
+		:deep(
+			table:has(td:first-child code):has(th:nth-child(3):last-child) tr
+		) {
+		display: grid;
+		grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+	}
+
+	.course-resource-card
+		:deep(
+			table:has(td:first-child code):has(th:nth-child(3):last-child)
+				tr
+				> *
+		) {
+		padding: 0.5rem;
+		border-right: 0;
+	}
+
+	.course-resource-card
+		:deep(
+			table:has(td:first-child code):has(th:nth-child(3):last-child)
+				tr
+				> :last-child
+		) {
+		grid-column: 1 / -1;
+		max-inline-size: none;
+	}
+}
+
 @media (max-width: 720px) {
 	.course-resource-hero {
 		grid-template-columns: 1fr;

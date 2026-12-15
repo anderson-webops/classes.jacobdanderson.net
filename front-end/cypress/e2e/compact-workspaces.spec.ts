@@ -388,6 +388,39 @@ context("Compact content-first workspaces", () => {
 			});
 		});
 	}
+	it("keeps command explanations readable and short comparisons together on phones", () => {
+		cy.viewport(390, 844);
+		const resource = (path: string) =>
+			cy.visit(
+				`/course-resource?asset=${encodeURIComponent(`/course-assets/${path}`)}`
+			);
+		resource("python/turtle-project-reference.md#turtle-command-reference");
+		cy.get(".markdown-table-scroll tbody tr")
+			.first()
+			.should(row => {
+				const [command, argument, explanation] = row
+					.find("td")
+					.toArray()
+					.map(cell => cell.getBoundingClientRect());
+				expect(explanation.top).to.be.at.least(
+					Math.max(command.bottom, argument.bottom) - 1
+				);
+				expect(explanation.width).to.be.at.least(
+					row[0].getBoundingClientRect().width - 1
+				);
+				expect(explanation.right).to.be.at.most(390);
+			});
+		resource(
+			"algebra-2a/practice-checks-v1.md#capstone-domain-stress-test"
+		);
+		cy.get(".markdown-table-scroll")
+			.should("have.length", 2)
+			.each(wrapper => {
+				expect(wrapper[0].scrollWidth).to.be.at.most(
+					wrapper[0].clientWidth + 1
+				);
+			});
+	});
 	for (const viewport of [
 		[1440, 900],
 		[390, 844],
