@@ -37,12 +37,13 @@ export async function openProjectSidebar(page) {
 
 export async function downloadProjectZip(page) {
 	const trigger = "button[aria-label='IDE settings']";
+	const sourceZip = "#code-ide-settings-panel button:is([aria-label='Download project ZIP'], [aria-label='Source ZIP'])";
 	await page.waitForSelector(trigger);
 	const alreadyOpen = await page.$eval(trigger, button => button.getAttribute("aria-expanded") === "true");
 	if (!alreadyOpen) await page.locator(trigger).click();
 	try {
 		await page.waitForSelector("#code-ide-settings-panel", { visible: true });
-		const download = "button[aria-label='Download project ZIP']:not([disabled])";
+		const download = `${sourceZip}:not([disabled])`;
 		await page.waitForSelector(download);
 		await page.$eval(download, button => button.scrollIntoView({
 			block: "end",
@@ -52,9 +53,9 @@ export async function downloadProjectZip(page) {
 		await page.$eval("#code-ide-settings-panel", (panel) => {
 			panel.scrollTop = panel.scrollHeight;
 		});
-		await page.waitForFunction(() => {
+		await page.waitForFunction((selector) => {
 			const panel = document.querySelector("#code-ide-settings-panel");
-			const button = document.querySelector("button[aria-label='Download project ZIP']");
+			const button = document.querySelector(selector);
 			if (!panel || !button || button.disabled) return false;
 			const bounds = button.getBoundingClientRect();
 			const clip = panel.getBoundingClientRect();
@@ -66,13 +67,13 @@ export async function downloadProjectZip(page) {
 				&& bounds.top >= Math.max(0, clip.top)
 				&& bounds.bottom <= Math.min(innerHeight, clip.bottom)
 				&& button.contains(center);
-		});
+		}, {}, sourceZip);
 		await page.locator(download).click();
 	}
 	catch (error) {
-		const state = await page.evaluate(() => {
+		const state = await page.evaluate((selector) => {
 			const panel = document.querySelector("#code-ide-settings-panel");
-			const download = document.querySelector("button[aria-label='Download project ZIP']");
+			const download = document.querySelector(selector);
 			const bounds = element => element?.getBoundingClientRect().toJSON();
 			const rectangle = download?.getBoundingClientRect();
 			return {
@@ -87,7 +88,7 @@ export async function downloadProjectZip(page) {
 				visibleText: download?.textContent,
 				centerElement: rectangle ? document.elementFromPoint(rectangle.x + rectangle.width / 2, rectangle.y + rectangle.height / 2)?.outerHTML.slice(0, 500) : null
 			};
-		});
+		}, sourceZip);
 		throw new Error(`Project ZIP control failed: ${JSON.stringify(state)}`, { cause: error });
 	}
 	finally {
