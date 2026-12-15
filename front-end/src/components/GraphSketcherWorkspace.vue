@@ -1814,11 +1814,12 @@ onBeforeUnmount(() => {
 					<button
 						type="button"
 						class="graph-tool graph-tool--compact"
+						title="Undo"
 						:disabled="!canUndo"
 						@click="undo"
 					>
-						<span aria-hidden="true">↶</span>
-						Undo
+						<span aria-hidden="true">↶</span
+						><span class="graph-tool__name">Undo</span>
 					</button>
 					<button
 						type="button"
@@ -1826,8 +1827,8 @@ onBeforeUnmount(() => {
 						:disabled="!canRedo"
 						@click="redo"
 					>
-						<span aria-hidden="true">↷</span>
-						Redo
+						<span aria-hidden="true">↷</span
+						><span class="graph-tool__name">Redo</span>
 					</button>
 				</div>
 
@@ -1845,6 +1846,7 @@ onBeforeUnmount(() => {
 							{ id: 'pan', icon: '✥', label: 'Pan' }
 						]"
 						:key="tool.id"
+						:title="tool.label"
 						type="button"
 						class="graph-tool"
 						:class="{ 'is-active': activeTool === tool.id }"
@@ -1854,14 +1856,9 @@ onBeforeUnmount(() => {
 						<span class="graph-tool__icon" aria-hidden="true">{{
 							tool.icon
 						}}</span>
-						{{ tool.label }}
+						<span class="graph-tool__name">{{ tool.label }}</span>
 					</button>
 				</div>
-
-				<label v-if="activeTool === 'text'" class="graph-tool-draft">
-					Label text
-					<input v-model="textDraft" type="text" maxlength="200" />
-				</label>
 
 				<div class="graph-tools__zoom" aria-label="Graph view controls">
 					<button
@@ -1869,24 +1866,24 @@ onBeforeUnmount(() => {
 						class="graph-tool graph-tool--compact"
 						@click="zoomGraph(0.82)"
 					>
-						<span aria-hidden="true">＋</span>
-						Zoom in
+						<span aria-hidden="true">＋</span
+						><span class="graph-tool__name">Zoom in</span>
 					</button>
 					<button
 						type="button"
 						class="graph-tool graph-tool--compact"
 						@click="zoomGraph(1.2)"
 					>
-						<span aria-hidden="true">−</span>
-						Zoom out
+						<span aria-hidden="true">−</span
+						><span class="graph-tool__name">Zoom out</span>
 					</button>
 					<button
 						type="button"
 						class="graph-tool graph-tool--compact"
 						@click="fitAxes"
 					>
-						<span aria-hidden="true">↔</span>
-						Fit data
+						<span aria-hidden="true">↔</span
+						><span class="graph-tool__name">Fit data</span>
 					</button>
 				</div>
 			</aside>
@@ -1896,6 +1893,17 @@ onBeforeUnmount(() => {
 					<div>
 						<h2 id="canvas-title">{{ graphDocument.title }}</h2>
 					</div>
+					<label
+						v-if="activeTool === 'text'"
+						class="graph-tool-draft"
+					>
+						Label text
+						<input
+							v-model="textDraft"
+							type="text"
+							maxlength="200"
+						/>
+					</label>
 					<div class="graph-coordinate-tools">
 						<p>{{ coordinatesText }}</p>
 						<button
@@ -1970,14 +1978,6 @@ onBeforeUnmount(() => {
 							height="100%"
 							:fill="interactiveDocument.canvas.backgroundColor"
 						/>
-						<text
-							class="graph-canvas__title"
-							:x="interactiveDocument.canvas.width / 2"
-							y="30"
-							text-anchor="middle"
-						>
-							{{ graphDocument.title }}
-						</text>
 
 						<g class="graph-grid">
 							<line
@@ -2162,6 +2162,14 @@ onBeforeUnmount(() => {
 									:y="rendered.first.y"
 									:fill="rendered.annotation.color"
 									:font-size="rendered.annotation.fontSize"
+									:text-anchor="
+										canvasViewportWidth &&
+										rendered.first.x >
+											plotBounds.left +
+												plotBounds.width / 2
+											? 'end'
+											: 'start'
+									"
 									dominant-baseline="middle"
 								>
 									{{ rendered.annotation.text }}
@@ -2285,6 +2293,29 @@ onBeforeUnmount(() => {
 					</svg>
 				</div>
 
+				<div
+					v-if="
+						interactiveDocument.canvas.showLegend &&
+						legendLayout.series.length
+					"
+					class="graph-series-key"
+					role="group"
+					aria-label="Graph legend"
+				>
+					<button
+						v-for="series in legendLayout.series"
+						:key="series.id"
+						type="button"
+						:aria-pressed="activeSeriesId === series.id"
+						@click="selectSeries(series.id)"
+					>
+						<span
+							:style="{ backgroundColor: series.color }"
+							aria-hidden="true"
+						></span
+						>{{ series.name }}
+					</button>
+				</div>
 				<p v-if="arePointHandlesSampled" class="graph-sampling-notice">
 					Editing handles and point labels are evenly sampled to keep
 					the canvas responsive. Lines, markers, and error bars still
@@ -3463,9 +3494,8 @@ onBeforeUnmount(() => {
 	pointer-events: none;
 }
 
-.graph-canvas__title {
-	font-size: 20px !important;
-	font-weight: 650;
+.graph-series-key {
+	display: none;
 }
 
 .graph-grid line {
@@ -4178,10 +4208,10 @@ onBeforeUnmount(() => {
 }
 @media (max-width: 760px) {
 	.graph-sketcher-page .graph-workspace:not(.inspector-hidden) {
-		grid-template-columns: 6rem minmax(0, 1fr);
+		grid-template-columns: 3.5rem minmax(0, 1fr);
 	}
 	.graph-sketcher-page .graph-workspace.inspector-hidden {
-		grid-template-columns: 6rem minmax(0, 1fr);
+		grid-template-columns: 3.5rem minmax(0, 1fr);
 	}
 	.graph-sketcher-page
 		.graph-workspace:not(.inspector-hidden)
@@ -4198,10 +4228,65 @@ onBeforeUnmount(() => {
 	.graph-coordinate-tools p {
 		font-size: 0.75rem;
 	}
+	.graph-sketcher-page .graph-tools {
+		padding: 0.25rem;
+		gap: 0.5rem;
+	}
 	.graph-sketcher-page .graph-tool {
-		gap: 0.25rem;
-		padding-inline: 0.2rem;
-		font-size: 0.75rem;
+		justify-content: center;
+		min-width: 44px;
+		min-height: 44px;
+		padding: 0.2rem;
+	}
+	.graph-tool__name {
+		position: absolute;
+		clip-path: inset(50%);
+		white-space: nowrap;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+	}
+	.graph-tool__icon {
+		font-size: 1.1rem;
+	}
+	.graph-sketcher-page .graph-canvas-shell {
+		padding: 0.2rem;
+	}
+	.graph-legend {
+		display: none;
+	}
+	.graph-series-key {
+		display: flex;
+		overflow-x: auto;
+		gap: 0.5rem;
+		flex: 0 0 auto;
+		padding-inline: 0.25rem;
+	}
+	.graph-series-key button {
+		min-height: 44px;
+		display: flex;
+		align-items: center;
+		gap: 0.4rem;
+		background: none;
+		border: 0;
+		color: inherit;
+		white-space: nowrap;
+	}
+	.graph-series-key button[aria-pressed="true"] {
+		font-weight: 700;
+		text-decoration: underline;
+	}
+	.graph-series-key button span {
+		width: 1rem;
+		height: 0.25rem;
+		flex: none;
+	}
+	.graph-sketcher-page .graph-canvas-toolbar {
+		padding: 0.35rem 0.5rem;
+	}
+	.graph-sketcher-page .graph-coordinate-tools .graph-settings-toggle {
+		min-width: 44px;
+		min-height: 44px;
 	}
 }
 </style>

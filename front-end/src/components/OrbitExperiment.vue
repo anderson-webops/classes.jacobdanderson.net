@@ -185,6 +185,16 @@ onBeforeUnmount(pause);
 					step="1"
 				/>
 			</label>
+		</section>
+		<section
+			class="site-surface plot-card"
+			aria-label="Experiment positions"
+		>
+			<p class="trial-status">
+				<strong id="orbit-status" role="status">{{ status }}</strong> ·
+				<output id="orbit-hours">{{ number(trial.hours) }}</output>
+				hours
+			</p>
 			<div class="trial-actions">
 				<button
 					class="site-button"
@@ -212,16 +222,6 @@ onBeforeUnmount(pause);
 				</button>
 			</div>
 			<p v-if="error" role="alert">{{ error }}</p>
-		</section>
-		<section
-			class="site-surface plot-card"
-			aria-label="Experiment positions"
-		>
-			<p class="trial-status">
-				<strong id="orbit-status" role="status">{{ status }}</strong> ·
-				<output id="orbit-hours">{{ number(trial.hours) }}</output>
-				hours
-			</p>
 			<svg
 				class="orbit-plot"
 				viewBox="0 0 420 420"
@@ -400,6 +400,24 @@ onBeforeUnmount(pause);
 button:disabled {
 	opacity: 0.5;
 	cursor: default;
+}
+.plot-card .trial-actions {
+	margin-bottom: 0.75rem;
+}
+@media (max-width: 700px) {
+	.plot-card {
+		grid-row: 3;
+	}
+	.orbit-experiment {
+		gap: 0.8rem;
+	}
+	.plot-card .trial-actions {
+		gap: 0.4rem;
+	}
+	.plot-card .trial-actions .site-button {
+		padding-inline: 0.65rem;
+		min-height: 44px;
+	}
 }
 .orbit-plot {
 	width: 100%;

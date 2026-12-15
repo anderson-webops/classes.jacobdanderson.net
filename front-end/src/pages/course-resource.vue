@@ -137,6 +137,14 @@ watch(
 	min-width: 0;
 }
 
+.course-resource-card :deep(.markdown-table-scroll table) {
+	min-inline-size: max(100%, 34rem);
+}
+.course-resource-card :deep(.markdown-table-scroll th) {
+	overflow-wrap: normal;
+	word-break: normal;
+	min-inline-size: 9rem;
+}
 .course-resource-status,
 .course-resource-error {
 	margin: 0;
