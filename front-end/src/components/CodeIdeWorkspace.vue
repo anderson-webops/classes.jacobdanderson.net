@@ -296,6 +296,8 @@ const storagePersistenceStatus = ref<
 const codeEditorHostRef = ref<HTMLDivElement | null>(null);
 const ideGridRef = ref<HTMLDivElement | null>(null);
 const ideSettingsRef = ref<HTMLDivElement | null>(null);
+const settingsTrigger = ref<HTMLButtonElement | null>(null);
+const settingsClose = ref<HTMLButtonElement | null>(null);
 const blueJArchiveInputRef = ref<HTMLInputElement | null>(null);
 const canvasRef = ref<HTMLCanvasElement | null>(null);
 const karelWorldRef = ref<HTMLDivElement | null>(null);
@@ -2592,6 +2594,19 @@ function updateExpandedIdePreference(event: Event) {
 	void nextTick(refreshResizableIdeLayout);
 }
 
+async function toggleIdeSettings() {
+	showIdeSettings.value = !showIdeSettings.value;
+	await nextTick();
+	const target = showIdeSettings.value ? settingsClose : settingsTrigger;
+	target.value?.focus();
+}
+
+function handleSettingsEscape(event: KeyboardEvent) {
+	if (event.target instanceof Element && event.target.closest("dialog"))
+		return;
+	if (!event.defaultPrevented) void toggleIdeSettings();
+}
+
 function handleIdeSettingsOutsidePointerDown(event: PointerEvent) {
 	if (!showIdeSettings.value) return;
 
@@ -4690,13 +4705,15 @@ defineExpose({ stop: stopCurrentProject });
 					>
 						<div ref="ideSettingsRef" class="ide-settings">
 							<button
+								ref="settingsTrigger"
 								:aria-expanded="showIdeSettings"
+								aria-haspopup="dialog"
 								aria-controls="code-ide-settings-panel"
 								aria-label="IDE settings"
 								class="ide-settings-trigger"
 								title="IDE settings"
 								type="button"
-								@click="showIdeSettings = !showIdeSettings"
+								@click="toggleIdeSettings"
 							>
 								<FontAwesomeIcon
 									:icon="faGear"
@@ -4710,7 +4727,20 @@ defineExpose({ stop: stopCurrentProject });
 								class="ide-settings-panel"
 								role="dialog"
 								aria-label="IDE settings"
+								@keydown.esc="handleSettingsEscape"
 							>
+								<div class="ide-settings-heading">
+									<strong>IDE settings</strong>
+									<button
+										ref="settingsClose"
+										type="button"
+										class="ide-setting-action"
+										aria-label="Close IDE settings"
+										@click="toggleIdeSettings"
+									>
+										Close
+									</button>
+								</div>
 								<label class="ide-project-rename">
 									<span>Project name</span>
 									<input
@@ -6816,6 +6846,18 @@ html.dark .file-delete:disabled::after {
 	margin-top: 0.15rem;
 	padding: 0.52rem 0.7rem 0;
 	border-top: 1px solid var(--color-border);
+}
+
+.ide-settings-heading {
+	position: sticky;
+	top: -0.8rem;
+	z-index: 1;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding-block: 0.3rem;
+	border-bottom: 1px solid var(--color-border);
+	background: inherit;
 }
 
 .ide-setting-action {

@@ -1634,9 +1634,9 @@ describe("python IDE CodeMirror editor", () => {
 		expect(pageSource).toContain(
 			"function handleIdeSettingsOutsidePointerDown"
 		);
-		expect(pageSource).toContain(
-			'@click="showIdeSettings = !showIdeSettings"'
-		);
+		expect(pageSource).toContain('@click="toggleIdeSettings"');
+		expect(pageSource).toContain('aria-label="Close IDE settings"');
+		expect(pageSource).toContain('@keydown.esc="handleSettingsEscape"');
 		expect(pageSource).toContain(
 			'document.addEventListener(\n\t\t"pointerdown",\n\t\thandleIdeSettingsOutsidePointerDown\n\t);'
 		);

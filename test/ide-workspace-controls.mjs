@@ -78,8 +78,8 @@ export async function downloadProjectZip(page) {
 		throw new Error(`Project ZIP control failed: ${JSON.stringify(state)}`, { cause: error });
 	}
 	finally {
-		if (!alreadyOpen) {
-			await page.locator(trigger).click();
+		if (!alreadyOpen && await page.$("#code-ide-settings-panel")) {
+			await page.locator("button[aria-label='Close IDE settings']").click();
 			await page.waitForSelector("#code-ide-settings-panel", { hidden: true });
 		}
 	}

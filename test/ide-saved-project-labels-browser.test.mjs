@@ -305,7 +305,16 @@ test(
 								new Event("input", { bubbles: true })
 							);
 						});
-						await page.click("button[aria-label='IDE settings']");
+						await page.locator("button[aria-label='Close IDE settings']").click();
+						await page.waitForSelector("#code-ide-settings-panel", { hidden: true });
+						await page.keyboard.press("Enter");
+						await page.waitForSelector("#code-ide-settings-panel", { visible: true });
+						await page.keyboard.press("Escape");
+						await page.waitForSelector("#code-ide-settings-panel", { hidden: true });
+						assert.equal(
+							await page.evaluate(() => document.activeElement?.getAttribute("aria-label")),
+							"IDE settings"
+						);
 						await openProjectSidebar(page);
 						await page.waitForSelector(
 							".project-button[aria-label=\"Renamed learner (Learner · Java)\"]"
