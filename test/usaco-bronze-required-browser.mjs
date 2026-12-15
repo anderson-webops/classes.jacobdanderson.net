@@ -22,6 +22,7 @@ async function openCodeView(page) {
 async function editFile(page, key, name, content) {
 	await openCodeView(page);
 	await page.select("select[aria-label='Active project file']", name);
+	await page.waitForSelector(".cm-content", { visible: true });
 	await page.click(".cm-content");
 	const modifier = await page.evaluate(() =>
 		/Mac/.test(navigator.platform) ? "Meta" : "Control"

@@ -1348,6 +1348,7 @@ async function selectProjectFile(page, name) {
 	const activeFile = "select[aria-label='Active project file']";
 	if (await page.$(activeFile)) await page.select(activeFile, name);
 	else await page.evaluate(name => [...document.querySelectorAll(".file-button")].find(button => button.textContent.includes(name)).click(), name);
+	await page.waitForSelector(".cm-content", { visible: true });
 }
 
 async function downloadProjectFiles(page) {
@@ -2104,7 +2105,6 @@ async function verifyPublishedCourse(courseId) {
 			await openProjectSidebar(page);
 			await page.waitForFunction(name => [...document.querySelectorAll(".file-button")].some(button => button.textContent.includes(name)), {}, entryFile);
 			await selectProjectFile(page, entryFile);
-			await page.waitForSelector(".cm-content");
 			await page.click(".cm-content");
 			// CodeMirror renders the visible lines. Navigate to the saved edit at
 			// the end of the document before checking the reopened editor.
