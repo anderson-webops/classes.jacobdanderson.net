@@ -26,6 +26,7 @@ afterEach(() => {
 	cleanups.splice(0).forEach(cleanup => cleanup());
 	document.body.replaceChildren();
 	vi.useRealTimers();
+	vi.unstubAllGlobals();
 });
 
 function setup(
@@ -71,11 +72,12 @@ function wavData(payloadSize = 2) {
 		[8, "WAVE"],
 		[12, "fmt "],
 		[36, "data"]
-	] as const)
+	] as const) {
 		header.set(
 			[...text].map(char => char.charCodeAt(0)),
 			offset
 		);
+	}
 	view.setUint32(4, 36 + payloadSize, true);
 	view.setUint32(16, 16, true);
 	view.setUint16(20, 1, true);
@@ -89,6 +91,76 @@ function wavData(payloadSize = 2) {
 }
 
 describe("isolated Python contract", () => {
+	it("retries failed downloads and shares only runtime assets across fresh frames", async () => {
+		const download = vi.fn(async (path: string) => {
+			const script = path.includes("runtime.js");
+			return new Response(script ? "runtime()" : "body {}", {
+				headers: {
+					"content-type": script
+						? "text/javascript; charset=utf-8"
+						: "text/css"
+				}
+			});
+		});
+		vi.stubGlobal("fetch", download);
+		for (const reason of ["blocked", "html"]) {
+			const attempt = setup();
+			if (reason === "blocked") {
+				download.mockRejectedValueOnce(new Error("offline"));
+			} else {
+				download.mockResolvedValueOnce(
+					new Response("<!doctype html>", {
+						headers: { "content-type": "text/html" }
+					})
+				);
+			}
+			const rejected = expect(attempt.handle.done).rejects.toThrow(
+				"did not start"
+			);
+			attempt.receive({ type: "bootstrap" });
+			await rejected;
+			expect(attempt.frame.isConnected).toBe(false);
+			expect(attempt.callbacks.onError).toHaveBeenCalledWith(
+				expect.any(String),
+				true
+			);
+		}
+		download.mockClear();
+		for (let attempt = 0; attempt < 5; attempt++) {
+			const { frame, receive, handle } = setup();
+			const post = vi.spyOn(frame.contentWindow!, "postMessage");
+			receive({ type: "bootstrap" }, "null", window);
+			receive({ type: "bootstrap", channel: "wrong" });
+			expect(post).not.toHaveBeenCalled();
+			receive({ type: "bootstrap" });
+			receive({ type: "bootstrap" });
+			await vi.waitFor(() =>
+				expect(post).toHaveBeenCalledExactlyOnceWith(
+					{
+						type: "assets",
+						channel: expect.any(String),
+						js: "runtime()",
+						css: "body {}"
+					},
+					"*"
+				)
+			);
+			receive({ type: "ready" });
+			receive({ type: "done" });
+			await handle.done;
+			handle.destroy();
+		}
+		expect(download).toHaveBeenCalledTimes(2);
+		expect(download).toHaveBeenCalledWith(
+			expect.stringMatching(/^\/python-runtime\/runtime\.js/),
+
+			expect.objectContaining({
+				mode: "same-origin",
+				redirect: "error",
+				credentials: "omit"
+			})
+		);
+	});
 	it("reports a game error after initial execution completes and closes its frame", async () => {
 		const { handle, receive, callbacks, frame } = setup("pgzero");
 		receive({ type: "ready" });
@@ -159,7 +231,7 @@ describe("isolated Python contract", () => {
 		expect(sandboxWavData(data)).toBe(data);
 		for (const invalid of [
 			null,
-			"data:audio/wav;base64," + data,
+			`data:audio/wav;base64,${data}`,
 			btoa("<html>fake audio</html>"),
 			"A".repeat(1_500_004),
 			data.slice(0, -4)
@@ -197,12 +269,13 @@ describe("isolated Python contract", () => {
 	it("bounds the number and total size of WAV results for a run", () => {
 		const count = setup();
 		count.receive({ type: "ready" });
-		for (let i = 0; i < 13; i++)
+		for (let i = 0; i < 13; i++) {
 			count.receive({
 				type: "audio",
 				title: "result.wav",
 				data: wavData()
 			});
+		}
 		expect(count.callbacks.onAudio).toHaveBeenCalledTimes(12);
 		const bytes = setup();
 		bytes.receive({ type: "ready" });

@@ -121,6 +121,77 @@ export function sandboxRun(value: unknown): PythonSandboxRun | null {
 	};
 }
 
+const startupFailure = "The isolated Python runtime did not start.";
+let runtimeAssets: Promise<{ js: string; css: string }> | undefined;
+
+async function fetchRuntimeAssets() {
+	const revision =
+		typeof __CLASSES_BUILD__ === "undefined"
+			? ""
+			: __CLASSES_BUILD__.revision;
+	const version = /^[a-f0-9]{40}$/.test(revision) ? `?v=${revision}` : "";
+	const controller = new AbortController();
+	const timeout = window.setTimeout(() => controller.abort(), 10_000);
+	async function load(extension: "js" | "css") {
+		const response = await fetch(
+			`/python-runtime/runtime.${extension}${version}`,
+			{
+				mode: "same-origin",
+				credentials: "omit",
+				redirect: "error",
+				signal: controller.signal
+			}
+		);
+		const mime = response.headers
+			.get("Content-Type")
+			?.split(";")[0]
+			?.trim()
+			.toLowerCase();
+		const types =
+			extension === "css"
+				? ["text/css"]
+				: ["application/javascript", "text/javascript"];
+		if (response.status !== 200 || !mime || !types.includes(mime))
+			throw new Error(startupFailure);
+		const content = await response.text();
+		if (!content.trim() || content.length > 5_000_000)
+			throw new Error(startupFailure);
+		return content;
+	}
+	try {
+		const [js, css] = await Promise.all([load("js"), load("css")]);
+		return { js, css };
+	} finally {
+		window.clearTimeout(timeout);
+		controller.abort();
+	}
+}
+
+const bootstrap = `(() => {
+	const { channel, parentOrigin } = document.body.dataset;
+	function install(event) {
+		if (event.source !== parent || event.origin !== parentOrigin ||
+			event.data?.channel !== channel || event.data.type !== "assets") return;
+		window.removeEventListener("message", install);
+		const report = () => parent.postMessage({ channel, type: "bootstrap-error" }, parentOrigin);
+		window.addEventListener("error", report);
+		try {
+			const style = document.createElement("style");
+			style.textContent = event.data.css;
+			document.head.append(style);
+			const script = document.createElement("script");
+			script.textContent = event.data.js;
+			document.body.append(script);
+		} catch {
+			report();
+		} finally {
+			window.removeEventListener("error", report);
+		}
+	}
+	window.addEventListener("message", install);
+	parent.postMessage({ channel, type: "bootstrap" }, parentOrigin);
+})();`;
+
 export function sandboxFrameDocument(origin: string, channel: string) {
 	const parsed = new URL(origin);
 	if (
@@ -131,11 +202,6 @@ export function sandboxFrameDocument(origin: string, channel: string) {
 		throw new Error("Invalid runtime frame configuration.");
 	}
 	const assets = `${origin}/python-runtime/`;
-	const revision =
-		typeof __CLASSES_BUILD__ === "undefined"
-			? ""
-			: __CLASSES_BUILD__.revision;
-	const version = /^[a-f0-9]{40}$/.test(revision) ? `?v=${revision}` : "";
 	const media = `${origin}/ide/assets/`;
 	const legacyMedia = `${origin}/python-ide/assets/`;
 	const escape = (value: string) =>
@@ -144,7 +210,7 @@ export function sandboxFrameDocument(origin: string, channel: string) {
 			.replaceAll('"', "&quot;")
 			.replaceAll("<", "&lt;");
 	const policy = `default-src 'none'; base-uri ${origin}; script-src ${assets} https://cdn.jsdelivr.net 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval'; style-src ${assets} 'unsafe-inline'; connect-src ${media} ${legacyMedia} https://cdn.jsdelivr.net https://pypi.org https://files.pythonhosted.org; img-src ${media} ${legacyMedia} data: blob:; media-src ${media} ${legacyMedia} data: blob:; font-src ${assets}freesansbold.ttf; worker-src blob:; frame-src 'self' blob:; form-action 'none'; object-src 'none'`;
-	return `<!doctype html><html><head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="${escape(policy)}"><base href="${escape(origin)}/"><link rel="stylesheet" crossorigin="anonymous" href="${assets}runtime.css${version}"><title>Isolated Python output</title></head><body data-channel="${escape(channel)}" data-parent-origin="${escape(origin)}"><div id="python-runtime-root"></div><script crossorigin="anonymous" src="${assets}runtime.js${version}"></script></body></html>`;
+	return `<!doctype html><html><head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="${escape(policy)}"><base href="${escape(origin)}/"><title>Isolated Python output</title></head><body data-channel="${escape(channel)}" data-parent-origin="${escape(origin)}"><div id="python-runtime-root"></div><script>${bootstrap}</script></body></html>`;
 }
 
 export interface SandboxCallbacks {
@@ -152,7 +218,7 @@ export interface SandboxCallbacks {
 	onOutput: (kind: "stdout" | "stderr" | "system", text: string) => void;
 	onFiles: (files: PythonIdeFile[]) => void;
 	onActivity: (active: boolean) => void;
-	onError?: (message: string) => void;
+	onError?: (message: string, startupFailed?: boolean) => void;
 	onStage?: (stage: IdeStage) => void;
 	onPythonVersion?: (version: string) => void;
 	onAudio?: (title: string, data: string) => void;
@@ -212,6 +278,7 @@ export function startPythonSandbox(
 	frame.srcdoc = sandboxFrameDocument(window.location.origin, channel);
 	let active = true;
 	let started = false;
+	let loading = false;
 	let finished = false;
 	let filesReceived = false;
 	let outputBytes = 0;
@@ -225,11 +292,24 @@ export function startPythonSandbox(
 		resolveDone = resolve;
 		rejectDone = reject;
 	});
-	const timeout = window.setTimeout(
-		fail,
-		30_000,
-		"The isolated Python runtime did not start."
-	);
+	const timeout = window.setTimeout(fail, 12_000, startupFailure);
+	async function installAssets() {
+		loading = true;
+		const pending = (runtimeAssets ??= fetchRuntimeAssets());
+		try {
+			const assets = await pending;
+			if (active && !started && callbacks.isCurrent()) {
+				frame.contentWindow?.postMessage(
+					{ channel, type: "assets", ...assets },
+					"*"
+				);
+			}
+		} catch {
+			if (runtimeAssets === pending) runtimeAssets = undefined;
+			if (active && !started && callbacks.isCurrent())
+				fail(startupFailure);
+		}
+	}
 	function destroy() {
 		active = false;
 		window.clearTimeout(timeout);
@@ -244,7 +324,8 @@ export function startPythonSandbox(
 	}
 	function fail(message: string) {
 		try {
-			callbacks.onError?.(message);
+			if (!started) callbacks.onError?.(message, true);
+			else callbacks.onError?.(message);
 		} finally {
 			if (!finished) {
 				finished = true;
@@ -296,7 +377,25 @@ export function startPythonSandbox(
 			return;
 		}
 		const keys = Object.keys(message).sort().join(",");
-		if (message.type === "ready" && keys === "channel,type" && !started) {
+		if (
+			!started &&
+			keys === "channel,type" &&
+			message.type === "bootstrap"
+		) {
+			if (!loading) void installAssets();
+		} else if (
+			!started &&
+			loading &&
+			keys === "channel,type" &&
+			message.type === "bootstrap-error"
+		) {
+			runtimeAssets = undefined;
+			fail(startupFailure);
+		} else if (
+			message.type === "ready" &&
+			keys === "channel,type" &&
+			!started
+		) {
 			started = true;
 			window.clearTimeout(timeout);
 			frame.contentWindow?.postMessage(
