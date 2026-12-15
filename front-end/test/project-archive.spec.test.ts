@@ -1,10 +1,12 @@
-import { describe, expect, it } from "vitest";
-import { strFromU8, unzipSync } from "fflate";
 import type { PythonIdeProject } from "../src/modules/pythonIde";
+import { strFromU8, unzipSync } from "fflate";
+import { describe, expect, it } from "vitest";
+import { karelDesktopFiles } from "../src/modules/karelDesktop";
 import {
 	createProjectArchive,
 	projectArchiveName
 } from "../src/modules/projectArchive";
+import { createPythonIdeProject } from "../src/modules/pythonIde";
 
 function project(
 	overrides: Partial<Pick<PythonIdeProject, "files" | "title">> = {}
@@ -16,15 +18,38 @@ function project(
 	};
 }
 
-describe("Code IDE project archives", () => {
+describe("code IDE project archives", () => {
+	it("exports a separate Karel J Robot world and setup without overwriting learner files", () => {
+		const source = createPythonIdeProject("karel", { template: "demo" });
+		source.files.push({
+			name: "karel-desktop/README.txt",
+			content: "student"
+		});
+		const original = source.files.find(
+			file => file.name === "world.txt"
+		)!.content;
+		const files = [...source.files, ...karelDesktopFiles(source)];
+		const archive = unzipSync(
+			createProjectArchive({ title: "Karel", files })
+		);
+		const entry = (path: string) => strFromU8(archive[`Karel/${path}`]!);
+		expect(entry("world.txt")).toBe(original);
+		expect(entry("karel-desktop/README.txt")).toBe("student");
+		const guide = entry("Karel-desktop-2/README.txt");
+		expect(guide).toContain("KJRDistribution060110.zip");
+		expect(guide).toContain('java -cp ".:KarelJRobot.jar" Algo');
+		const desktop = entry("Karel-desktop-2/world.txt");
+		expect(desktop).toContain("KarelWorld\nstreets 10\navenues 10");
+		expect(desktop).toContain("beepers 6 9 1");
+		expect(desktop).toContain("northsouthwalls 7 6 6");
+		expect(desktop).toContain("eastwestwalls 4 5 5");
+	});
 	it("downloads one-file projects as a project-named ZIP", () => {
 		const source = project();
 		const archive = unzipSync(createProjectArchive(source));
 
 		expect(projectArchiveName(source)).toBe("My Python Project.zip");
-		expect(Object.keys(archive)).toEqual([
-			"My Python Project/main.py"
-		]);
+		expect(Object.keys(archive)).toEqual(["My Python Project/main.py"]);
 		expect(strFromU8(archive["My Python Project/main.py"]!)).toBe(
 			'print("hello")\n'
 		);
@@ -50,21 +75,17 @@ describe("Code IDE project archives", () => {
 			"Arcade Game/images/player.png",
 			"Arcade Game/settings.json"
 		]);
-		expect(Array.from(archive["Arcade Game/images/player.png"]!)).toEqual([
-			0, 1, 2, 255
-		]);
+		expect(archive["Arcade Game/images/player.png"]).toEqual(
+			Uint8Array.of(0, 1, 2, 255)
+		);
 	});
 
 	it("uses a portable project title for the archive and folder", () => {
-		const source = project({ title: '  Student: Shapes / Motion?.zip  ' });
+		const source = project({ title: "  Student: Shapes / Motion?.zip  " });
 		const archive = unzipSync(createProjectArchive(source));
 
-		expect(projectArchiveName(source)).toBe(
-			"Student-Shapes-Motion.zip"
-		);
-		expect(Object.keys(archive)).toEqual([
-			"Student-Shapes-Motion/main.py"
-		]);
+		expect(projectArchiveName(source)).toBe("Student-Shapes-Motion.zip");
+		expect(Object.keys(archive)).toEqual(["Student-Shapes-Motion/main.py"]);
 		expect(projectArchiveName(project({ title: "CON" }))).toBe(
 			"CON-project.zip"
 		);
@@ -76,9 +97,10 @@ describe("Code IDE project archives", () => {
 		);
 		expect(() =>
 			createProjectArchive(
-					project({
-						files: [{ name: "../secret.py", content: "" }]
-					})
-			)).toThrow("unsafe project file path");
+				project({
+					files: [{ name: "../secret.py", content: "" }]
+				})
+			)
+		).toThrow("unsafe project file path");
 	});
 });

@@ -472,9 +472,9 @@ public class Main {
 		});
 
 		expect(result.stderr).toEqual([
-			'Scanner could not read int from "not-a-number".'
+			"InputMismatchException: Scanner expected int input."
 		]);
-		expect(result.stdout).toEqual(["Age: 0"]);
+		expect(result.stdout).toEqual([]);
 	});
 
 	it("previews Scanner token reads and nextLine newline behavior", () => {
@@ -1031,7 +1031,7 @@ public class Main {
 		expect(result.stderr).toContain(
 			"Stopped Java preview after 40 nested method calls."
 		);
-		expect(result.stdout).toEqual(["factorial=120", "capped=null"]);
+		expect(result.stdout).toEqual(["factorial=120"]);
 	});
 
 	it("previews beginner Java arrays with indexing, copyOf, length, and loops", () => {
@@ -1271,9 +1271,9 @@ public class Main {
 				mode: "java"
 			});
 
-			expect(result.stderr).toEqual([
-				"Java preview stopped at an invalid collection index."
-			]);
+			expect(result.stderr.join(" ")).toContain(
+				"IndexOutOfBoundsException: index"
+			);
 			expect(result.stdout).toEqual([]);
 		}
 	});

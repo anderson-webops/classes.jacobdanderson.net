@@ -81,11 +81,11 @@ const samples = [
 		error: ""
 	}
 ];
-function preview(body: string) {
+function preview(body: string, inputText = "12\nAda\n") {
 	return runJavaIdeProject({
 		activeFileName: "Main.java",
 		mode: "java",
-		inputText: "12\nAda\n",
+		inputText,
 		files: [
 			{
 				name: "Main.java",
@@ -100,6 +100,33 @@ ${body}
 	});
 }
 describe("preview Java compared with OpenJDK 25", () => {
+	it.each([
+		["nextInt", "abc"],
+		["nextInt", "2147483648"],
+		["nextDouble", "hello"],
+		["nextBoolean", "not-boolean"],
+		["nextLine", ""],
+		["nextInt", ""]
+	])("stops on a failed %s read of %s", (method, input) => {
+		const result = preview(
+			`Scanner scanner = new Scanner(System.in);
+			System.out.println(scanner.nextLine());
+			System.out.println(scanner.${method}());
+			System.out.println("unreachable");`,
+			`14\n${input}`
+		);
+		expect(result.stdout).toEqual(["14"]);
+		expect(result.stderr.join(" ")).toContain(
+			input ? "InputMismatchException" : "NoSuchElementException"
+		);
+	});
+	it("allows char widening, explicit casts and final array element changes", () => {
+		const result = preview(
+			"final int[] numbers = {0}; int letter = 'A'; numbers[0] = letter + (int) 2.7; System.out.println(numbers[0]);"
+		);
+		expect(result.stderr).toEqual([]);
+		expect(result.stdout).toEqual(["67"]);
+	});
 	it.each(samples)("$name", ({ source, expected, error }) => {
 		const result = preview(source);
 		expect(result.stdout).toEqual(expected);
@@ -107,6 +134,29 @@ describe("preview Java compared with OpenJDK 25", () => {
 		else expect(result.stderr).toEqual([]);
 	});
 	it.each([
+		["int count = 2.7;", "Incompatible types"],
+		["int count = 2.0;", "Incompatible types"],
+		['int count = "7";', "Incompatible types"],
+		['int count = 0; count = "7";', "Incompatible types"],
+		["final int count = 2; count = 3;", "final variable"],
+		["final int count = 2; count++;", "final variable"],
+		["final int count = 2; count += 1;", "final variable"],
+		[
+			"int[] values = {3,4}; System.out.println(values[2]);",
+			"ArrayIndexOutOfBoundsException"
+		],
+		[
+			"int[] values = {3,4}; values[-1] = 1;",
+			"ArrayIndexOutOfBoundsException"
+		],
+		[
+			"String text = null; System.out.println(text.length());",
+			"NullPointerException"
+		],
+		[
+			"int[] values = null; System.out.println(values[0]);",
+			"NullPointerException"
+		],
 		["System.out.println(4/0);", "ArithmeticException"],
 		[
 			'System.out.println("ABC".substring(2, 1));',

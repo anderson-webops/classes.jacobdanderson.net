@@ -95,7 +95,10 @@ interface JavaForLoopIterations {
 	count: number;
 }
 
+class JavaExecutionError extends JavaPreviewLimitError {}
+
 interface JavaConsoleContext {
+	declarations: Map<string, { type: string; final: boolean }>;
 	classFields: Map<string, JavaConsoleValue>;
 	input: JavaScannerInput;
 	methodCallDepth: number;
@@ -421,6 +424,7 @@ function javaConsoleOutput(source: string, inputText: string) {
 	const methods = parseJavaMethods(source);
 	const context: JavaConsoleContext = {
 		classFields: new Map(),
+		declarations: new Map(),
 		input: {
 			position: 0,
 			source: inputText.replace(/\r\n?/g, "\n")
@@ -438,7 +442,12 @@ function javaConsoleOutput(source: string, inputText: string) {
 	};
 	seedJavaLiteralFields(source, context, output, "java");
 	const mainBody = methods.get("main")?.body ?? source;
-	executeJavaConsoleBody(mainBody, context, output);
+	try {
+		executeJavaConsoleBody(mainBody, context, output);
+	} catch (error) {
+		if (!(error instanceof JavaExecutionError)) throw error;
+		context.stderr.push(error.message);
+	}
 
 	if (output.pendingLine) flushJavaConsoleLine(output);
 	if (output.lineTruncated) {
@@ -900,6 +909,16 @@ function compareJavaArrayValuesForSort(
 	return javaValueToString(left).localeCompare(javaValueToString(right));
 }
 
+function writableJavaType(context: JavaConsoleContext, name: string) {
+	const declaration = context.declarations.get(name);
+	if (declaration?.final ?? context.classFields.has(name)) {
+		throw new JavaPreviewLimitError(
+			`Cannot assign a value to final variable ${name}.`
+		);
+	}
+	return declaration?.type;
+}
+
 function storeJavaVariableFromStatement(
 	statement: string,
 	context: JavaConsoleContext,
@@ -987,6 +1006,7 @@ function storeJavaVariableFromStatement(
 	if (increment) {
 		const variableName = increment.slice(1).find(Boolean);
 		if (!variableName) return;
+		writableJavaType(context, variableName);
 		const currentValue = context.variables.get(variableName);
 		const currentNumber =
 			currentValue?.type === "number" ? currentValue.value : 0;
@@ -1003,6 +1023,7 @@ function storeJavaVariableFromStatement(
 
 	const compound = trimmed.match(JAVA_COMPOUND_ASSIGNMENT_START_RE);
 	if (compound?.[1] && compound[2]) {
+		writableJavaType(context, compound[1]);
 		context.variables.set(
 			compound[1],
 			applyJavaCompoundAssignment(
@@ -1028,6 +1049,10 @@ function storeJavaVariableFromStatement(
 			context,
 			output
 		);
+		context.declarations.set(declaration[2], {
+			type: declaration[1],
+			final: /^final\s/.test(trimmed)
+		});
 		context.variables.set(
 			declaration[2],
 			applyDeclaredJavaType(value, declaration[1])
@@ -1037,19 +1062,15 @@ function storeJavaVariableFromStatement(
 
 	const assignment = trimmed.match(JAVA_VARIABLE_ASSIGNMENT_START_RE);
 	if (assignment?.[1]) {
+		const type = writableJavaType(context, assignment[1]);
 		const value = evaluateJavaExpression(
 			trimmed.slice(assignment[0].length),
 			context,
 			output
 		);
-		const floating = isFloatingJavaNumber(
-			context.variables.get(assignment[1])
-		);
 		context.variables.set(
 			assignment[1],
-			floating && value.type === "number"
-				? javaNumber(value.value, true)
-				: value
+			type ? applyDeclaredJavaType(value, type) : value
 		);
 	}
 }
@@ -1268,22 +1289,25 @@ function evaluateJavaScannerRead(
 			: readJavaScannerToken(context.input);
 
 	if (raw === null) {
-		context.stderr.push(`Scanner input ran out for ${rawMethod}().`);
-		return scannerFallbackValue(method);
+		throw new JavaExecutionError(
+			`NoSuchElementException: Scanner input ran out for ${rawMethod}().`
+		);
 	}
 
 	if (method === "nextint") {
 		const value = parseJavaScannerInt(raw);
 		if (Number.isFinite(value)) return { type: "number", value };
-		context.stderr.push(`Scanner could not read int from "${raw}".`);
-		return { type: "number", value: 0 };
+		throw new JavaExecutionError(
+			"InputMismatchException: Scanner expected int input."
+		);
 	}
 
 	if (method === "nextdouble") {
 		const value = parseJavaScannerDouble(raw);
 		if (Number.isFinite(value)) return javaNumber(value, true);
-		context.stderr.push(`Scanner could not read double from "${raw}".`);
-		return javaNumber(0, true);
+		throw new JavaExecutionError(
+			"InputMismatchException: Scanner expected double input."
+		);
 	}
 
 	if (method === "nextboolean") {
@@ -1291,8 +1315,9 @@ function evaluateJavaScannerRead(
 		if (normalized === "true" || normalized === "false") {
 			return { type: "boolean", value: normalized === "true" };
 		}
-		context.stderr.push(`Scanner could not read boolean from "${raw}".`);
-		return { type: "boolean", value: false };
+		throw new JavaExecutionError(
+			"InputMismatchException: Scanner expected boolean input."
+		);
 	}
 
 	return { type: "string", value: raw };
@@ -1346,13 +1371,6 @@ function javaScannerHasNext(input: JavaScannerInput, method: string) {
 	return true;
 }
 
-function scannerFallbackValue(method: string): JavaConsoleValue {
-	if (method === "nextint" || method === "nextdouble")
-		return { type: "number", value: 0 };
-	if (method === "nextboolean") return { type: "boolean", value: false };
-	return { type: "string", value: "" };
-}
-
 function readJavaScannerLine(input: JavaScannerInput) {
 	if (input.position >= input.source.length) return null;
 	const newline = input.source.indexOf("\n", input.position);
@@ -1392,7 +1410,10 @@ function javaScannerTokenBounds(input: JavaScannerInput) {
 
 function parseJavaScannerInt(raw: string) {
 	if (!/^[+-]?\d+$/.test(raw)) return Number.NaN;
-	return Number.parseInt(raw, 10);
+	const value = Number.parseInt(raw, 10);
+	return value >= -2_147_483_648 && value <= 2_147_483_647
+		? value
+		: Number.NaN;
 }
 
 function parseJavaScannerDouble(raw: string) {
@@ -1755,6 +1776,7 @@ function evaluateJavaCollectionExpression(
 		const value = rawIndexes.trim()
 			? getJavaIndexedValue(lengthMatch[1], rawIndexes, context, output)
 			: context?.variables.get(lengthMatch[1]);
+		checkJavaReceiver(value);
 		if (value?.type === "array") {
 			return { type: "number", value: value.value.length };
 		}
@@ -1777,6 +1799,7 @@ function evaluateJavaCollectionExpression(
 	);
 	if (listMethod?.[1] && listMethod[2]) {
 		const value = context?.variables.get(listMethod[1]);
+		checkJavaReceiver(value);
 		if (value?.type === "arrayList") {
 			const method = listMethod[2].toLowerCase();
 			if (method === "size")
@@ -1797,11 +1820,13 @@ function evaluateJavaCollectionExpression(
 					)
 				};
 			}
-			return (
-				value.value[
-					javaExpressionToIndex(listMethod[3] ?? "0", context, output)
-				] ?? { type: "null", value: null }
+			const index = javaExpressionToIndex(
+				listMethod[3] ?? "0",
+				context,
+				output
 			);
+			checkJavaCollectionIndex(index, value.value.length);
+			return value.value[index];
 		}
 	}
 
@@ -2048,7 +2073,23 @@ function applyDeclaredJavaType(
 	value: JavaConsoleValue,
 	declaredType: string
 ): JavaConsoleValue {
-	if (/^char\b/i.test(declaredType)) {
+	if (value.type === "char" && /^(?:int|double|float)$/.test(declaredType))
+		return javaNumber(value.value.charCodeAt(0), declaredType !== "int");
+	if (
+		(declaredType === "int" &&
+			(value.type !== "number" || isFloatingJavaNumber(value))) ||
+		(declaredType === "boolean" && value.type !== "boolean") ||
+		(declaredType === "String" &&
+			value.type !== "string" &&
+			value.type !== "null") ||
+		((declaredType === "double" || declaredType === "float") &&
+			value.type !== "number")
+	) {
+		throw new JavaPreviewLimitError(
+			`Incompatible types: cannot assign ${isFloatingJavaNumber(value) ? "a floating-point value" : value.type} to ${declaredType}.`
+		);
+	}
+	if (declaredType === "char") {
 		if (value.type === "char") return value;
 		return {
 			type: "char",
@@ -2186,6 +2227,14 @@ function javaExpressionToIndex(
 	);
 }
 
+function checkJavaReceiver(value: JavaConsoleValue | undefined) {
+	if (value?.type === "null") {
+		throw new JavaExecutionError(
+			"NullPointerException: cannot access a member of null."
+		);
+	}
+}
+
 function getJavaIndexedValue(
 	variableName: string,
 	rawIndexes: string,
@@ -2194,11 +2243,13 @@ function getJavaIndexedValue(
 ): JavaConsoleValue {
 	let current = context?.variables.get(variableName);
 	for (const rawIndex of parseJavaIndexExpressions(rawIndexes)) {
+		checkJavaReceiver(current);
 		if (current?.type !== "array" && current?.type !== "arrayList") {
 			return { type: "null", value: null };
 		}
 		const index = javaExpressionToIndex(rawIndex, context, output);
-		const item = current.value[index] ?? { type: "null", value: null };
+		checkJavaCollectionIndex(index, current.value.length, current.type);
+		const item = current.value[index];
 		current =
 			item.type === "number"
 				? applyDeclaredJavaType(item, current.elementType)
@@ -2215,26 +2266,36 @@ function setJavaIndexedValue(
 	output?: JavaConsoleOutputState
 ) {
 	const indexes = parseJavaIndexExpressions(rawIndexes);
-	const finalIndex = indexes.at(-1);
-	if (!finalIndex) return;
 	let collection = context.variables.get(variableName);
-	for (const rawIndex of indexes.slice(0, -1)) {
+	for (const [depth, rawIndex] of indexes.entries()) {
+		checkJavaReceiver(collection);
 		if (collection?.type !== "array" && collection?.type !== "arrayList")
 			return;
-		collection =
-			collection.value[javaExpressionToIndex(rawIndex, context, output)];
+		const index = javaExpressionToIndex(rawIndex, context, output);
+		checkJavaCollectionIndex(
+			index,
+			collection.value.length,
+			collection.type
+		);
+		if (depth === indexes.length - 1) {
+			collection.value[index] = applyDeclaredJavaType(
+				value,
+				collection.elementType
+			);
+			return;
+		}
+		collection = collection.value[index];
 	}
-	if (collection?.type !== "array" && collection?.type !== "arrayList")
-		return;
-	const index = javaExpressionToIndex(finalIndex, context, output);
-	checkJavaCollectionIndex(index, collection.value.length);
-	collection.value[index] = value;
 }
 
-function checkJavaCollectionIndex(index: number, length: number) {
+function checkJavaCollectionIndex(
+	index: number,
+	length: number,
+	type: "array" | "arrayList" = "arrayList"
+) {
 	if (!Number.isSafeInteger(index) || index < 0 || index >= length) {
-		throw new JavaPreviewLimitError(
-			"Java preview stopped at an invalid collection index."
+		throw new JavaExecutionError(
+			`${type === "array" ? "ArrayIndexOutOfBoundsException" : "IndexOutOfBoundsException"}: index ${index} out of bounds for length ${length}.`
 		);
 	}
 }
@@ -2466,6 +2527,7 @@ function evaluateJavaStringMethodExpression(
 		context,
 		output
 	);
+	checkJavaReceiver(receiverValue);
 	const receiver = javaValueToString(receiverValue);
 	const argValues = splitJavaArguments(member[2] ?? "").map(arg =>
 		evaluateJavaExpression(arg, context, output)
@@ -2577,14 +2639,14 @@ function executeJavaConsoleMethodCall(
 	const method = context.methods.get(methodName);
 	if (!method) return { type: "null", value: null };
 	if (context.methodCallDepth >= MAX_JAVA_CONSOLE_METHOD_CALL_DEPTH) {
-		context.stderr.push(
+		throw new JavaExecutionError(
 			`Stopped Java preview after ${MAX_JAVA_CONSOLE_METHOD_CALL_DEPTH} nested method calls.`
 		);
-		return { type: "null", value: null };
 	}
 
 	const localContext: JavaConsoleContext = {
 		classFields: context.classFields,
+		declarations: new Map(),
 		input: context.input,
 		methodCallDepth: context.methodCallDepth + 1,
 		methods: context.methods,
@@ -2593,6 +2655,10 @@ function executeJavaConsoleMethodCall(
 	};
 	const args = splitJavaArguments(rawArguments);
 	method.parameters.forEach((parameter, parameterIndex) => {
+		localContext.declarations.set(parameter.name, {
+			type: parameter.type,
+			final: false
+		});
 		const argument = evaluateJavaExpression(
 			args[parameterIndex] ?? "",
 			context,
@@ -3154,6 +3220,7 @@ function runKarelProject(
 	const declarationArgs = splitJavaArguments(declaration?.[2] ?? "");
 	const constantsContext: JavaConsoleContext = {
 		classFields: new Map(),
+		declarations: new Map(),
 		input: {
 			position: 0,
 			source: ""
@@ -3331,6 +3398,36 @@ function stripJavaComments(source: string) {
 	}
 
 	return output;
+}
+
+export function desktopKarelWorld(files: PythonIdeFile[], program: string) {
+	const source = stripJavaComments(program);
+	const name = source.match(WORLD_READ_RE)?.[1];
+	if (!name || !/^[\w-]+\.(?:txt|kwld)$/i.test(name)) return;
+	const original = files.find(file => file.name === name);
+	if (!original || original.encoding === "base64") return;
+	if (/^KarelWorld\s/.test(original.content))
+		return { name, content: original.content };
+	const { warnings, world } = parseKarelWorld(files, source);
+	if (warnings.length) return;
+	const lines = new Set([
+		"KarelWorld",
+		`streets ${world.rows}`,
+		`avenues ${world.cols}`
+	]);
+	for (const { street, avenue, count } of world.beepers.values())
+		lines.add(`beepers ${street} ${avenue} ${count}`);
+	for (const { street, avenue, side } of world.walls) {
+		if (side === "north" || side === "south") {
+			const row = side === "north" ? street : street - 1;
+			if (row > 0) lines.add(`eastwestwalls ${row} ${avenue} ${avenue}`);
+		} else {
+			const column = side === "east" ? avenue : avenue - 1;
+			if (column > 0)
+				lines.add(`northsouthwalls ${column} ${street} ${street}`);
+		}
+	}
+	return { name, content: [...lines, ""].join("\n") };
 }
 
 function parseKarelWorld(files: PythonIdeFile[], source: string) {
@@ -3914,7 +4011,11 @@ function collectKarelHelperMethodCall(
 			variables.set(parameter.name, applyDeclaredJavaType(value, "int"));
 		}
 	});
-	execution.constantsContext = { ...caller, variables };
+	execution.constantsContext = {
+		...caller,
+		variables,
+		declarations: new Map()
+	};
 	try {
 		collectKarelCommandsFromBody(
 			method.body,
